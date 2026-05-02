@@ -1,0 +1,44 @@
+export interface TmdbMediaItem {
+  id: number;
+  title?: string;
+  name?: string;
+  original_title?: string;
+  original_name?: string;
+  overview: string;
+  media_type: string;
+  adult: boolean;
+  original_language: string;
+  genre_ids: number[];
+  popularity: number;
+  release_date?: string;
+  first_air_date?: string;
+  vote_average: number;
+  vote_count: number;
+  video?: boolean;
+  poster_path: string | null;
+  backdrop_path: string | null;
+}
+
+export type TmdbTrendingItem = TmdbMediaItem;
+
+export interface MediaItem extends Omit<TmdbMediaItem, "poster_path" | "backdrop_path"> {
+  poster_url: string | null;
+  backdrop_url: string | null;
+}
+
+export type TrendingItem = MediaItem;
+export type SearchResultItem = MediaItem;
+
+export interface TmdbPaginatedResponse {
+  page: number;
+  total_pages: number;
+  total_results: number;
+  results: TmdbMediaItem[];
+}
+
+export interface PaginatedMediaItems {
+  page: number;
+  total_pages: number;
+  total_results: number;
+  results: MediaItem[];
+}
