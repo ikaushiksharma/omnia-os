@@ -9,7 +9,7 @@ export enum MediaType {
 export class SearchWatchlistDto {
   @IsString()
   @IsNotEmpty()
-  query: string;
+  declare query: string;
 
   @IsOptional()
   @IsEnum(MediaType)

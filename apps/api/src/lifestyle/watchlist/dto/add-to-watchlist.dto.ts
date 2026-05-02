@@ -1,0 +1,57 @@
+import {
+  IsArray,
+  IsBoolean,
+  IsEnum,
+  IsInt,
+  IsNotEmpty,
+  IsNumber,
+  IsOptional,
+  IsString,
+} from "class-validator";
+import { MediaType } from "./search-watchlist.dto";
+
+export class AddToWatchlistDto {
+  @IsInt()
+  declare tmdbId: number;
+
+  @IsEnum(MediaType)
+  declare mediaType: MediaType;
+
+  @IsString()
+  @IsNotEmpty()
+  declare title: string;
+
+  @IsString()
+  declare overview: string;
+
+  @IsOptional()
+  @IsString()
+  posterUrl?: string | null;
+
+  @IsOptional()
+  @IsString()
+  backdropUrl?: string | null;
+
+  @IsNumber()
+  declare voteAverage: number;
+
+  @IsInt()
+  declare voteCount: number;
+
+  @IsNumber()
+  declare popularity: number;
+
+  @IsOptional()
+  @IsString()
+  releaseDate?: string | null;
+
+  @IsString()
+  declare originalLanguage: string;
+
+  @IsBoolean()
+  declare adult: boolean;
+
+  @IsArray()
+  @IsInt({ each: true })
+  declare genreIds: number[];
+}

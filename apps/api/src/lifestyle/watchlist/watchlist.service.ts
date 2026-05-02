@@ -1,4 +1,10 @@
-import { Injectable, InternalServerErrorException, Logger } from "@nestjs/common";
+import {
+  ConflictException,
+  Injectable,
+  InternalServerErrorException,
+  Logger,
+  NotFoundException,
+} from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import axios, { AxiosError } from "axios";
 import type {
@@ -8,6 +14,9 @@ import type {
   PaginatedMediaItems,
 } from "./interfaces/watchlist.interface";
 import type { SearchWatchlistDto } from "./dto/search-watchlist.dto";
+import type { AddToWatchlistDto } from "./dto/add-to-watchlist.dto";
+import { PrismaService } from "../../prisma/prisma.service";
+import type { WatchlistItem } from "@repo/prisma";
 
 @Injectable()
 export class WatchlistService {
@@ -15,7 +24,10 @@ export class WatchlistService {
   private readonly tmdbImageBase = "https://image.tmdb.org/t/p/w400";
   private readonly logger = new Logger(WatchlistService.name);
 
-  constructor(private readonly configService: ConfigService) {}
+  constructor(
+    private readonly configService: ConfigService,
+    private readonly prisma: PrismaService,
+  ) {}
 
   async getTrending(): Promise<TrendingItem[]> {
     const token = this.configService.getOrThrow<string>("TMDB_API_TOKEN");
@@ -77,6 +89,57 @@ export class WatchlistService {
     }
   }
 
+  async getWatchlist(): Promise<WatchlistItem[]> {
+    this.logger.log("Fetching watchlist from database");
+    return this.prisma.watchlistItem.findMany({ orderBy: { createdAt: "desc" } });
+  }
+
+  async addToWatchlist(dto: AddToWatchlistDto): Promise<WatchlistItem> {
+    this.logger.log(`Adding tmdbId=${dto.tmdbId} (${dto.mediaType}) to watchlist`);
+
+    const existing = await this.prisma.watchlistItem.findUnique({
+      where: { tmdbId_mediaType: { tmdbId: dto.tmdbId, mediaType: dto.mediaType } },
+    });
+
+    if (existing) {
+      throw new ConflictException(`"${dto.title}" is already in your watchlist`);
+    }
+
+    return this.prisma.watchlistItem.create({
+      data: {
+        tmdbId: dto.tmdbId,
+        mediaType: dto.mediaType,
+        title: dto.title,
+        overview: dto.overview,
+        posterUrl: dto.posterUrl ?? null,
+        backdropUrl: dto.backdropUrl ?? null,
+        voteAverage: dto.voteAverage,
+        voteCount: dto.voteCount,
+        popularity: dto.popularity,
+        releaseDate: dto.releaseDate ?? null,
+        originalLanguage: dto.originalLanguage,
+        adult: dto.adult,
+        genreIds: dto.genreIds,
+      },
+    });
+  }
+
+  async removeFromWatchlist(tmdbId: number, mediaType: string): Promise<void> {
+    this.logger.log(`Removing tmdbId=${tmdbId} (${mediaType}) from watchlist`);
+
+    const existing = await this.prisma.watchlistItem.findUnique({
+      where: { tmdbId_mediaType: { tmdbId, mediaType } },
+    });
+
+    if (!existing) {
+      throw new NotFoundException("Item not found in watchlist");
+    }
+
+    await this.prisma.watchlistItem.delete({
+      where: { tmdbId_mediaType: { tmdbId, mediaType } },
+    });
+  }
+
   private buildHeaders(token: string): Record<string, string> {
     return {
       accept: "application/json",
@@ -89,11 +152,20 @@ export class WatchlistService {
   }
 
   private mapMediaItem(item: TmdbMediaItem): TrendingItem {
-    const { poster_path, backdrop_path, ...rest } = item;
     return {
-      ...rest,
-      poster_url: this.buildImageUrl(poster_path),
-      backdrop_url: this.buildImageUrl(backdrop_path),
+      id: item.id,
+      title: item.title ?? item.name ?? "",
+      overview: item.overview,
+      mediaType: item.media_type,
+      adult: item.adult,
+      originalLanguage: item.original_language,
+      genreIds: item.genre_ids,
+      popularity: item.popularity,
+      releaseDate: item.release_date ?? item.first_air_date ?? null,
+      voteAverage: item.vote_average,
+      voteCount: item.vote_count,
+      posterUrl: this.buildImageUrl(item.poster_path),
+      backdropUrl: this.buildImageUrl(item.backdrop_path),
     };
   }
 

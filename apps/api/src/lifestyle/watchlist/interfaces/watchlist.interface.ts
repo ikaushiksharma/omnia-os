@@ -21,9 +21,20 @@ export interface TmdbMediaItem {
 
 export type TmdbTrendingItem = TmdbMediaItem;
 
-export interface MediaItem extends Omit<TmdbMediaItem, "poster_path" | "backdrop_path"> {
-  poster_url: string | null;
-  backdrop_url: string | null;
+export interface MediaItem {
+  id: number;
+  title: string;
+  overview: string;
+  mediaType: string;
+  adult: boolean;
+  originalLanguage: string;
+  genreIds: number[];
+  popularity: number;
+  releaseDate: string | null;
+  voteAverage: number;
+  voteCount: number;
+  posterUrl: string | null;
+  backdropUrl: string | null;
 }
 
 export type TrendingItem = MediaItem;
