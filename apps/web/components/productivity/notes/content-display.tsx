@@ -199,7 +199,7 @@ const RichTextEditor = ({ noteId, content, onUpdate }: RichTextEditorProps) => {
   useEffect(() => {
     get<JSONContent>(idbKey).then((draft) => {
       if (draft && editor) {
-        editor.commands.setContent(draft, false /* don't emit update */);
+        editor.commands.setContent(draft, { emitUpdate: false });
         setSyncStatus("draft");
       }
     });
