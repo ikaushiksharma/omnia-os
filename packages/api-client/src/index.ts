@@ -6,4 +6,6 @@ export type {
   PaginatedMediaItems,
   AddToWatchlistInput,
 } from "./watchlist";
+export { notesApi } from "./notes";
+export type { Note, CreateNoteInput, UpdateNoteInput } from "./notes";
 export { queryClient, idbPersister } from "./query-client";

@@ -36,3 +36,12 @@ model WatchlistItem {
 
   @@unique([tmdbId, mediaType])
 }
+
+model Note {
+  id        Int      @unique @id @default(autoincrement())
+  title     String
+  content   Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  tags      String[] @default([])
+}
