@@ -280,7 +280,7 @@ export default function WatchlistPage() {
   // ── Render ────────────────────────────────────────────────────────────────
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-8 sm:px-8">
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-8">
       <div className="mb-6 flex flex-col gap-1">
         <h2 className="text-2xl font-bold tracking-tight">Watchlist</h2>
         <p className="text-sm text-muted-foreground">

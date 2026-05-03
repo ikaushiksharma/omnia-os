@@ -144,7 +144,7 @@ export default function NoteDetailPage() {
 
   if (isLoading) {
     return (
-      <div className="mx-auto max-w-3xl px-4 py-8 sm:px-8">
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-8">
         <NoteDetailSkeleton />
       </div>
     );
@@ -152,7 +152,7 @@ export default function NoteDetailPage() {
 
   if (isError || !note) {
     return (
-      <div className="mx-auto max-w-3xl px-4 py-8 sm:px-8">
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-8">
         <p className="text-sm text-destructive">Note not found or failed to load.</p>
         <Button variant="ghost" size="sm" className="mt-4" onClick={() => router.back()}>
           ← Back
@@ -162,7 +162,7 @@ export default function NoteDetailPage() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-8 sm:px-8">
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-8">
       {/* Back + actions */}
       <div className="mb-6 flex items-center justify-between gap-2">
         <Button
@@ -238,11 +238,13 @@ export default function NoteDetailPage() {
         </form>
       </div>
 
-      {/* Content (read-only display — keep existing content intact) */}
+      {/* Content — auto-saves to IDB on every keystroke, syncs to API after 5 s idle */}
       <div className="rounded-xl border bg-card p-6">
         <NotesContentDisplay
+          noteId={id}
           content={note.content}
           onUpdate={(data) => {
+            // Fires only after 5 s of inactivity (debounced inside the editor)
             save({ content: data.content });
           }}
         />

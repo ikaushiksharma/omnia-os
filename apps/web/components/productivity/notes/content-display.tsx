@@ -1,6 +1,7 @@
 "use client";
-import React from "react";
+import React, { useRef, useCallback, useState, useEffect } from "react";
 import { useEditor, EditorContent, useEditorState, type JSONContent } from "@tiptap/react";
+import { get, set, del } from "idb-keyval";
 import StarterKit from "@tiptap/starter-kit";
 import Document from "@tiptap/extension-document";
 import Paragraph from "@tiptap/extension-paragraph";
@@ -33,12 +34,53 @@ import {
   Subscript,
 } from "lucide-react";
 
+const DEBOUNCE_MS = 5_000;
+
 interface RichTextEditorProps {
+  /** Stable note id — used to scope the IndexedDB draft key */
+  noteId: number;
   content?: any;
+  /**
+   * Called after DEBOUNCE_MS of inactivity — triggers the API save.
+   * Content is already in IDB before this fires.
+   */
   onUpdate: ({ content }: { content: any }) => void;
 }
 
-const RichTextEditor = ({ content, onUpdate }: RichTextEditorProps) => {
+type SyncStatus = "idle" | "draft" | "syncing" | "synced";
+
+const RichTextEditor = ({ noteId, content, onUpdate }: RichTextEditorProps) => {
+  const idbKey = `note-draft-${noteId}`;
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [syncStatus, setSyncStatus] = useState<SyncStatus>("idle");
+  const onUpdateRef = useRef(onUpdate);
+  useEffect(() => {
+    onUpdateRef.current = onUpdate;
+  }, [onUpdate]);
+
+  // Stable handler: write to IDB immediately, debounce the API call
+  const handleEditorUpdate = useCallback(
+    async (json: JSONContent) => {
+      // 1. Persist draft to IndexedDB right away (no network)
+      await set(idbKey, json);
+      setSyncStatus("draft");
+
+      // 2. Reset the debounce timer
+      if (debounceRef.current) clearTimeout(debounceRef.current);
+      debounceRef.current = setTimeout(async () => {
+        setSyncStatus("syncing");
+        // Fire the API-save callback
+        onUpdateRef.current({ content: json });
+        // Clean up the draft from IDB after syncing
+        await del(idbKey);
+        setSyncStatus("synced");
+        // Reset to idle after a moment so the indicator fades
+        setTimeout(() => setSyncStatus("idle"), 2000);
+      }, DEBOUNCE_MS);
+    },
+    [idbKey],
+  );
+
   const editor = useEditor({
     extensions: [StarterKit, Document, Paragraph, Text],
     immediatelyRender: false,
@@ -46,9 +88,9 @@ const RichTextEditor = ({ content, onUpdate }: RichTextEditorProps) => {
     editable: true,
     injectCSS: false,
     onUpdate: ({ editor }) => {
-      const content = editor.getJSON();
-      onUpdate({ content });
+      void handleEditorUpdate(editor.getJSON());
     },
+    // initialContent is set later via useEffect after IDB draft check
     content: content ?? {
       type: "doc",
       content: [
@@ -152,6 +194,24 @@ const RichTextEditor = ({ content, onUpdate }: RichTextEditorProps) => {
     if (editorState?.isHeading3) return "H3";
     return "H1";
   };
+
+  // Restore any persisted IDB draft on mount
+  useEffect(() => {
+    get<JSONContent>(idbKey).then((draft) => {
+      if (draft && editor) {
+        editor.commands.setContent(draft, false /* don't emit update */);
+        setSyncStatus("draft");
+      }
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editor]); // run once after editor is ready
+
+  // Clean up the debounce timer on unmount
+  useEffect(() => {
+    return () => {
+      if (debounceRef.current) clearTimeout(debounceRef.current);
+    };
+  }, []);
 
   return (
     <div className="w-full max-w-7xl bg-card text-card-foreground rounded-lg overflow-hidden border">
@@ -365,8 +425,24 @@ const RichTextEditor = ({ content, onUpdate }: RichTextEditorProps) => {
           <AlignJustify className="h-4 w-4" />
         </Button>
 
-        {/* Spacer */}
+        {/* Spacer + sync status */}
         <div className="flex-1" />
+
+        {syncStatus !== "idle" && (
+          <span
+            className={`mr-1 text-[11px] font-medium transition-opacity ${
+              syncStatus === "draft"
+                ? "text-amber-500"
+                : syncStatus === "syncing"
+                  ? "text-blue-500"
+                  : "text-green-500"
+            }`}
+          >
+            {syncStatus === "draft" && "Drafting…"}
+            {syncStatus === "syncing" && "Syncing…"}
+            {syncStatus === "synced" && "✓ Saved"}
+          </span>
+        )}
 
         {/* Add Button */}
         <Button

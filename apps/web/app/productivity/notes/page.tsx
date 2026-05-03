@@ -205,7 +205,7 @@ export default function NotesPage() {
     : notes;
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-8 sm:px-8">
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-8">
       {/* Header */}
       <div className="mb-6 flex flex-col gap-1">
         <h2 className="text-2xl font-bold tracking-tight">Notes</h2>
