@@ -1,0 +1,19 @@
+{
+  "name": "@repo/api-client",
+  "version": "0.0.0",
+  "type": "module",
+  "private": true,
+  "exports": {
+    ".": "./src/index.ts",
+    "./client": "./src/client.ts",
+    "./watchlist": "./src/watchlist.ts"
+  },
+  "devDependencies": {
+    "@repo/typescript-config": "*",
+    "@biomejs/biome": "^2.4.13",
+    "typescript": "^5"
+  },
+  "dependencies": {
+    "idb-keyval": "^6.2.2"
+  }
+}

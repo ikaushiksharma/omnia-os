@@ -62,7 +62,7 @@ export class WatchlistService {
           query: dto.query,
           include_adult: false,
           language: "en-US",
-          page: dto.page ?? 1,
+          page: dto.page,
         },
         headers: this.buildHeaders(token),
       });

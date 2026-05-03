@@ -1,5 +1,4 @@
-import { IsEnum, IsInt, IsNotEmpty, IsOptional, IsString, Min } from "class-validator";
-import { Type } from "class-transformer";
+import { IsEnum, IsNotEmpty, IsNumberString, IsOptional, IsString } from "class-validator";
 
 export enum MediaType {
   MOVIE = "movie",
@@ -16,8 +15,6 @@ export class SearchWatchlistDto {
   media_type?: MediaType;
 
   @IsOptional()
-  @IsInt()
-  @Min(1)
-  @Type(() => Number)
-  page?: number = 1;
+  @IsNumberString()
+  page: string = "1";
 }

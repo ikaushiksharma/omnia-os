@@ -4,11 +4,13 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import Layout from "@/components/layout";
+import { Providers } from "@/components/providers";
+import { Toaster } from "sonner";
 
 export const metadata: Metadata = {
-  title: "Turbo Starter - Modern Full-Stack Monorepo",
+  title: "Everything OS",
   description:
-    "A modern full-stack monorepo starter with NestJS, Next.js, Prisma, PostgreSQL, and shadcn/ui. Features blazing-fast development with Vite HMR and Turborepo caching.",
+    "Everything OS: Your unified lifestyle dashboard. Track, search, and manage your digital life in one place.",
 };
 
 export default function RootLayout({
@@ -26,7 +28,10 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          <Layout>{children}</Layout>
+          <Providers>
+            <Layout>{children}</Layout>
+            <Toaster richColors position="bottom-right" />
+          </Providers>
         </ThemeProvider>
       </body>
     </html>
