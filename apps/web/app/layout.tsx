@@ -5,12 +5,17 @@ import { ThemeProvider } from "@/components/theme-provider";
 import Layout from "@/components/layout";
 import { Providers } from "@/components/providers";
 import { Toaster } from "sonner";
-
+import { Raleway } from "next/font/google";
 export const metadata: Metadata = {
   title: "Everything OS",
   description:
     "Everything OS: Your unified lifestyle dashboard. Track, search, and manage your digital life in one place.",
 };
+
+const font = Raleway({
+  subsets: ["latin"],
+  weight: ["100", "200", "300", "400", "500", "600", "700", "800", "900"],
+});
 
 export default function RootLayout({
   children,
@@ -18,7 +23,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning className={font.className}>
       <head />
       <body>
         <ThemeProvider
