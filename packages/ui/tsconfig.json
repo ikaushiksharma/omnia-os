@@ -3,10 +3,8 @@
   "compilerOptions": {
     "paths": {
       "@repo/ui/*": ["./src/*"]
-    },
-    "module": "commonjs",
-    "moduleResolution": "bundler"
+    }
   },
-  "include": ["."],
-  "exclude": ["node_modules", "dist"]
+  "include": ["**/*.tsx"],
+  "exclude": ["node_modules"]
 }

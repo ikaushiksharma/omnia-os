@@ -1,4 +1,3 @@
-import React from "react";
 import type { Metadata } from "next";
 // @ts-ignore-next-line
 import "./globals.css";

@@ -1,4 +1,3 @@
-import React from "react";
 import { ChevronRight, LucideIcon } from "lucide-react";
 import {
   Collapsible,

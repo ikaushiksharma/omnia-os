@@ -1,4 +1,3 @@
-import React from "react";
 import { SidebarProvider, SidebarTrigger } from "@repo/ui/components/sidebar";
 import { AppSidebar } from "./sidebar";
 import { ModeToggle } from "../mode-toggle";

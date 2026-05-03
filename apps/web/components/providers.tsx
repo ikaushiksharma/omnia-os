@@ -1,5 +1,4 @@
 "use client";
-import React from "react";
 import { idbPersister, queryClient } from "@repo/api-client";
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
 
