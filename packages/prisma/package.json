@@ -16,6 +16,7 @@
     "watch": "prisma generate --watch"
   },
   "devDependencies": {
+    "@repo/typescript-config": "*",
     "@types/node": "^22.19.0",
     "@types/pg": "^8.15.6",
     "prisma": "^7.0.0"
