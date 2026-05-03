@@ -10,7 +10,6 @@
     "lint": "biome"
   },
   "dependencies": {
-    "@fontsource/source-sans-pro": "^5.2.5",
     "@repo/api-client": "^0.0.0",
     "@repo/ui": "^0.0.0",
     "@tanstack/query-sync-storage-persister": "^5.100.8",

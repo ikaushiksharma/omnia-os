@@ -12,6 +12,7 @@ import { LogOut, Radar } from "lucide-react";
 import { NavGroup, NavMain } from "./nav-main";
 import { PieChart, Notebook, Bookmark, ChefHat, Folder, LayoutList, Mail } from "lucide-react";
 import { Button } from "@repo/ui/components/button";
+import Link from "next/link";
 
 const navData: NavGroup[] = [
   {
@@ -62,9 +63,11 @@ export function AppSidebar() {
       {/* ---------------- Header ---------------- */}
       <SidebarHeader className="px-4">
         <SidebarMenu>
-          <SidebarMenuItem className="flex items-center gap-2 text-xl p-4">
-            <Radar className="size-10" /> Everything OS
-          </SidebarMenuItem>
+          <Link href="/">
+            <SidebarMenuItem className="flex items-center gap-2 text-lg p-4">
+              <Radar className="size-10" /> Everything OS
+            </SidebarMenuItem>
+          </Link>
         </SidebarMenu>
       </SidebarHeader>
 
