@@ -16,4 +16,18 @@ export type {
   EmailThread,
   SendEmailInput,
 } from "./email";
+export { tasksApi } from "./tasks";
+export type {
+  Task,
+  Column,
+  Project,
+  ProjectSummary,
+  CreateProjectInput,
+  UpdateProjectInput,
+  CreateColumnInput,
+  UpdateColumnInput,
+  CreateTaskInput,
+  UpdateTaskInput,
+  MoveTaskInput,
+} from "./tasks";
 export { queryClient, idbPersister } from "./query-client";

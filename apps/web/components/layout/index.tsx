@@ -20,8 +20,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             </div>
           </div>
         </header>
-
-        {children}
+        <div className="h-[calc(100dvh-56px)]">{children}</div>
       </main>
     </SidebarProvider>
   );

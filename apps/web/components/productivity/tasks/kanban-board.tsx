@@ -1,0 +1,712 @@
+"use client";
+
+import { useState, useCallback } from "react";
+import {
+  DndContext,
+  DragOverlay,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  closestCorners,
+  type DragStartEvent,
+  type DragOverEvent,
+  type DragEndEvent,
+} from "@dnd-kit/core";
+import {
+  SortableContext,
+  arrayMove,
+  horizontalListSortingStrategy,
+  verticalListSortingStrategy,
+  useSortable,
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { tasksApi, type Column, type Task, type Project } from "@repo/api-client";
+import { GripVertical, Plus, X, MoreHorizontal, Trash2, Flag } from "lucide-react";
+import { cn } from "@repo/ui/lib/utils";
+import { TaskDetailModal } from "./task-detail-modal";
+
+// ─── Priority config ──────────────────────────────────────────────────────────
+
+const PRIORITY = {
+  urgent: { label: "Urgent", color: "text-red-500", bg: "bg-red-500/10" },
+  high: { label: "High", color: "text-orange-500", bg: "bg-orange-500/10" },
+  medium: { label: "Medium", color: "text-yellow-500", bg: "bg-yellow-500/10" },
+  low: { label: "Low", color: "text-green-500", bg: "bg-green-500/10" },
+} as const;
+
+// ─── Task Card ────────────────────────────────────────────────────────────────
+
+export function TaskCard({
+  task,
+  overlay = false,
+  onDelete,
+  onOpen,
+}: {
+  task: Task;
+  projectId?: string;
+  overlay?: boolean;
+  onDelete?: (taskId: string) => void;
+  onOpen?: () => void;
+}) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: task.id,
+    data: { type: "task", task },
+  });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+  };
+
+  const p = PRIORITY[task.priority as keyof typeof PRIORITY] ?? PRIORITY.medium;
+  const isOverdue = task.dueDate && new Date(task.dueDate) < new Date();
+
+  return (
+    <div
+      ref={setNodeRef}
+      style={style}
+      className={cn(
+        "group relative rounded-xl border border-border/40 bg-card/80 p-3 shadow-sm select-none",
+        onOpen && "hover:border-border/70 hover:shadow-md",
+        isDragging && !overlay && "opacity-40",
+        overlay && "rotate-1 shadow-xl opacity-95",
+      )}
+    >
+      {/* drag handle */}
+      <button
+        type="button"
+        {...attributes}
+        {...listeners}
+        className="absolute left-1.5 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-40 hover:opacity-80! cursor-grab active:cursor-grabbing text-muted-foreground p-0.5 transition-opacity"
+      >
+        <GripVertical className="h-3.5 w-3.5" />
+      </button>
+
+      {/* card body — clickable to open detail */}
+      {onOpen ? (
+        <button
+          type="button"
+          onClick={onOpen}
+          className="ml-3 w-[calc(100%-1.75rem)] space-y-1.5 text-left"
+        >
+          <p className="text-sm leading-snug font-medium">{task.title}</p>
+          {task.description && (
+            <p className="text-[11px] text-muted-foreground line-clamp-2">{task.description}</p>
+          )}
+          <div className="flex items-center gap-1.5 flex-wrap">
+            <span
+              className={cn(
+                "inline-flex items-center gap-0.5 text-[10px] font-medium rounded px-1 py-0.5",
+                p.bg,
+                p.color,
+              )}
+            >
+              <Flag className="h-2.5 w-2.5" />
+              {p.label}
+            </span>
+            {task.dueDate && (
+              <span
+                className={cn(
+                  "text-[10px] rounded px-1 py-0.5",
+                  isOverdue ? "bg-red-500/10 text-red-500" : "bg-muted/50 text-muted-foreground",
+                )}
+              >
+                {new Date(task.dueDate).toLocaleDateString(undefined, {
+                  month: "short",
+                  day: "numeric",
+                })}
+              </span>
+            )}
+            {task.labels.map((l) => (
+              <span
+                key={l}
+                className="text-[10px] rounded px-1 py-0.5 bg-primary/10 text-primary/80"
+              >
+                {l}
+              </span>
+            ))}
+          </div>
+        </button>
+      ) : (
+        <div className="ml-3 space-y-1.5">
+          <p className="text-sm leading-snug font-medium">{task.title}</p>
+          {task.description && (
+            <p className="text-[11px] text-muted-foreground line-clamp-2">{task.description}</p>
+          )}
+          <div className="flex items-center gap-1.5 flex-wrap">
+            <span
+              className={cn(
+                "inline-flex items-center gap-0.5 text-[10px] font-medium rounded px-1 py-0.5",
+                p.bg,
+                p.color,
+              )}
+            >
+              <Flag className="h-2.5 w-2.5" />
+              {p.label}
+            </span>
+            {task.dueDate && (
+              <span
+                className={cn(
+                  "text-[10px] rounded px-1 py-0.5",
+                  isOverdue ? "bg-red-500/10 text-red-500" : "bg-muted/50 text-muted-foreground",
+                )}
+              >
+                {new Date(task.dueDate).toLocaleDateString(undefined, {
+                  month: "short",
+                  day: "numeric",
+                })}
+              </span>
+            )}
+            {task.labels.map((l) => (
+              <span
+                key={l}
+                className="text-[10px] rounded px-1 py-0.5 bg-primary/10 text-primary/80"
+              >
+                {l}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {onDelete && (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onDelete(task.id);
+          }}
+          className="absolute right-1.5 top-1.5 opacity-0 group-hover:opacity-60 hover:opacity-100! p-0.5 rounded text-muted-foreground hover:text-destructive transition-all"
+        >
+          <X className="h-3 w-3" />
+        </button>
+      )}
+    </div>
+  );
+}
+
+// ─── Add Task Inline ──────────────────────────────────────────────────────────
+
+function AddTaskInline({
+  columnId,
+  projectId,
+  onAdded,
+}: {
+  columnId: string;
+  projectId: string;
+  onAdded: (task: Task) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [title, setTitle] = useState("");
+  const [priority, setPriority] = useState("medium");
+
+  const mutation = useMutation({
+    mutationFn: () => tasksApi.createTask(projectId, { columnId, title, priority }),
+    onSuccess: (task) => {
+      onAdded(task);
+      setTitle("");
+      setOpen(false);
+    },
+  });
+
+  if (!open) {
+    return (
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="flex w-full items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs text-muted-foreground hover:bg-muted/40 hover:text-foreground transition-colors"
+      >
+        <Plus className="h-3.5 w-3.5" /> Add task
+      </button>
+    );
+  }
+
+  return (
+    <div className="rounded-xl border border-primary/30 bg-card/80 p-2.5 space-y-2">
+      <textarea
+        autoFocus
+        value={title}
+        onChange={(e) => setTitle(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && !e.shiftKey && title.trim()) {
+            e.preventDefault();
+            mutation.mutate();
+          }
+          if (e.key === "Escape") setOpen(false);
+        }}
+        placeholder="Task title…"
+        rows={2}
+        className="w-full resize-none bg-transparent text-sm focus:outline-none placeholder:text-muted-foreground"
+      />
+      <div className="flex items-center justify-between">
+        <select
+          value={priority}
+          onChange={(e) => setPriority(e.target.value)}
+          className="text-xs bg-transparent border border-border/40 rounded px-1.5 py-0.5 focus:outline-none text-muted-foreground"
+        >
+          {Object.entries(PRIORITY).map(([k, v]) => (
+            <option key={k} value={k}>
+              {v.label}
+            </option>
+          ))}
+        </select>
+        <div className="flex gap-1">
+          <button
+            type="button"
+            onClick={() => setOpen(false)}
+            className="rounded px-2 py-0.5 text-xs text-muted-foreground hover:bg-muted/40 transition-colors"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            disabled={!title.trim() || mutation.isPending}
+            onClick={() => mutation.mutate()}
+            className="rounded px-2 py-0.5 text-xs bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50 transition-colors"
+          >
+            Add
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── Kanban Column ────────────────────────────────────────────────────────────
+
+function KanbanColumn({
+  column,
+  projectId,
+  tasks,
+  onTaskAdded,
+  onTaskDeleted,
+  onOpenTask,
+}: {
+  column: Column;
+  projectId: string;
+  tasks: Task[];
+  onTaskAdded: (colId: string, task: Task) => void;
+  onTaskDeleted: (colId: string, taskId: string) => void;
+  onOpenTask: (taskId: string) => void;
+}) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: column.id,
+    data: { type: "column", column },
+  });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+  };
+
+  const [menuOpen, setMenuOpen] = useState(false);
+  const qc = useQueryClient();
+
+  const deleteColumnMutation = useMutation({
+    mutationFn: () => tasksApi.deleteColumn(projectId, column.id),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["project", projectId] }),
+  });
+
+  const deleteTaskMutation = useMutation({
+    mutationFn: (taskId: string) => tasksApi.deleteTask(projectId, taskId),
+    onSuccess: (_, taskId) => onTaskDeleted(column.id, taskId),
+  });
+
+  const taskIds = tasks.map((t) => t.id);
+
+  return (
+    <div
+      ref={setNodeRef}
+      style={style}
+      className={cn(
+        "flex flex-col w-72 shrink-0 rounded-2xl border border-border/40 bg-muted/20 backdrop-blur-sm",
+        isDragging && "opacity-50",
+      )}
+    >
+      {/* Column header */}
+      <div className="flex items-center gap-2 px-3 py-2.5 border-b border-border/30">
+        <button
+          type="button"
+          {...attributes}
+          {...listeners}
+          className="cursor-grab active:cursor-grabbing text-muted-foreground/40 hover:text-muted-foreground transition-colors"
+        >
+          <GripVertical className="h-4 w-4" />
+        </button>
+
+        <div
+          className="h-2 w-2 rounded-full shrink-0"
+          style={{ background: column.color ?? "#94a3b8" }}
+        />
+        <span className="flex-1 text-sm font-semibold truncate">{column.name}</span>
+        <span className="text-xs text-muted-foreground font-medium tabular-nums">
+          {tasks.length}
+        </span>
+
+        <div className="relative">
+          <button
+            type="button"
+            onClick={() => setMenuOpen((v) => !v)}
+            className="p-0.5 rounded text-muted-foreground/50 hover:text-muted-foreground hover:bg-muted/40 transition-colors"
+          >
+            <MoreHorizontal className="h-3.5 w-3.5" />
+          </button>
+          {menuOpen && (
+            <div className="absolute right-0 top-6 z-20 min-w-32 rounded-lg border border-border/50 bg-popover shadow-lg overflow-hidden">
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  deleteColumnMutation.mutate();
+                }}
+                className="flex w-full items-center gap-2 px-3 py-2 text-xs text-destructive hover:bg-destructive/10 transition-colors"
+              >
+                <Trash2 className="h-3.5 w-3.5" /> Delete column
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Tasks */}
+      <div className="flex-1 overflow-y-auto p-2 space-y-2 min-h-[60px]">
+        <SortableContext items={taskIds} strategy={verticalListSortingStrategy}>
+          {tasks.map((task) => (
+            <TaskCard
+              key={task.id}
+              task={task}
+              projectId={projectId}
+              onDelete={(id) => deleteTaskMutation.mutate(id)}
+              onOpen={() => onOpenTask(task.id)}
+            />
+          ))}
+        </SortableContext>
+      </div>
+
+      {/* Add task */}
+      <div className="p-2 border-t border-border/30">
+        <AddTaskInline
+          columnId={column.id}
+          projectId={projectId}
+          onAdded={(task) => onTaskAdded(column.id, task)}
+        />
+      </div>
+    </div>
+  );
+}
+
+// ─── Add Column Button ────────────────────────────────────────────────────────
+
+function AddColumn({ projectId, onAdded }: { projectId: string; onAdded: (col: Column) => void }) {
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState("");
+
+  const mutation = useMutation({
+    mutationFn: () => tasksApi.createColumn(projectId, { name }),
+    onSuccess: (col) => {
+      onAdded(col);
+      setName("");
+      setOpen(false);
+    },
+  });
+
+  if (!open) {
+    return (
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="flex h-10 w-72 shrink-0 items-center justify-center gap-1.5 rounded-2xl border border-dashed border-border/50 text-xs text-muted-foreground hover:border-border hover:text-foreground hover:bg-muted/20 transition-all"
+      >
+        <Plus className="h-3.5 w-3.5" /> Add column
+      </button>
+    );
+  }
+
+  return (
+    <div className="w-72 shrink-0 rounded-2xl border border-primary/30 bg-muted/20 p-3 space-y-2">
+      <input
+        autoFocus
+        placeholder="Column name"
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && name.trim()) mutation.mutate();
+          if (e.key === "Escape") setOpen(false);
+        }}
+        className="w-full bg-transparent text-sm focus:outline-none placeholder:text-muted-foreground border border-border/40 rounded-lg px-2 py-1.5"
+      />
+      <div className="flex justify-end gap-1.5">
+        <button
+          type="button"
+          onClick={() => setOpen(false)}
+          className="text-xs text-muted-foreground hover:text-foreground px-2 py-1 rounded hover:bg-muted/40 transition-colors"
+        >
+          Cancel
+        </button>
+        <button
+          type="button"
+          disabled={!name.trim() || mutation.isPending}
+          onClick={() => mutation.mutate()}
+          className="text-xs bg-primary text-primary-foreground px-3 py-1 rounded hover:bg-primary/90 disabled:opacity-50 transition-colors"
+        >
+          Add
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ─── Board State helpers ───────────────────────────────────────────────────────
+
+export type BoardState = { [columnId: string]: Task[] };
+
+function buildBoardState(columns: Column[]): BoardState {
+  const state: BoardState = {};
+  for (const col of columns) {
+    state[col.id] = [...(col.tasks ?? [])].sort((a, b) => a.position - b.position);
+  }
+  return state;
+}
+
+// ─── Kanban Board (main) ──────────────────────────────────────────────────────
+
+export function KanbanBoard({ project }: { project: Project }) {
+  const qc = useQueryClient();
+  const [columns, setColumns] = useState<Column[]>(
+    [...project.columns].sort((a, b) => a.position - b.position),
+  );
+  const [boardState, setBoardState] = useState<BoardState>(() => buildBoardState(project.columns));
+  const [openTaskId, setOpenTaskId] = useState<string | null>(null);
+
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const [activeType, setActiveType] = useState<"task" | "column" | null>(null);
+  const [activeTask, setActiveTask] = useState<Task | null>(null);
+
+  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
+
+  const moveTaskMutation = useMutation({
+    mutationFn: ({
+      taskId,
+      columnId,
+      position,
+    }: {
+      taskId: string;
+      columnId: string;
+      position: number;
+    }) => tasksApi.moveTask(project.id, taskId, { columnId, position }),
+  });
+
+  const reorderColumnsMutation = useMutation({
+    mutationFn: (columnIds: string[]) => tasksApi.reorderColumns(project.id, columnIds),
+  });
+
+  const findColumnOfTask = useCallback(
+    (taskId: string) =>
+      Object.entries(boardState).find(([, tasks]) => tasks.some((t) => t.id === taskId))?.[0],
+    [boardState],
+  );
+
+  const onDragStart = useCallback(({ active }: DragStartEvent) => {
+    const data = active.data.current;
+    setActiveId(active.id as string);
+    if (data?.type === "column") {
+      setActiveType("column");
+    } else if (data?.type === "task") {
+      setActiveType("task");
+      setActiveTask(data.task as Task);
+    }
+  }, []);
+
+  const onDragOver = useCallback(
+    ({ active, over }: DragOverEvent) => {
+      if (!over || activeType !== "task") return;
+
+      const activeColId = findColumnOfTask(active.id as string);
+      const overData = over.data.current;
+
+      let overColId: string;
+      if (overData?.type === "column") {
+        overColId = over.id as string;
+      } else if (overData?.type === "task") {
+        overColId = findColumnOfTask(over.id as string) ?? "";
+      } else {
+        return;
+      }
+
+      if (!activeColId || !overColId || activeColId === overColId) return;
+
+      // Move task from activeCol to overCol at end
+      setBoardState((prev) => {
+        const activeTasks = prev[activeColId] ?? [];
+        const overTasks = prev[overColId] ?? [];
+        const task = activeTasks.find((t) => t.id === active.id);
+        if (!task) return prev;
+        return {
+          ...prev,
+          [activeColId]: activeTasks.filter((t) => t.id !== active.id),
+          [overColId]: [...overTasks, { ...task, columnId: overColId }],
+        };
+      });
+    },
+    [activeType, findColumnOfTask],
+  );
+
+  const onDragEnd = useCallback(
+    ({ active, over }: DragEndEvent) => {
+      setActiveId(null);
+      setActiveType(null);
+      setActiveTask(null);
+
+      if (!over) return;
+
+      if (activeType === "column") {
+        const oldIdx = columns.findIndex((c) => c.id === active.id);
+        const newIdx = columns.findIndex((c) => c.id === over.id);
+        if (oldIdx !== newIdx && oldIdx !== -1 && newIdx !== -1) {
+          const reordered = arrayMove(columns, oldIdx, newIdx);
+          setColumns(reordered);
+          reorderColumnsMutation.mutate(reordered.map((c) => c.id));
+        }
+        return;
+      }
+
+      if (activeType === "task") {
+        const targetColId = findColumnOfTask(active.id as string);
+        if (!targetColId) return;
+
+        const colTasks = boardState[targetColId] ?? [];
+        const overData = over.data.current;
+
+        if (overData?.type === "task") {
+          const oldIdx = colTasks.findIndex((t) => t.id === active.id);
+          const newIdx = colTasks.findIndex((t) => t.id === over.id);
+          if (oldIdx !== -1 && newIdx !== -1 && oldIdx !== newIdx) {
+            const reordered = arrayMove(colTasks, oldIdx, newIdx);
+            setBoardState((prev) => ({ ...prev, [targetColId]: reordered }));
+            moveTaskMutation.mutate({
+              taskId: active.id as string,
+              columnId: targetColId,
+              position: newIdx,
+            });
+          }
+        } else {
+          // Dropped onto column header or empty space — persist current position
+          const idx = colTasks.findIndex((t) => t.id === active.id);
+          moveTaskMutation.mutate({
+            taskId: active.id as string,
+            columnId: targetColId,
+            position: idx >= 0 ? idx : colTasks.length,
+          });
+        }
+      }
+    },
+    [activeType, columns, boardState, findColumnOfTask, moveTaskMutation, reorderColumnsMutation],
+  );
+
+  const handleTaskAdded = useCallback(
+    (colId: string, task: Task) => {
+      setBoardState((prev) => ({ ...prev, [colId]: [...(prev[colId] ?? []), task] }));
+      // Also refresh for accurate positions
+      qc.invalidateQueries({ queryKey: ["project", project.id] });
+    },
+    [project.id, qc],
+  );
+
+  const handleTaskDeleted = useCallback(
+    (colId: string, taskId: string) => {
+      setBoardState((prev) => ({
+        ...prev,
+        [colId]: (prev[colId] ?? []).filter((t) => t.id !== taskId),
+      }));
+      if (openTaskId === taskId) setOpenTaskId(null);
+    },
+    [openTaskId],
+  );
+
+  const handleColumnAdded = useCallback((col: Column) => {
+    setColumns((prev) => [...prev, col]);
+    setBoardState((prev) => ({ ...prev, [col.id]: [] }));
+  }, []);
+
+  const columnIds = columns.map((c) => c.id);
+
+  return (
+    <>
+      <DndContext
+        sensors={sensors}
+        collisionDetection={closestCorners}
+        onDragStart={onDragStart}
+        onDragOver={onDragOver}
+        onDragEnd={onDragEnd}
+      >
+        <div className="flex gap-4 overflow-x-auto h-full pb-4 px-6 pt-2">
+          <SortableContext items={columnIds} strategy={horizontalListSortingStrategy}>
+            {columns.map((col) => (
+              <KanbanColumn
+                key={col.id}
+                column={col}
+                projectId={project.id}
+                tasks={boardState[col.id] ?? []}
+                onTaskAdded={handleTaskAdded}
+                onTaskDeleted={handleTaskDeleted}
+                onOpenTask={(id) => setOpenTaskId(id)}
+              />
+            ))}
+          </SortableContext>
+
+          <AddColumn projectId={project.id} onAdded={handleColumnAdded} />
+        </div>
+
+        <DragOverlay>
+          {activeType === "task" && activeTask ? (
+            <TaskCard task={activeTask} projectId={project.id} overlay />
+          ) : activeType === "column" && activeId ? (
+            <div className="w-72 rounded-2xl border border-border/60 bg-muted/40 opacity-90 h-16 flex items-center px-4">
+              <span className="text-sm font-semibold text-muted-foreground">
+                {columns.find((c) => c.id === activeId)?.name}
+              </span>
+            </div>
+          ) : null}
+        </DragOverlay>
+      </DndContext>
+
+      {openTaskId && (
+        <TaskDetailModal
+          taskId={openTaskId}
+          project={project}
+          onClose={() => setOpenTaskId(null)}
+          onDeleted={(taskId) => {
+            // find which column the task was in
+            const colId = Object.entries(boardState).find(([, tasks]) =>
+              tasks.some((t) => t.id === taskId),
+            )?.[0];
+            if (colId) handleTaskDeleted(colId, taskId);
+          }}
+          onUpdated={(updated) => {
+            // update boardState to reflect changes (priority, description, notes, etc.)
+            setBoardState((prev) => {
+              const newState = { ...prev };
+              const currentColId = Object.entries(prev).find(([, tasks]) =>
+                tasks.some((t) => t.id === updated.id),
+              )?.[0];
+              for (const colId of Object.keys(newState)) {
+                newState[colId] = (newState[colId] ?? []).map((t) =>
+                  t.id === updated.id ? { ...t, ...updated } : t,
+                );
+              }
+              // If column changed, move task
+              if (currentColId && updated.columnId !== currentColId) {
+                for (const colId of Object.keys(newState)) {
+                  newState[colId] = (newState[colId] ?? []).filter((t) => t.id !== updated.id);
+                }
+                newState[updated.columnId] = [...(newState[updated.columnId] ?? []), updated];
+              }
+              return newState;
+            });
+          }}
+        />
+      )}
+    </>
+  );
+}

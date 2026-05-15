@@ -10,7 +10,16 @@ import {
 import { ScrollArea } from "@repo/ui/components/scroll-area";
 import { LogOut, Radar } from "lucide-react";
 import { NavGroup, NavMain } from "./nav-main";
-import { PieChart, Notebook, Bookmark, ChefHat, Folder, LayoutList, Mail } from "lucide-react";
+import {
+  PieChart,
+  Notebook,
+  Bookmark,
+  ChefHat,
+  Folder,
+  LayoutList,
+  Mail,
+  LayoutDashboard,
+} from "lucide-react";
 import { Button } from "@repo/ui/components/button";
 import Link from "next/link";
 import { signOut } from "@/lib/auth-client";
@@ -31,16 +40,7 @@ const navData: NavGroup[] = [
     group: "Productivity",
     items: [
       { title: "Notes", icon: Notebook, href: "/productivity/notes" },
-      {
-        title: "Projects",
-        icon: Folder,
-        children: [
-          { title: "GoAudience", href: "/productivity/projects/goaudience" },
-          { title: "Farhan", href: "/productivity/projects/farhan" },
-          { title: "Office", href: "/productivity/projects/office" },
-          { title: "Everything OS", href: "/productivity/projects/everything-os" },
-        ],
-      },
+      { title: "Projects", icon: LayoutDashboard, href: "/productivity/projects" },
       { title: "Todo", icon: LayoutList, href: "/productivity/todo" },
     ],
   },

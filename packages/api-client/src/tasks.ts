@@ -1,0 +1,183 @@
+import { apiFetch } from "./client";
+
+// ── Types ─────────────────────────────────────────────────────────────────────
+
+export interface Task {
+  id: string;
+  projectId: string;
+  columnId: string;
+  userId: string;
+  title: string;
+  description: string | null;
+  notes: string | null;
+  priority: "urgent" | "high" | "medium" | "low";
+  dueDate: string | null;
+  position: number;
+  labels: string[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface Column {
+  id: string;
+  projectId: string;
+  name: string;
+  color: string | null;
+  position: number;
+  tasks: Task[];
+  createdAt: string;
+}
+
+export interface Project {
+  id: string;
+  userId: string;
+  name: string;
+  description: string | null;
+  color: string;
+  createdAt: string;
+  updatedAt: string;
+  columns: Column[];
+}
+
+export interface ProjectSummary {
+  id: string;
+  userId: string;
+  name: string;
+  description: string | null;
+  color: string;
+  createdAt: string;
+  updatedAt: string;
+  columns: Pick<Column, "id" | "name" | "color">[];
+  _count: { tasks: number };
+}
+
+export interface CreateProjectInput {
+  name: string;
+  description?: string;
+  color?: string;
+}
+
+export interface UpdateProjectInput {
+  name?: string;
+  description?: string;
+  color?: string;
+}
+
+export interface CreateColumnInput {
+  name: string;
+  color?: string;
+}
+
+export interface UpdateColumnInput {
+  name?: string;
+  color?: string;
+}
+
+export interface CreateTaskInput {
+  columnId: string;
+  title: string;
+  description?: string;
+  priority?: string;
+  dueDate?: string;
+  labels?: string[];
+  notes?: string;
+}
+
+export interface UpdateTaskInput {
+  title?: string;
+  description?: string;
+  priority?: string;
+  dueDate?: string | null;
+  labels?: string[];
+  notes?: string | null;
+}
+
+export interface MoveTaskInput {
+  columnId: string;
+  position: number;
+}
+
+// ── API ───────────────────────────────────────────────────────────────────────
+
+const CREDS = { credentials: "include" as const };
+
+export const tasksApi = {
+  // Projects
+  listProjects: () => apiFetch<ProjectSummary[]>("/productivity/projects", CREDS),
+
+  createProject: (input: CreateProjectInput) =>
+    apiFetch<Project>("/productivity/projects", {
+      method: "POST",
+      ...CREDS,
+      body: JSON.stringify(input),
+    }),
+
+  getProject: (projectId: string) =>
+    apiFetch<Project>(`/productivity/projects/${projectId}`, CREDS),
+
+  updateProject: (projectId: string, input: UpdateProjectInput) =>
+    apiFetch<Project>(`/productivity/projects/${projectId}`, {
+      method: "PATCH",
+      ...CREDS,
+      body: JSON.stringify(input),
+    }),
+
+  deleteProject: (projectId: string) =>
+    apiFetch(`/productivity/projects/${projectId}`, { method: "DELETE", ...CREDS }),
+
+  // Columns
+  createColumn: (projectId: string, input: CreateColumnInput) =>
+    apiFetch<Column>(`/productivity/projects/${projectId}/columns`, {
+      method: "POST",
+      ...CREDS,
+      body: JSON.stringify(input),
+    }),
+
+  updateColumn: (projectId: string, columnId: string, input: UpdateColumnInput) =>
+    apiFetch<Column>(`/productivity/projects/${projectId}/columns/${columnId}`, {
+      method: "PATCH",
+      ...CREDS,
+      body: JSON.stringify(input),
+    }),
+
+  reorderColumns: (projectId: string, columnIds: string[]) =>
+    apiFetch(`/productivity/projects/${projectId}/columns/reorder`, {
+      method: "POST",
+      ...CREDS,
+      body: JSON.stringify({ columnIds }),
+    }),
+
+  deleteColumn: (projectId: string, columnId: string) =>
+    apiFetch(`/productivity/projects/${projectId}/columns/${columnId}`, {
+      method: "DELETE",
+      ...CREDS,
+    }),
+
+  // Tasks
+  createTask: (projectId: string, input: CreateTaskInput) =>
+    apiFetch<Task>(`/productivity/projects/${projectId}/tasks`, {
+      method: "POST",
+      ...CREDS,
+      body: JSON.stringify(input),
+    }),
+
+  updateTask: (projectId: string, taskId: string, input: UpdateTaskInput) =>
+    apiFetch<Task>(`/productivity/projects/${projectId}/tasks/${taskId}`, {
+      method: "PATCH",
+      ...CREDS,
+      body: JSON.stringify(input),
+    }),
+
+  moveTask: (projectId: string, taskId: string, input: MoveTaskInput) =>
+    apiFetch<Task>(`/productivity/projects/${projectId}/tasks/${taskId}/move`, {
+      method: "PATCH",
+      ...CREDS,
+      body: JSON.stringify(input),
+    }),
+
+  deleteTask: (projectId: string, taskId: string) =>
+    apiFetch(`/productivity/projects/${projectId}/tasks/${taskId}`, {
+      method: "DELETE",
+      ...CREDS,
+    }),
+};
