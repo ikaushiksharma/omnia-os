@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
-// @ts-ignore-next-line
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
-import Layout from "@/components/layout";
 import { Providers } from "@/components/providers";
 import { Toaster } from "sonner";
 import { Raleway } from "next/font/google";
@@ -33,7 +31,7 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           <Providers>
-            <Layout>{children}</Layout>
+            {children}
             <Toaster richColors position="bottom-right" />
           </Providers>
         </ThemeProvider>

@@ -13,6 +13,7 @@ import { NavGroup, NavMain } from "./nav-main";
 import { PieChart, Notebook, Bookmark, ChefHat, Folder, LayoutList, Mail } from "lucide-react";
 import { Button } from "@repo/ui/components/button";
 import Link from "next/link";
+import { signOut } from "@/lib/auth-client";
 
 const navData: NavGroup[] = [
   {
@@ -80,7 +81,11 @@ export function AppSidebar() {
         </ScrollArea>
       </SidebarContent>
       <SidebarFooter>
-        <Button variant={"outline"} className="flex items-center justify-center gap-2">
+        <Button
+          variant={"outline"}
+          onClick={() => signOut()}
+          className="flex items-center justify-center gap-2"
+        >
           <LogOut className="size-4" />
           Logout
         </Button>

@@ -5,10 +5,13 @@ import { PrismaService } from "./prisma/prisma.service";
 import { WatchlistModule } from "./lifestyle/watchlist/watchlist.module";
 import { ConfigModule } from "@nestjs/config";
 import { NotesModule } from "./productivity/notes/notes.module";
+import { AuthModule } from "@thallesp/nestjs-better-auth";
+import { auth } from "@repo/auth";
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true, envFilePath: ".env" }),
+    AuthModule.forRoot({ auth }),
     WatchlistModule,
     NotesModule,
   ],
