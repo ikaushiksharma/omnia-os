@@ -5,27 +5,16 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { tasksApi, type Project } from "@repo/api-client";
 import { KanbanBoard } from "@/components/productivity/tasks/kanban-board";
 import { TaskListView } from "@/components/productivity/tasks/task-list-view";
-import { TaskCalendarView } from "@/components/productivity/tasks/task-calendar-view";
-import {
-  LayoutDashboard,
-  List,
-  CalendarDays,
-  Folder,
-  ArrowLeft,
-  Pencil,
-  Check,
-  X,
-} from "lucide-react";
+import { LayoutDashboard, List, Folder, ArrowLeft, Pencil, Check, X } from "lucide-react";
 import Link from "next/link";
 import { cn } from "@repo/ui/lib/utils";
 import { useMutation } from "@tanstack/react-query";
 
-type View = "kanban" | "list" | "calendar";
+type View = "kanban" | "list";
 
 const VIEWS: { id: View; label: string; Icon: React.ElementType }[] = [
   { id: "kanban", label: "Kanban", Icon: LayoutDashboard },
   { id: "list", label: "List", Icon: List },
-  { id: "calendar", label: "Calendar", Icon: CalendarDays },
 ];
 
 function EditableTitle({ project }: { project: Project }) {
@@ -160,7 +149,6 @@ function ProjectDetailInner({ project }: { project: Project }) {
       <div className="flex-1 overflow-hidden">
         {view === "kanban" && <KanbanBoard project={project} />}
         {view === "list" && <TaskListView project={project} onTaskDeleted={handleTaskDeleted} />}
-        {view === "calendar" && <TaskCalendarView project={project} />}
       </div>
     </div>
   );

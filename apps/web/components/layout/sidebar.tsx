@@ -15,10 +15,10 @@ import {
   Notebook,
   Bookmark,
   ChefHat,
-  Folder,
   LayoutList,
   Mail,
   LayoutDashboard,
+  CalendarDays,
 } from "lucide-react";
 import { Button } from "@repo/ui/components/button";
 import Link from "next/link";
@@ -41,6 +41,7 @@ const navData: NavGroup[] = [
     items: [
       { title: "Notes", icon: Notebook, href: "/productivity/notes" },
       { title: "Projects", icon: LayoutDashboard, href: "/productivity/projects" },
+      { title: "Calendar", icon: CalendarDays, href: "/productivity/calendar" },
       { title: "Todo", icon: LayoutList, href: "/productivity/todo" },
     ],
   },
