@@ -7,6 +7,7 @@ import { ConfigModule } from "@nestjs/config";
 import { NotesModule } from "./productivity/notes/notes.module";
 import { AuthModule } from "@thallesp/nestjs-better-auth";
 import { auth } from "@repo/auth";
+import { EmailModule } from "./communications/email/email.module";
 
 @Module({
   imports: [
@@ -14,6 +15,7 @@ import { auth } from "@repo/auth";
     AuthModule.forRoot({ auth }),
     WatchlistModule,
     NotesModule,
+    EmailModule,
   ],
   controllers: [AppController],
   providers: [AppService, PrismaService],

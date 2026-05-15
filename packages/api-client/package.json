@@ -6,7 +6,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./client": "./src/client.ts",
-    "./watchlist": "./src/watchlist.ts"
+    "./watchlist": "./src/watchlist.ts",
+    "./email": "./src/email.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.4.13",

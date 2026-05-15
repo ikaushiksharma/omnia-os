@@ -8,4 +8,12 @@ export type {
 } from "./watchlist";
 export { notesApi } from "./notes";
 export type { Note, CreateNoteInput, UpdateNoteInput } from "./notes";
+export { emailApi } from "./email";
+export type {
+  EmailSummary,
+  EmailListResponse,
+  EmailMessage,
+  EmailThread,
+  SendEmailInput,
+} from "./email";
 export { queryClient, idbPersister } from "./query-client";

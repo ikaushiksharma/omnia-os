@@ -13,7 +13,8 @@
     "RESEND_API_KEY",
     "WEB_URL",
     "PASSKEY_RP_ID",
-    "AUTH_EMAIL_FROM"
+    "AUTH_EMAIL_FROM",
+    "GEMINI_API_KEY"
   ],
   "tasks": {
     "build": {
