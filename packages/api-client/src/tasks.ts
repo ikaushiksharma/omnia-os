@@ -134,110 +134,94 @@ export interface CreateQuickTaskInput {
   isImportant?: boolean;
 }
 
-// ── API ───────────────────────────────────────────────────────────────────────
-
-const CREDS = { credentials: "include" as const };
-
 export const tasksApi = {
   // Projects
-  listProjects: () => apiFetch<ProjectSummary[]>("/productivity/projects", CREDS),
+  listProjects: () => apiFetch<ProjectSummary[]>("/productivity/projects"),
 
   createProject: (input: CreateProjectInput) =>
     apiFetch<Project>("/productivity/projects", {
       method: "POST",
-      ...CREDS,
       body: JSON.stringify(input),
     }),
 
-  getProject: (projectId: string) =>
-    apiFetch<Project>(`/productivity/projects/${projectId}`, CREDS),
+  getProject: (projectId: string) => apiFetch<Project>(`/productivity/projects/${projectId}`),
 
   updateProject: (projectId: string, input: UpdateProjectInput) =>
     apiFetch<Project>(`/productivity/projects/${projectId}`, {
       method: "PATCH",
-      ...CREDS,
       body: JSON.stringify(input),
     }),
 
   deleteProject: (projectId: string) =>
-    apiFetch(`/productivity/projects/${projectId}`, { method: "DELETE", ...CREDS }),
+    apiFetch(`/productivity/projects/${projectId}`, { method: "DELETE" }),
 
   // Columns
   createColumn: (projectId: string, input: CreateColumnInput) =>
     apiFetch<Column>(`/productivity/projects/${projectId}/columns`, {
       method: "POST",
-      ...CREDS,
       body: JSON.stringify(input),
     }),
 
   updateColumn: (projectId: string, columnId: string, input: UpdateColumnInput) =>
     apiFetch<Column>(`/productivity/projects/${projectId}/columns/${columnId}`, {
       method: "PATCH",
-      ...CREDS,
       body: JSON.stringify(input),
     }),
 
   reorderColumns: (projectId: string, columnIds: string[]) =>
     apiFetch(`/productivity/projects/${projectId}/columns/reorder`, {
       method: "POST",
-      ...CREDS,
       body: JSON.stringify({ columnIds }),
     }),
 
   deleteColumn: (projectId: string, columnId: string) =>
     apiFetch(`/productivity/projects/${projectId}/columns/${columnId}`, {
       method: "DELETE",
-      ...CREDS,
     }),
 
   // Tasks
   createTask: (projectId: string, input: CreateTaskInput) =>
     apiFetch<Task>(`/productivity/projects/${projectId}/tasks`, {
       method: "POST",
-      ...CREDS,
       body: JSON.stringify(input),
     }),
 
   updateTask: (projectId: string, taskId: string, input: UpdateTaskInput) =>
     apiFetch<Task>(`/productivity/projects/${projectId}/tasks/${taskId}`, {
       method: "PATCH",
-      ...CREDS,
       body: JSON.stringify(input),
     }),
 
   moveTask: (projectId: string, taskId: string, input: MoveTaskInput) =>
     apiFetch<Task>(`/productivity/projects/${projectId}/tasks/${taskId}/move`, {
       method: "PATCH",
-      ...CREDS,
       body: JSON.stringify(input),
     }),
 
   deleteTask: (projectId: string, taskId: string) =>
     apiFetch(`/productivity/projects/${projectId}/tasks/${taskId}`, {
       method: "DELETE",
-      ...CREDS,
     }),
 
   // ── My Day ────────────────────────────────────────────────────────────────
 
-  getMyDay: () => apiFetch<Task[]>("/productivity/todo/my-day", CREDS),
+  getMyDay: () => apiFetch<Task[]>("/productivity/todo/my-day"),
 
-  getMyDaySuggestions: () => apiFetch<Task[]>("/productivity/todo/my-day/suggestions", CREDS),
+  getMyDaySuggestions: () => apiFetch<Task[]>("/productivity/todo/my-day/suggestions"),
 
   // ── Eisenhower Matrix ─────────────────────────────────────────────────────
 
-  getEisenhowerTasks: () => apiFetch<TaskWithProject[]>("/productivity/todo/matrix", CREDS),
+  getEisenhowerTasks: () => apiFetch<TaskWithProject[]>("/productivity/todo/matrix"),
 
   // ── Inbox / quick tasks ───────────────────────────────────────────────────
 
   createQuickTask: (input: CreateQuickTaskInput) =>
     apiFetch<TaskWithProject>("/productivity/todo/tasks", {
       method: "POST",
-      ...CREDS,
       body: JSON.stringify(input),
     }),
 
-  getInboxTasks: () => apiFetch<TaskWithProject[]>("/productivity/todo/tasks", CREDS),
+  getInboxTasks: () => apiFetch<TaskWithProject[]>("/productivity/todo/tasks"),
 
-  getCompletedTasks: () => apiFetch<TaskWithProject[]>("/productivity/todo/completed", CREDS),
+  getCompletedTasks: () => apiFetch<TaskWithProject[]>("/productivity/todo/completed"),
 };
