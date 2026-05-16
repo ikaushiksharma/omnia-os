@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { LayoutGrid, LogOut, User } from "lucide-react";
 
 import { Button } from "@repo/ui/components/button";
@@ -22,6 +23,7 @@ import {
 import { signOut, useSession } from "@/lib/auth-client";
 
 export function UserNav() {
+  const router = useRouter();
   const { data } = useSession();
   return (
     <DropdownMenu>
@@ -67,7 +69,12 @@ export function UserNav() {
           </DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
-        <DropdownMenuItem className="hover:cursor-pointer" onClick={() => signOut()}>
+        <DropdownMenuItem
+          className="hover:cursor-pointer"
+          onClick={() =>
+            signOut({ fetchOptions: { onSuccess: () => router.push("/auth/sign-in") } })
+          }
+        >
           <LogOut className="w-4 h-4 mr-3 text-muted-foreground" />
           Sign out
         </DropdownMenuItem>

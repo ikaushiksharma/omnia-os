@@ -8,7 +8,7 @@ const AUTH_PATHS = [
   "/auth/reset-password",
 ];
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // Pass through auth pages, static assets, and Next.js internals

@@ -10,7 +10,10 @@ type Tab = "email" | "magic" | "passkey";
 function SignInForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const callbackURL = searchParams.get("callbackURL") ?? "/";
+  const rawCallback = searchParams.get("callbackURL") ?? "/";
+  const callbackURL = rawCallback.startsWith("http")
+    ? rawCallback
+    : `${typeof window !== "undefined" ? window.location.origin : ""}${rawCallback}`;
   const [tab, setTab] = useState<Tab>("email");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -38,6 +41,7 @@ function SignInForm() {
     setError("");
     const { error } = await signIn.email({ email, password, callbackURL });
     if (error) setError(error.message ?? "Sign in failed");
+    else router.push(rawCallback);
     setLoading(false);
   }
 
