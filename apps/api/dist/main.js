@@ -8,7 +8,7 @@ import * as runtime from '@prisma/client/runtime/client';
 import { Expose, Type, plainToInstance } from 'class-transformer';
 import { ConfigService, ConfigModule } from '@nestjs/config';
 import axios from 'axios';
-import { IsString, IsNotEmpty, IsOptional, IsEnum, IsNumberString, IsInt, IsNumber, IsBoolean, IsArray, IsObject, IsEmail, IsDateString } from 'class-validator';
+import { IsString, IsNotEmpty, IsOptional, IsEnum, IsNumberString, IsInt, IsNumber, IsBoolean, IsArray, IsObject, IsEmail, IsIn, IsDateString, ValidateNested } from 'class-validator';
 import { PartialType } from '@nestjs/mapped-types';
 import { betterAuth } from 'better-auth';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
@@ -28,13 +28,13 @@ import { google } from 'googleapis';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { tap, map } from 'rxjs/operators';
 
-function _ts_decorate$r(decorators, target, key, desc) {
+function _ts_decorate$s(decorators, target, key, desc) {
     var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
     if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
     else for(var i = decorators.length - 1; i >= 0; i--)if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
     return c > 3 && r && Object.defineProperty(target, key, r), r;
 }
-function _ts_metadata$j(k, v) {
+function _ts_metadata$k(k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 }
 class AppService {
@@ -43,13 +43,13 @@ class AppService {
     }
     constructor(){}
 }
-AppService = _ts_decorate$r([
+AppService = _ts_decorate$s([
     Injectable(),
-    _ts_metadata$j("design:type", Function),
-    _ts_metadata$j("design:paramtypes", [])
+    _ts_metadata$k("design:type", Function),
+    _ts_metadata$k("design:paramtypes", [])
 ], AppService);
 
-function _define_property$i(obj, key, value) {
+function _define_property$j(obj, key, value) {
     if (key in obj) {
         Object.defineProperty(obj, key, {
             value: value,
@@ -62,13 +62,13 @@ function _define_property$i(obj, key, value) {
     }
     return obj;
 }
-function _ts_decorate$q(decorators, target, key, desc) {
+function _ts_decorate$r(decorators, target, key, desc) {
     var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
     if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
     else for(var i = decorators.length - 1; i >= 0; i--)if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
     return c > 3 && r && Object.defineProperty(target, key, r), r;
 }
-function _ts_metadata$i(k, v) {
+function _ts_metadata$j(k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 }
 class AppController {
@@ -76,21 +76,21 @@ class AppController {
         return this.appService.getHello();
     }
     constructor(appService){
-        _define_property$i(this, "appService", void 0);
+        _define_property$j(this, "appService", void 0);
         this.appService = appService;
     }
 }
-_ts_decorate$q([
+_ts_decorate$r([
     Get(),
-    _ts_metadata$i("design:type", Function),
-    _ts_metadata$i("design:paramtypes", []),
-    _ts_metadata$i("design:returntype", String)
+    _ts_metadata$j("design:type", Function),
+    _ts_metadata$j("design:paramtypes", []),
+    _ts_metadata$j("design:returntype", String)
 ], AppController.prototype, "getHello", null);
-AppController = _ts_decorate$q([
+AppController = _ts_decorate$r([
     AllowAnonymous(),
     Controller(),
-    _ts_metadata$i("design:type", Function),
-    _ts_metadata$i("design:paramtypes", [
+    _ts_metadata$j("design:type", Function),
+    _ts_metadata$j("design:paramtypes", [
         typeof AppService === "undefined" ? Object : AppService
     ])
 ], AppController);
@@ -102,14 +102,14 @@ const config = {
     "clientVersion": "7.0.0",
     "engineVersion": "0c19ccc313cf9911a90d99d2ac2eb0280c76c513",
     "activeProvider": "postgresql",
-    "inlineSchema": "// This is your Prisma schema file,\n// learn more about it in the docs: https://pris.ly/d/prisma-schema\n\n// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?\n// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init\n\ngenerator client {\n  provider = \"prisma-client\"\n  output   = \"../generated\"\n}\n\ndatasource db {\n  provider = \"postgresql\"\n}\n\nmodel User {\n  id            String    @id\n  name          String\n  email         String    @unique\n  emailVerified Boolean   @default(false)\n  image         String?\n  createdAt     DateTime  @default(now())\n  updatedAt     DateTime  @updatedAt\n  sessions      Session[]\n  accounts      Account[]\n  passkeys      Passkey[]\n\n  @@map(\"user\")\n}\n\nmodel Session {\n  id        String   @id\n  expiresAt DateTime\n  token     String   @unique\n  createdAt DateTime @default(now())\n  updatedAt DateTime @updatedAt\n  ipAddress String?\n  userAgent String?\n  userId    String\n  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)\n\n  @@index([userId])\n  @@map(\"session\")\n}\n\nmodel Account {\n  id                    String    @id\n  accountId             String\n  providerId            String\n  userId                String\n  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)\n  accessToken           String?\n  refreshToken          String?\n  idToken               String?\n  accessTokenExpiresAt  DateTime?\n  refreshTokenExpiresAt DateTime?\n  scope                 String?\n  password              String?\n  createdAt             DateTime  @default(now())\n  updatedAt             DateTime  @updatedAt\n\n  @@index([userId])\n  @@map(\"account\")\n}\n\nmodel Verification {\n  id         String   @id\n  identifier String\n  value      String\n  expiresAt  DateTime\n  createdAt  DateTime @default(now())\n  updatedAt  DateTime @updatedAt\n\n  @@index([identifier])\n  @@map(\"verification\")\n}\n\nmodel Passkey {\n  id           String    @id\n  name         String?\n  publicKey    String\n  userId       String\n  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)\n  credentialID String\n  counter      Int\n  deviceType   String\n  backedUp     Boolean\n  transports   String?\n  createdAt    DateTime?\n  aaguid       String?\n\n  @@index([userId])\n  @@index([credentialID])\n  @@map(\"passkey\")\n}\n\nmodel WatchlistItem {\n  id               Int      @id @default(autoincrement())\n  tmdbId           Int\n  mediaType        String\n  title            String\n  overview         String\n  posterUrl        String?\n  backdropUrl      String?\n  voteAverage      Float\n  voteCount        Int\n  popularity       Float\n  releaseDate      String?\n  originalLanguage String\n  adult            Boolean  @default(false)\n  genreIds         Int[]\n  createdAt        DateTime @default(now())\n\n  @@unique([tmdbId, mediaType])\n}\n\nmodel Note {\n  id        Int      @id @unique @default(autoincrement())\n  title     String\n  content   Json\n  createdAt DateTime @default(now())\n  updatedAt DateTime @updatedAt\n  tags      String[] @default([])\n}\n\nmodel EmailCache {\n  id         String   @id @default(cuid())\n  userId     String\n  threadId   String\n  messageId  String   @unique\n  subject    String\n  fromEmail  String\n  fromName   String?\n  toEmail    String?\n  snippet    String\n  date       DateTime\n  isRead     Boolean  @default(false)\n  isStarred  Boolean  @default(false)\n  labels     String[]\n  // AI triage results\n  urgency    String? // \"urgent\" | \"normal\" | \"low\"\n  aiCategory String? // \"work\" | \"personal\" | \"newsletter\" | \"notification\" | \"promotional\" | \"other\"\n  aiReason   String?\n  cachedAt   DateTime @default(now())\n\n  @@index([userId])\n  @@index([userId, threadId])\n  @@index([userId, date(sort: Desc)])\n  @@map(\"email_cache\")\n}\n\nmodel Project {\n  id          String   @id @default(cuid())\n  userId      String\n  name        String\n  description String?\n  color       String   @default(\"#6366f1\")\n  createdAt   DateTime @default(now())\n  updatedAt   DateTime @updatedAt\n  columns     Column[]\n  tasks       Task[]\n\n  @@index([userId])\n  @@map(\"project\")\n}\n\nmodel Column {\n  id        String   @id @default(cuid())\n  projectId String\n  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)\n  name      String\n  color     String?\n  position  Int\n  tasks     Task[]\n  createdAt DateTime @default(now())\n\n  @@index([projectId])\n  @@map(\"column\")\n}\n\nmodel Task {\n  id          String    @id @default(cuid())\n  projectId   String\n  project     Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)\n  columnId    String\n  column      Column    @relation(fields: [columnId], references: [id], onDelete: Cascade)\n  userId      String\n  title       String\n  description String?\n  notes       String?\n  priority    String    @default(\"medium\")\n  dueDate     DateTime?\n  position    Int\n  labels      String[]  @default([])\n  createdAt   DateTime  @default(now())\n  updatedAt   DateTime  @updatedAt\n\n  @@index([projectId])\n  @@index([columnId])\n  @@index([userId])\n  @@map(\"task\")\n}\n",
+    "inlineSchema": "// This is your Prisma schema file,\n// learn more about it in the docs: https://pris.ly/d/prisma-schema\n\n// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?\n// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init\n\ngenerator client {\n  provider = \"prisma-client\"\n  output   = \"../generated\"\n}\n\ndatasource db {\n  provider = \"postgresql\"\n}\n\nmodel User {\n  id            String    @id\n  name          String\n  email         String    @unique\n  emailVerified Boolean   @default(false)\n  image         String?\n  createdAt     DateTime  @default(now())\n  updatedAt     DateTime  @updatedAt\n  sessions      Session[]\n  accounts      Account[]\n  passkeys      Passkey[]\n\n  @@map(\"user\")\n}\n\nmodel Session {\n  id        String   @id\n  expiresAt DateTime\n  token     String   @unique\n  createdAt DateTime @default(now())\n  updatedAt DateTime @updatedAt\n  ipAddress String?\n  userAgent String?\n  userId    String\n  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)\n\n  @@index([userId])\n  @@map(\"session\")\n}\n\nmodel Account {\n  id                    String    @id\n  accountId             String\n  providerId            String\n  userId                String\n  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)\n  accessToken           String?\n  refreshToken          String?\n  idToken               String?\n  accessTokenExpiresAt  DateTime?\n  refreshTokenExpiresAt DateTime?\n  scope                 String?\n  password              String?\n  createdAt             DateTime  @default(now())\n  updatedAt             DateTime  @updatedAt\n\n  @@index([userId])\n  @@map(\"account\")\n}\n\nmodel Verification {\n  id         String   @id\n  identifier String\n  value      String\n  expiresAt  DateTime\n  createdAt  DateTime @default(now())\n  updatedAt  DateTime @updatedAt\n\n  @@index([identifier])\n  @@map(\"verification\")\n}\n\nmodel Passkey {\n  id           String    @id\n  name         String?\n  publicKey    String\n  userId       String\n  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)\n  credentialID String\n  counter      Int\n  deviceType   String\n  backedUp     Boolean\n  transports   String?\n  createdAt    DateTime?\n  aaguid       String?\n\n  @@index([userId])\n  @@index([credentialID])\n  @@map(\"passkey\")\n}\n\nmodel WatchlistItem {\n  id               Int      @id @default(autoincrement())\n  tmdbId           Int\n  mediaType        String\n  title            String\n  overview         String\n  posterUrl        String?\n  backdropUrl      String?\n  voteAverage      Float\n  voteCount        Int\n  popularity       Float\n  releaseDate      String?\n  originalLanguage String\n  adult            Boolean  @default(false)\n  genreIds         Int[]\n  createdAt        DateTime @default(now())\n\n  @@unique([tmdbId, mediaType])\n}\n\nmodel Note {\n  id        Int      @id @unique @default(autoincrement())\n  title     String\n  content   Json\n  createdAt DateTime @default(now())\n  updatedAt DateTime @updatedAt\n  tags      String[] @default([])\n}\n\nmodel EmailCache {\n  id         String   @id @default(cuid())\n  userId     String\n  threadId   String\n  messageId  String   @unique\n  subject    String\n  fromEmail  String\n  fromName   String?\n  toEmail    String?\n  snippet    String\n  date       DateTime\n  isRead     Boolean  @default(false)\n  isStarred  Boolean  @default(false)\n  labels     String[]\n  // AI triage results\n  urgency    String? // \"urgent\" | \"normal\" | \"low\"\n  aiCategory String? // \"work\" | \"personal\" | \"newsletter\" | \"notification\" | \"promotional\" | \"other\"\n  aiReason   String?\n  cachedAt   DateTime @default(now())\n\n  @@index([userId])\n  @@index([userId, threadId])\n  @@index([userId, date(sort: Desc)])\n  @@map(\"email_cache\")\n}\n\nmodel Project {\n  id          String   @id @default(cuid())\n  userId      String\n  name        String\n  description String?\n  color       String   @default(\"#6366f1\")\n  createdAt   DateTime @default(now())\n  updatedAt   DateTime @updatedAt\n  columns     Column[]\n  tasks       Task[]\n\n  @@index([userId])\n  @@map(\"project\")\n}\n\nmodel Column {\n  id        String   @id @default(cuid())\n  projectId String\n  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)\n  name      String\n  color     String?\n  position  Int\n  tasks     Task[]\n  createdAt DateTime @default(now())\n\n  @@index([projectId])\n  @@map(\"column\")\n}\n\nmodel Task {\n  id          String    @id @default(cuid())\n  projectId   String\n  project     Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)\n  columnId    String\n  column      Column    @relation(fields: [columnId], references: [id], onDelete: Cascade)\n  userId      String\n  title       String\n  description String?\n  notes       String?\n  priority    String    @default(\"medium\")\n  dueDate     DateTime?\n  position    Int\n  labels      String[]  @default([])\n  createdAt   DateTime  @default(now())\n  updatedAt   DateTime  @updatedAt\n\n  // Eisenhower Matrix flags\n  isUrgent    Boolean @default(false)\n  isImportant Boolean @default(false)\n\n  // My Day — stores the calendar date the user committed this task.\n  // Querying WHERE DATE(myDayDate) = TODAY automatically \"resets\" at midnight.\n  myDayDate DateTime?\n\n  // Completion tracking\n  completedAt DateTime?\n\n  // Recurrence\n  isRecurring         Boolean @default(false)\n  recurrenceRule      Json?\n  recurrenceParentId  String?\n  recurrenceParent    Task?   @relation(\"RecurringInstances\", fields: [recurrenceParentId], references: [id], onDelete: SetNull)\n  recurrenceInstances Task[]  @relation(\"RecurringInstances\")\n\n  @@index([projectId])\n  @@index([columnId])\n  @@index([userId])\n  @@index([userId, myDayDate])\n  @@map(\"task\")\n}\n",
     "runtimeDataModel": {
         "models": {},
         "enums": {},
         "types": {}
     }
 };
-config.runtimeDataModel = JSON.parse("{\"models\":{\"User\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"name\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"email\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"emailVerified\",\"kind\":\"scalar\",\"type\":\"Boolean\"},{\"name\":\"image\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"sessions\",\"kind\":\"object\",\"type\":\"Session\",\"relationName\":\"SessionToUser\"},{\"name\":\"accounts\",\"kind\":\"object\",\"type\":\"Account\",\"relationName\":\"AccountToUser\"},{\"name\":\"passkeys\",\"kind\":\"object\",\"type\":\"Passkey\",\"relationName\":\"PasskeyToUser\"}],\"dbName\":\"user\"},\"Session\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"expiresAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"token\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"ipAddress\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"userAgent\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"userId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"user\",\"kind\":\"object\",\"type\":\"User\",\"relationName\":\"SessionToUser\"}],\"dbName\":\"session\"},\"Account\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"accountId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"providerId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"userId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"user\",\"kind\":\"object\",\"type\":\"User\",\"relationName\":\"AccountToUser\"},{\"name\":\"accessToken\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"refreshToken\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"idToken\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"accessTokenExpiresAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"refreshTokenExpiresAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"scope\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"password\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"}],\"dbName\":\"account\"},\"Verification\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"identifier\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"value\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"expiresAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"}],\"dbName\":\"verification\"},\"Passkey\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"name\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"publicKey\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"userId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"user\",\"kind\":\"object\",\"type\":\"User\",\"relationName\":\"PasskeyToUser\"},{\"name\":\"credentialID\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"counter\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"deviceType\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"backedUp\",\"kind\":\"scalar\",\"type\":\"Boolean\"},{\"name\":\"transports\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"aaguid\",\"kind\":\"scalar\",\"type\":\"String\"}],\"dbName\":\"passkey\"},\"WatchlistItem\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"tmdbId\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"mediaType\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"title\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"overview\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"posterUrl\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"backdropUrl\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"voteAverage\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"voteCount\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"popularity\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"releaseDate\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"originalLanguage\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"adult\",\"kind\":\"scalar\",\"type\":\"Boolean\"},{\"name\":\"genreIds\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"}],\"dbName\":null},\"Note\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"title\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"content\",\"kind\":\"scalar\",\"type\":\"Json\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"tags\",\"kind\":\"scalar\",\"type\":\"String\"}],\"dbName\":null},\"EmailCache\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"userId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"threadId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"messageId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"subject\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"fromEmail\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"fromName\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"toEmail\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"snippet\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"date\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"isRead\",\"kind\":\"scalar\",\"type\":\"Boolean\"},{\"name\":\"isStarred\",\"kind\":\"scalar\",\"type\":\"Boolean\"},{\"name\":\"labels\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"urgency\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"aiCategory\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"aiReason\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"cachedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"}],\"dbName\":\"email_cache\"},\"Project\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"userId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"name\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"description\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"color\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"columns\",\"kind\":\"object\",\"type\":\"Column\",\"relationName\":\"ColumnToProject\"},{\"name\":\"tasks\",\"kind\":\"object\",\"type\":\"Task\",\"relationName\":\"ProjectToTask\"}],\"dbName\":\"project\"},\"Column\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"projectId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"project\",\"kind\":\"object\",\"type\":\"Project\",\"relationName\":\"ColumnToProject\"},{\"name\":\"name\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"color\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"position\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"tasks\",\"kind\":\"object\",\"type\":\"Task\",\"relationName\":\"ColumnToTask\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"}],\"dbName\":\"column\"},\"Task\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"projectId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"project\",\"kind\":\"object\",\"type\":\"Project\",\"relationName\":\"ProjectToTask\"},{\"name\":\"columnId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"column\",\"kind\":\"object\",\"type\":\"Column\",\"relationName\":\"ColumnToTask\"},{\"name\":\"userId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"title\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"description\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"notes\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"priority\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"dueDate\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"position\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"labels\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"}],\"dbName\":\"task\"}},\"enums\":{},\"types\":{}}");
+config.runtimeDataModel = JSON.parse("{\"models\":{\"User\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"name\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"email\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"emailVerified\",\"kind\":\"scalar\",\"type\":\"Boolean\"},{\"name\":\"image\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"sessions\",\"kind\":\"object\",\"type\":\"Session\",\"relationName\":\"SessionToUser\"},{\"name\":\"accounts\",\"kind\":\"object\",\"type\":\"Account\",\"relationName\":\"AccountToUser\"},{\"name\":\"passkeys\",\"kind\":\"object\",\"type\":\"Passkey\",\"relationName\":\"PasskeyToUser\"}],\"dbName\":\"user\"},\"Session\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"expiresAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"token\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"ipAddress\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"userAgent\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"userId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"user\",\"kind\":\"object\",\"type\":\"User\",\"relationName\":\"SessionToUser\"}],\"dbName\":\"session\"},\"Account\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"accountId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"providerId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"userId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"user\",\"kind\":\"object\",\"type\":\"User\",\"relationName\":\"AccountToUser\"},{\"name\":\"accessToken\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"refreshToken\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"idToken\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"accessTokenExpiresAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"refreshTokenExpiresAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"scope\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"password\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"}],\"dbName\":\"account\"},\"Verification\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"identifier\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"value\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"expiresAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"}],\"dbName\":\"verification\"},\"Passkey\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"name\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"publicKey\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"userId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"user\",\"kind\":\"object\",\"type\":\"User\",\"relationName\":\"PasskeyToUser\"},{\"name\":\"credentialID\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"counter\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"deviceType\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"backedUp\",\"kind\":\"scalar\",\"type\":\"Boolean\"},{\"name\":\"transports\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"aaguid\",\"kind\":\"scalar\",\"type\":\"String\"}],\"dbName\":\"passkey\"},\"WatchlistItem\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"tmdbId\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"mediaType\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"title\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"overview\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"posterUrl\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"backdropUrl\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"voteAverage\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"voteCount\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"popularity\",\"kind\":\"scalar\",\"type\":\"Float\"},{\"name\":\"releaseDate\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"originalLanguage\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"adult\",\"kind\":\"scalar\",\"type\":\"Boolean\"},{\"name\":\"genreIds\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"}],\"dbName\":null},\"Note\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"title\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"content\",\"kind\":\"scalar\",\"type\":\"Json\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"tags\",\"kind\":\"scalar\",\"type\":\"String\"}],\"dbName\":null},\"EmailCache\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"userId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"threadId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"messageId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"subject\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"fromEmail\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"fromName\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"toEmail\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"snippet\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"date\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"isRead\",\"kind\":\"scalar\",\"type\":\"Boolean\"},{\"name\":\"isStarred\",\"kind\":\"scalar\",\"type\":\"Boolean\"},{\"name\":\"labels\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"urgency\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"aiCategory\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"aiReason\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"cachedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"}],\"dbName\":\"email_cache\"},\"Project\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"userId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"name\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"description\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"color\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"columns\",\"kind\":\"object\",\"type\":\"Column\",\"relationName\":\"ColumnToProject\"},{\"name\":\"tasks\",\"kind\":\"object\",\"type\":\"Task\",\"relationName\":\"ProjectToTask\"}],\"dbName\":\"project\"},\"Column\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"projectId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"project\",\"kind\":\"object\",\"type\":\"Project\",\"relationName\":\"ColumnToProject\"},{\"name\":\"name\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"color\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"position\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"tasks\",\"kind\":\"object\",\"type\":\"Task\",\"relationName\":\"ColumnToTask\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"}],\"dbName\":\"column\"},\"Task\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"projectId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"project\",\"kind\":\"object\",\"type\":\"Project\",\"relationName\":\"ProjectToTask\"},{\"name\":\"columnId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"column\",\"kind\":\"object\",\"type\":\"Column\",\"relationName\":\"ColumnToTask\"},{\"name\":\"userId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"title\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"description\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"notes\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"priority\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"dueDate\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"position\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"labels\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"isUrgent\",\"kind\":\"scalar\",\"type\":\"Boolean\"},{\"name\":\"isImportant\",\"kind\":\"scalar\",\"type\":\"Boolean\"},{\"name\":\"myDayDate\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"completedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"isRecurring\",\"kind\":\"scalar\",\"type\":\"Boolean\"},{\"name\":\"recurrenceRule\",\"kind\":\"scalar\",\"type\":\"Json\"},{\"name\":\"recurrenceParentId\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"recurrenceParent\",\"kind\":\"object\",\"type\":\"Task\",\"relationName\":\"RecurringInstances\"},{\"name\":\"recurrenceInstances\",\"kind\":\"object\",\"type\":\"Task\",\"relationName\":\"RecurringInstances\"}],\"dbName\":\"task\"}},\"enums\":{},\"types\":{}}");
 async function decodeBase64AsWasm(wasmBase64) {
     const { Buffer } = await import('node:buffer');
     const wasmArray = Buffer.from(wasmBase64, 'base64');
@@ -134,6 +134,11 @@ runtime.Extensions.getExtensionContext;
     JsonNull: runtime.NullTypes.JsonNull,
     AnyNull: runtime.NullTypes.AnyNull
 });
+/**
+ * Helper for filtering JSON entries that have JSON `null` values (not empty on the db)
+ *
+ * @see https://www.prisma.io/docs/concepts/components/prisma-client/working-with-fields/working-with-json-fields#filtering-on-a-json-field
+ */ const JsonNull = runtime.JsonNull;
 /**
  * Enums
  */ runtime.makeStrictEnum({
@@ -161,13 +166,13 @@ globalThis['__dirname'] = path.dirname(fileURLToPath(import.meta.url));
  * Read more in our [docs](https://www.prisma.io/docs/reference/tools-and-interfaces/prisma-client).
  */ const PrismaClient = getPrismaClientClass();
 
-function _ts_decorate$p(decorators, target, key, desc) {
+function _ts_decorate$q(decorators, target, key, desc) {
     var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
     if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
     else for(var i = decorators.length - 1; i >= 0; i--)if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
     return c > 3 && r && Object.defineProperty(target, key, r), r;
 }
-function _ts_metadata$h(k, v) {
+function _ts_metadata$i(k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 }
 class PrismaService extends PrismaClient {
@@ -181,13 +186,13 @@ class PrismaService extends PrismaClient {
         });
     }
 }
-PrismaService = _ts_decorate$p([
+PrismaService = _ts_decorate$q([
     Injectable(),
-    _ts_metadata$h("design:type", Function),
-    _ts_metadata$h("design:paramtypes", [])
+    _ts_metadata$i("design:type", Function),
+    _ts_metadata$i("design:paramtypes", [])
 ], PrismaService);
 
-function _define_property$h(obj, key, value) {
+function _define_property$i(obj, key, value) {
     if (key in obj) {
         Object.defineProperty(obj, key, {
             value: value,
@@ -200,13 +205,13 @@ function _define_property$h(obj, key, value) {
     }
     return obj;
 }
-function _ts_decorate$o(decorators, target, key, desc) {
+function _ts_decorate$p(decorators, target, key, desc) {
     var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
     if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
     else for(var i = decorators.length - 1; i >= 0; i--)if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
     return c > 3 && r && Object.defineProperty(target, key, r), r;
 }
-function _ts_metadata$g(k, v) {
+function _ts_metadata$h(k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 }
 class WatchlistService {
@@ -356,11 +361,11 @@ class WatchlistService {
         throw new InternalServerErrorException(`Failed to fetch ${context} content from TMDB`);
     }
     constructor(configService, prisma){
-        _define_property$h(this, "configService", void 0);
-        _define_property$h(this, "prisma", void 0);
-        _define_property$h(this, "tmdbBaseUrl", void 0);
-        _define_property$h(this, "tmdbImageBase", void 0);
-        _define_property$h(this, "logger", void 0);
+        _define_property$i(this, "configService", void 0);
+        _define_property$i(this, "prisma", void 0);
+        _define_property$i(this, "tmdbBaseUrl", void 0);
+        _define_property$i(this, "tmdbImageBase", void 0);
+        _define_property$i(this, "logger", void 0);
         this.configService = configService;
         this.prisma = prisma;
         this.tmdbBaseUrl = "https://api.themoviedb.org/3";
@@ -368,14 +373,63 @@ class WatchlistService {
         this.logger = new Logger(WatchlistService.name);
     }
 }
-WatchlistService = _ts_decorate$o([
+WatchlistService = _ts_decorate$p([
     Injectable(),
-    _ts_metadata$g("design:type", Function),
-    _ts_metadata$g("design:paramtypes", [
+    _ts_metadata$h("design:type", Function),
+    _ts_metadata$h("design:paramtypes", [
         typeof ConfigService === "undefined" ? Object : ConfigService,
         typeof PrismaService === "undefined" ? Object : PrismaService
     ])
 ], WatchlistService);
+
+function _define_property$h(obj, key, value) {
+    if (key in obj) {
+        Object.defineProperty(obj, key, {
+            value: value,
+            enumerable: true,
+            configurable: true,
+            writable: true
+        });
+    } else {
+        obj[key] = value;
+    }
+    return obj;
+}
+function _ts_decorate$o(decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for(var i = decorators.length - 1; i >= 0; i--)if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+}
+function _ts_metadata$g(k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+}
+var MediaType = /*#__PURE__*/ function(MediaType) {
+    MediaType["MOVIE"] = "movie";
+    MediaType["TV"] = "tv";
+    return MediaType;
+}({});
+class SearchWatchlistDto {
+    constructor(){
+        _define_property$h(this, "media_type", void 0);
+        _define_property$h(this, "page", "1");
+    }
+}
+_ts_decorate$o([
+    IsString(),
+    IsNotEmpty(),
+    _ts_metadata$g("design:type", String)
+], SearchWatchlistDto.prototype, "query", void 0);
+_ts_decorate$o([
+    IsOptional(),
+    IsEnum(MediaType),
+    _ts_metadata$g("design:type", String)
+], SearchWatchlistDto.prototype, "media_type", void 0);
+_ts_decorate$o([
+    IsOptional(),
+    IsNumberString(),
+    _ts_metadata$g("design:type", String)
+], SearchWatchlistDto.prototype, "page", void 0);
 
 function _define_property$g(obj, key, value) {
     if (key in obj) {
@@ -399,32 +453,227 @@ function _ts_decorate$n(decorators, target, key, desc) {
 function _ts_metadata$f(k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 }
-var MediaType = /*#__PURE__*/ function(MediaType) {
-    MediaType["MOVIE"] = "movie";
-    MediaType["TV"] = "tv";
-    return MediaType;
-}({});
-class SearchWatchlistDto {
+class AddToWatchlistDto {
     constructor(){
-        _define_property$g(this, "media_type", void 0);
-        _define_property$g(this, "page", "1");
+        _define_property$g(this, "posterUrl", void 0);
+        _define_property$g(this, "backdropUrl", void 0);
+        _define_property$g(this, "releaseDate", void 0);
     }
 }
+_ts_decorate$n([
+    IsInt(),
+    _ts_metadata$f("design:type", Number)
+], AddToWatchlistDto.prototype, "tmdbId", void 0);
+_ts_decorate$n([
+    IsEnum(MediaType),
+    _ts_metadata$f("design:type", typeof MediaType === "undefined" ? Object : MediaType)
+], AddToWatchlistDto.prototype, "mediaType", void 0);
 _ts_decorate$n([
     IsString(),
     IsNotEmpty(),
     _ts_metadata$f("design:type", String)
-], SearchWatchlistDto.prototype, "query", void 0);
+], AddToWatchlistDto.prototype, "title", void 0);
+_ts_decorate$n([
+    IsString(),
+    _ts_metadata$f("design:type", String)
+], AddToWatchlistDto.prototype, "overview", void 0);
 _ts_decorate$n([
     IsOptional(),
-    IsEnum(MediaType),
-    _ts_metadata$f("design:type", String)
-], SearchWatchlistDto.prototype, "media_type", void 0);
+    IsString(),
+    _ts_metadata$f("design:type", Object)
+], AddToWatchlistDto.prototype, "posterUrl", void 0);
 _ts_decorate$n([
     IsOptional(),
-    IsNumberString(),
+    IsString(),
+    _ts_metadata$f("design:type", Object)
+], AddToWatchlistDto.prototype, "backdropUrl", void 0);
+_ts_decorate$n([
+    IsNumber(),
+    _ts_metadata$f("design:type", Number)
+], AddToWatchlistDto.prototype, "voteAverage", void 0);
+_ts_decorate$n([
+    IsInt(),
+    _ts_metadata$f("design:type", Number)
+], AddToWatchlistDto.prototype, "voteCount", void 0);
+_ts_decorate$n([
+    IsNumber(),
+    _ts_metadata$f("design:type", Number)
+], AddToWatchlistDto.prototype, "popularity", void 0);
+_ts_decorate$n([
+    IsOptional(),
+    IsString(),
+    _ts_metadata$f("design:type", Object)
+], AddToWatchlistDto.prototype, "releaseDate", void 0);
+_ts_decorate$n([
+    IsString(),
     _ts_metadata$f("design:type", String)
-], SearchWatchlistDto.prototype, "page", void 0);
+], AddToWatchlistDto.prototype, "originalLanguage", void 0);
+_ts_decorate$n([
+    IsBoolean(),
+    _ts_metadata$f("design:type", Boolean)
+], AddToWatchlistDto.prototype, "adult", void 0);
+_ts_decorate$n([
+    IsArray(),
+    IsInt({
+        each: true
+    }),
+    _ts_metadata$f("design:type", Array)
+], AddToWatchlistDto.prototype, "genreIds", void 0);
+
+function _ts_decorate$m(decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for(var i = decorators.length - 1; i >= 0; i--)if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+}
+function _ts_metadata$e(k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+}
+class WatchlistItemResponseDto {
+}
+_ts_decorate$m([
+    Expose(),
+    _ts_metadata$e("design:type", Number)
+], WatchlistItemResponseDto.prototype, "id", void 0);
+_ts_decorate$m([
+    Expose(),
+    _ts_metadata$e("design:type", Number)
+], WatchlistItemResponseDto.prototype, "tmdbId", void 0);
+_ts_decorate$m([
+    Expose(),
+    _ts_metadata$e("design:type", typeof MediaType === "undefined" ? Object : MediaType)
+], WatchlistItemResponseDto.prototype, "mediaType", void 0);
+_ts_decorate$m([
+    Expose(),
+    _ts_metadata$e("design:type", String)
+], WatchlistItemResponseDto.prototype, "title", void 0);
+_ts_decorate$m([
+    Expose(),
+    _ts_metadata$e("design:type", String)
+], WatchlistItemResponseDto.prototype, "overview", void 0);
+_ts_decorate$m([
+    Expose(),
+    _ts_metadata$e("design:type", Object)
+], WatchlistItemResponseDto.prototype, "posterUrl", void 0);
+_ts_decorate$m([
+    Expose(),
+    _ts_metadata$e("design:type", Object)
+], WatchlistItemResponseDto.prototype, "backdropUrl", void 0);
+_ts_decorate$m([
+    Expose(),
+    _ts_metadata$e("design:type", Number)
+], WatchlistItemResponseDto.prototype, "voteAverage", void 0);
+_ts_decorate$m([
+    Expose(),
+    _ts_metadata$e("design:type", Number)
+], WatchlistItemResponseDto.prototype, "voteCount", void 0);
+_ts_decorate$m([
+    Expose(),
+    _ts_metadata$e("design:type", Number)
+], WatchlistItemResponseDto.prototype, "popularity", void 0);
+_ts_decorate$m([
+    Expose(),
+    _ts_metadata$e("design:type", Object)
+], WatchlistItemResponseDto.prototype, "releaseDate", void 0);
+_ts_decorate$m([
+    Expose(),
+    _ts_metadata$e("design:type", String)
+], WatchlistItemResponseDto.prototype, "originalLanguage", void 0);
+_ts_decorate$m([
+    Expose(),
+    _ts_metadata$e("design:type", Boolean)
+], WatchlistItemResponseDto.prototype, "adult", void 0);
+_ts_decorate$m([
+    Expose(),
+    _ts_metadata$e("design:type", Array)
+], WatchlistItemResponseDto.prototype, "genreIds", void 0);
+_ts_decorate$m([
+    Expose(),
+    _ts_metadata$e("design:type", typeof Date === "undefined" ? Object : Date)
+], WatchlistItemResponseDto.prototype, "createdAt", void 0);
+
+function _ts_decorate$l(decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for(var i = decorators.length - 1; i >= 0; i--)if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+}
+function _ts_metadata$d(k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+}
+class MediaItemResponseDto {
+}
+_ts_decorate$l([
+    Expose(),
+    _ts_metadata$d("design:type", Number)
+], MediaItemResponseDto.prototype, "id", void 0);
+_ts_decorate$l([
+    Expose(),
+    _ts_metadata$d("design:type", String)
+], MediaItemResponseDto.prototype, "title", void 0);
+_ts_decorate$l([
+    Expose(),
+    _ts_metadata$d("design:type", String)
+], MediaItemResponseDto.prototype, "overview", void 0);
+_ts_decorate$l([
+    Expose(),
+    _ts_metadata$d("design:type", String)
+], MediaItemResponseDto.prototype, "mediaType", void 0);
+_ts_decorate$l([
+    Expose(),
+    _ts_metadata$d("design:type", Boolean)
+], MediaItemResponseDto.prototype, "adult", void 0);
+_ts_decorate$l([
+    Expose(),
+    _ts_metadata$d("design:type", String)
+], MediaItemResponseDto.prototype, "originalLanguage", void 0);
+_ts_decorate$l([
+    Expose(),
+    _ts_metadata$d("design:type", Array)
+], MediaItemResponseDto.prototype, "genreIds", void 0);
+_ts_decorate$l([
+    Expose(),
+    _ts_metadata$d("design:type", Number)
+], MediaItemResponseDto.prototype, "popularity", void 0);
+_ts_decorate$l([
+    Expose(),
+    _ts_metadata$d("design:type", Object)
+], MediaItemResponseDto.prototype, "releaseDate", void 0);
+_ts_decorate$l([
+    Expose(),
+    _ts_metadata$d("design:type", Number)
+], MediaItemResponseDto.prototype, "voteAverage", void 0);
+_ts_decorate$l([
+    Expose(),
+    _ts_metadata$d("design:type", Number)
+], MediaItemResponseDto.prototype, "voteCount", void 0);
+_ts_decorate$l([
+    Expose(),
+    _ts_metadata$d("design:type", Object)
+], MediaItemResponseDto.prototype, "posterUrl", void 0);
+_ts_decorate$l([
+    Expose(),
+    _ts_metadata$d("design:type", Object)
+], MediaItemResponseDto.prototype, "backdropUrl", void 0);
+class PaginatedMediaItemsResponseDto {
+}
+_ts_decorate$l([
+    Expose(),
+    _ts_metadata$d("design:type", Number)
+], PaginatedMediaItemsResponseDto.prototype, "page", void 0);
+_ts_decorate$l([
+    Expose(),
+    _ts_metadata$d("design:type", Number)
+], PaginatedMediaItemsResponseDto.prototype, "total_pages", void 0);
+_ts_decorate$l([
+    Expose(),
+    _ts_metadata$d("design:type", Number)
+], PaginatedMediaItemsResponseDto.prototype, "total_results", void 0);
+_ts_decorate$l([
+    Expose(),
+    Type(()=>MediaItemResponseDto),
+    _ts_metadata$d("design:type", Array)
+], PaginatedMediaItemsResponseDto.prototype, "results", void 0);
 
 function _define_property$f(obj, key, value) {
     if (key in obj) {
@@ -439,156 +688,8 @@ function _define_property$f(obj, key, value) {
     }
     return obj;
 }
-function _ts_decorate$m(decorators, target, key, desc) {
-    var c = arguments.length, r = c < 3 ? target : desc, d;
-    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
-    else for(var i = decorators.length - 1; i >= 0; i--)if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
-    return c > 3 && r && Object.defineProperty(target, key, r), r;
-}
-function _ts_metadata$e(k, v) {
-    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
-}
-class AddToWatchlistDto {
-    constructor(){
-        _define_property$f(this, "posterUrl", void 0);
-        _define_property$f(this, "backdropUrl", void 0);
-        _define_property$f(this, "releaseDate", void 0);
-    }
-}
-_ts_decorate$m([
-    IsInt(),
-    _ts_metadata$e("design:type", Number)
-], AddToWatchlistDto.prototype, "tmdbId", void 0);
-_ts_decorate$m([
-    IsEnum(MediaType),
-    _ts_metadata$e("design:type", typeof MediaType === "undefined" ? Object : MediaType)
-], AddToWatchlistDto.prototype, "mediaType", void 0);
-_ts_decorate$m([
-    IsString(),
-    IsNotEmpty(),
-    _ts_metadata$e("design:type", String)
-], AddToWatchlistDto.prototype, "title", void 0);
-_ts_decorate$m([
-    IsString(),
-    _ts_metadata$e("design:type", String)
-], AddToWatchlistDto.prototype, "overview", void 0);
-_ts_decorate$m([
-    IsOptional(),
-    IsString(),
-    _ts_metadata$e("design:type", Object)
-], AddToWatchlistDto.prototype, "posterUrl", void 0);
-_ts_decorate$m([
-    IsOptional(),
-    IsString(),
-    _ts_metadata$e("design:type", Object)
-], AddToWatchlistDto.prototype, "backdropUrl", void 0);
-_ts_decorate$m([
-    IsNumber(),
-    _ts_metadata$e("design:type", Number)
-], AddToWatchlistDto.prototype, "voteAverage", void 0);
-_ts_decorate$m([
-    IsInt(),
-    _ts_metadata$e("design:type", Number)
-], AddToWatchlistDto.prototype, "voteCount", void 0);
-_ts_decorate$m([
-    IsNumber(),
-    _ts_metadata$e("design:type", Number)
-], AddToWatchlistDto.prototype, "popularity", void 0);
-_ts_decorate$m([
-    IsOptional(),
-    IsString(),
-    _ts_metadata$e("design:type", Object)
-], AddToWatchlistDto.prototype, "releaseDate", void 0);
-_ts_decorate$m([
-    IsString(),
-    _ts_metadata$e("design:type", String)
-], AddToWatchlistDto.prototype, "originalLanguage", void 0);
-_ts_decorate$m([
-    IsBoolean(),
-    _ts_metadata$e("design:type", Boolean)
-], AddToWatchlistDto.prototype, "adult", void 0);
-_ts_decorate$m([
-    IsArray(),
-    IsInt({
-        each: true
-    }),
-    _ts_metadata$e("design:type", Array)
-], AddToWatchlistDto.prototype, "genreIds", void 0);
-
-function _ts_decorate$l(decorators, target, key, desc) {
-    var c = arguments.length, r = c < 3 ? target : desc, d;
-    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
-    else for(var i = decorators.length - 1; i >= 0; i--)if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
-    return c > 3 && r && Object.defineProperty(target, key, r), r;
-}
-function _ts_metadata$d(k, v) {
-    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
-}
-class WatchlistItemResponseDto {
-}
-_ts_decorate$l([
-    Expose(),
-    _ts_metadata$d("design:type", Number)
-], WatchlistItemResponseDto.prototype, "id", void 0);
-_ts_decorate$l([
-    Expose(),
-    _ts_metadata$d("design:type", Number)
-], WatchlistItemResponseDto.prototype, "tmdbId", void 0);
-_ts_decorate$l([
-    Expose(),
-    _ts_metadata$d("design:type", typeof MediaType === "undefined" ? Object : MediaType)
-], WatchlistItemResponseDto.prototype, "mediaType", void 0);
-_ts_decorate$l([
-    Expose(),
-    _ts_metadata$d("design:type", String)
-], WatchlistItemResponseDto.prototype, "title", void 0);
-_ts_decorate$l([
-    Expose(),
-    _ts_metadata$d("design:type", String)
-], WatchlistItemResponseDto.prototype, "overview", void 0);
-_ts_decorate$l([
-    Expose(),
-    _ts_metadata$d("design:type", Object)
-], WatchlistItemResponseDto.prototype, "posterUrl", void 0);
-_ts_decorate$l([
-    Expose(),
-    _ts_metadata$d("design:type", Object)
-], WatchlistItemResponseDto.prototype, "backdropUrl", void 0);
-_ts_decorate$l([
-    Expose(),
-    _ts_metadata$d("design:type", Number)
-], WatchlistItemResponseDto.prototype, "voteAverage", void 0);
-_ts_decorate$l([
-    Expose(),
-    _ts_metadata$d("design:type", Number)
-], WatchlistItemResponseDto.prototype, "voteCount", void 0);
-_ts_decorate$l([
-    Expose(),
-    _ts_metadata$d("design:type", Number)
-], WatchlistItemResponseDto.prototype, "popularity", void 0);
-_ts_decorate$l([
-    Expose(),
-    _ts_metadata$d("design:type", Object)
-], WatchlistItemResponseDto.prototype, "releaseDate", void 0);
-_ts_decorate$l([
-    Expose(),
-    _ts_metadata$d("design:type", String)
-], WatchlistItemResponseDto.prototype, "originalLanguage", void 0);
-_ts_decorate$l([
-    Expose(),
-    _ts_metadata$d("design:type", Boolean)
-], WatchlistItemResponseDto.prototype, "adult", void 0);
-_ts_decorate$l([
-    Expose(),
-    _ts_metadata$d("design:type", Array)
-], WatchlistItemResponseDto.prototype, "genreIds", void 0);
-_ts_decorate$l([
-    Expose(),
-    _ts_metadata$d("design:type", typeof Date === "undefined" ? Object : Date)
-], WatchlistItemResponseDto.prototype, "createdAt", void 0);
-
 function _ts_decorate$k(decorators, target, key, desc) {
-    var c = arguments.length, r = c < 3 ? target : desc, d;
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
     if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
     else for(var i = decorators.length - 1; i >= 0; i--)if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
     return c > 3 && r && Object.defineProperty(target, key, r), r;
@@ -596,103 +697,7 @@ function _ts_decorate$k(decorators, target, key, desc) {
 function _ts_metadata$c(k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 }
-class MediaItemResponseDto {
-}
-_ts_decorate$k([
-    Expose(),
-    _ts_metadata$c("design:type", Number)
-], MediaItemResponseDto.prototype, "id", void 0);
-_ts_decorate$k([
-    Expose(),
-    _ts_metadata$c("design:type", String)
-], MediaItemResponseDto.prototype, "title", void 0);
-_ts_decorate$k([
-    Expose(),
-    _ts_metadata$c("design:type", String)
-], MediaItemResponseDto.prototype, "overview", void 0);
-_ts_decorate$k([
-    Expose(),
-    _ts_metadata$c("design:type", String)
-], MediaItemResponseDto.prototype, "mediaType", void 0);
-_ts_decorate$k([
-    Expose(),
-    _ts_metadata$c("design:type", Boolean)
-], MediaItemResponseDto.prototype, "adult", void 0);
-_ts_decorate$k([
-    Expose(),
-    _ts_metadata$c("design:type", String)
-], MediaItemResponseDto.prototype, "originalLanguage", void 0);
-_ts_decorate$k([
-    Expose(),
-    _ts_metadata$c("design:type", Array)
-], MediaItemResponseDto.prototype, "genreIds", void 0);
-_ts_decorate$k([
-    Expose(),
-    _ts_metadata$c("design:type", Number)
-], MediaItemResponseDto.prototype, "popularity", void 0);
-_ts_decorate$k([
-    Expose(),
-    _ts_metadata$c("design:type", Object)
-], MediaItemResponseDto.prototype, "releaseDate", void 0);
-_ts_decorate$k([
-    Expose(),
-    _ts_metadata$c("design:type", Number)
-], MediaItemResponseDto.prototype, "voteAverage", void 0);
-_ts_decorate$k([
-    Expose(),
-    _ts_metadata$c("design:type", Number)
-], MediaItemResponseDto.prototype, "voteCount", void 0);
-_ts_decorate$k([
-    Expose(),
-    _ts_metadata$c("design:type", Object)
-], MediaItemResponseDto.prototype, "posterUrl", void 0);
-_ts_decorate$k([
-    Expose(),
-    _ts_metadata$c("design:type", Object)
-], MediaItemResponseDto.prototype, "backdropUrl", void 0);
-class PaginatedMediaItemsResponseDto {
-}
-_ts_decorate$k([
-    Expose(),
-    _ts_metadata$c("design:type", Number)
-], PaginatedMediaItemsResponseDto.prototype, "page", void 0);
-_ts_decorate$k([
-    Expose(),
-    _ts_metadata$c("design:type", Number)
-], PaginatedMediaItemsResponseDto.prototype, "total_pages", void 0);
-_ts_decorate$k([
-    Expose(),
-    _ts_metadata$c("design:type", Number)
-], PaginatedMediaItemsResponseDto.prototype, "total_results", void 0);
-_ts_decorate$k([
-    Expose(),
-    Type(()=>MediaItemResponseDto),
-    _ts_metadata$c("design:type", Array)
-], PaginatedMediaItemsResponseDto.prototype, "results", void 0);
-
-function _define_property$e(obj, key, value) {
-    if (key in obj) {
-        Object.defineProperty(obj, key, {
-            value: value,
-            enumerable: true,
-            configurable: true,
-            writable: true
-        });
-    } else {
-        obj[key] = value;
-    }
-    return obj;
-}
-function _ts_decorate$j(decorators, target, key, desc) {
-    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
-    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
-    else for(var i = decorators.length - 1; i >= 0; i--)if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
-    return c > 3 && r && Object.defineProperty(target, key, r), r;
-}
-function _ts_metadata$b(k, v) {
-    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
-}
-function _ts_param$3(paramIndex, decorator) {
+function _ts_param$4(paramIndex, decorator) {
     return function(target, key) {
         decorator(target, key, paramIndex);
     };
@@ -726,61 +731,61 @@ class WatchlistController {
         });
     }
     constructor(watchlistService){
-        _define_property$e(this, "watchlistService", void 0);
+        _define_property$f(this, "watchlistService", void 0);
         this.watchlistService = watchlistService;
     }
 }
-_ts_decorate$j([
+_ts_decorate$k([
     Get(),
-    _ts_metadata$b("design:type", Function),
-    _ts_metadata$b("design:paramtypes", []),
-    _ts_metadata$b("design:returntype", Promise)
+    _ts_metadata$c("design:type", Function),
+    _ts_metadata$c("design:paramtypes", []),
+    _ts_metadata$c("design:returntype", Promise)
 ], WatchlistController.prototype, "getWatchlist", null);
-_ts_decorate$j([
+_ts_decorate$k([
     Post(),
-    _ts_param$3(0, Body()),
-    _ts_metadata$b("design:type", Function),
-    _ts_metadata$b("design:paramtypes", [
+    _ts_param$4(0, Body()),
+    _ts_metadata$c("design:type", Function),
+    _ts_metadata$c("design:paramtypes", [
         typeof AddToWatchlistDto === "undefined" ? Object : AddToWatchlistDto
     ]),
-    _ts_metadata$b("design:returntype", Promise)
+    _ts_metadata$c("design:returntype", Promise)
 ], WatchlistController.prototype, "addToWatchlist", null);
-_ts_decorate$j([
+_ts_decorate$k([
     Delete(":tmdbId/:mediaType"),
     HttpCode(HttpStatus.NO_CONTENT),
-    _ts_param$3(0, Param("tmdbId", ParseIntPipe)),
-    _ts_param$3(1, Param("mediaType")),
-    _ts_metadata$b("design:type", Function),
-    _ts_metadata$b("design:paramtypes", [
+    _ts_param$4(0, Param("tmdbId", ParseIntPipe)),
+    _ts_param$4(1, Param("mediaType")),
+    _ts_metadata$c("design:type", Function),
+    _ts_metadata$c("design:paramtypes", [
         Number,
         String
     ]),
-    _ts_metadata$b("design:returntype", typeof Promise === "undefined" ? Object : Promise)
+    _ts_metadata$c("design:returntype", typeof Promise === "undefined" ? Object : Promise)
 ], WatchlistController.prototype, "removeFromWatchlist", null);
-_ts_decorate$j([
+_ts_decorate$k([
     Get("trending"),
-    _ts_metadata$b("design:type", Function),
-    _ts_metadata$b("design:paramtypes", []),
-    _ts_metadata$b("design:returntype", Promise)
+    _ts_metadata$c("design:type", Function),
+    _ts_metadata$c("design:paramtypes", []),
+    _ts_metadata$c("design:returntype", Promise)
 ], WatchlistController.prototype, "getTrending", null);
-_ts_decorate$j([
+_ts_decorate$k([
     Get("search"),
-    _ts_param$3(0, Query()),
-    _ts_metadata$b("design:type", Function),
-    _ts_metadata$b("design:paramtypes", [
+    _ts_param$4(0, Query()),
+    _ts_metadata$c("design:type", Function),
+    _ts_metadata$c("design:paramtypes", [
         typeof SearchWatchlistDto === "undefined" ? Object : SearchWatchlistDto
     ]),
-    _ts_metadata$b("design:returntype", Promise)
+    _ts_metadata$c("design:returntype", Promise)
 ], WatchlistController.prototype, "search", null);
-WatchlistController = _ts_decorate$j([
+WatchlistController = _ts_decorate$k([
     Controller("lifestyle/watchlist"),
-    _ts_metadata$b("design:type", Function),
-    _ts_metadata$b("design:paramtypes", [
+    _ts_metadata$c("design:type", Function),
+    _ts_metadata$c("design:paramtypes", [
         typeof WatchlistService === "undefined" ? Object : WatchlistService
     ])
 ], WatchlistController);
 
-function _ts_decorate$i(decorators, target, key, desc) {
+function _ts_decorate$j(decorators, target, key, desc) {
     var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
     if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
     else for(var i = decorators.length - 1; i >= 0; i--)if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
@@ -788,7 +793,7 @@ function _ts_decorate$i(decorators, target, key, desc) {
 }
 class WatchlistModule {
 }
-WatchlistModule = _ts_decorate$i([
+WatchlistModule = _ts_decorate$j([
     Module({
         controllers: [
             WatchlistController
@@ -800,7 +805,7 @@ WatchlistModule = _ts_decorate$i([
     })
 ], WatchlistModule);
 
-function _define_property$d(obj, key, value) {
+function _define_property$e(obj, key, value) {
     if (key in obj) {
         Object.defineProperty(obj, key, {
             value: value,
@@ -813,13 +818,13 @@ function _define_property$d(obj, key, value) {
     }
     return obj;
 }
-function _ts_decorate$h(decorators, target, key, desc) {
+function _ts_decorate$i(decorators, target, key, desc) {
     var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
     if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
     else for(var i = decorators.length - 1; i >= 0; i--)if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
     return c > 3 && r && Object.defineProperty(target, key, r), r;
 }
-function _ts_metadata$a(k, v) {
+function _ts_metadata$b(k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 }
 class NotesService {
@@ -884,19 +889,68 @@ class NotesService {
         });
     }
     constructor(prisma){
-        _define_property$d(this, "prisma", void 0);
-        _define_property$d(this, "logger", void 0);
+        _define_property$e(this, "prisma", void 0);
+        _define_property$e(this, "logger", void 0);
         this.prisma = prisma;
         this.logger = new Logger(NotesService.name);
     }
 }
-NotesService = _ts_decorate$h([
+NotesService = _ts_decorate$i([
     Injectable(),
-    _ts_metadata$a("design:type", Function),
-    _ts_metadata$a("design:paramtypes", [
+    _ts_metadata$b("design:type", Function),
+    _ts_metadata$b("design:paramtypes", [
         typeof PrismaService === "undefined" ? Object : PrismaService
     ])
 ], NotesService);
+
+function _define_property$d(obj, key, value) {
+    if (key in obj) {
+        Object.defineProperty(obj, key, {
+            value: value,
+            enumerable: true,
+            configurable: true,
+            writable: true
+        });
+    } else {
+        obj[key] = value;
+    }
+    return obj;
+}
+function _ts_decorate$h(decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for(var i = decorators.length - 1; i >= 0; i--)if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+}
+function _ts_metadata$a(k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+}
+class CreateNoteDto {
+    constructor(){
+        _define_property$d(this, "tags", void 0);
+    }
+}
+_ts_decorate$h([
+    IsString(),
+    IsNotEmpty(),
+    _ts_metadata$a("design:type", String)
+], CreateNoteDto.prototype, "title", void 0);
+_ts_decorate$h([
+    IsObject(),
+    IsNotEmpty(),
+    _ts_metadata$a("design:type", typeof Record === "undefined" ? Object : Record)
+], CreateNoteDto.prototype, "content", void 0);
+_ts_decorate$h([
+    IsArray(),
+    IsString({
+        each: true
+    }),
+    IsOptional(),
+    _ts_metadata$a("design:type", Array)
+], CreateNoteDto.prototype, "tags", void 0);
+
+class UpdateNoteDto extends PartialType(CreateNoteDto) {
+}
 
 function _define_property$c(obj, key, value) {
     if (key in obj) {
@@ -912,7 +966,7 @@ function _define_property$c(obj, key, value) {
     return obj;
 }
 function _ts_decorate$g(decorators, target, key, desc) {
-    var c = arguments.length, r = c < 3 ? target : desc, d;
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
     if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
     else for(var i = decorators.length - 1; i >= 0; i--)if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
     return c > 3 && r && Object.defineProperty(target, key, r), r;
@@ -920,56 +974,7 @@ function _ts_decorate$g(decorators, target, key, desc) {
 function _ts_metadata$9(k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 }
-class CreateNoteDto {
-    constructor(){
-        _define_property$c(this, "tags", void 0);
-    }
-}
-_ts_decorate$g([
-    IsString(),
-    IsNotEmpty(),
-    _ts_metadata$9("design:type", String)
-], CreateNoteDto.prototype, "title", void 0);
-_ts_decorate$g([
-    IsObject(),
-    IsNotEmpty(),
-    _ts_metadata$9("design:type", typeof Record === "undefined" ? Object : Record)
-], CreateNoteDto.prototype, "content", void 0);
-_ts_decorate$g([
-    IsArray(),
-    IsString({
-        each: true
-    }),
-    IsOptional(),
-    _ts_metadata$9("design:type", Array)
-], CreateNoteDto.prototype, "tags", void 0);
-
-class UpdateNoteDto extends PartialType(CreateNoteDto) {
-}
-
-function _define_property$b(obj, key, value) {
-    if (key in obj) {
-        Object.defineProperty(obj, key, {
-            value: value,
-            enumerable: true,
-            configurable: true,
-            writable: true
-        });
-    } else {
-        obj[key] = value;
-    }
-    return obj;
-}
-function _ts_decorate$f(decorators, target, key, desc) {
-    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
-    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
-    else for(var i = decorators.length - 1; i >= 0; i--)if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
-    return c > 3 && r && Object.defineProperty(target, key, r), r;
-}
-function _ts_metadata$8(k, v) {
-    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
-}
-function _ts_param$2(paramIndex, decorator) {
+function _ts_param$3(paramIndex, decorator) {
     return function(target, key) {
         decorator(target, key, paramIndex);
     };
@@ -991,63 +996,63 @@ class NotesController {
         return this.notesService.remove(+id);
     }
     constructor(notesService){
-        _define_property$b(this, "notesService", void 0);
+        _define_property$c(this, "notesService", void 0);
         this.notesService = notesService;
     }
 }
-_ts_decorate$f([
+_ts_decorate$g([
     Post(),
-    _ts_param$2(0, Body()),
-    _ts_metadata$8("design:type", Function),
-    _ts_metadata$8("design:paramtypes", [
+    _ts_param$3(0, Body()),
+    _ts_metadata$9("design:type", Function),
+    _ts_metadata$9("design:paramtypes", [
         typeof CreateNoteDto === "undefined" ? Object : CreateNoteDto
     ]),
-    _ts_metadata$8("design:returntype", void 0)
+    _ts_metadata$9("design:returntype", void 0)
 ], NotesController.prototype, "create", null);
-_ts_decorate$f([
+_ts_decorate$g([
     Get(),
-    _ts_metadata$8("design:type", Function),
-    _ts_metadata$8("design:paramtypes", []),
-    _ts_metadata$8("design:returntype", void 0)
+    _ts_metadata$9("design:type", Function),
+    _ts_metadata$9("design:paramtypes", []),
+    _ts_metadata$9("design:returntype", void 0)
 ], NotesController.prototype, "findAll", null);
-_ts_decorate$f([
+_ts_decorate$g([
     Get(":id"),
-    _ts_param$2(0, Param("id")),
-    _ts_metadata$8("design:type", Function),
-    _ts_metadata$8("design:paramtypes", [
+    _ts_param$3(0, Param("id")),
+    _ts_metadata$9("design:type", Function),
+    _ts_metadata$9("design:paramtypes", [
         String
     ]),
-    _ts_metadata$8("design:returntype", void 0)
+    _ts_metadata$9("design:returntype", void 0)
 ], NotesController.prototype, "findOne", null);
-_ts_decorate$f([
+_ts_decorate$g([
     Patch(":id"),
-    _ts_param$2(0, Param("id")),
-    _ts_param$2(1, Body()),
-    _ts_metadata$8("design:type", Function),
-    _ts_metadata$8("design:paramtypes", [
+    _ts_param$3(0, Param("id")),
+    _ts_param$3(1, Body()),
+    _ts_metadata$9("design:type", Function),
+    _ts_metadata$9("design:paramtypes", [
         String,
         typeof UpdateNoteDto === "undefined" ? Object : UpdateNoteDto
     ]),
-    _ts_metadata$8("design:returntype", void 0)
+    _ts_metadata$9("design:returntype", void 0)
 ], NotesController.prototype, "update", null);
-_ts_decorate$f([
+_ts_decorate$g([
     Delete(":id"),
-    _ts_param$2(0, Param("id")),
-    _ts_metadata$8("design:type", Function),
-    _ts_metadata$8("design:paramtypes", [
+    _ts_param$3(0, Param("id")),
+    _ts_metadata$9("design:type", Function),
+    _ts_metadata$9("design:paramtypes", [
         String
     ]),
-    _ts_metadata$8("design:returntype", void 0)
+    _ts_metadata$9("design:returntype", void 0)
 ], NotesController.prototype, "remove", null);
-NotesController = _ts_decorate$f([
+NotesController = _ts_decorate$g([
     Controller("productivity/notes"),
-    _ts_metadata$8("design:type", Function),
-    _ts_metadata$8("design:paramtypes", [
+    _ts_metadata$9("design:type", Function),
+    _ts_metadata$9("design:paramtypes", [
         typeof NotesService === "undefined" ? Object : NotesService
     ])
 ], NotesController);
 
-function _ts_decorate$e(decorators, target, key, desc) {
+function _ts_decorate$f(decorators, target, key, desc) {
     var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
     if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
     else for(var i = decorators.length - 1; i >= 0; i--)if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
@@ -1055,7 +1060,7 @@ function _ts_decorate$e(decorators, target, key, desc) {
 }
 class NotesModule {
 }
-NotesModule = _ts_decorate$e([
+NotesModule = _ts_decorate$f([
     Module({
         controllers: [
             NotesController
@@ -1853,7 +1858,7 @@ const auth = betterAuth({
     }
 });
 
-function _define_property$a(obj, key, value) {
+function _define_property$b(obj, key, value) {
     if (key in obj) {
         Object.defineProperty(obj, key, {
             value: value,
@@ -1866,13 +1871,13 @@ function _define_property$a(obj, key, value) {
     }
     return obj;
 }
-function _ts_decorate$d(decorators, target, key, desc) {
+function _ts_decorate$e(decorators, target, key, desc) {
     var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
     if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
     else for(var i = decorators.length - 1; i >= 0; i--)if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
     return c > 3 && r && Object.defineProperty(target, key, r), r;
 }
-function _ts_metadata$7(k, v) {
+function _ts_metadata$8(k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 }
 class GmailService {
@@ -2027,21 +2032,21 @@ class GmailService {
         };
     }
     constructor(prisma){
-        _define_property$a(this, "prisma", void 0);
-        _define_property$a(this, "logger", void 0);
+        _define_property$b(this, "prisma", void 0);
+        _define_property$b(this, "logger", void 0);
         this.prisma = prisma;
         this.logger = new Logger(GmailService.name);
     }
 }
-GmailService = _ts_decorate$d([
+GmailService = _ts_decorate$e([
     Injectable(),
-    _ts_metadata$7("design:type", Function),
-    _ts_metadata$7("design:paramtypes", [
+    _ts_metadata$8("design:type", Function),
+    _ts_metadata$8("design:paramtypes", [
         typeof PrismaService === "undefined" ? Object : PrismaService
     ])
 ], GmailService);
 
-function _define_property$9(obj, key, value) {
+function _define_property$a(obj, key, value) {
     if (key in obj) {
         Object.defineProperty(obj, key, {
             value: value,
@@ -2054,7 +2059,7 @@ function _define_property$9(obj, key, value) {
     }
     return obj;
 }
-function _ts_decorate$c(decorators, target, key, desc) {
+function _ts_decorate$d(decorators, target, key, desc) {
     var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
     if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
     else for(var i = decorators.length - 1; i >= 0; i--)if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
@@ -2110,14 +2115,14 @@ Return ONLY a valid JSON array. No markdown, no code fences, no extra text.`;
         }
     }
     constructor(){
-        _define_property$9(this, "logger", new Logger(AiTriageService.name));
+        _define_property$a(this, "logger", new Logger(AiTriageService.name));
     }
 }
-AiTriageService = _ts_decorate$c([
+AiTriageService = _ts_decorate$d([
     Injectable()
 ], AiTriageService);
 
-function _define_property$8(obj, key, value) {
+function _define_property$9(obj, key, value) {
     if (key in obj) {
         Object.defineProperty(obj, key, {
             value: value,
@@ -2130,13 +2135,13 @@ function _define_property$8(obj, key, value) {
     }
     return obj;
 }
-function _ts_decorate$b(decorators, target, key, desc) {
+function _ts_decorate$c(decorators, target, key, desc) {
     var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
     if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
     else for(var i = decorators.length - 1; i >= 0; i--)if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
     return c > 3 && r && Object.defineProperty(target, key, r), r;
 }
-function _ts_metadata$6(k, v) {
+function _ts_metadata$7(k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 }
 class EmailService {
@@ -2355,25 +2360,97 @@ class EmailService {
         return Buffer.from(lines.join("\r\n")).toString("base64url");
     }
     constructor(prisma, gmail, aiTriage){
-        _define_property$8(this, "prisma", void 0);
-        _define_property$8(this, "gmail", void 0);
-        _define_property$8(this, "aiTriage", void 0);
-        _define_property$8(this, "logger", void 0);
+        _define_property$9(this, "prisma", void 0);
+        _define_property$9(this, "gmail", void 0);
+        _define_property$9(this, "aiTriage", void 0);
+        _define_property$9(this, "logger", void 0);
         this.prisma = prisma;
         this.gmail = gmail;
         this.aiTriage = aiTriage;
         this.logger = new Logger(EmailService.name);
     }
 }
-EmailService = _ts_decorate$b([
+EmailService = _ts_decorate$c([
     Injectable(),
-    _ts_metadata$6("design:type", Function),
-    _ts_metadata$6("design:paramtypes", [
+    _ts_metadata$7("design:type", Function),
+    _ts_metadata$7("design:paramtypes", [
         typeof PrismaService === "undefined" ? Object : PrismaService,
         typeof GmailService === "undefined" ? Object : GmailService,
         typeof AiTriageService === "undefined" ? Object : AiTriageService
     ])
 ], EmailService);
+
+function _define_property$8(obj, key, value) {
+    if (key in obj) {
+        Object.defineProperty(obj, key, {
+            value: value,
+            enumerable: true,
+            configurable: true,
+            writable: true
+        });
+    } else {
+        obj[key] = value;
+    }
+    return obj;
+}
+function _ts_decorate$b(decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for(var i = decorators.length - 1; i >= 0; i--)if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+}
+function _ts_metadata$6(k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+}
+class SendEmailDto {
+    constructor(){
+        _define_property$8(this, "to", void 0);
+        _define_property$8(this, "subject", void 0);
+        _define_property$8(this, "body", void 0);
+        _define_property$8(this, "threadId", void 0);
+        _define_property$8(this, "inReplyTo", void 0);
+    }
+}
+_ts_decorate$b([
+    IsEmail(),
+    _ts_metadata$6("design:type", String)
+], SendEmailDto.prototype, "to", void 0);
+_ts_decorate$b([
+    IsString(),
+    _ts_metadata$6("design:type", String)
+], SendEmailDto.prototype, "subject", void 0);
+_ts_decorate$b([
+    IsString(),
+    _ts_metadata$6("design:type", String)
+], SendEmailDto.prototype, "body", void 0);
+_ts_decorate$b([
+    IsOptional(),
+    IsString(),
+    _ts_metadata$6("design:type", String)
+], SendEmailDto.prototype, "threadId", void 0);
+_ts_decorate$b([
+    IsOptional(),
+    IsString(),
+    _ts_metadata$6("design:type", String)
+], SendEmailDto.prototype, "inReplyTo", void 0);
+class MarkReadDto {
+    constructor(){
+        _define_property$8(this, "isRead", void 0);
+    }
+}
+_ts_decorate$b([
+    IsBoolean(),
+    _ts_metadata$6("design:type", Boolean)
+], MarkReadDto.prototype, "isRead", void 0);
+class ToggleStarDto {
+    constructor(){
+        _define_property$8(this, "starred", void 0);
+    }
+}
+_ts_decorate$b([
+    IsBoolean(),
+    _ts_metadata$6("design:type", Boolean)
+], ToggleStarDto.prototype, "starred", void 0);
 
 function _define_property$7(obj, key, value) {
     if (key in obj) {
@@ -2389,7 +2466,7 @@ function _define_property$7(obj, key, value) {
     return obj;
 }
 function _ts_decorate$a(decorators, target, key, desc) {
-    var c = arguments.length, r = c < 3 ? target : desc, d;
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
     if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
     else for(var i = decorators.length - 1; i >= 0; i--)if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
     return c > 3 && r && Object.defineProperty(target, key, r), r;
@@ -2397,79 +2474,7 @@ function _ts_decorate$a(decorators, target, key, desc) {
 function _ts_metadata$5(k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 }
-class SendEmailDto {
-    constructor(){
-        _define_property$7(this, "to", void 0);
-        _define_property$7(this, "subject", void 0);
-        _define_property$7(this, "body", void 0);
-        _define_property$7(this, "threadId", void 0);
-        _define_property$7(this, "inReplyTo", void 0);
-    }
-}
-_ts_decorate$a([
-    IsEmail(),
-    _ts_metadata$5("design:type", String)
-], SendEmailDto.prototype, "to", void 0);
-_ts_decorate$a([
-    IsString(),
-    _ts_metadata$5("design:type", String)
-], SendEmailDto.prototype, "subject", void 0);
-_ts_decorate$a([
-    IsString(),
-    _ts_metadata$5("design:type", String)
-], SendEmailDto.prototype, "body", void 0);
-_ts_decorate$a([
-    IsOptional(),
-    IsString(),
-    _ts_metadata$5("design:type", String)
-], SendEmailDto.prototype, "threadId", void 0);
-_ts_decorate$a([
-    IsOptional(),
-    IsString(),
-    _ts_metadata$5("design:type", String)
-], SendEmailDto.prototype, "inReplyTo", void 0);
-class MarkReadDto {
-    constructor(){
-        _define_property$7(this, "isRead", void 0);
-    }
-}
-_ts_decorate$a([
-    IsBoolean(),
-    _ts_metadata$5("design:type", Boolean)
-], MarkReadDto.prototype, "isRead", void 0);
-class ToggleStarDto {
-    constructor(){
-        _define_property$7(this, "starred", void 0);
-    }
-}
-_ts_decorate$a([
-    IsBoolean(),
-    _ts_metadata$5("design:type", Boolean)
-], ToggleStarDto.prototype, "starred", void 0);
-
-function _define_property$6(obj, key, value) {
-    if (key in obj) {
-        Object.defineProperty(obj, key, {
-            value: value,
-            enumerable: true,
-            configurable: true,
-            writable: true
-        });
-    } else {
-        obj[key] = value;
-    }
-    return obj;
-}
-function _ts_decorate$9(decorators, target, key, desc) {
-    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
-    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
-    else for(var i = decorators.length - 1; i >= 0; i--)if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
-    return c > 3 && r && Object.defineProperty(target, key, r), r;
-}
-function _ts_metadata$4(k, v) {
-    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
-}
-function _ts_param$1(paramIndex, decorator) {
+function _ts_param$2(paramIndex, decorator) {
     return function(target, key) {
         decorator(target, key, paramIndex);
     };
@@ -2500,111 +2505,111 @@ class EmailController {
         return this.emailService.toggleStar(session.user.id, messageId, dto.starred);
     }
     constructor(emailService){
-        _define_property$6(this, "emailService", void 0);
+        _define_property$7(this, "emailService", void 0);
         this.emailService = emailService;
     }
 }
-_ts_decorate$9([
+_ts_decorate$a([
     Get(),
-    _ts_param$1(0, Session()),
-    _ts_param$1(1, Query("page")),
-    _ts_param$1(2, Query("pageSize")),
-    _ts_param$1(3, Query("urgency")),
-    _ts_metadata$4("design:type", Function),
-    _ts_metadata$4("design:paramtypes", [
+    _ts_param$2(0, Session()),
+    _ts_param$2(1, Query("page")),
+    _ts_param$2(2, Query("pageSize")),
+    _ts_param$2(3, Query("urgency")),
+    _ts_metadata$5("design:type", Function),
+    _ts_metadata$5("design:paramtypes", [
         typeof UserSession === "undefined" ? Object : UserSession,
         void 0,
         void 0,
         String
     ]),
-    _ts_metadata$4("design:returntype", void 0)
+    _ts_metadata$5("design:returntype", void 0)
 ], EmailController.prototype, "list", null);
-_ts_decorate$9([
+_ts_decorate$a([
     Post("sync"),
-    _ts_param$1(0, Session()),
-    _ts_metadata$4("design:type", Function),
-    _ts_metadata$4("design:paramtypes", [
+    _ts_param$2(0, Session()),
+    _ts_metadata$5("design:type", Function),
+    _ts_metadata$5("design:paramtypes", [
         typeof UserSession === "undefined" ? Object : UserSession
     ]),
-    _ts_metadata$4("design:returntype", void 0)
+    _ts_metadata$5("design:returntype", void 0)
 ], EmailController.prototype, "sync", null);
-_ts_decorate$9([
+_ts_decorate$a([
     Post("triage"),
-    _ts_param$1(0, Session()),
-    _ts_metadata$4("design:type", Function),
-    _ts_metadata$4("design:paramtypes", [
+    _ts_param$2(0, Session()),
+    _ts_metadata$5("design:type", Function),
+    _ts_metadata$5("design:paramtypes", [
         typeof UserSession === "undefined" ? Object : UserSession
     ]),
-    _ts_metadata$4("design:returntype", void 0)
+    _ts_metadata$5("design:returntype", void 0)
 ], EmailController.prototype, "triage", null);
-_ts_decorate$9([
+_ts_decorate$a([
     Post("send"),
-    _ts_param$1(0, Session()),
-    _ts_param$1(1, Body()),
-    _ts_metadata$4("design:type", Function),
-    _ts_metadata$4("design:paramtypes", [
+    _ts_param$2(0, Session()),
+    _ts_param$2(1, Body()),
+    _ts_metadata$5("design:type", Function),
+    _ts_metadata$5("design:paramtypes", [
         typeof UserSession === "undefined" ? Object : UserSession,
         typeof SendEmailDto === "undefined" ? Object : SendEmailDto
     ]),
-    _ts_metadata$4("design:returntype", void 0)
+    _ts_metadata$5("design:returntype", void 0)
 ], EmailController.prototype, "send", null);
-_ts_decorate$9([
+_ts_decorate$a([
     Get("thread/:threadId"),
-    _ts_param$1(0, Session()),
-    _ts_param$1(1, Param("threadId")),
-    _ts_metadata$4("design:type", Function),
-    _ts_metadata$4("design:paramtypes", [
+    _ts_param$2(0, Session()),
+    _ts_param$2(1, Param("threadId")),
+    _ts_metadata$5("design:type", Function),
+    _ts_metadata$5("design:paramtypes", [
         typeof UserSession === "undefined" ? Object : UserSession,
         String
     ]),
-    _ts_metadata$4("design:returntype", void 0)
+    _ts_metadata$5("design:returntype", void 0)
 ], EmailController.prototype, "getThread", null);
-_ts_decorate$9([
+_ts_decorate$a([
     Get(":messageId"),
-    _ts_param$1(0, Session()),
-    _ts_param$1(1, Param("messageId")),
-    _ts_metadata$4("design:type", Function),
-    _ts_metadata$4("design:paramtypes", [
+    _ts_param$2(0, Session()),
+    _ts_param$2(1, Param("messageId")),
+    _ts_metadata$5("design:type", Function),
+    _ts_metadata$5("design:paramtypes", [
         typeof UserSession === "undefined" ? Object : UserSession,
         String
     ]),
-    _ts_metadata$4("design:returntype", void 0)
+    _ts_metadata$5("design:returntype", void 0)
 ], EmailController.prototype, "getMessage", null);
-_ts_decorate$9([
+_ts_decorate$a([
     Patch(":messageId/read"),
-    _ts_param$1(0, Session()),
-    _ts_param$1(1, Param("messageId")),
-    _ts_param$1(2, Body()),
-    _ts_metadata$4("design:type", Function),
-    _ts_metadata$4("design:paramtypes", [
+    _ts_param$2(0, Session()),
+    _ts_param$2(1, Param("messageId")),
+    _ts_param$2(2, Body()),
+    _ts_metadata$5("design:type", Function),
+    _ts_metadata$5("design:paramtypes", [
         typeof UserSession === "undefined" ? Object : UserSession,
         String,
         typeof MarkReadDto === "undefined" ? Object : MarkReadDto
     ]),
-    _ts_metadata$4("design:returntype", void 0)
+    _ts_metadata$5("design:returntype", void 0)
 ], EmailController.prototype, "markRead", null);
-_ts_decorate$9([
+_ts_decorate$a([
     Patch(":messageId/star"),
-    _ts_param$1(0, Session()),
-    _ts_param$1(1, Param("messageId")),
-    _ts_param$1(2, Body()),
-    _ts_metadata$4("design:type", Function),
-    _ts_metadata$4("design:paramtypes", [
+    _ts_param$2(0, Session()),
+    _ts_param$2(1, Param("messageId")),
+    _ts_param$2(2, Body()),
+    _ts_metadata$5("design:type", Function),
+    _ts_metadata$5("design:paramtypes", [
         typeof UserSession === "undefined" ? Object : UserSession,
         String,
         typeof ToggleStarDto === "undefined" ? Object : ToggleStarDto
     ]),
-    _ts_metadata$4("design:returntype", void 0)
+    _ts_metadata$5("design:returntype", void 0)
 ], EmailController.prototype, "toggleStar", null);
-EmailController = _ts_decorate$9([
+EmailController = _ts_decorate$a([
     Controller("communications/emails"),
-    _ts_metadata$4("design:type", Function),
-    _ts_metadata$4("design:paramtypes", [
+    _ts_metadata$5("design:type", Function),
+    _ts_metadata$5("design:paramtypes", [
         typeof EmailService === "undefined" ? Object : EmailService
     ])
 ], EmailController);
 
-function _ts_decorate$8(decorators, target, key, desc) {
+function _ts_decorate$9(decorators, target, key, desc) {
     var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
     if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
     else for(var i = decorators.length - 1; i >= 0; i--)if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
@@ -2612,7 +2617,7 @@ function _ts_decorate$8(decorators, target, key, desc) {
 }
 class EmailModule {
 }
-EmailModule = _ts_decorate$8([
+EmailModule = _ts_decorate$9([
     Module({
         controllers: [
             EmailController
@@ -2626,7 +2631,52 @@ EmailModule = _ts_decorate$8([
     })
 ], EmailModule);
 
-function _define_property$5(obj, key, value) {
+/**
+ * Given a completion date and a recurrence rule, returns the next due date.
+ */ function calculateNextOccurrence(from, rule) {
+    const next = new Date(from);
+    switch(rule.type){
+        case "daily":
+            {
+                next.setDate(next.getDate() + rule.interval);
+                break;
+            }
+        case "weekly":
+            {
+                var _rule_daysOfWeek;
+                const days = ((_rule_daysOfWeek = rule.daysOfWeek) === null || _rule_daysOfWeek === void 0 ? void 0 : _rule_daysOfWeek.length) ? [
+                    ...rule.daysOfWeek
+                ].sort((a, b)=>a - b) : [
+                    from.getDay()
+                ];
+                // Walk forward day-by-day, looking for the first matching weekday
+                // that is at least (interval * 7 - 6) days away.
+                const minDaysAhead = Math.max(1, (rule.interval - 1) * 7 + 1);
+                const candidate = new Date(from);
+                candidate.setDate(candidate.getDate() + minDaysAhead);
+                for(let i = 0; i < 14; i++){
+                    if (days.includes(candidate.getDay())) return candidate;
+                    candidate.setDate(candidate.getDate() + 1);
+                }
+                // Fallback
+                next.setDate(next.getDate() + 7 * rule.interval);
+                break;
+            }
+        case "monthly":
+            {
+                var _rule_dayOfMonth;
+                const targetDay = (_rule_dayOfMonth = rule.dayOfMonth) !== null && _rule_dayOfMonth !== void 0 ? _rule_dayOfMonth : from.getDate();
+                next.setMonth(next.getMonth() + rule.interval);
+                // Clamp to last day of the target month
+                const lastDay = new Date(next.getFullYear(), next.getMonth() + 1, 0).getDate();
+                next.setDate(Math.min(targetDay, lastDay));
+                break;
+            }
+    }
+    return next;
+}
+
+function _define_property$6(obj, key, value) {
     if (key in obj) {
         Object.defineProperty(obj, key, {
             value: value,
@@ -2639,13 +2689,13 @@ function _define_property$5(obj, key, value) {
     }
     return obj;
 }
-function _ts_decorate$7(decorators, target, key, desc) {
+function _ts_decorate$8(decorators, target, key, desc) {
     var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
     if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
     else for(var i = decorators.length - 1; i >= 0; i--)if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
     return c > 3 && r && Object.defineProperty(target, key, r), r;
 }
-function _ts_metadata$3(k, v) {
+function _ts_metadata$4(k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 }
 class ProjectsService {
@@ -2840,7 +2890,7 @@ class ProjectsService {
                 position: true
             }
         });
-        var _dto_priority, _dto_labels, _last_position;
+        var _dto_priority, _dto_labels, _last_position, _dto_isUrgent, _dto_isImportant, _dto_isRecurring;
         return this.prisma.task.create({
             data: {
                 projectId,
@@ -2852,13 +2902,17 @@ class ProjectsService {
                 priority: (_dto_priority = dto.priority) !== null && _dto_priority !== void 0 ? _dto_priority : "medium",
                 dueDate: dto.dueDate ? new Date(dto.dueDate) : undefined,
                 labels: (_dto_labels = dto.labels) !== null && _dto_labels !== void 0 ? _dto_labels : [],
-                position: ((_last_position = last === null || last === void 0 ? void 0 : last.position) !== null && _last_position !== void 0 ? _last_position : -1) + 1
+                position: ((_last_position = last === null || last === void 0 ? void 0 : last.position) !== null && _last_position !== void 0 ? _last_position : -1) + 1,
+                isUrgent: (_dto_isUrgent = dto.isUrgent) !== null && _dto_isUrgent !== void 0 ? _dto_isUrgent : false,
+                isImportant: (_dto_isImportant = dto.isImportant) !== null && _dto_isImportant !== void 0 ? _dto_isImportant : false,
+                isRecurring: (_dto_isRecurring = dto.isRecurring) !== null && _dto_isRecurring !== void 0 ? _dto_isRecurring : false,
+                recurrenceRule: dto.recurrenceRule ? dto.recurrenceRule : undefined
             }
         });
     }
     async updateTask(userId, projectId, taskId, dto) {
         await this.assertTaskOwner(userId, projectId, taskId);
-        return this.prisma.task.update({
+        const task = await this.prisma.task.update({
             where: {
                 id: taskId
             },
@@ -2880,9 +2934,66 @@ class ProjectsService {
                 },
                 ...dto.labels !== undefined && {
                     labels: dto.labels
+                },
+                ...dto.isUrgent !== undefined && {
+                    isUrgent: dto.isUrgent
+                },
+                ...dto.isImportant !== undefined && {
+                    isImportant: dto.isImportant
+                },
+                ...dto.myDayDate !== undefined && {
+                    myDayDate: dto.myDayDate ? new Date(dto.myDayDate) : null
+                },
+                ...dto.completedAt !== undefined && {
+                    completedAt: dto.completedAt ? new Date(dto.completedAt) : null
+                },
+                ...dto.isRecurring !== undefined && {
+                    isRecurring: dto.isRecurring
+                },
+                ...dto.recurrenceRule !== undefined && {
+                    recurrenceRule: dto.recurrenceRule ? dto.recurrenceRule : JsonNull
                 }
             }
         });
+        // When a recurring template is marked complete, spawn the next instance
+        if (dto.completedAt && task.isRecurring && !task.recurrenceParentId && task.recurrenceRule) {
+            const rule = task.recurrenceRule;
+            const completedDate = new Date(dto.completedAt);
+            var _task_dueDate;
+            const nextDue = calculateNextOccurrence((_task_dueDate = task.dueDate) !== null && _task_dueDate !== void 0 ? _task_dueDate : completedDate, rule);
+            const last = await this.prisma.task.findFirst({
+                where: {
+                    columnId: task.columnId
+                },
+                orderBy: {
+                    position: "desc"
+                },
+                select: {
+                    position: true
+                }
+            });
+            var _last_position, _task_recurrenceRule;
+            await this.prisma.task.create({
+                data: {
+                    projectId: task.projectId,
+                    columnId: task.columnId,
+                    userId: task.userId,
+                    title: task.title,
+                    description: task.description,
+                    notes: task.notes,
+                    priority: task.priority,
+                    dueDate: nextDue,
+                    labels: task.labels,
+                    position: ((_last_position = last === null || last === void 0 ? void 0 : last.position) !== null && _last_position !== void 0 ? _last_position : -1) + 1,
+                    isUrgent: task.isUrgent,
+                    isImportant: task.isImportant,
+                    isRecurring: true,
+                    recurrenceRule: (_task_recurrenceRule = task.recurrenceRule) !== null && _task_recurrenceRule !== void 0 ? _task_recurrenceRule : undefined,
+                    recurrenceParentId: task.id
+                }
+            });
+        }
+        return task;
     }
     async moveTask(userId, projectId, taskId, dto) {
         await this.assertTaskOwner(userId, projectId, taskId);
@@ -2918,6 +3029,208 @@ class ProjectsService {
         return this.prisma.task.delete({
             where: {
                 id: taskId
+            }
+        });
+    }
+    // ── Inbox (personal tasks not tied to a user-visible project) ────────────────
+    /** Finds the hidden Inbox project for a user, creating it if it doesn't exist. */ async getOrCreateInbox(userId) {
+        const existing = await this.prisma.project.findFirst({
+            where: {
+                userId,
+                name: "__inbox__"
+            },
+            include: {
+                columns: {
+                    orderBy: {
+                        position: "asc"
+                    },
+                    take: 1
+                }
+            }
+        });
+        if (existing) return existing;
+        const project = await this.prisma.project.create({
+            data: {
+                userId,
+                name: "__inbox__",
+                color: "#6366f1"
+            }
+        });
+        const column = await this.prisma.column.create({
+            data: {
+                projectId: project.id,
+                name: "Tasks",
+                position: 0
+            }
+        });
+        return {
+            ...project,
+            columns: [
+                {
+                    ...column,
+                    tasks: []
+                }
+            ]
+        };
+    }
+    async createQuickTask(userId, dto) {
+        const inbox = await this.getOrCreateInbox(userId);
+        const column = inbox.columns[0];
+        if (!column) throw new Error("Inbox has no column");
+        const last = await this.prisma.task.findFirst({
+            where: {
+                columnId: column.id
+            },
+            orderBy: {
+                position: "desc"
+            },
+            select: {
+                position: true
+            }
+        });
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        var _last_position, _dto_isUrgent, _dto_isImportant;
+        return this.prisma.task.create({
+            data: {
+                projectId: inbox.id,
+                columnId: column.id,
+                userId,
+                title: dto.title,
+                priority: "medium",
+                labels: [],
+                position: ((_last_position = last === null || last === void 0 ? void 0 : last.position) !== null && _last_position !== void 0 ? _last_position : -1) + 1,
+                // Automatically commit to My Day
+                myDayDate: today,
+                dueDate: dto.dueDate ? new Date(dto.dueDate) : undefined,
+                isUrgent: (_dto_isUrgent = dto.isUrgent) !== null && _dto_isUrgent !== void 0 ? _dto_isUrgent : false,
+                isImportant: (_dto_isImportant = dto.isImportant) !== null && _dto_isImportant !== void 0 ? _dto_isImportant : false
+            },
+            include: {
+                project: {
+                    select: {
+                        id: true,
+                        name: true,
+                        color: true
+                    }
+                }
+            }
+        });
+    }
+    async getInboxTasks(userId) {
+        const inbox = await this.prisma.project.findFirst({
+            where: {
+                userId,
+                name: "__inbox__"
+            },
+            select: {
+                id: true
+            }
+        });
+        if (!inbox) return [];
+        return this.prisma.task.findMany({
+            where: {
+                projectId: inbox.id,
+                completedAt: null
+            },
+            orderBy: {
+                createdAt: "desc"
+            },
+            include: {
+                project: {
+                    select: {
+                        id: true,
+                        name: true,
+                        color: true
+                    }
+                }
+            }
+        });
+    }
+    // ── My Day ───────────────────────────────────────────────────────────────────
+    async getMyDayTasks(userId) {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const tomorrow = new Date(today);
+        tomorrow.setDate(today.getDate() + 1);
+        return this.prisma.task.findMany({
+            where: {
+                userId,
+                myDayDate: {
+                    gte: today,
+                    lt: tomorrow
+                },
+                completedAt: null
+            },
+            orderBy: {
+                myDayDate: "asc"
+            }
+        });
+    }
+    async getMyDaySuggestions(userId) {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const tomorrow = new Date(today);
+        tomorrow.setDate(today.getDate() + 1);
+        return this.prisma.task.findMany({
+            where: {
+                userId,
+                completedAt: null,
+                myDayDate: null,
+                dueDate: {
+                    gte: today,
+                    lt: tomorrow
+                }
+            },
+            orderBy: {
+                dueDate: "asc"
+            }
+        });
+    }
+    // ── Eisenhower ───────────────────────────────────────────────────────────────
+    async getEisenhowerTasks(userId) {
+        return this.prisma.task.findMany({
+            where: {
+                userId,
+                completedAt: null
+            },
+            orderBy: {
+                updatedAt: "desc"
+            },
+            include: {
+                project: {
+                    select: {
+                        id: true,
+                        name: true,
+                        color: true
+                    }
+                }
+            }
+        });
+    }
+    async getRecentlyCompletedTasks(userId) {
+        const sevenDaysAgo = new Date();
+        sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+        return this.prisma.task.findMany({
+            where: {
+                userId,
+                completedAt: {
+                    not: null,
+                    gte: sevenDaysAgo
+                }
+            },
+            orderBy: {
+                completedAt: "desc"
+            },
+            take: 50,
+            include: {
+                project: {
+                    select: {
+                        id: true,
+                        name: true,
+                        color: true
+                    }
+                }
             }
         });
     }
@@ -2961,17 +3274,83 @@ class ProjectsService {
         if (task.userId !== userId) throw new ForbiddenException();
     }
     constructor(prisma){
-        _define_property$5(this, "prisma", void 0);
+        _define_property$6(this, "prisma", void 0);
         this.prisma = prisma;
     }
 }
-ProjectsService = _ts_decorate$7([
+ProjectsService = _ts_decorate$8([
     Injectable(),
-    _ts_metadata$3("design:type", Function),
-    _ts_metadata$3("design:paramtypes", [
+    _ts_metadata$4("design:type", Function),
+    _ts_metadata$4("design:paramtypes", [
         typeof PrismaService === "undefined" ? Object : PrismaService
     ])
 ], ProjectsService);
+
+function _define_property$5(obj, key, value) {
+    if (key in obj) {
+        Object.defineProperty(obj, key, {
+            value: value,
+            enumerable: true,
+            configurable: true,
+            writable: true
+        });
+    } else {
+        obj[key] = value;
+    }
+    return obj;
+}
+function _ts_decorate$7(decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for(var i = decorators.length - 1; i >= 0; i--)if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+}
+function _ts_metadata$3(k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+}
+class CreateProjectDto {
+    constructor(){
+        _define_property$5(this, "name", void 0);
+        _define_property$5(this, "description", void 0);
+        _define_property$5(this, "color", void 0);
+    }
+}
+_ts_decorate$7([
+    IsString(),
+    _ts_metadata$3("design:type", String)
+], CreateProjectDto.prototype, "name", void 0);
+_ts_decorate$7([
+    IsString(),
+    IsOptional(),
+    _ts_metadata$3("design:type", String)
+], CreateProjectDto.prototype, "description", void 0);
+_ts_decorate$7([
+    IsString(),
+    IsOptional(),
+    _ts_metadata$3("design:type", String)
+], CreateProjectDto.prototype, "color", void 0);
+class UpdateProjectDto {
+    constructor(){
+        _define_property$5(this, "name", void 0);
+        _define_property$5(this, "description", void 0);
+        _define_property$5(this, "color", void 0);
+    }
+}
+_ts_decorate$7([
+    IsString(),
+    IsOptional(),
+    _ts_metadata$3("design:type", String)
+], UpdateProjectDto.prototype, "name", void 0);
+_ts_decorate$7([
+    IsString(),
+    IsOptional(),
+    _ts_metadata$3("design:type", String)
+], UpdateProjectDto.prototype, "description", void 0);
+_ts_decorate$7([
+    IsString(),
+    IsOptional(),
+    _ts_metadata$3("design:type", String)
+], UpdateProjectDto.prototype, "color", void 0);
 
 function _define_property$4(obj, key, value) {
     if (key in obj) {
@@ -2995,31 +3374,84 @@ function _ts_decorate$6(decorators, target, key, desc) {
 function _ts_metadata$2(k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 }
-class CreateProjectDto {
+class RecurrenceRuleDto {
+    constructor(){
+        _define_property$4(this, "type", void 0);
+        _define_property$4(this, "interval", void 0);
+        _define_property$4(this, "daysOfWeek", void 0);
+        _define_property$4(this, "dayOfMonth", void 0);
+    }
+}
+_ts_decorate$6([
+    IsIn([
+        "daily",
+        "weekly",
+        "monthly"
+    ]),
+    _ts_metadata$2("design:type", String)
+], RecurrenceRuleDto.prototype, "type", void 0);
+_ts_decorate$6([
+    IsInt(),
+    _ts_metadata$2("design:type", Number)
+], RecurrenceRuleDto.prototype, "interval", void 0);
+_ts_decorate$6([
+    IsArray(),
+    IsInt({
+        each: true
+    }),
+    IsOptional(),
+    _ts_metadata$2("design:type", Array)
+], RecurrenceRuleDto.prototype, "daysOfWeek", void 0);
+_ts_decorate$6([
+    IsInt(),
+    IsOptional(),
+    _ts_metadata$2("design:type", Number)
+], RecurrenceRuleDto.prototype, "dayOfMonth", void 0);
+class CreateQuickTaskDto {
+    constructor(){
+        _define_property$4(this, "title", void 0);
+        _define_property$4(this, "dueDate", void 0);
+        _define_property$4(this, "isUrgent", void 0);
+        _define_property$4(this, "isImportant", void 0);
+    }
+}
+_ts_decorate$6([
+    IsString(),
+    _ts_metadata$2("design:type", String)
+], CreateQuickTaskDto.prototype, "title", void 0);
+_ts_decorate$6([
+    IsDateString(),
+    IsOptional(),
+    _ts_metadata$2("design:type", String)
+], CreateQuickTaskDto.prototype, "dueDate", void 0);
+_ts_decorate$6([
+    IsBoolean(),
+    IsOptional(),
+    _ts_metadata$2("design:type", Boolean)
+], CreateQuickTaskDto.prototype, "isUrgent", void 0);
+_ts_decorate$6([
+    IsBoolean(),
+    IsOptional(),
+    _ts_metadata$2("design:type", Boolean)
+], CreateQuickTaskDto.prototype, "isImportant", void 0);
+class CreateColumnDto {
     constructor(){
         _define_property$4(this, "name", void 0);
-        _define_property$4(this, "description", void 0);
         _define_property$4(this, "color", void 0);
     }
 }
 _ts_decorate$6([
     IsString(),
     _ts_metadata$2("design:type", String)
-], CreateProjectDto.prototype, "name", void 0);
+], CreateColumnDto.prototype, "name", void 0);
 _ts_decorate$6([
     IsString(),
     IsOptional(),
     _ts_metadata$2("design:type", String)
-], CreateProjectDto.prototype, "description", void 0);
-_ts_decorate$6([
-    IsString(),
-    IsOptional(),
-    _ts_metadata$2("design:type", String)
-], CreateProjectDto.prototype, "color", void 0);
-class UpdateProjectDto {
+], CreateColumnDto.prototype, "color", void 0);
+class UpdateColumnDto {
     constructor(){
         _define_property$4(this, "name", void 0);
-        _define_property$4(this, "description", void 0);
         _define_property$4(this, "color", void 0);
     }
 }
@@ -3027,17 +3459,192 @@ _ts_decorate$6([
     IsString(),
     IsOptional(),
     _ts_metadata$2("design:type", String)
-], UpdateProjectDto.prototype, "name", void 0);
+], UpdateColumnDto.prototype, "name", void 0);
 _ts_decorate$6([
     IsString(),
     IsOptional(),
     _ts_metadata$2("design:type", String)
-], UpdateProjectDto.prototype, "description", void 0);
+], UpdateColumnDto.prototype, "color", void 0);
+class ReorderColumnsDto {
+    constructor(){
+        _define_property$4(this, "columnIds", void 0);
+    }
+}
+_ts_decorate$6([
+    IsArray(),
+    IsString({
+        each: true
+    }),
+    _ts_metadata$2("design:type", Array)
+], ReorderColumnsDto.prototype, "columnIds", void 0);
+class CreateTaskDto {
+    constructor(){
+        _define_property$4(this, "columnId", void 0);
+        _define_property$4(this, "title", void 0);
+        _define_property$4(this, "description", void 0);
+        _define_property$4(this, "priority", void 0);
+        _define_property$4(this, "dueDate", void 0);
+        _define_property$4(this, "labels", void 0);
+        _define_property$4(this, "notes", void 0);
+        _define_property$4(this, "isUrgent", void 0);
+        _define_property$4(this, "isImportant", void 0);
+        _define_property$4(this, "isRecurring", void 0);
+        _define_property$4(this, "recurrenceRule", void 0);
+    }
+}
+_ts_decorate$6([
+    IsString(),
+    _ts_metadata$2("design:type", String)
+], CreateTaskDto.prototype, "columnId", void 0);
+_ts_decorate$6([
+    IsString(),
+    _ts_metadata$2("design:type", String)
+], CreateTaskDto.prototype, "title", void 0);
 _ts_decorate$6([
     IsString(),
     IsOptional(),
     _ts_metadata$2("design:type", String)
-], UpdateProjectDto.prototype, "color", void 0);
+], CreateTaskDto.prototype, "description", void 0);
+_ts_decorate$6([
+    IsString(),
+    IsOptional(),
+    _ts_metadata$2("design:type", String)
+], CreateTaskDto.prototype, "priority", void 0);
+_ts_decorate$6([
+    IsDateString(),
+    IsOptional(),
+    _ts_metadata$2("design:type", String)
+], CreateTaskDto.prototype, "dueDate", void 0);
+_ts_decorate$6([
+    IsArray(),
+    IsString({
+        each: true
+    }),
+    IsOptional(),
+    _ts_metadata$2("design:type", Array)
+], CreateTaskDto.prototype, "labels", void 0);
+_ts_decorate$6([
+    IsString(),
+    IsOptional(),
+    _ts_metadata$2("design:type", String)
+], CreateTaskDto.prototype, "notes", void 0);
+_ts_decorate$6([
+    IsBoolean(),
+    IsOptional(),
+    _ts_metadata$2("design:type", Boolean)
+], CreateTaskDto.prototype, "isUrgent", void 0);
+_ts_decorate$6([
+    IsBoolean(),
+    IsOptional(),
+    _ts_metadata$2("design:type", Boolean)
+], CreateTaskDto.prototype, "isImportant", void 0);
+_ts_decorate$6([
+    IsBoolean(),
+    IsOptional(),
+    _ts_metadata$2("design:type", Boolean)
+], CreateTaskDto.prototype, "isRecurring", void 0);
+_ts_decorate$6([
+    ValidateNested(),
+    Type(()=>RecurrenceRuleDto),
+    IsOptional(),
+    _ts_metadata$2("design:type", typeof RecurrenceRuleDto === "undefined" ? Object : RecurrenceRuleDto)
+], CreateTaskDto.prototype, "recurrenceRule", void 0);
+class UpdateTaskDto {
+    constructor(){
+        _define_property$4(this, "title", void 0);
+        _define_property$4(this, "description", void 0);
+        _define_property$4(this, "priority", void 0);
+        _define_property$4(this, "dueDate", void 0);
+        _define_property$4(this, "labels", void 0);
+        _define_property$4(this, "notes", void 0);
+        _define_property$4(this, "isUrgent", void 0);
+        _define_property$4(this, "isImportant", void 0);
+        // Set to ISO string to commit task to My Day for today; null to remove
+        _define_property$4(this, "myDayDate", void 0);
+        // Set to ISO string when task is completed
+        _define_property$4(this, "completedAt", void 0);
+        _define_property$4(this, "isRecurring", void 0);
+        _define_property$4(this, "recurrenceRule", void 0);
+    }
+}
+_ts_decorate$6([
+    IsString(),
+    IsOptional(),
+    _ts_metadata$2("design:type", String)
+], UpdateTaskDto.prototype, "title", void 0);
+_ts_decorate$6([
+    IsString(),
+    IsOptional(),
+    _ts_metadata$2("design:type", String)
+], UpdateTaskDto.prototype, "description", void 0);
+_ts_decorate$6([
+    IsString(),
+    IsOptional(),
+    _ts_metadata$2("design:type", String)
+], UpdateTaskDto.prototype, "priority", void 0);
+_ts_decorate$6([
+    IsDateString(),
+    IsOptional(),
+    _ts_metadata$2("design:type", Object)
+], UpdateTaskDto.prototype, "dueDate", void 0);
+_ts_decorate$6([
+    IsArray(),
+    IsString({
+        each: true
+    }),
+    IsOptional(),
+    _ts_metadata$2("design:type", Array)
+], UpdateTaskDto.prototype, "labels", void 0);
+_ts_decorate$6([
+    IsString(),
+    IsOptional(),
+    _ts_metadata$2("design:type", Object)
+], UpdateTaskDto.prototype, "notes", void 0);
+_ts_decorate$6([
+    IsBoolean(),
+    IsOptional(),
+    _ts_metadata$2("design:type", Boolean)
+], UpdateTaskDto.prototype, "isUrgent", void 0);
+_ts_decorate$6([
+    IsBoolean(),
+    IsOptional(),
+    _ts_metadata$2("design:type", Boolean)
+], UpdateTaskDto.prototype, "isImportant", void 0);
+_ts_decorate$6([
+    IsDateString(),
+    IsOptional(),
+    _ts_metadata$2("design:type", Object)
+], UpdateTaskDto.prototype, "myDayDate", void 0);
+_ts_decorate$6([
+    IsDateString(),
+    IsOptional(),
+    _ts_metadata$2("design:type", Object)
+], UpdateTaskDto.prototype, "completedAt", void 0);
+_ts_decorate$6([
+    IsBoolean(),
+    IsOptional(),
+    _ts_metadata$2("design:type", Boolean)
+], UpdateTaskDto.prototype, "isRecurring", void 0);
+_ts_decorate$6([
+    ValidateNested(),
+    Type(()=>RecurrenceRuleDto),
+    IsOptional(),
+    _ts_metadata$2("design:type", Object)
+], UpdateTaskDto.prototype, "recurrenceRule", void 0);
+class MoveTaskDto {
+    constructor(){
+        _define_property$4(this, "columnId", void 0);
+        _define_property$4(this, "position", void 0);
+    }
+}
+_ts_decorate$6([
+    IsString(),
+    _ts_metadata$2("design:type", String)
+], MoveTaskDto.prototype, "columnId", void 0);
+_ts_decorate$6([
+    IsNumber(),
+    _ts_metadata$2("design:type", Number)
+], MoveTaskDto.prototype, "position", void 0);
 
 function _define_property$3(obj, key, value) {
     if (key in obj) {
@@ -3053,7 +3660,7 @@ function _define_property$3(obj, key, value) {
     return obj;
 }
 function _ts_decorate$5(decorators, target, key, desc) {
-    var c = arguments.length, r = c < 3 ? target : desc, d;
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
     if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
     else for(var i = decorators.length - 1; i >= 0; i--)if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
     return c > 3 && r && Object.defineProperty(target, key, r), r;
@@ -3061,177 +3668,7 @@ function _ts_decorate$5(decorators, target, key, desc) {
 function _ts_metadata$1(k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 }
-class CreateColumnDto {
-    constructor(){
-        _define_property$3(this, "name", void 0);
-        _define_property$3(this, "color", void 0);
-    }
-}
-_ts_decorate$5([
-    IsString(),
-    _ts_metadata$1("design:type", String)
-], CreateColumnDto.prototype, "name", void 0);
-_ts_decorate$5([
-    IsString(),
-    IsOptional(),
-    _ts_metadata$1("design:type", String)
-], CreateColumnDto.prototype, "color", void 0);
-class UpdateColumnDto {
-    constructor(){
-        _define_property$3(this, "name", void 0);
-        _define_property$3(this, "color", void 0);
-    }
-}
-_ts_decorate$5([
-    IsString(),
-    IsOptional(),
-    _ts_metadata$1("design:type", String)
-], UpdateColumnDto.prototype, "name", void 0);
-_ts_decorate$5([
-    IsString(),
-    IsOptional(),
-    _ts_metadata$1("design:type", String)
-], UpdateColumnDto.prototype, "color", void 0);
-class ReorderColumnsDto {
-    constructor(){
-        _define_property$3(this, "columnIds", void 0);
-    }
-}
-_ts_decorate$5([
-    IsArray(),
-    IsString({
-        each: true
-    }),
-    _ts_metadata$1("design:type", Array)
-], ReorderColumnsDto.prototype, "columnIds", void 0);
-class CreateTaskDto {
-    constructor(){
-        _define_property$3(this, "columnId", void 0);
-        _define_property$3(this, "title", void 0);
-        _define_property$3(this, "description", void 0);
-        _define_property$3(this, "priority", void 0);
-        _define_property$3(this, "dueDate", void 0);
-        _define_property$3(this, "labels", void 0);
-        _define_property$3(this, "notes", void 0);
-    }
-}
-_ts_decorate$5([
-    IsString(),
-    _ts_metadata$1("design:type", String)
-], CreateTaskDto.prototype, "columnId", void 0);
-_ts_decorate$5([
-    IsString(),
-    _ts_metadata$1("design:type", String)
-], CreateTaskDto.prototype, "title", void 0);
-_ts_decorate$5([
-    IsString(),
-    IsOptional(),
-    _ts_metadata$1("design:type", String)
-], CreateTaskDto.prototype, "description", void 0);
-_ts_decorate$5([
-    IsString(),
-    IsOptional(),
-    _ts_metadata$1("design:type", String)
-], CreateTaskDto.prototype, "priority", void 0);
-_ts_decorate$5([
-    IsDateString(),
-    IsOptional(),
-    _ts_metadata$1("design:type", String)
-], CreateTaskDto.prototype, "dueDate", void 0);
-_ts_decorate$5([
-    IsArray(),
-    IsString({
-        each: true
-    }),
-    IsOptional(),
-    _ts_metadata$1("design:type", Array)
-], CreateTaskDto.prototype, "labels", void 0);
-_ts_decorate$5([
-    IsString(),
-    IsOptional(),
-    _ts_metadata$1("design:type", String)
-], CreateTaskDto.prototype, "notes", void 0);
-class UpdateTaskDto {
-    constructor(){
-        _define_property$3(this, "title", void 0);
-        _define_property$3(this, "description", void 0);
-        _define_property$3(this, "priority", void 0);
-        _define_property$3(this, "dueDate", void 0);
-        _define_property$3(this, "labels", void 0);
-        _define_property$3(this, "notes", void 0);
-    }
-}
-_ts_decorate$5([
-    IsString(),
-    IsOptional(),
-    _ts_metadata$1("design:type", String)
-], UpdateTaskDto.prototype, "title", void 0);
-_ts_decorate$5([
-    IsString(),
-    IsOptional(),
-    _ts_metadata$1("design:type", String)
-], UpdateTaskDto.prototype, "description", void 0);
-_ts_decorate$5([
-    IsString(),
-    IsOptional(),
-    _ts_metadata$1("design:type", String)
-], UpdateTaskDto.prototype, "priority", void 0);
-_ts_decorate$5([
-    IsDateString(),
-    IsOptional(),
-    _ts_metadata$1("design:type", String)
-], UpdateTaskDto.prototype, "dueDate", void 0);
-_ts_decorate$5([
-    IsArray(),
-    IsString({
-        each: true
-    }),
-    IsOptional(),
-    _ts_metadata$1("design:type", Array)
-], UpdateTaskDto.prototype, "labels", void 0);
-_ts_decorate$5([
-    IsString(),
-    IsOptional(),
-    _ts_metadata$1("design:type", String)
-], UpdateTaskDto.prototype, "notes", void 0);
-class MoveTaskDto {
-    constructor(){
-        _define_property$3(this, "columnId", void 0);
-        _define_property$3(this, "position", void 0);
-    }
-}
-_ts_decorate$5([
-    IsString(),
-    _ts_metadata$1("design:type", String)
-], MoveTaskDto.prototype, "columnId", void 0);
-_ts_decorate$5([
-    IsNumber(),
-    _ts_metadata$1("design:type", Number)
-], MoveTaskDto.prototype, "position", void 0);
-
-function _define_property$2(obj, key, value) {
-    if (key in obj) {
-        Object.defineProperty(obj, key, {
-            value: value,
-            enumerable: true,
-            configurable: true,
-            writable: true
-        });
-    } else {
-        obj[key] = value;
-    }
-    return obj;
-}
-function _ts_decorate$4(decorators, target, key, desc) {
-    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
-    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
-    else for(var i = decorators.length - 1; i >= 0; i--)if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
-    return c > 3 && r && Object.defineProperty(target, key, r), r;
-}
-function _ts_metadata(k, v) {
-    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
-}
-function _ts_param(paramIndex, decorator) {
+function _ts_param$1(paramIndex, decorator) {
     return function(target, key) {
         decorator(target, key, paramIndex);
     };
@@ -3282,182 +3719,298 @@ class ProjectsController {
         return this.projectsService.removeTask(session.user.id, projectId, taskId);
     }
     constructor(projectsService){
+        _define_property$3(this, "projectsService", void 0);
+        this.projectsService = projectsService;
+    }
+}
+_ts_decorate$5([
+    Get(),
+    _ts_param$1(0, Session()),
+    _ts_metadata$1("design:type", Function),
+    _ts_metadata$1("design:paramtypes", [
+        typeof UserSession === "undefined" ? Object : UserSession
+    ]),
+    _ts_metadata$1("design:returntype", void 0)
+], ProjectsController.prototype, "listProjects", null);
+_ts_decorate$5([
+    Post(),
+    _ts_param$1(0, Session()),
+    _ts_param$1(1, Body()),
+    _ts_metadata$1("design:type", Function),
+    _ts_metadata$1("design:paramtypes", [
+        typeof UserSession === "undefined" ? Object : UserSession,
+        typeof CreateProjectDto === "undefined" ? Object : CreateProjectDto
+    ]),
+    _ts_metadata$1("design:returntype", void 0)
+], ProjectsController.prototype, "createProject", null);
+_ts_decorate$5([
+    Get(":projectId"),
+    _ts_param$1(0, Session()),
+    _ts_param$1(1, Param("projectId")),
+    _ts_metadata$1("design:type", Function),
+    _ts_metadata$1("design:paramtypes", [
+        typeof UserSession === "undefined" ? Object : UserSession,
+        String
+    ]),
+    _ts_metadata$1("design:returntype", void 0)
+], ProjectsController.prototype, "getProject", null);
+_ts_decorate$5([
+    Patch(":projectId"),
+    _ts_param$1(0, Session()),
+    _ts_param$1(1, Param("projectId")),
+    _ts_param$1(2, Body()),
+    _ts_metadata$1("design:type", Function),
+    _ts_metadata$1("design:paramtypes", [
+        typeof UserSession === "undefined" ? Object : UserSession,
+        String,
+        typeof UpdateProjectDto === "undefined" ? Object : UpdateProjectDto
+    ]),
+    _ts_metadata$1("design:returntype", void 0)
+], ProjectsController.prototype, "updateProject", null);
+_ts_decorate$5([
+    Delete(":projectId"),
+    _ts_param$1(0, Session()),
+    _ts_param$1(1, Param("projectId")),
+    _ts_metadata$1("design:type", Function),
+    _ts_metadata$1("design:paramtypes", [
+        typeof UserSession === "undefined" ? Object : UserSession,
+        String
+    ]),
+    _ts_metadata$1("design:returntype", void 0)
+], ProjectsController.prototype, "removeProject", null);
+_ts_decorate$5([
+    Post(":projectId/columns"),
+    _ts_param$1(0, Session()),
+    _ts_param$1(1, Param("projectId")),
+    _ts_param$1(2, Body()),
+    _ts_metadata$1("design:type", Function),
+    _ts_metadata$1("design:paramtypes", [
+        typeof UserSession === "undefined" ? Object : UserSession,
+        String,
+        typeof CreateColumnDto === "undefined" ? Object : CreateColumnDto
+    ]),
+    _ts_metadata$1("design:returntype", void 0)
+], ProjectsController.prototype, "createColumn", null);
+_ts_decorate$5([
+    Post(":projectId/columns/reorder"),
+    _ts_param$1(0, Session()),
+    _ts_param$1(1, Param("projectId")),
+    _ts_param$1(2, Body()),
+    _ts_metadata$1("design:type", Function),
+    _ts_metadata$1("design:paramtypes", [
+        typeof UserSession === "undefined" ? Object : UserSession,
+        String,
+        typeof ReorderColumnsDto === "undefined" ? Object : ReorderColumnsDto
+    ]),
+    _ts_metadata$1("design:returntype", void 0)
+], ProjectsController.prototype, "reorderColumns", null);
+_ts_decorate$5([
+    Patch(":projectId/columns/:columnId"),
+    _ts_param$1(0, Session()),
+    _ts_param$1(1, Param("projectId")),
+    _ts_param$1(2, Param("columnId")),
+    _ts_param$1(3, Body()),
+    _ts_metadata$1("design:type", Function),
+    _ts_metadata$1("design:paramtypes", [
+        typeof UserSession === "undefined" ? Object : UserSession,
+        String,
+        String,
+        typeof UpdateColumnDto === "undefined" ? Object : UpdateColumnDto
+    ]),
+    _ts_metadata$1("design:returntype", void 0)
+], ProjectsController.prototype, "updateColumn", null);
+_ts_decorate$5([
+    Delete(":projectId/columns/:columnId"),
+    _ts_param$1(0, Session()),
+    _ts_param$1(1, Param("projectId")),
+    _ts_param$1(2, Param("columnId")),
+    _ts_metadata$1("design:type", Function),
+    _ts_metadata$1("design:paramtypes", [
+        typeof UserSession === "undefined" ? Object : UserSession,
+        String,
+        String
+    ]),
+    _ts_metadata$1("design:returntype", void 0)
+], ProjectsController.prototype, "removeColumn", null);
+_ts_decorate$5([
+    Post(":projectId/tasks"),
+    _ts_param$1(0, Session()),
+    _ts_param$1(1, Param("projectId")),
+    _ts_param$1(2, Body()),
+    _ts_metadata$1("design:type", Function),
+    _ts_metadata$1("design:paramtypes", [
+        typeof UserSession === "undefined" ? Object : UserSession,
+        String,
+        typeof CreateTaskDto === "undefined" ? Object : CreateTaskDto
+    ]),
+    _ts_metadata$1("design:returntype", void 0)
+], ProjectsController.prototype, "createTask", null);
+_ts_decorate$5([
+    Patch(":projectId/tasks/:taskId/move"),
+    _ts_param$1(0, Session()),
+    _ts_param$1(1, Param("projectId")),
+    _ts_param$1(2, Param("taskId")),
+    _ts_param$1(3, Body()),
+    _ts_metadata$1("design:type", Function),
+    _ts_metadata$1("design:paramtypes", [
+        typeof UserSession === "undefined" ? Object : UserSession,
+        String,
+        String,
+        typeof MoveTaskDto === "undefined" ? Object : MoveTaskDto
+    ]),
+    _ts_metadata$1("design:returntype", void 0)
+], ProjectsController.prototype, "moveTask", null);
+_ts_decorate$5([
+    Patch(":projectId/tasks/:taskId"),
+    _ts_param$1(0, Session()),
+    _ts_param$1(1, Param("projectId")),
+    _ts_param$1(2, Param("taskId")),
+    _ts_param$1(3, Body()),
+    _ts_metadata$1("design:type", Function),
+    _ts_metadata$1("design:paramtypes", [
+        typeof UserSession === "undefined" ? Object : UserSession,
+        String,
+        String,
+        typeof UpdateTaskDto === "undefined" ? Object : UpdateTaskDto
+    ]),
+    _ts_metadata$1("design:returntype", void 0)
+], ProjectsController.prototype, "updateTask", null);
+_ts_decorate$5([
+    Delete(":projectId/tasks/:taskId"),
+    _ts_param$1(0, Session()),
+    _ts_param$1(1, Param("projectId")),
+    _ts_param$1(2, Param("taskId")),
+    _ts_metadata$1("design:type", Function),
+    _ts_metadata$1("design:paramtypes", [
+        typeof UserSession === "undefined" ? Object : UserSession,
+        String,
+        String
+    ]),
+    _ts_metadata$1("design:returntype", void 0)
+], ProjectsController.prototype, "removeTask", null);
+ProjectsController = _ts_decorate$5([
+    Controller("productivity/projects"),
+    _ts_metadata$1("design:type", Function),
+    _ts_metadata$1("design:paramtypes", [
+        typeof ProjectsService === "undefined" ? Object : ProjectsService
+    ])
+], ProjectsController);
+
+function _define_property$2(obj, key, value) {
+    if (key in obj) {
+        Object.defineProperty(obj, key, {
+            value: value,
+            enumerable: true,
+            configurable: true,
+            writable: true
+        });
+    } else {
+        obj[key] = value;
+    }
+    return obj;
+}
+function _ts_decorate$4(decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for(var i = decorators.length - 1; i >= 0; i--)if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+}
+function _ts_metadata(k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+}
+function _ts_param(paramIndex, decorator) {
+    return function(target, key) {
+        decorator(target, key, paramIndex);
+    };
+}
+class TodoController {
+    getMyDay(session) {
+        return this.projectsService.getMyDayTasks(session.user.id);
+    }
+    getMyDaySuggestions(session) {
+        return this.projectsService.getMyDaySuggestions(session.user.id);
+    }
+    getEisenhowerTasks(session) {
+        return this.projectsService.getEisenhowerTasks(session.user.id);
+    }
+    // ── Inbox / quick tasks ───────────────────────────────────────────────────
+    createQuickTask(session, dto) {
+        return this.projectsService.createQuickTask(session.user.id, dto);
+    }
+    getInboxTasks(session) {
+        return this.projectsService.getInboxTasks(session.user.id);
+    }
+    getCompletedTasks(session) {
+        return this.projectsService.getRecentlyCompletedTasks(session.user.id);
+    }
+    constructor(projectsService){
         _define_property$2(this, "projectsService", void 0);
         this.projectsService = projectsService;
     }
 }
 _ts_decorate$4([
-    Get(),
+    Get("my-day"),
     _ts_param(0, Session()),
     _ts_metadata("design:type", Function),
     _ts_metadata("design:paramtypes", [
         typeof UserSession === "undefined" ? Object : UserSession
     ]),
     _ts_metadata("design:returntype", void 0)
-], ProjectsController.prototype, "listProjects", null);
+], TodoController.prototype, "getMyDay", null);
 _ts_decorate$4([
-    Post(),
+    Get("my-day/suggestions"),
+    _ts_param(0, Session()),
+    _ts_metadata("design:type", Function),
+    _ts_metadata("design:paramtypes", [
+        typeof UserSession === "undefined" ? Object : UserSession
+    ]),
+    _ts_metadata("design:returntype", void 0)
+], TodoController.prototype, "getMyDaySuggestions", null);
+_ts_decorate$4([
+    Get("matrix"),
+    _ts_param(0, Session()),
+    _ts_metadata("design:type", Function),
+    _ts_metadata("design:paramtypes", [
+        typeof UserSession === "undefined" ? Object : UserSession
+    ]),
+    _ts_metadata("design:returntype", void 0)
+], TodoController.prototype, "getEisenhowerTasks", null);
+_ts_decorate$4([
+    Post("tasks"),
     _ts_param(0, Session()),
     _ts_param(1, Body()),
     _ts_metadata("design:type", Function),
     _ts_metadata("design:paramtypes", [
         typeof UserSession === "undefined" ? Object : UserSession,
-        typeof CreateProjectDto === "undefined" ? Object : CreateProjectDto
+        typeof CreateQuickTaskDto === "undefined" ? Object : CreateQuickTaskDto
     ]),
     _ts_metadata("design:returntype", void 0)
-], ProjectsController.prototype, "createProject", null);
+], TodoController.prototype, "createQuickTask", null);
 _ts_decorate$4([
-    Get(":projectId"),
+    Get("tasks"),
     _ts_param(0, Session()),
-    _ts_param(1, Param("projectId")),
     _ts_metadata("design:type", Function),
     _ts_metadata("design:paramtypes", [
-        typeof UserSession === "undefined" ? Object : UserSession,
-        String
+        typeof UserSession === "undefined" ? Object : UserSession
     ]),
     _ts_metadata("design:returntype", void 0)
-], ProjectsController.prototype, "getProject", null);
+], TodoController.prototype, "getInboxTasks", null);
 _ts_decorate$4([
-    Patch(":projectId"),
+    Get("completed"),
     _ts_param(0, Session()),
-    _ts_param(1, Param("projectId")),
-    _ts_param(2, Body()),
     _ts_metadata("design:type", Function),
     _ts_metadata("design:paramtypes", [
-        typeof UserSession === "undefined" ? Object : UserSession,
-        String,
-        typeof UpdateProjectDto === "undefined" ? Object : UpdateProjectDto
+        typeof UserSession === "undefined" ? Object : UserSession
     ]),
     _ts_metadata("design:returntype", void 0)
-], ProjectsController.prototype, "updateProject", null);
-_ts_decorate$4([
-    Delete(":projectId"),
-    _ts_param(0, Session()),
-    _ts_param(1, Param("projectId")),
-    _ts_metadata("design:type", Function),
-    _ts_metadata("design:paramtypes", [
-        typeof UserSession === "undefined" ? Object : UserSession,
-        String
-    ]),
-    _ts_metadata("design:returntype", void 0)
-], ProjectsController.prototype, "removeProject", null);
-_ts_decorate$4([
-    Post(":projectId/columns"),
-    _ts_param(0, Session()),
-    _ts_param(1, Param("projectId")),
-    _ts_param(2, Body()),
-    _ts_metadata("design:type", Function),
-    _ts_metadata("design:paramtypes", [
-        typeof UserSession === "undefined" ? Object : UserSession,
-        String,
-        typeof CreateColumnDto === "undefined" ? Object : CreateColumnDto
-    ]),
-    _ts_metadata("design:returntype", void 0)
-], ProjectsController.prototype, "createColumn", null);
-_ts_decorate$4([
-    Post(":projectId/columns/reorder"),
-    _ts_param(0, Session()),
-    _ts_param(1, Param("projectId")),
-    _ts_param(2, Body()),
-    _ts_metadata("design:type", Function),
-    _ts_metadata("design:paramtypes", [
-        typeof UserSession === "undefined" ? Object : UserSession,
-        String,
-        typeof ReorderColumnsDto === "undefined" ? Object : ReorderColumnsDto
-    ]),
-    _ts_metadata("design:returntype", void 0)
-], ProjectsController.prototype, "reorderColumns", null);
-_ts_decorate$4([
-    Patch(":projectId/columns/:columnId"),
-    _ts_param(0, Session()),
-    _ts_param(1, Param("projectId")),
-    _ts_param(2, Param("columnId")),
-    _ts_param(3, Body()),
-    _ts_metadata("design:type", Function),
-    _ts_metadata("design:paramtypes", [
-        typeof UserSession === "undefined" ? Object : UserSession,
-        String,
-        String,
-        typeof UpdateColumnDto === "undefined" ? Object : UpdateColumnDto
-    ]),
-    _ts_metadata("design:returntype", void 0)
-], ProjectsController.prototype, "updateColumn", null);
-_ts_decorate$4([
-    Delete(":projectId/columns/:columnId"),
-    _ts_param(0, Session()),
-    _ts_param(1, Param("projectId")),
-    _ts_param(2, Param("columnId")),
-    _ts_metadata("design:type", Function),
-    _ts_metadata("design:paramtypes", [
-        typeof UserSession === "undefined" ? Object : UserSession,
-        String,
-        String
-    ]),
-    _ts_metadata("design:returntype", void 0)
-], ProjectsController.prototype, "removeColumn", null);
-_ts_decorate$4([
-    Post(":projectId/tasks"),
-    _ts_param(0, Session()),
-    _ts_param(1, Param("projectId")),
-    _ts_param(2, Body()),
-    _ts_metadata("design:type", Function),
-    _ts_metadata("design:paramtypes", [
-        typeof UserSession === "undefined" ? Object : UserSession,
-        String,
-        typeof CreateTaskDto === "undefined" ? Object : CreateTaskDto
-    ]),
-    _ts_metadata("design:returntype", void 0)
-], ProjectsController.prototype, "createTask", null);
-_ts_decorate$4([
-    Patch(":projectId/tasks/:taskId/move"),
-    _ts_param(0, Session()),
-    _ts_param(1, Param("projectId")),
-    _ts_param(2, Param("taskId")),
-    _ts_param(3, Body()),
-    _ts_metadata("design:type", Function),
-    _ts_metadata("design:paramtypes", [
-        typeof UserSession === "undefined" ? Object : UserSession,
-        String,
-        String,
-        typeof MoveTaskDto === "undefined" ? Object : MoveTaskDto
-    ]),
-    _ts_metadata("design:returntype", void 0)
-], ProjectsController.prototype, "moveTask", null);
-_ts_decorate$4([
-    Patch(":projectId/tasks/:taskId"),
-    _ts_param(0, Session()),
-    _ts_param(1, Param("projectId")),
-    _ts_param(2, Param("taskId")),
-    _ts_param(3, Body()),
-    _ts_metadata("design:type", Function),
-    _ts_metadata("design:paramtypes", [
-        typeof UserSession === "undefined" ? Object : UserSession,
-        String,
-        String,
-        typeof UpdateTaskDto === "undefined" ? Object : UpdateTaskDto
-    ]),
-    _ts_metadata("design:returntype", void 0)
-], ProjectsController.prototype, "updateTask", null);
-_ts_decorate$4([
-    Delete(":projectId/tasks/:taskId"),
-    _ts_param(0, Session()),
-    _ts_param(1, Param("projectId")),
-    _ts_param(2, Param("taskId")),
-    _ts_metadata("design:type", Function),
-    _ts_metadata("design:paramtypes", [
-        typeof UserSession === "undefined" ? Object : UserSession,
-        String,
-        String
-    ]),
-    _ts_metadata("design:returntype", void 0)
-], ProjectsController.prototype, "removeTask", null);
-ProjectsController = _ts_decorate$4([
-    Controller("productivity/projects"),
+], TodoController.prototype, "getCompletedTasks", null);
+TodoController = _ts_decorate$4([
+    Controller("productivity/todo"),
     _ts_metadata("design:type", Function),
     _ts_metadata("design:paramtypes", [
         typeof ProjectsService === "undefined" ? Object : ProjectsService
     ])
-], ProjectsController);
+], TodoController);
 
 function _ts_decorate$3(decorators, target, key, desc) {
     var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
@@ -3470,7 +4023,8 @@ class TasksModule {
 TasksModule = _ts_decorate$3([
     Module({
         controllers: [
-            ProjectsController
+            ProjectsController,
+            TodoController
         ],
         providers: [
             ProjectsService,

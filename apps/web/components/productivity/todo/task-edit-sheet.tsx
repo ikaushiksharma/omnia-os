@@ -277,7 +277,7 @@ export function TaskEditSheet({
             value={task.description ?? ""}
             placeholder="Add a description…"
             rows={3}
-            onSave={(v) => update({ description: v || null })}
+            onSave={(v) => update({ description: v })}
             icon={AlignLeft}
           />
 

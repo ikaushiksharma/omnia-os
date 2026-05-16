@@ -15,12 +15,13 @@ export default function ForgotPasswordPage() {
     setLoading(true);
     setError("");
     setInfo("");
-    const { error } = await authClient.forgetPassword({
+    const { error } = await authClient.requestPasswordReset({
       email,
       redirectTo: "/auth/reset-password",
     });
     if (error) setError(error.message ?? "Failed to send reset email");
-    else setInfo("If an account exists for this email, you'll receive a password reset link shortly.");
+    else
+      setInfo("If an account exists for this email, you'll receive a password reset link shortly.");
     setLoading(false);
   }
 
@@ -45,7 +46,9 @@ export default function ForgotPasswordPage() {
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
-              <label className="text-sm font-medium" htmlFor="email">Email</label>
+              <label className="text-sm font-medium" htmlFor="email">
+                Email
+              </label>
               <input
                 id="email"
                 type="email"
