@@ -19,6 +19,8 @@ export type {
 export { tasksApi } from "./tasks";
 export type {
   Task,
+  TaskWithProject,
+  RecurrenceRule,
   Column,
   Project,
   ProjectSummary,
@@ -29,5 +31,6 @@ export type {
   CreateTaskInput,
   UpdateTaskInput,
   MoveTaskInput,
+  CreateQuickTaskInput,
 } from "./tasks";
 export { queryClient, idbPersister } from "./query-client";

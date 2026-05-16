@@ -195,8 +195,27 @@ model Task {
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
 
+  // Eisenhower Matrix flags
+  isUrgent    Boolean   @default(false)
+  isImportant Boolean   @default(false)
+
+  // My Day — stores the calendar date the user committed this task.
+  // Querying WHERE DATE(myDayDate) = TODAY automatically "resets" at midnight.
+  myDayDate   DateTime?
+
+  // Completion tracking
+  completedAt DateTime?
+
+  // Recurrence
+  isRecurring          Boolean @default(false)
+  recurrenceRule       Json?
+  recurrenceParentId   String?
+  recurrenceParent     Task?   @relation("RecurringInstances", fields: [recurrenceParentId], references: [id], onDelete: SetNull)
+  recurrenceInstances  Task[]  @relation("RecurringInstances")
+
   @@index([projectId])
   @@index([columnId])
   @@index([userId])
+  @@index([userId, myDayDate])
   @@map("task")
 }

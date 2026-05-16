@@ -2,6 +2,13 @@ import { apiFetch } from "./client";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
+export interface RecurrenceRule {
+  type: "daily" | "weekly" | "monthly";
+  interval: number;
+  daysOfWeek?: number[];
+  dayOfMonth?: number;
+}
+
 export interface Task {
   id: string;
   projectId: string;
@@ -16,6 +23,19 @@ export interface Task {
   labels: string[];
   createdAt: string;
   updatedAt: string;
+
+  // New fields
+  isUrgent: boolean;
+  isImportant: boolean;
+  myDayDate: string | null;
+  completedAt: string | null;
+  isRecurring: boolean;
+  recurrenceRule: RecurrenceRule | null;
+  recurrenceParentId: string | null;
+}
+
+export interface TaskWithProject extends Task {
+  project: { id: string; name: string; color: string };
 }
 
 export interface Column {
@@ -81,6 +101,10 @@ export interface CreateTaskInput {
   dueDate?: string;
   labels?: string[];
   notes?: string;
+  isUrgent?: boolean;
+  isImportant?: boolean;
+  isRecurring?: boolean;
+  recurrenceRule?: RecurrenceRule;
 }
 
 export interface UpdateTaskInput {
@@ -90,11 +114,24 @@ export interface UpdateTaskInput {
   dueDate?: string | null;
   labels?: string[];
   notes?: string | null;
+  isUrgent?: boolean;
+  isImportant?: boolean;
+  myDayDate?: string | null;
+  completedAt?: string | null;
+  isRecurring?: boolean;
+  recurrenceRule?: RecurrenceRule | null;
 }
 
 export interface MoveTaskInput {
   columnId: string;
   position: number;
+}
+
+export interface CreateQuickTaskInput {
+  title: string;
+  dueDate?: string;
+  isUrgent?: boolean;
+  isImportant?: boolean;
 }
 
 // ── API ───────────────────────────────────────────────────────────────────────
@@ -180,4 +217,27 @@ export const tasksApi = {
       method: "DELETE",
       ...CREDS,
     }),
+
+  // ── My Day ────────────────────────────────────────────────────────────────
+
+  getMyDay: () => apiFetch<Task[]>("/productivity/todo/my-day", CREDS),
+
+  getMyDaySuggestions: () => apiFetch<Task[]>("/productivity/todo/my-day/suggestions", CREDS),
+
+  // ── Eisenhower Matrix ─────────────────────────────────────────────────────
+
+  getEisenhowerTasks: () => apiFetch<TaskWithProject[]>("/productivity/todo/matrix", CREDS),
+
+  // ── Inbox / quick tasks ───────────────────────────────────────────────────
+
+  createQuickTask: (input: CreateQuickTaskInput) =>
+    apiFetch<TaskWithProject>("/productivity/todo/tasks", {
+      method: "POST",
+      ...CREDS,
+      body: JSON.stringify(input),
+    }),
+
+  getInboxTasks: () => apiFetch<TaskWithProject[]>("/productivity/todo/tasks", CREDS),
+
+  getCompletedTasks: () => apiFetch<TaskWithProject[]>("/productivity/todo/completed", CREDS),
 };

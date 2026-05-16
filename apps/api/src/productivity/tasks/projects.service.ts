@@ -1,4 +1,5 @@
 import { Injectable, NotFoundException, ForbiddenException } from "@nestjs/common";
+import { Prisma } from "@repo/prisma";
 import { PrismaService } from "../../prisma/prisma.service";
 import { CreateProjectDto, UpdateProjectDto } from "./dto/project.dto";
 import {
@@ -9,6 +10,7 @@ import {
   UpdateTaskDto,
   MoveTaskDto,
 } from "./dto/task.dto";
+import { calculateNextOccurrence, type RecurrenceRule } from "../../common/utils/recurrence";
 
 @Injectable()
 export class ProjectsService {
@@ -151,13 +153,20 @@ export class ProjectsService {
         dueDate: dto.dueDate ? new Date(dto.dueDate) : undefined,
         labels: dto.labels ?? [],
         position: (last?.position ?? -1) + 1,
+        isUrgent: dto.isUrgent ?? false,
+        isImportant: dto.isImportant ?? false,
+        isRecurring: dto.isRecurring ?? false,
+        recurrenceRule: dto.recurrenceRule
+          ? (dto.recurrenceRule as unknown as Prisma.InputJsonValue)
+          : undefined,
       },
     });
   }
 
   async updateTask(userId: string, projectId: string, taskId: string, dto: UpdateTaskDto) {
     await this.assertTaskOwner(userId, projectId, taskId);
-    return this.prisma.task.update({
+
+    const task = await this.prisma.task.update({
       where: { id: taskId },
       data: {
         ...(dto.title !== undefined && { title: dto.title }),
@@ -166,8 +175,57 @@ export class ProjectsService {
         ...(dto.priority !== undefined && { priority: dto.priority }),
         ...(dto.dueDate !== undefined && { dueDate: dto.dueDate ? new Date(dto.dueDate) : null }),
         ...(dto.labels !== undefined && { labels: dto.labels }),
+        ...(dto.isUrgent !== undefined && { isUrgent: dto.isUrgent }),
+        ...(dto.isImportant !== undefined && { isImportant: dto.isImportant }),
+        ...(dto.myDayDate !== undefined && {
+          myDayDate: dto.myDayDate ? new Date(dto.myDayDate) : null,
+        }),
+        ...(dto.completedAt !== undefined && {
+          completedAt: dto.completedAt ? new Date(dto.completedAt) : null,
+        }),
+        ...(dto.isRecurring !== undefined && { isRecurring: dto.isRecurring }),
+        ...(dto.recurrenceRule !== undefined && {
+          recurrenceRule: dto.recurrenceRule
+            ? (dto.recurrenceRule as unknown as Prisma.InputJsonValue)
+            : Prisma.JsonNull,
+        }),
       },
     });
+
+    // When a recurring template is marked complete, spawn the next instance
+    if (dto.completedAt && task.isRecurring && !task.recurrenceParentId && task.recurrenceRule) {
+      const rule = task.recurrenceRule as unknown as RecurrenceRule;
+      const completedDate = new Date(dto.completedAt);
+      const nextDue = calculateNextOccurrence(task.dueDate ?? completedDate, rule);
+
+      const last = await this.prisma.task.findFirst({
+        where: { columnId: task.columnId },
+        orderBy: { position: "desc" },
+        select: { position: true },
+      });
+
+      await this.prisma.task.create({
+        data: {
+          projectId: task.projectId,
+          columnId: task.columnId,
+          userId: task.userId,
+          title: task.title,
+          description: task.description,
+          notes: task.notes,
+          priority: task.priority,
+          dueDate: nextDue,
+          labels: task.labels,
+          position: (last?.position ?? -1) + 1,
+          isUrgent: task.isUrgent,
+          isImportant: task.isImportant,
+          isRecurring: true,
+          recurrenceRule: task.recurrenceRule ?? undefined,
+          recurrenceParentId: task.id,
+        },
+      });
+    }
+
+    return task;
   }
 
   async moveTask(userId: string, projectId: string, taskId: string, dto: MoveTaskDto) {
@@ -188,6 +246,146 @@ export class ProjectsService {
   async removeTask(userId: string, projectId: string, taskId: string) {
     await this.assertTaskOwner(userId, projectId, taskId);
     return this.prisma.task.delete({ where: { id: taskId } });
+  }
+
+  // ── Inbox (personal tasks not tied to a user-visible project) ────────────────
+
+  /** Finds the hidden Inbox project for a user, creating it if it doesn't exist. */
+  private async getOrCreateInbox(userId: string) {
+    const existing = await this.prisma.project.findFirst({
+      where: { userId, name: "__inbox__" },
+      include: { columns: { orderBy: { position: "asc" }, take: 1 } },
+    });
+    if (existing) return existing;
+
+    const project = await this.prisma.project.create({
+      data: { userId, name: "__inbox__", color: "#6366f1" },
+    });
+    const column = await this.prisma.column.create({
+      data: { projectId: project.id, name: "Tasks", position: 0 },
+    });
+    return { ...project, columns: [{ ...column, tasks: [] }] };
+  }
+
+  async createQuickTask(
+    userId: string,
+    dto: { title: string; dueDate?: string; isUrgent?: boolean; isImportant?: boolean },
+  ) {
+    const inbox = await this.getOrCreateInbox(userId);
+    const column = inbox.columns[0];
+    if (!column) throw new Error("Inbox has no column");
+
+    const last = await this.prisma.task.findFirst({
+      where: { columnId: column.id },
+      orderBy: { position: "desc" },
+      select: { position: true },
+    });
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    return this.prisma.task.create({
+      data: {
+        projectId: inbox.id,
+        columnId: column.id,
+        userId,
+        title: dto.title,
+        priority: "medium",
+        labels: [],
+        position: (last?.position ?? -1) + 1,
+        // Automatically commit to My Day
+        myDayDate: today,
+        dueDate: dto.dueDate ? new Date(dto.dueDate) : undefined,
+        isUrgent: dto.isUrgent ?? false,
+        isImportant: dto.isImportant ?? false,
+      },
+      include: {
+        project: { select: { id: true, name: true, color: true } },
+      },
+    });
+  }
+
+  async getInboxTasks(userId: string) {
+    const inbox = await this.prisma.project.findFirst({
+      where: { userId, name: "__inbox__" },
+      select: { id: true },
+    });
+    if (!inbox) return [];
+
+    return this.prisma.task.findMany({
+      where: { projectId: inbox.id, completedAt: null },
+      orderBy: { createdAt: "desc" },
+      include: {
+        project: { select: { id: true, name: true, color: true } },
+      },
+    });
+  }
+
+  // ── My Day ───────────────────────────────────────────────────────────────────
+
+  async getMyDayTasks(userId: string) {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const tomorrow = new Date(today);
+    tomorrow.setDate(today.getDate() + 1);
+
+    return this.prisma.task.findMany({
+      where: {
+        userId,
+        myDayDate: { gte: today, lt: tomorrow },
+        completedAt: null,
+      },
+      orderBy: { myDayDate: "asc" },
+    });
+  }
+
+  async getMyDaySuggestions(userId: string) {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const tomorrow = new Date(today);
+    tomorrow.setDate(today.getDate() + 1);
+
+    return this.prisma.task.findMany({
+      where: {
+        userId,
+        completedAt: null,
+        myDayDate: null,
+        dueDate: { gte: today, lt: tomorrow },
+      },
+      orderBy: { dueDate: "asc" },
+    });
+  }
+
+  // ── Eisenhower ───────────────────────────────────────────────────────────────
+
+  async getEisenhowerTasks(userId: string) {
+    return this.prisma.task.findMany({
+      where: {
+        userId,
+        completedAt: null,
+      },
+      orderBy: { updatedAt: "desc" },
+      include: {
+        project: { select: { id: true, name: true, color: true } },
+      },
+    });
+  }
+
+  async getRecentlyCompletedTasks(userId: string) {
+    const sevenDaysAgo = new Date();
+    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+
+    return this.prisma.task.findMany({
+      where: {
+        userId,
+        completedAt: { not: null, gte: sevenDaysAgo },
+      },
+      orderBy: { completedAt: "desc" },
+      take: 50,
+      include: {
+        project: { select: { id: true, name: true, color: true } },
+      },
+    });
   }
 
   // ── Helpers ──────────────────────────────────────────────────────────────────

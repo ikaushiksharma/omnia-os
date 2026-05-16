@@ -310,7 +310,13 @@ function KanbanColumn({
 
   const deleteTaskMutation = useMutation({
     mutationFn: (taskId: string) => tasksApi.deleteTask(projectId, taskId),
-    onSuccess: (_, taskId) => onTaskDeleted(column.id, taskId),
+    onSuccess: (_, taskId) => {
+      onTaskDeleted(column.id, taskId);
+      qc.invalidateQueries({ queryKey: ["my-day"] });
+      qc.invalidateQueries({ queryKey: ["my-day-suggestions"] });
+      qc.invalidateQueries({ queryKey: ["eisenhower"] });
+      qc.invalidateQueries({ queryKey: ["inbox-tasks"] });
+    },
   });
 
   const taskIds = tasks.map((t) => t.id);

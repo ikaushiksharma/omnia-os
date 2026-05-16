@@ -13,8 +13,12 @@ import {
   Trash2,
   Check,
   Loader2,
+  Sun,
+  AlertCircle,
+  Star,
 } from "lucide-react";
 import { cn } from "@repo/ui/lib/utils";
+import { RecurrencePicker } from "@/components/productivity/todo/recurrence-picker";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -239,6 +243,10 @@ function TaskDetailModalInner({
     onSuccess: (updated) => {
       onUpdated(updated);
       qc.invalidateQueries({ queryKey: ["project", project.id] });
+      qc.invalidateQueries({ queryKey: ["eisenhower"] });
+      qc.invalidateQueries({ queryKey: ["my-day"] });
+      qc.invalidateQueries({ queryKey: ["my-day-suggestions"] });
+      qc.invalidateQueries({ queryKey: ["inbox-tasks"] });
     },
   });
 
@@ -248,6 +256,7 @@ function TaskDetailModalInner({
     onSuccess: (updated) => {
       onUpdated(updated as Task);
       qc.invalidateQueries({ queryKey: ["project", project.id] });
+      qc.invalidateQueries({ queryKey: ["eisenhower"] });
     },
   });
 
@@ -255,6 +264,10 @@ function TaskDetailModalInner({
     mutationFn: () => tasksApi.deleteTask(project.id, task.id),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["project", project.id] });
+      qc.invalidateQueries({ queryKey: ["eisenhower"] });
+      qc.invalidateQueries({ queryKey: ["my-day"] });
+      qc.invalidateQueries({ queryKey: ["my-day-suggestions"] });
+      qc.invalidateQueries({ queryKey: ["inbox-tasks"] });
       onDeleted(task.id);
       onClose();
     },
@@ -428,6 +441,73 @@ function TaskDetailModalInner({
 
           {/* Labels */}
           <LabelInput labels={task.labels} onUpdate={(labels) => update({ labels })} />
+
+          {/* Eisenhower Matrix flags */}
+          <div className="space-y-1.5">
+            <p className="text-xs font-medium text-muted-foreground flex items-center gap-1">
+              <AlertCircle className="h-3 w-3" />
+              Priority Matrix
+            </p>
+            <div className="flex gap-2 flex-wrap">
+              <button
+                type="button"
+                onClick={() => update({ isUrgent: !task.isUrgent })}
+                className={cn(
+                  "flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors",
+                  task.isUrgent
+                    ? "border-red-500/50 bg-red-500/10 text-red-500"
+                    : "border-border/40 text-muted-foreground hover:border-border/70",
+                )}
+              >
+                <AlertCircle className="h-3 w-3" />
+                Urgent
+              </button>
+              <button
+                type="button"
+                onClick={() => update({ isImportant: !task.isImportant })}
+                className={cn(
+                  "flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors",
+                  task.isImportant
+                    ? "border-blue-500/50 bg-blue-500/10 text-blue-500"
+                    : "border-border/40 text-muted-foreground hover:border-border/70",
+                )}
+              >
+                <Star className="h-3 w-3" />
+                Important
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  update({
+                    myDayDate: task.myDayDate ? null : new Date().toISOString(),
+                  })
+                }
+                className={cn(
+                  "flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors",
+                  task.myDayDate
+                    ? "border-amber-500/50 bg-amber-500/10 text-amber-500"
+                    : "border-border/40 text-muted-foreground hover:border-border/70",
+                )}
+              >
+                <Sun className="h-3 w-3" />
+                My Day
+              </button>
+            </div>
+          </div>
+
+          {/* Recurrence */}
+          <div className="space-y-1.5">
+            <p className="text-xs font-medium text-muted-foreground">Recurrence</p>
+            <RecurrencePicker
+              value={task.recurrenceRule ?? null}
+              onChange={(rule) =>
+                update({
+                  recurrenceRule: rule,
+                  isRecurring: !!rule,
+                })
+              }
+            />
+          </div>
 
           {/* Description */}
           <AutoSaveTextarea
