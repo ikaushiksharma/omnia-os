@@ -8,8 +8,9 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule, {
     bodyParser: false, // Required for Better Auth
   });
+  const allowedOrigins = [process.env.WEB_URL, "http://localhost:8000"].filter(Boolean) as string[];
   app.enableCors({
-    origin: process.env.WEB_URL ?? "http://localhost:8000",
+    origin: allowedOrigins,
     credentials: true,
   });
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true }));
