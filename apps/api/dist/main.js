@@ -1,6 +1,6 @@
 import { NestFactory } from '@nestjs/core';
 import { Injectable, Get, Controller, ConflictException, NotFoundException, InternalServerErrorException, Logger, Post, Body, Delete, HttpCode, HttpStatus, Param, ParseIntPipe, Query, Module, Patch, ForbiddenException, Catch, HttpException, ValidationPipe } from '@nestjs/common';
-import { AllowAnonymous, Session, UserSession, AuthModule } from '@thallesp/nestjs-better-auth';
+import { AllowAnonymous, Session, UserSession as UserSession$1, AuthModule } from '@thallesp/nestjs-better-auth';
 import { PrismaPg } from '@prisma/adapter-pg';
 import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -3728,7 +3728,7 @@ _ts_decorate$5([
     _ts_param$1(0, Session()),
     _ts_metadata$1("design:type", Function),
     _ts_metadata$1("design:paramtypes", [
-        typeof UserSession === "undefined" ? Object : UserSession
+        typeof UserSession$1 === "undefined" ? Object : UserSession$1
     ]),
     _ts_metadata$1("design:returntype", void 0)
 ], ProjectsController.prototype, "listProjects", null);
@@ -3738,7 +3738,7 @@ _ts_decorate$5([
     _ts_param$1(1, Body()),
     _ts_metadata$1("design:type", Function),
     _ts_metadata$1("design:paramtypes", [
-        typeof UserSession === "undefined" ? Object : UserSession,
+        typeof UserSession$1 === "undefined" ? Object : UserSession$1,
         typeof CreateProjectDto === "undefined" ? Object : CreateProjectDto
     ]),
     _ts_metadata$1("design:returntype", void 0)
@@ -3749,7 +3749,7 @@ _ts_decorate$5([
     _ts_param$1(1, Param("projectId")),
     _ts_metadata$1("design:type", Function),
     _ts_metadata$1("design:paramtypes", [
-        typeof UserSession === "undefined" ? Object : UserSession,
+        typeof UserSession$1 === "undefined" ? Object : UserSession$1,
         String
     ]),
     _ts_metadata$1("design:returntype", void 0)
@@ -3761,7 +3761,7 @@ _ts_decorate$5([
     _ts_param$1(2, Body()),
     _ts_metadata$1("design:type", Function),
     _ts_metadata$1("design:paramtypes", [
-        typeof UserSession === "undefined" ? Object : UserSession,
+        typeof UserSession$1 === "undefined" ? Object : UserSession$1,
         String,
         typeof UpdateProjectDto === "undefined" ? Object : UpdateProjectDto
     ]),
@@ -3773,7 +3773,7 @@ _ts_decorate$5([
     _ts_param$1(1, Param("projectId")),
     _ts_metadata$1("design:type", Function),
     _ts_metadata$1("design:paramtypes", [
-        typeof UserSession === "undefined" ? Object : UserSession,
+        typeof UserSession$1 === "undefined" ? Object : UserSession$1,
         String
     ]),
     _ts_metadata$1("design:returntype", void 0)
@@ -3785,7 +3785,7 @@ _ts_decorate$5([
     _ts_param$1(2, Body()),
     _ts_metadata$1("design:type", Function),
     _ts_metadata$1("design:paramtypes", [
-        typeof UserSession === "undefined" ? Object : UserSession,
+        typeof UserSession$1 === "undefined" ? Object : UserSession$1,
         String,
         typeof CreateColumnDto === "undefined" ? Object : CreateColumnDto
     ]),
@@ -3798,7 +3798,7 @@ _ts_decorate$5([
     _ts_param$1(2, Body()),
     _ts_metadata$1("design:type", Function),
     _ts_metadata$1("design:paramtypes", [
-        typeof UserSession === "undefined" ? Object : UserSession,
+        typeof UserSession$1 === "undefined" ? Object : UserSession$1,
         String,
         typeof ReorderColumnsDto === "undefined" ? Object : ReorderColumnsDto
     ]),
@@ -3812,7 +3812,7 @@ _ts_decorate$5([
     _ts_param$1(3, Body()),
     _ts_metadata$1("design:type", Function),
     _ts_metadata$1("design:paramtypes", [
-        typeof UserSession === "undefined" ? Object : UserSession,
+        typeof UserSession$1 === "undefined" ? Object : UserSession$1,
         String,
         String,
         typeof UpdateColumnDto === "undefined" ? Object : UpdateColumnDto
@@ -3826,7 +3826,7 @@ _ts_decorate$5([
     _ts_param$1(2, Param("columnId")),
     _ts_metadata$1("design:type", Function),
     _ts_metadata$1("design:paramtypes", [
-        typeof UserSession === "undefined" ? Object : UserSession,
+        typeof UserSession$1 === "undefined" ? Object : UserSession$1,
         String,
         String
     ]),
@@ -3839,7 +3839,7 @@ _ts_decorate$5([
     _ts_param$1(2, Body()),
     _ts_metadata$1("design:type", Function),
     _ts_metadata$1("design:paramtypes", [
-        typeof UserSession === "undefined" ? Object : UserSession,
+        typeof UserSession$1 === "undefined" ? Object : UserSession$1,
         String,
         typeof CreateTaskDto === "undefined" ? Object : CreateTaskDto
     ]),
@@ -3853,7 +3853,7 @@ _ts_decorate$5([
     _ts_param$1(3, Body()),
     _ts_metadata$1("design:type", Function),
     _ts_metadata$1("design:paramtypes", [
-        typeof UserSession === "undefined" ? Object : UserSession,
+        typeof UserSession$1 === "undefined" ? Object : UserSession$1,
         String,
         String,
         typeof MoveTaskDto === "undefined" ? Object : MoveTaskDto
@@ -3868,7 +3868,7 @@ _ts_decorate$5([
     _ts_param$1(3, Body()),
     _ts_metadata$1("design:type", Function),
     _ts_metadata$1("design:paramtypes", [
-        typeof UserSession === "undefined" ? Object : UserSession,
+        typeof UserSession$1 === "undefined" ? Object : UserSession$1,
         String,
         String,
         typeof UpdateTaskDto === "undefined" ? Object : UpdateTaskDto
@@ -3882,7 +3882,7 @@ _ts_decorate$5([
     _ts_param$1(2, Param("taskId")),
     _ts_metadata$1("design:type", Function),
     _ts_metadata$1("design:paramtypes", [
-        typeof UserSession === "undefined" ? Object : UserSession,
+        typeof UserSession$1 === "undefined" ? Object : UserSession$1,
         String,
         String
     ]),
@@ -3953,7 +3953,7 @@ _ts_decorate$4([
     _ts_param(0, Session()),
     _ts_metadata("design:type", Function),
     _ts_metadata("design:paramtypes", [
-        typeof UserSession === "undefined" ? Object : UserSession
+        typeof UserSession$1 === "undefined" ? Object : UserSession$1
     ]),
     _ts_metadata("design:returntype", void 0)
 ], TodoController.prototype, "getMyDay", null);
@@ -3962,7 +3962,7 @@ _ts_decorate$4([
     _ts_param(0, Session()),
     _ts_metadata("design:type", Function),
     _ts_metadata("design:paramtypes", [
-        typeof UserSession === "undefined" ? Object : UserSession
+        typeof UserSession$1 === "undefined" ? Object : UserSession$1
     ]),
     _ts_metadata("design:returntype", void 0)
 ], TodoController.prototype, "getMyDaySuggestions", null);
@@ -3971,7 +3971,7 @@ _ts_decorate$4([
     _ts_param(0, Session()),
     _ts_metadata("design:type", Function),
     _ts_metadata("design:paramtypes", [
-        typeof UserSession === "undefined" ? Object : UserSession
+        typeof UserSession$1 === "undefined" ? Object : UserSession$1
     ]),
     _ts_metadata("design:returntype", void 0)
 ], TodoController.prototype, "getEisenhowerTasks", null);
@@ -3981,7 +3981,7 @@ _ts_decorate$4([
     _ts_param(1, Body()),
     _ts_metadata("design:type", Function),
     _ts_metadata("design:paramtypes", [
-        typeof UserSession === "undefined" ? Object : UserSession,
+        typeof UserSession$1 === "undefined" ? Object : UserSession$1,
         typeof CreateQuickTaskDto === "undefined" ? Object : CreateQuickTaskDto
     ]),
     _ts_metadata("design:returntype", void 0)
@@ -3991,7 +3991,7 @@ _ts_decorate$4([
     _ts_param(0, Session()),
     _ts_metadata("design:type", Function),
     _ts_metadata("design:paramtypes", [
-        typeof UserSession === "undefined" ? Object : UserSession
+        typeof UserSession$1 === "undefined" ? Object : UserSession$1
     ]),
     _ts_metadata("design:returntype", void 0)
 ], TodoController.prototype, "getInboxTasks", null);
@@ -4000,7 +4000,7 @@ _ts_decorate$4([
     _ts_param(0, Session()),
     _ts_metadata("design:type", Function),
     _ts_metadata("design:paramtypes", [
-        typeof UserSession === "undefined" ? Object : UserSession
+        typeof UserSession$1 === "undefined" ? Object : UserSession$1
     ]),
     _ts_metadata("design:returntype", void 0)
 ], TodoController.prototype, "getCompletedTasks", null);

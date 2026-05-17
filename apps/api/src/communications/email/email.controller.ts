@@ -1,5 +1,6 @@
 import { Body, Controller, Get, Param, Patch, Post, Query } from "@nestjs/common";
-import { Session, UserSession } from "@thallesp/nestjs-better-auth";
+import { Session } from "@thallesp/nestjs-better-auth";
+import type { UserSession } from "@thallesp/nestjs-better-auth";
 import { EmailService } from "./email.service";
 import { MarkReadDto, SendEmailDto, ToggleStarDto } from "./dto/email.dto";
 
