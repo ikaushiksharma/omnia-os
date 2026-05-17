@@ -4,7 +4,7 @@ import { passkey } from "@better-auth/passkey";
 import { magicLink } from "better-auth/plugins";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { Resend } from "resend";
-import { PrismaClient } from "src/generated/prisma/client";
+import { PrismaClient } from "../generated/prisma/client";
 
 const FROM_EMAIL = process.env.AUTH_EMAIL_FROM ?? "noreply@everything-os.com";
 

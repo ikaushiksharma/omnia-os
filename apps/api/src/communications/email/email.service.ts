@@ -1,5 +1,5 @@
 import { Injectable, Logger } from "@nestjs/common";
-import { PrismaService } from "src/common/prisma/prisma.service";
+import { PrismaService } from "../../common/prisma/prisma.service";
 import { GmailService } from "./gmail.service";
 import { AiTriageService } from "./ai-triage.service";
 import type { SendEmailDto } from "./dto/email.dto";
