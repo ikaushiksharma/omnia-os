@@ -2,13 +2,13 @@ import { IsString, IsEmail, IsOptional, IsBoolean } from "class-validator";
 
 export class SendEmailDto {
   @IsEmail()
-  to!: string;
+  to: string;
 
   @IsString()
-  subject!: string;
+  subject: string;
 
   @IsString()
-  body!: string;
+  body: string;
 
   @IsOptional()
   @IsString()
@@ -21,10 +21,10 @@ export class SendEmailDto {
 
 export class MarkReadDto {
   @IsBoolean()
-  isRead!: boolean;
+  isRead: boolean;
 }
 
 export class ToggleStarDto {
   @IsBoolean()
-  starred!: boolean;
+  starred: boolean;
 }

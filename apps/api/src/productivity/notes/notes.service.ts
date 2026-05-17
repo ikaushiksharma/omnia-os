@@ -1,5 +1,5 @@
 import { Injectable, Logger, NotFoundException } from "@nestjs/common";
-import type { Note } from "@repo/prisma";
+import type { Note } from "../../../prisma/lib/prisma";
 import { PrismaService } from "../../prisma/prisma.service";
 import { CreateNoteDto } from "./dto/create-note.dto";
 import { UpdateNoteDto } from "./dto/update-note.dto";
