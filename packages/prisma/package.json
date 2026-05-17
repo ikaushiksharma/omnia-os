@@ -13,7 +13,8 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "build": "prisma generate",
-    "watch": "prisma generate --watch"
+    "watch": "prisma generate --watch",
+    "postinstall": "npx prisma generate"
   },
   "devDependencies": {
     "@repo/typescript-config": "*",
