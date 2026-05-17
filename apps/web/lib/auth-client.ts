@@ -5,7 +5,8 @@ import { passkeyClient } from "@better-auth/passkey/client";
 import { magicLinkClient } from "better-auth/client/plugins";
 
 export const authClient = createAuthClient({
-  baseURL: process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:3000",
+  // Rewrites in next.config.ts proxy /api/auth/* to the API on the same origin
+  baseURL: process.env.NEXT_PUBLIC_WEB_URL ?? "http://localhost:8000",
   plugins: [passkeyClient(), magicLinkClient()],
 });
 

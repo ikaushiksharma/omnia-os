@@ -9,7 +9,7 @@ import { PrismaClient } from "../generated/prisma/client";
 const FROM_EMAIL = process.env.AUTH_EMAIL_FROM ?? "noreply@everything-os.com";
 
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
-
+const isProduction = process.env.NODE_ENV === "production";
 async function sendEmail(to: string, subject: string, html: string) {
   if (!resend) {
     console.warn("[auth] RESEND_API_KEY not set — email not sent:", { to, subject });
@@ -23,7 +23,7 @@ const adapter = new PrismaPg({ connectionString });
 const prisma = new PrismaClient({ adapter });
 
 export const auth = betterAuth({
-  baseURL: process.env.BETTER_AUTH_URL,
+  baseURL: process.env.WEB_URL ?? "http://localhost:8000",
   secret: process.env.BETTER_AUTH_SECRET,
   database: prismaAdapter(prisma, {
     provider: "postgresql",
@@ -71,7 +71,7 @@ export const auth = betterAuth({
     passkey({
       rpID: process.env.PASSKEY_RP_ID ?? "localhost",
       rpName: "Everything OS",
-      origin: process.env.BETTER_AUTH_URL ?? "http://localhost:3000",
+      origin: process.env.WEB_URL ?? "http://localhost:8000",
     }),
     magicLink({
       sendMagicLink: async ({ email, url }) => {
@@ -83,9 +83,18 @@ export const auth = betterAuth({
       },
     }),
   ],
-  trustedOrigins: [process.env.WEB_URL ?? "http://localhost:8000"],
+  trustedOrigins: [
+    // process.env.WEB_URL ?? "http://localhost:3000",
+    process.env.WEB_URL ?? "http://localhost:8000",
+  ],
   advanced: {
-    useSecureCookies: process.env.NODE_ENV === "production",
+    // All auth traffic goes through the Next.js rewrite proxy on the same origin,
+    // so SameSite=Lax is sufficient everywhere. Only enforce Secure in production.
+    useSecureCookies: isProduction,
+    defaultCookieAttributes: {
+      sameSite: "lax",
+      secure: isProduction,
+    },
   },
 });
 

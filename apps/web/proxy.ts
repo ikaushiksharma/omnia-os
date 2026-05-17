@@ -6,6 +6,8 @@ const AUTH_PATHS = [
   "/auth/forgot-password",
   "/auth/verify-email",
   "/auth/reset-password",
+  // Let Better Auth handle its own routes (OAuth callbacks, sign-in, etc.)
+  "/api/auth",
 ];
 
 export async function proxy(request: NextRequest) {
