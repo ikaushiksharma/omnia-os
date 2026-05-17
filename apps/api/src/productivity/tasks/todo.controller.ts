@@ -1,5 +1,5 @@
 import { Body, Controller, Get, Post } from "@nestjs/common";
-import { Session, UserSession } from "@thallesp/nestjs-better-auth";
+import { Session, type UserSession } from "@thallesp/nestjs-better-auth";
 import { ProjectsService } from "./projects.service";
 import { CreateQuickTaskDto } from "./dto/task.dto";
 

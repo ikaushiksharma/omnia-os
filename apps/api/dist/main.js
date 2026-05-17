@@ -2319,7 +2319,7 @@ class EmailService {
         ], isRead ? [
             "UNREAD"
         ] : []);
-        return this.prisma.emailCache.updateMany({
+        await this.prisma.emailCache.updateMany({
             where: {
                 messageId,
                 userId
@@ -2328,6 +2328,10 @@ class EmailService {
                 isRead
             }
         });
+        return {
+            isRead,
+            messageId
+        };
     }
     async toggleStar(userId, messageId, starred) {
         await this.gmail.modifyMessage(userId, messageId, starred ? [
@@ -2335,7 +2339,7 @@ class EmailService {
         ] : [], starred ? [] : [
             "STARRED"
         ]);
-        return this.prisma.emailCache.updateMany({
+        this.prisma.emailCache.updateMany({
             where: {
                 messageId,
                 userId
@@ -2344,6 +2348,10 @@ class EmailService {
                 isStarred: starred
             }
         });
+        return {
+            starred,
+            messageId
+        };
     }
     buildRaw(dto) {
         const lines = [];
