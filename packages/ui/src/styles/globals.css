@@ -32,10 +32,9 @@
   --ring: #d2bbff;
 
   /* Glass-specific tokens */
-  --glass-border: rgba(255, 255, 255, 0.2);
+  --glass-border: rgba(255, 255, 255, 0.8);
   --glass-edge: rgba(255, 255, 255, 0.1);
   --glass-shine: rgba(255, 255, 255, 0.4);
-  --refraction-intensity: 1;
 
   /* Background Gradient Colors (customizable) */
   --gradient-from: #ffdcc6;
@@ -93,7 +92,7 @@
   --ring: #d2bbff;
 
   /* Glass-specific tokens */
-  --glass-border: rgba(255, 255, 255, 0.15);
+  --glass-border: rgba(255, 255, 255, 0.2);
   --glass-edge: rgba(255, 255, 255, 0.08);
   --glass-shine: rgba(255, 255, 255, 0.3);
 

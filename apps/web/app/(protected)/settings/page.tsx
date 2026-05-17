@@ -16,15 +16,7 @@ import { Check, Moon, Palette, RotateCcw, Sun, Monitor } from "lucide-react";
 import { cn } from "@repo/ui/lib/utils";
 
 export default function SettingsPage() {
-  const {
-    config,
-    setPreset,
-    setPrimary,
-    setSecondary,
-    setGradient,
-    setRefractionIntensity,
-    reset,
-  } = useThemeStore();
+  const { config, setPreset, setPrimary, setSecondary, setGradient, reset } = useThemeStore();
   const { theme, setTheme } = useTheme();
 
   return (
@@ -239,62 +231,6 @@ export default function SettingsPage() {
                 background: `linear-gradient(135deg, ${config.gradientFrom}, ${config.gradientVia}, ${config.gradientTo})`,
               }}
             />
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Glass Effects Section */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Glass Effects</CardTitle>
-          <CardDescription>Adjust the intensity of the liquid glass blur effects</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="space-y-2">
-            <div className="flex justify-between">
-              <Label>Refraction Intensity</Label>
-              <span className="text-sm text-muted-foreground">
-                {Math.round(config.refractionIntensity * 100)}%
-              </span>
-            </div>
-            <input
-              type="range"
-              min="0"
-              max="2"
-              step="0.1"
-              value={config.refractionIntensity}
-              onChange={(e) => setRefractionIntensity(Number.parseFloat(e.target.value))}
-              className="w-full h-2 rounded-full appearance-none cursor-pointer bg-white/10 
-                [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:size-4 
-                [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-primary 
-                [&::-webkit-slider-thumb]:cursor-pointer [&::-webkit-slider-thumb]:shadow-lg
-                [&::-moz-range-thumb]:size-4 [&::-moz-range-thumb]:rounded-full 
-                [&::-moz-range-thumb]:bg-primary [&::-moz-range-thumb]:border-0 
-                [&::-moz-range-thumb]:cursor-pointer"
-            />
-            <p className="text-xs text-muted-foreground">
-              Controls the blur intensity across all glass surfaces. Lower values for subtle
-              effects, higher for more pronounced frosted glass.
-            </p>
-          </div>
-
-          {/* Preview */}
-          <div className="space-y-2">
-            <Label>Preview</Label>
-            <div className="flex gap-3">
-              <div className="glass-tier-1 rounded-lg p-4 flex-1">
-                <span className="text-xs font-medium">Tier 1</span>
-                <p className="text-xs text-muted-foreground">Sidebars</p>
-              </div>
-              <div className="glass-tier-2 rounded-lg p-4 flex-1">
-                <span className="text-xs font-medium">Tier 2</span>
-                <p className="text-xs text-muted-foreground">Cards</p>
-              </div>
-              <div className="glass-tier-3 rounded-lg p-4 flex-1">
-                <span className="text-xs font-medium">Tier 3</span>
-                <p className="text-xs text-muted-foreground">Modals</p>
-              </div>
-            </div>
           </div>
         </CardContent>
       </Card>

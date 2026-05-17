@@ -59,7 +59,7 @@ const navData: NavGroup[] = [
 
 export function AppSidebar() {
   return (
-    <Sidebar className="px-0 h-full glass-tier-1 **:data-[slot=sidebar-inner]:h-full">
+    <Sidebar className="px-0 h-full backdrop-blur-sm **:data-[slot=sidebar-inner]:h-full">
       {/* ---------------- Header ---------------- */}
       <SidebarHeader className="px-4">
         <SidebarMenu>

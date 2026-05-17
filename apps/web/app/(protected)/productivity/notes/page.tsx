@@ -118,7 +118,7 @@ function CreateNoteForm({ onCreated }: { onCreated: (id: number) => void }) {
   if (!open) {
     return (
       <Button id="new-note-btn" onClick={() => setOpen(true)}>
-        + New note
+        + New Note
       </Button>
     );
   }

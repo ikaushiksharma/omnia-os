@@ -15,10 +15,10 @@ const buttonVariants = cva(
           "bg-destructive/80 backdrop-blur-md text-white hover:bg-destructive/90 focus-visible:ring-destructive/20",
         outline:
           "border border-glass-border bg-white/5 dark:bg-white/5 backdrop-blur-sm hover:bg-white/10 dark:hover:bg-white/10 text-foreground",
-        secondary: "glass-tier-1 text-foreground hover:bg-white/10",
+        secondary: "backdrop-blur-sm text-foreground hover:bg-white/10",
         ghost: "hover:bg-white/10 dark:hover:bg-white/10 text-foreground backdrop-blur-sm",
         link: "text-primary underline-offset-4 hover:underline",
-        glass: "glass-tier-2 text-foreground hover:bg-white/20",
+        glass: "backdrop-blur-lg text-foreground hover:bg-white/20",
       },
       size: {
         default: "h-9 px-4 py-2 has-[>svg]:px-3",

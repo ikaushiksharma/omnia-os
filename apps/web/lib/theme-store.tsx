@@ -139,7 +139,6 @@ function applyThemeToDOM(config: ThemeConfig, isDark: boolean) {
   root.style.setProperty("--primary", config.primary);
   root.style.setProperty("--secondary", config.secondary);
   root.style.setProperty("--ring", config.primary);
-  root.style.setProperty("--refraction-intensity", config.refractionIntensity.toString());
 
   // Apply gradients based on theme
   if (isDark) {

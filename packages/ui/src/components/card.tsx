@@ -6,12 +6,14 @@ function Card({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="card"
-      className={cn("glass-tier-2 flex flex-col gap-6 py-6 text-card-foreground", className)}
+      className={cn(
+        "backdrop-blur-sm flex flex-col gap-6 py-6 text-card-foreground rounded-2xl border border-border/50 bg-card/60 hover:bg-card/80 transition-all hover:shadow-md",
+        className,
+      )}
       {...props}
     />
   );
 }
-
 function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
