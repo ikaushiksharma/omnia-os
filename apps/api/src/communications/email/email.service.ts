@@ -168,10 +168,11 @@ export class EmailService {
       isRead ? [] : ["UNREAD"],
       isRead ? ["UNREAD"] : [],
     );
-    return this.prisma.emailCache.updateMany({
+    await this.prisma.emailCache.updateMany({
       where: { messageId, userId },
       data: { isRead },
     });
+    return { isRead, messageId };
   }
 
   async toggleStar(userId: string, messageId: string, starred: boolean) {
@@ -181,10 +182,11 @@ export class EmailService {
       starred ? ["STARRED"] : [],
       starred ? [] : ["STARRED"],
     );
-    return this.prisma.emailCache.updateMany({
+    this.prisma.emailCache.updateMany({
       where: { messageId, userId },
       data: { isStarred: starred },
     });
+    return { starred, messageId };
   }
 
   private buildRaw(dto: SendEmailDto): string {
