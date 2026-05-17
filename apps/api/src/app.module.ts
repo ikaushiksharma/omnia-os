@@ -21,6 +21,5 @@ import { TasksModule } from "./productivity/tasks/tasks.module";
   ],
   controllers: [AppController],
   providers: [AppService, PrismaService],
-  exports: [PrismaService],
 })
 export class AppModule {}

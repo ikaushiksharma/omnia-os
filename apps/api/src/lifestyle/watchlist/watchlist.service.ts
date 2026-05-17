@@ -16,7 +16,7 @@ import type {
 import type { SearchWatchlistDto } from "./dto/search-watchlist.dto";
 import type { AddToWatchlistDto } from "./dto/add-to-watchlist.dto";
 import { PrismaService } from "../../prisma/prisma.service";
-import type { WatchlistItem } from "../../../prisma/lib/prisma";
+import { WatchlistItem } from "src/generated/prisma/client";
 
 @Injectable()
 export class WatchlistService {
