@@ -243,20 +243,20 @@ export const TaskScalarFieldEnum = {
   userId: 'userId',
   title: 'title',
   description: 'description',
-  notes: 'notes',
   priority: 'priority',
   dueDate: 'dueDate',
   position: 'position',
   labels: 'labels',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
-  isUrgent: 'isUrgent',
-  isImportant: 'isImportant',
-  myDayDate: 'myDayDate',
+  notes: 'notes',
   completedAt: 'completedAt',
+  isImportant: 'isImportant',
   isRecurring: 'isRecurring',
-  recurrenceRule: 'recurrenceRule',
-  recurrenceParentId: 'recurrenceParentId'
+  isUrgent: 'isUrgent',
+  myDayDate: 'myDayDate',
+  recurrenceParentId: 'recurrenceParentId',
+  recurrenceRule: 'recurrenceRule'
 } as const
 
 export type TaskScalarFieldEnum = (typeof TaskScalarFieldEnum)[keyof typeof TaskScalarFieldEnum]

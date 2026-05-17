@@ -1,6 +1,6 @@
 import { Injectable, Logger, NotFoundException } from "@nestjs/common";
 import { google, type gmail_v1 } from "googleapis";
-import { PrismaService } from "../../prisma/prisma.service";
+import { PrismaService } from "src/common/prisma/prisma.service";
 
 @Injectable()
 export class GmailService {

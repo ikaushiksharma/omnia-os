@@ -41,17 +41,17 @@ export type TaskMinAggregateOutputType = {
   userId: string | null
   title: string | null
   description: string | null
-  notes: string | null
   priority: string | null
   dueDate: Date | null
   position: number | null
   createdAt: Date | null
   updatedAt: Date | null
-  isUrgent: boolean | null
-  isImportant: boolean | null
-  myDayDate: Date | null
+  notes: string | null
   completedAt: Date | null
+  isImportant: boolean | null
   isRecurring: boolean | null
+  isUrgent: boolean | null
+  myDayDate: Date | null
   recurrenceParentId: string | null
 }
 
@@ -62,17 +62,17 @@ export type TaskMaxAggregateOutputType = {
   userId: string | null
   title: string | null
   description: string | null
-  notes: string | null
   priority: string | null
   dueDate: Date | null
   position: number | null
   createdAt: Date | null
   updatedAt: Date | null
-  isUrgent: boolean | null
-  isImportant: boolean | null
-  myDayDate: Date | null
+  notes: string | null
   completedAt: Date | null
+  isImportant: boolean | null
   isRecurring: boolean | null
+  isUrgent: boolean | null
+  myDayDate: Date | null
   recurrenceParentId: string | null
 }
 
@@ -83,20 +83,20 @@ export type TaskCountAggregateOutputType = {
   userId: number
   title: number
   description: number
-  notes: number
   priority: number
   dueDate: number
   position: number
   labels: number
   createdAt: number
   updatedAt: number
-  isUrgent: number
-  isImportant: number
-  myDayDate: number
+  notes: number
   completedAt: number
+  isImportant: number
   isRecurring: number
-  recurrenceRule: number
+  isUrgent: number
+  myDayDate: number
   recurrenceParentId: number
+  recurrenceRule: number
   _all: number
 }
 
@@ -116,17 +116,17 @@ export type TaskMinAggregateInputType = {
   userId?: true
   title?: true
   description?: true
-  notes?: true
   priority?: true
   dueDate?: true
   position?: true
   createdAt?: true
   updatedAt?: true
-  isUrgent?: true
-  isImportant?: true
-  myDayDate?: true
+  notes?: true
   completedAt?: true
+  isImportant?: true
   isRecurring?: true
+  isUrgent?: true
+  myDayDate?: true
   recurrenceParentId?: true
 }
 
@@ -137,17 +137,17 @@ export type TaskMaxAggregateInputType = {
   userId?: true
   title?: true
   description?: true
-  notes?: true
   priority?: true
   dueDate?: true
   position?: true
   createdAt?: true
   updatedAt?: true
-  isUrgent?: true
-  isImportant?: true
-  myDayDate?: true
+  notes?: true
   completedAt?: true
+  isImportant?: true
   isRecurring?: true
+  isUrgent?: true
+  myDayDate?: true
   recurrenceParentId?: true
 }
 
@@ -158,20 +158,20 @@ export type TaskCountAggregateInputType = {
   userId?: true
   title?: true
   description?: true
-  notes?: true
   priority?: true
   dueDate?: true
   position?: true
   labels?: true
   createdAt?: true
   updatedAt?: true
-  isUrgent?: true
-  isImportant?: true
-  myDayDate?: true
+  notes?: true
   completedAt?: true
+  isImportant?: true
   isRecurring?: true
-  recurrenceRule?: true
+  isUrgent?: true
+  myDayDate?: true
   recurrenceParentId?: true
+  recurrenceRule?: true
   _all?: true
 }
 
@@ -268,20 +268,20 @@ export type TaskGroupByOutputType = {
   userId: string
   title: string
   description: string | null
-  notes: string | null
   priority: string
   dueDate: Date | null
   position: number
   labels: string[]
   createdAt: Date
   updatedAt: Date
-  isUrgent: boolean
-  isImportant: boolean
-  myDayDate: Date | null
+  notes: string | null
   completedAt: Date | null
+  isImportant: boolean
   isRecurring: boolean
-  recurrenceRule: runtime.JsonValue | null
+  isUrgent: boolean
+  myDayDate: Date | null
   recurrenceParentId: string | null
+  recurrenceRule: runtime.JsonValue | null
   _count: TaskCountAggregateOutputType | null
   _avg: TaskAvgAggregateOutputType | null
   _sum: TaskSumAggregateOutputType | null
@@ -314,22 +314,22 @@ export type TaskWhereInput = {
   userId?: Prisma.StringFilter<"Task"> | string
   title?: Prisma.StringFilter<"Task"> | string
   description?: Prisma.StringNullableFilter<"Task"> | string | null
-  notes?: Prisma.StringNullableFilter<"Task"> | string | null
   priority?: Prisma.StringFilter<"Task"> | string
   dueDate?: Prisma.DateTimeNullableFilter<"Task"> | Date | string | null
   position?: Prisma.IntFilter<"Task"> | number
   labels?: Prisma.StringNullableListFilter<"Task">
   createdAt?: Prisma.DateTimeFilter<"Task"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Task"> | Date | string
-  isUrgent?: Prisma.BoolFilter<"Task"> | boolean
-  isImportant?: Prisma.BoolFilter<"Task"> | boolean
-  myDayDate?: Prisma.DateTimeNullableFilter<"Task"> | Date | string | null
+  notes?: Prisma.StringNullableFilter<"Task"> | string | null
   completedAt?: Prisma.DateTimeNullableFilter<"Task"> | Date | string | null
+  isImportant?: Prisma.BoolFilter<"Task"> | boolean
   isRecurring?: Prisma.BoolFilter<"Task"> | boolean
-  recurrenceRule?: Prisma.JsonNullableFilter<"Task">
+  isUrgent?: Prisma.BoolFilter<"Task"> | boolean
+  myDayDate?: Prisma.DateTimeNullableFilter<"Task"> | Date | string | null
   recurrenceParentId?: Prisma.StringNullableFilter<"Task"> | string | null
-  project?: Prisma.XOR<Prisma.ProjectScalarRelationFilter, Prisma.ProjectWhereInput>
+  recurrenceRule?: Prisma.JsonNullableFilter<"Task">
   column?: Prisma.XOR<Prisma.ColumnScalarRelationFilter, Prisma.ColumnWhereInput>
+  project?: Prisma.XOR<Prisma.ProjectScalarRelationFilter, Prisma.ProjectWhereInput>
   recurrenceParent?: Prisma.XOR<Prisma.TaskNullableScalarRelationFilter, Prisma.TaskWhereInput> | null
   recurrenceInstances?: Prisma.TaskListRelationFilter
 }
@@ -341,22 +341,22 @@ export type TaskOrderByWithRelationInput = {
   userId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
-  notes?: Prisma.SortOrderInput | Prisma.SortOrder
   priority?: Prisma.SortOrder
   dueDate?: Prisma.SortOrderInput | Prisma.SortOrder
   position?: Prisma.SortOrder
   labels?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
-  isUrgent?: Prisma.SortOrder
-  isImportant?: Prisma.SortOrder
-  myDayDate?: Prisma.SortOrderInput | Prisma.SortOrder
+  notes?: Prisma.SortOrderInput | Prisma.SortOrder
   completedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  isImportant?: Prisma.SortOrder
   isRecurring?: Prisma.SortOrder
-  recurrenceRule?: Prisma.SortOrderInput | Prisma.SortOrder
+  isUrgent?: Prisma.SortOrder
+  myDayDate?: Prisma.SortOrderInput | Prisma.SortOrder
   recurrenceParentId?: Prisma.SortOrderInput | Prisma.SortOrder
-  project?: Prisma.ProjectOrderByWithRelationInput
+  recurrenceRule?: Prisma.SortOrderInput | Prisma.SortOrder
   column?: Prisma.ColumnOrderByWithRelationInput
+  project?: Prisma.ProjectOrderByWithRelationInput
   recurrenceParent?: Prisma.TaskOrderByWithRelationInput
   recurrenceInstances?: Prisma.TaskOrderByRelationAggregateInput
 }
@@ -371,22 +371,22 @@ export type TaskWhereUniqueInput = Prisma.AtLeast<{
   userId?: Prisma.StringFilter<"Task"> | string
   title?: Prisma.StringFilter<"Task"> | string
   description?: Prisma.StringNullableFilter<"Task"> | string | null
-  notes?: Prisma.StringNullableFilter<"Task"> | string | null
   priority?: Prisma.StringFilter<"Task"> | string
   dueDate?: Prisma.DateTimeNullableFilter<"Task"> | Date | string | null
   position?: Prisma.IntFilter<"Task"> | number
   labels?: Prisma.StringNullableListFilter<"Task">
   createdAt?: Prisma.DateTimeFilter<"Task"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Task"> | Date | string
-  isUrgent?: Prisma.BoolFilter<"Task"> | boolean
-  isImportant?: Prisma.BoolFilter<"Task"> | boolean
-  myDayDate?: Prisma.DateTimeNullableFilter<"Task"> | Date | string | null
+  notes?: Prisma.StringNullableFilter<"Task"> | string | null
   completedAt?: Prisma.DateTimeNullableFilter<"Task"> | Date | string | null
+  isImportant?: Prisma.BoolFilter<"Task"> | boolean
   isRecurring?: Prisma.BoolFilter<"Task"> | boolean
-  recurrenceRule?: Prisma.JsonNullableFilter<"Task">
+  isUrgent?: Prisma.BoolFilter<"Task"> | boolean
+  myDayDate?: Prisma.DateTimeNullableFilter<"Task"> | Date | string | null
   recurrenceParentId?: Prisma.StringNullableFilter<"Task"> | string | null
-  project?: Prisma.XOR<Prisma.ProjectScalarRelationFilter, Prisma.ProjectWhereInput>
+  recurrenceRule?: Prisma.JsonNullableFilter<"Task">
   column?: Prisma.XOR<Prisma.ColumnScalarRelationFilter, Prisma.ColumnWhereInput>
+  project?: Prisma.XOR<Prisma.ProjectScalarRelationFilter, Prisma.ProjectWhereInput>
   recurrenceParent?: Prisma.XOR<Prisma.TaskNullableScalarRelationFilter, Prisma.TaskWhereInput> | null
   recurrenceInstances?: Prisma.TaskListRelationFilter
 }, "id">
@@ -398,20 +398,20 @@ export type TaskOrderByWithAggregationInput = {
   userId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
-  notes?: Prisma.SortOrderInput | Prisma.SortOrder
   priority?: Prisma.SortOrder
   dueDate?: Prisma.SortOrderInput | Prisma.SortOrder
   position?: Prisma.SortOrder
   labels?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
-  isUrgent?: Prisma.SortOrder
-  isImportant?: Prisma.SortOrder
-  myDayDate?: Prisma.SortOrderInput | Prisma.SortOrder
+  notes?: Prisma.SortOrderInput | Prisma.SortOrder
   completedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  isImportant?: Prisma.SortOrder
   isRecurring?: Prisma.SortOrder
-  recurrenceRule?: Prisma.SortOrderInput | Prisma.SortOrder
+  isUrgent?: Prisma.SortOrder
+  myDayDate?: Prisma.SortOrderInput | Prisma.SortOrder
   recurrenceParentId?: Prisma.SortOrderInput | Prisma.SortOrder
+  recurrenceRule?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.TaskCountOrderByAggregateInput
   _avg?: Prisma.TaskAvgOrderByAggregateInput
   _max?: Prisma.TaskMaxOrderByAggregateInput
@@ -429,20 +429,20 @@ export type TaskScalarWhereWithAggregatesInput = {
   userId?: Prisma.StringWithAggregatesFilter<"Task"> | string
   title?: Prisma.StringWithAggregatesFilter<"Task"> | string
   description?: Prisma.StringNullableWithAggregatesFilter<"Task"> | string | null
-  notes?: Prisma.StringNullableWithAggregatesFilter<"Task"> | string | null
   priority?: Prisma.StringWithAggregatesFilter<"Task"> | string
   dueDate?: Prisma.DateTimeNullableWithAggregatesFilter<"Task"> | Date | string | null
   position?: Prisma.IntWithAggregatesFilter<"Task"> | number
   labels?: Prisma.StringNullableListFilter<"Task">
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Task"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Task"> | Date | string
-  isUrgent?: Prisma.BoolWithAggregatesFilter<"Task"> | boolean
-  isImportant?: Prisma.BoolWithAggregatesFilter<"Task"> | boolean
-  myDayDate?: Prisma.DateTimeNullableWithAggregatesFilter<"Task"> | Date | string | null
+  notes?: Prisma.StringNullableWithAggregatesFilter<"Task"> | string | null
   completedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Task"> | Date | string | null
+  isImportant?: Prisma.BoolWithAggregatesFilter<"Task"> | boolean
   isRecurring?: Prisma.BoolWithAggregatesFilter<"Task"> | boolean
-  recurrenceRule?: Prisma.JsonNullableWithAggregatesFilter<"Task">
+  isUrgent?: Prisma.BoolWithAggregatesFilter<"Task"> | boolean
+  myDayDate?: Prisma.DateTimeNullableWithAggregatesFilter<"Task"> | Date | string | null
   recurrenceParentId?: Prisma.StringNullableWithAggregatesFilter<"Task"> | string | null
+  recurrenceRule?: Prisma.JsonNullableWithAggregatesFilter<"Task">
 }
 
 export type TaskCreateInput = {
@@ -450,21 +450,21 @@ export type TaskCreateInput = {
   userId: string
   title: string
   description?: string | null
-  notes?: string | null
   priority?: string
   dueDate?: Date | string | null
   position: number
   labels?: Prisma.TaskCreatelabelsInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
-  isUrgent?: boolean
-  isImportant?: boolean
-  myDayDate?: Date | string | null
+  notes?: string | null
   completedAt?: Date | string | null
+  isImportant?: boolean
   isRecurring?: boolean
+  isUrgent?: boolean
+  myDayDate?: Date | string | null
   recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  project: Prisma.ProjectCreateNestedOneWithoutTasksInput
   column: Prisma.ColumnCreateNestedOneWithoutTasksInput
+  project: Prisma.ProjectCreateNestedOneWithoutTasksInput
   recurrenceParent?: Prisma.TaskCreateNestedOneWithoutRecurrenceInstancesInput
   recurrenceInstances?: Prisma.TaskCreateNestedManyWithoutRecurrenceParentInput
 }
@@ -476,20 +476,20 @@ export type TaskUncheckedCreateInput = {
   userId: string
   title: string
   description?: string | null
-  notes?: string | null
   priority?: string
   dueDate?: Date | string | null
   position: number
   labels?: Prisma.TaskCreatelabelsInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
-  isUrgent?: boolean
-  isImportant?: boolean
-  myDayDate?: Date | string | null
+  notes?: string | null
   completedAt?: Date | string | null
+  isImportant?: boolean
   isRecurring?: boolean
-  recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  isUrgent?: boolean
+  myDayDate?: Date | string | null
   recurrenceParentId?: string | null
+  recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   recurrenceInstances?: Prisma.TaskUncheckedCreateNestedManyWithoutRecurrenceParentInput
 }
 
@@ -498,21 +498,21 @@ export type TaskUpdateInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   priority?: Prisma.StringFieldUpdateOperationsInput | string
   dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   position?: Prisma.IntFieldUpdateOperationsInput | number
   labels?: Prisma.TaskUpdatelabelsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  isUrgent?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  isImportant?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  myDayDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isImportant?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isRecurring?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isUrgent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  myDayDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  project?: Prisma.ProjectUpdateOneRequiredWithoutTasksNestedInput
   column?: Prisma.ColumnUpdateOneRequiredWithoutTasksNestedInput
+  project?: Prisma.ProjectUpdateOneRequiredWithoutTasksNestedInput
   recurrenceParent?: Prisma.TaskUpdateOneWithoutRecurrenceInstancesNestedInput
   recurrenceInstances?: Prisma.TaskUpdateManyWithoutRecurrenceParentNestedInput
 }
@@ -524,20 +524,20 @@ export type TaskUncheckedUpdateInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   priority?: Prisma.StringFieldUpdateOperationsInput | string
   dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   position?: Prisma.IntFieldUpdateOperationsInput | number
   labels?: Prisma.TaskUpdatelabelsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  isUrgent?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  isImportant?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  myDayDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isImportant?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isRecurring?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  isUrgent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  myDayDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   recurrenceParentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   recurrenceInstances?: Prisma.TaskUncheckedUpdateManyWithoutRecurrenceParentNestedInput
 }
 
@@ -548,20 +548,20 @@ export type TaskCreateManyInput = {
   userId: string
   title: string
   description?: string | null
-  notes?: string | null
   priority?: string
   dueDate?: Date | string | null
   position: number
   labels?: Prisma.TaskCreatelabelsInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
-  isUrgent?: boolean
-  isImportant?: boolean
-  myDayDate?: Date | string | null
+  notes?: string | null
   completedAt?: Date | string | null
+  isImportant?: boolean
   isRecurring?: boolean
-  recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  isUrgent?: boolean
+  myDayDate?: Date | string | null
   recurrenceParentId?: string | null
+  recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type TaskUpdateManyMutationInput = {
@@ -569,18 +569,18 @@ export type TaskUpdateManyMutationInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   priority?: Prisma.StringFieldUpdateOperationsInput | string
   dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   position?: Prisma.IntFieldUpdateOperationsInput | number
   labels?: Prisma.TaskUpdatelabelsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  isUrgent?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  isImportant?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  myDayDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isImportant?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isRecurring?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isUrgent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  myDayDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
@@ -591,20 +591,20 @@ export type TaskUncheckedUpdateManyInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   priority?: Prisma.StringFieldUpdateOperationsInput | string
   dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   position?: Prisma.IntFieldUpdateOperationsInput | number
   labels?: Prisma.TaskUpdatelabelsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  isUrgent?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  isImportant?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  myDayDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isImportant?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isRecurring?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  isUrgent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  myDayDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   recurrenceParentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type TaskListRelationFilter = {
@@ -629,20 +629,20 @@ export type TaskCountOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   description?: Prisma.SortOrder
-  notes?: Prisma.SortOrder
   priority?: Prisma.SortOrder
   dueDate?: Prisma.SortOrder
   position?: Prisma.SortOrder
   labels?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
-  isUrgent?: Prisma.SortOrder
-  isImportant?: Prisma.SortOrder
-  myDayDate?: Prisma.SortOrder
+  notes?: Prisma.SortOrder
   completedAt?: Prisma.SortOrder
+  isImportant?: Prisma.SortOrder
   isRecurring?: Prisma.SortOrder
-  recurrenceRule?: Prisma.SortOrder
+  isUrgent?: Prisma.SortOrder
+  myDayDate?: Prisma.SortOrder
   recurrenceParentId?: Prisma.SortOrder
+  recurrenceRule?: Prisma.SortOrder
 }
 
 export type TaskAvgOrderByAggregateInput = {
@@ -656,17 +656,17 @@ export type TaskMaxOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   description?: Prisma.SortOrder
-  notes?: Prisma.SortOrder
   priority?: Prisma.SortOrder
   dueDate?: Prisma.SortOrder
   position?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
-  isUrgent?: Prisma.SortOrder
-  isImportant?: Prisma.SortOrder
-  myDayDate?: Prisma.SortOrder
+  notes?: Prisma.SortOrder
   completedAt?: Prisma.SortOrder
+  isImportant?: Prisma.SortOrder
   isRecurring?: Prisma.SortOrder
+  isUrgent?: Prisma.SortOrder
+  myDayDate?: Prisma.SortOrder
   recurrenceParentId?: Prisma.SortOrder
 }
 
@@ -677,17 +677,17 @@ export type TaskMinOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   description?: Prisma.SortOrder
-  notes?: Prisma.SortOrder
   priority?: Prisma.SortOrder
   dueDate?: Prisma.SortOrder
   position?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
-  isUrgent?: Prisma.SortOrder
-  isImportant?: Prisma.SortOrder
-  myDayDate?: Prisma.SortOrder
+  notes?: Prisma.SortOrder
   completedAt?: Prisma.SortOrder
+  isImportant?: Prisma.SortOrder
   isRecurring?: Prisma.SortOrder
+  isUrgent?: Prisma.SortOrder
+  myDayDate?: Prisma.SortOrder
   recurrenceParentId?: Prisma.SortOrder
 }
 
@@ -851,18 +851,18 @@ export type TaskCreateWithoutProjectInput = {
   userId: string
   title: string
   description?: string | null
-  notes?: string | null
   priority?: string
   dueDate?: Date | string | null
   position: number
   labels?: Prisma.TaskCreatelabelsInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
-  isUrgent?: boolean
-  isImportant?: boolean
-  myDayDate?: Date | string | null
+  notes?: string | null
   completedAt?: Date | string | null
+  isImportant?: boolean
   isRecurring?: boolean
+  isUrgent?: boolean
+  myDayDate?: Date | string | null
   recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   column: Prisma.ColumnCreateNestedOneWithoutTasksInput
   recurrenceParent?: Prisma.TaskCreateNestedOneWithoutRecurrenceInstancesInput
@@ -875,20 +875,20 @@ export type TaskUncheckedCreateWithoutProjectInput = {
   userId: string
   title: string
   description?: string | null
-  notes?: string | null
   priority?: string
   dueDate?: Date | string | null
   position: number
   labels?: Prisma.TaskCreatelabelsInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
-  isUrgent?: boolean
-  isImportant?: boolean
-  myDayDate?: Date | string | null
+  notes?: string | null
   completedAt?: Date | string | null
+  isImportant?: boolean
   isRecurring?: boolean
-  recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  isUrgent?: boolean
+  myDayDate?: Date | string | null
   recurrenceParentId?: string | null
+  recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   recurrenceInstances?: Prisma.TaskUncheckedCreateNestedManyWithoutRecurrenceParentInput
 }
 
@@ -928,20 +928,20 @@ export type TaskScalarWhereInput = {
   userId?: Prisma.StringFilter<"Task"> | string
   title?: Prisma.StringFilter<"Task"> | string
   description?: Prisma.StringNullableFilter<"Task"> | string | null
-  notes?: Prisma.StringNullableFilter<"Task"> | string | null
   priority?: Prisma.StringFilter<"Task"> | string
   dueDate?: Prisma.DateTimeNullableFilter<"Task"> | Date | string | null
   position?: Prisma.IntFilter<"Task"> | number
   labels?: Prisma.StringNullableListFilter<"Task">
   createdAt?: Prisma.DateTimeFilter<"Task"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Task"> | Date | string
-  isUrgent?: Prisma.BoolFilter<"Task"> | boolean
-  isImportant?: Prisma.BoolFilter<"Task"> | boolean
-  myDayDate?: Prisma.DateTimeNullableFilter<"Task"> | Date | string | null
+  notes?: Prisma.StringNullableFilter<"Task"> | string | null
   completedAt?: Prisma.DateTimeNullableFilter<"Task"> | Date | string | null
+  isImportant?: Prisma.BoolFilter<"Task"> | boolean
   isRecurring?: Prisma.BoolFilter<"Task"> | boolean
-  recurrenceRule?: Prisma.JsonNullableFilter<"Task">
+  isUrgent?: Prisma.BoolFilter<"Task"> | boolean
+  myDayDate?: Prisma.DateTimeNullableFilter<"Task"> | Date | string | null
   recurrenceParentId?: Prisma.StringNullableFilter<"Task"> | string | null
+  recurrenceRule?: Prisma.JsonNullableFilter<"Task">
 }
 
 export type TaskCreateWithoutColumnInput = {
@@ -949,18 +949,18 @@ export type TaskCreateWithoutColumnInput = {
   userId: string
   title: string
   description?: string | null
-  notes?: string | null
   priority?: string
   dueDate?: Date | string | null
   position: number
   labels?: Prisma.TaskCreatelabelsInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
-  isUrgent?: boolean
-  isImportant?: boolean
-  myDayDate?: Date | string | null
+  notes?: string | null
   completedAt?: Date | string | null
+  isImportant?: boolean
   isRecurring?: boolean
+  isUrgent?: boolean
+  myDayDate?: Date | string | null
   recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   project: Prisma.ProjectCreateNestedOneWithoutTasksInput
   recurrenceParent?: Prisma.TaskCreateNestedOneWithoutRecurrenceInstancesInput
@@ -973,20 +973,20 @@ export type TaskUncheckedCreateWithoutColumnInput = {
   userId: string
   title: string
   description?: string | null
-  notes?: string | null
   priority?: string
   dueDate?: Date | string | null
   position: number
   labels?: Prisma.TaskCreatelabelsInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
-  isUrgent?: boolean
-  isImportant?: boolean
-  myDayDate?: Date | string | null
+  notes?: string | null
   completedAt?: Date | string | null
+  isImportant?: boolean
   isRecurring?: boolean
-  recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  isUrgent?: boolean
+  myDayDate?: Date | string | null
   recurrenceParentId?: string | null
+  recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   recurrenceInstances?: Prisma.TaskUncheckedCreateNestedManyWithoutRecurrenceParentInput
 }
 
@@ -1021,21 +1021,21 @@ export type TaskCreateWithoutRecurrenceInstancesInput = {
   userId: string
   title: string
   description?: string | null
-  notes?: string | null
   priority?: string
   dueDate?: Date | string | null
   position: number
   labels?: Prisma.TaskCreatelabelsInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
-  isUrgent?: boolean
-  isImportant?: boolean
-  myDayDate?: Date | string | null
+  notes?: string | null
   completedAt?: Date | string | null
+  isImportant?: boolean
   isRecurring?: boolean
+  isUrgent?: boolean
+  myDayDate?: Date | string | null
   recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  project: Prisma.ProjectCreateNestedOneWithoutTasksInput
   column: Prisma.ColumnCreateNestedOneWithoutTasksInput
+  project: Prisma.ProjectCreateNestedOneWithoutTasksInput
   recurrenceParent?: Prisma.TaskCreateNestedOneWithoutRecurrenceInstancesInput
 }
 
@@ -1046,20 +1046,20 @@ export type TaskUncheckedCreateWithoutRecurrenceInstancesInput = {
   userId: string
   title: string
   description?: string | null
-  notes?: string | null
   priority?: string
   dueDate?: Date | string | null
   position: number
   labels?: Prisma.TaskCreatelabelsInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
-  isUrgent?: boolean
-  isImportant?: boolean
-  myDayDate?: Date | string | null
+  notes?: string | null
   completedAt?: Date | string | null
+  isImportant?: boolean
   isRecurring?: boolean
-  recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  isUrgent?: boolean
+  myDayDate?: Date | string | null
   recurrenceParentId?: string | null
+  recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type TaskCreateOrConnectWithoutRecurrenceInstancesInput = {
@@ -1072,21 +1072,21 @@ export type TaskCreateWithoutRecurrenceParentInput = {
   userId: string
   title: string
   description?: string | null
-  notes?: string | null
   priority?: string
   dueDate?: Date | string | null
   position: number
   labels?: Prisma.TaskCreatelabelsInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
-  isUrgent?: boolean
-  isImportant?: boolean
-  myDayDate?: Date | string | null
+  notes?: string | null
   completedAt?: Date | string | null
+  isImportant?: boolean
   isRecurring?: boolean
+  isUrgent?: boolean
+  myDayDate?: Date | string | null
   recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  project: Prisma.ProjectCreateNestedOneWithoutTasksInput
   column: Prisma.ColumnCreateNestedOneWithoutTasksInput
+  project: Prisma.ProjectCreateNestedOneWithoutTasksInput
   recurrenceInstances?: Prisma.TaskCreateNestedManyWithoutRecurrenceParentInput
 }
 
@@ -1097,18 +1097,18 @@ export type TaskUncheckedCreateWithoutRecurrenceParentInput = {
   userId: string
   title: string
   description?: string | null
-  notes?: string | null
   priority?: string
   dueDate?: Date | string | null
   position: number
   labels?: Prisma.TaskCreatelabelsInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
-  isUrgent?: boolean
-  isImportant?: boolean
-  myDayDate?: Date | string | null
+  notes?: string | null
   completedAt?: Date | string | null
+  isImportant?: boolean
   isRecurring?: boolean
+  isUrgent?: boolean
+  myDayDate?: Date | string | null
   recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   recurrenceInstances?: Prisma.TaskUncheckedCreateNestedManyWithoutRecurrenceParentInput
 }
@@ -1139,21 +1139,21 @@ export type TaskUpdateWithoutRecurrenceInstancesInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   priority?: Prisma.StringFieldUpdateOperationsInput | string
   dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   position?: Prisma.IntFieldUpdateOperationsInput | number
   labels?: Prisma.TaskUpdatelabelsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  isUrgent?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  isImportant?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  myDayDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isImportant?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isRecurring?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isUrgent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  myDayDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  project?: Prisma.ProjectUpdateOneRequiredWithoutTasksNestedInput
   column?: Prisma.ColumnUpdateOneRequiredWithoutTasksNestedInput
+  project?: Prisma.ProjectUpdateOneRequiredWithoutTasksNestedInput
   recurrenceParent?: Prisma.TaskUpdateOneWithoutRecurrenceInstancesNestedInput
 }
 
@@ -1164,20 +1164,20 @@ export type TaskUncheckedUpdateWithoutRecurrenceInstancesInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   priority?: Prisma.StringFieldUpdateOperationsInput | string
   dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   position?: Prisma.IntFieldUpdateOperationsInput | number
   labels?: Prisma.TaskUpdatelabelsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  isUrgent?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  isImportant?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  myDayDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isImportant?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isRecurring?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  isUrgent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  myDayDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   recurrenceParentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type TaskUpsertWithWhereUniqueWithoutRecurrenceParentInput = {
@@ -1202,20 +1202,20 @@ export type TaskCreateManyProjectInput = {
   userId: string
   title: string
   description?: string | null
-  notes?: string | null
   priority?: string
   dueDate?: Date | string | null
   position: number
   labels?: Prisma.TaskCreatelabelsInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
-  isUrgent?: boolean
-  isImportant?: boolean
-  myDayDate?: Date | string | null
+  notes?: string | null
   completedAt?: Date | string | null
+  isImportant?: boolean
   isRecurring?: boolean
-  recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  isUrgent?: boolean
+  myDayDate?: Date | string | null
   recurrenceParentId?: string | null
+  recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type TaskUpdateWithoutProjectInput = {
@@ -1223,18 +1223,18 @@ export type TaskUpdateWithoutProjectInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   priority?: Prisma.StringFieldUpdateOperationsInput | string
   dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   position?: Prisma.IntFieldUpdateOperationsInput | number
   labels?: Prisma.TaskUpdatelabelsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  isUrgent?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  isImportant?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  myDayDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isImportant?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isRecurring?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isUrgent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  myDayDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   column?: Prisma.ColumnUpdateOneRequiredWithoutTasksNestedInput
   recurrenceParent?: Prisma.TaskUpdateOneWithoutRecurrenceInstancesNestedInput
@@ -1247,20 +1247,20 @@ export type TaskUncheckedUpdateWithoutProjectInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   priority?: Prisma.StringFieldUpdateOperationsInput | string
   dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   position?: Prisma.IntFieldUpdateOperationsInput | number
   labels?: Prisma.TaskUpdatelabelsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  isUrgent?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  isImportant?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  myDayDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isImportant?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isRecurring?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  isUrgent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  myDayDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   recurrenceParentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   recurrenceInstances?: Prisma.TaskUncheckedUpdateManyWithoutRecurrenceParentNestedInput
 }
 
@@ -1270,20 +1270,20 @@ export type TaskUncheckedUpdateManyWithoutProjectInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   priority?: Prisma.StringFieldUpdateOperationsInput | string
   dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   position?: Prisma.IntFieldUpdateOperationsInput | number
   labels?: Prisma.TaskUpdatelabelsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  isUrgent?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  isImportant?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  myDayDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isImportant?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isRecurring?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  isUrgent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  myDayDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   recurrenceParentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type TaskCreateManyColumnInput = {
@@ -1292,20 +1292,20 @@ export type TaskCreateManyColumnInput = {
   userId: string
   title: string
   description?: string | null
-  notes?: string | null
   priority?: string
   dueDate?: Date | string | null
   position: number
   labels?: Prisma.TaskCreatelabelsInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
-  isUrgent?: boolean
-  isImportant?: boolean
-  myDayDate?: Date | string | null
+  notes?: string | null
   completedAt?: Date | string | null
+  isImportant?: boolean
   isRecurring?: boolean
-  recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  isUrgent?: boolean
+  myDayDate?: Date | string | null
   recurrenceParentId?: string | null
+  recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type TaskUpdateWithoutColumnInput = {
@@ -1313,18 +1313,18 @@ export type TaskUpdateWithoutColumnInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   priority?: Prisma.StringFieldUpdateOperationsInput | string
   dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   position?: Prisma.IntFieldUpdateOperationsInput | number
   labels?: Prisma.TaskUpdatelabelsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  isUrgent?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  isImportant?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  myDayDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isImportant?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isRecurring?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isUrgent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  myDayDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   project?: Prisma.ProjectUpdateOneRequiredWithoutTasksNestedInput
   recurrenceParent?: Prisma.TaskUpdateOneWithoutRecurrenceInstancesNestedInput
@@ -1337,20 +1337,20 @@ export type TaskUncheckedUpdateWithoutColumnInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   priority?: Prisma.StringFieldUpdateOperationsInput | string
   dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   position?: Prisma.IntFieldUpdateOperationsInput | number
   labels?: Prisma.TaskUpdatelabelsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  isUrgent?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  isImportant?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  myDayDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isImportant?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isRecurring?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  isUrgent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  myDayDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   recurrenceParentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   recurrenceInstances?: Prisma.TaskUncheckedUpdateManyWithoutRecurrenceParentNestedInput
 }
 
@@ -1360,20 +1360,20 @@ export type TaskUncheckedUpdateManyWithoutColumnInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   priority?: Prisma.StringFieldUpdateOperationsInput | string
   dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   position?: Prisma.IntFieldUpdateOperationsInput | number
   labels?: Prisma.TaskUpdatelabelsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  isUrgent?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  isImportant?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  myDayDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isImportant?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isRecurring?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  isUrgent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  myDayDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   recurrenceParentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type TaskCreateManyRecurrenceParentInput = {
@@ -1383,18 +1383,18 @@ export type TaskCreateManyRecurrenceParentInput = {
   userId: string
   title: string
   description?: string | null
-  notes?: string | null
   priority?: string
   dueDate?: Date | string | null
   position: number
   labels?: Prisma.TaskCreatelabelsInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
-  isUrgent?: boolean
-  isImportant?: boolean
-  myDayDate?: Date | string | null
+  notes?: string | null
   completedAt?: Date | string | null
+  isImportant?: boolean
   isRecurring?: boolean
+  isUrgent?: boolean
+  myDayDate?: Date | string | null
   recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
@@ -1403,21 +1403,21 @@ export type TaskUpdateWithoutRecurrenceParentInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   priority?: Prisma.StringFieldUpdateOperationsInput | string
   dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   position?: Prisma.IntFieldUpdateOperationsInput | number
   labels?: Prisma.TaskUpdatelabelsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  isUrgent?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  isImportant?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  myDayDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isImportant?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isRecurring?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isUrgent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  myDayDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
-  project?: Prisma.ProjectUpdateOneRequiredWithoutTasksNestedInput
   column?: Prisma.ColumnUpdateOneRequiredWithoutTasksNestedInput
+  project?: Prisma.ProjectUpdateOneRequiredWithoutTasksNestedInput
   recurrenceInstances?: Prisma.TaskUpdateManyWithoutRecurrenceParentNestedInput
 }
 
@@ -1428,18 +1428,18 @@ export type TaskUncheckedUpdateWithoutRecurrenceParentInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   priority?: Prisma.StringFieldUpdateOperationsInput | string
   dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   position?: Prisma.IntFieldUpdateOperationsInput | number
   labels?: Prisma.TaskUpdatelabelsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  isUrgent?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  isImportant?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  myDayDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isImportant?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isRecurring?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isUrgent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  myDayDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   recurrenceInstances?: Prisma.TaskUncheckedUpdateManyWithoutRecurrenceParentNestedInput
 }
@@ -1451,18 +1451,18 @@ export type TaskUncheckedUpdateManyWithoutRecurrenceParentInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   priority?: Prisma.StringFieldUpdateOperationsInput | string
   dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   position?: Prisma.IntFieldUpdateOperationsInput | number
   labels?: Prisma.TaskUpdatelabelsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  isUrgent?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  isImportant?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  myDayDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isImportant?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isRecurring?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isUrgent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  myDayDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
@@ -1504,22 +1504,22 @@ export type TaskSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   userId?: boolean
   title?: boolean
   description?: boolean
-  notes?: boolean
   priority?: boolean
   dueDate?: boolean
   position?: boolean
   labels?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  isUrgent?: boolean
-  isImportant?: boolean
-  myDayDate?: boolean
+  notes?: boolean
   completedAt?: boolean
+  isImportant?: boolean
   isRecurring?: boolean
-  recurrenceRule?: boolean
+  isUrgent?: boolean
+  myDayDate?: boolean
   recurrenceParentId?: boolean
-  project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
+  recurrenceRule?: boolean
   column?: boolean | Prisma.ColumnDefaultArgs<ExtArgs>
+  project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
   recurrenceParent?: boolean | Prisma.Task$recurrenceParentArgs<ExtArgs>
   recurrenceInstances?: boolean | Prisma.Task$recurrenceInstancesArgs<ExtArgs>
   _count?: boolean | Prisma.TaskCountOutputTypeDefaultArgs<ExtArgs>
@@ -1532,22 +1532,22 @@ export type TaskSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   userId?: boolean
   title?: boolean
   description?: boolean
-  notes?: boolean
   priority?: boolean
   dueDate?: boolean
   position?: boolean
   labels?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  isUrgent?: boolean
-  isImportant?: boolean
-  myDayDate?: boolean
+  notes?: boolean
   completedAt?: boolean
+  isImportant?: boolean
   isRecurring?: boolean
-  recurrenceRule?: boolean
+  isUrgent?: boolean
+  myDayDate?: boolean
   recurrenceParentId?: boolean
-  project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
+  recurrenceRule?: boolean
   column?: boolean | Prisma.ColumnDefaultArgs<ExtArgs>
+  project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
   recurrenceParent?: boolean | Prisma.Task$recurrenceParentArgs<ExtArgs>
 }, ExtArgs["result"]["task"]>
 
@@ -1558,22 +1558,22 @@ export type TaskSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   userId?: boolean
   title?: boolean
   description?: boolean
-  notes?: boolean
   priority?: boolean
   dueDate?: boolean
   position?: boolean
   labels?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  isUrgent?: boolean
-  isImportant?: boolean
-  myDayDate?: boolean
+  notes?: boolean
   completedAt?: boolean
+  isImportant?: boolean
   isRecurring?: boolean
-  recurrenceRule?: boolean
+  isUrgent?: boolean
+  myDayDate?: boolean
   recurrenceParentId?: boolean
-  project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
+  recurrenceRule?: boolean
   column?: boolean | Prisma.ColumnDefaultArgs<ExtArgs>
+  project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
   recurrenceParent?: boolean | Prisma.Task$recurrenceParentArgs<ExtArgs>
 }, ExtArgs["result"]["task"]>
 
@@ -1584,46 +1584,46 @@ export type TaskSelectScalar = {
   userId?: boolean
   title?: boolean
   description?: boolean
-  notes?: boolean
   priority?: boolean
   dueDate?: boolean
   position?: boolean
   labels?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  isUrgent?: boolean
-  isImportant?: boolean
-  myDayDate?: boolean
+  notes?: boolean
   completedAt?: boolean
+  isImportant?: boolean
   isRecurring?: boolean
-  recurrenceRule?: boolean
+  isUrgent?: boolean
+  myDayDate?: boolean
   recurrenceParentId?: boolean
+  recurrenceRule?: boolean
 }
 
-export type TaskOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "projectId" | "columnId" | "userId" | "title" | "description" | "notes" | "priority" | "dueDate" | "position" | "labels" | "createdAt" | "updatedAt" | "isUrgent" | "isImportant" | "myDayDate" | "completedAt" | "isRecurring" | "recurrenceRule" | "recurrenceParentId", ExtArgs["result"]["task"]>
+export type TaskOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "projectId" | "columnId" | "userId" | "title" | "description" | "priority" | "dueDate" | "position" | "labels" | "createdAt" | "updatedAt" | "notes" | "completedAt" | "isImportant" | "isRecurring" | "isUrgent" | "myDayDate" | "recurrenceParentId" | "recurrenceRule", ExtArgs["result"]["task"]>
 export type TaskInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
   column?: boolean | Prisma.ColumnDefaultArgs<ExtArgs>
+  project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
   recurrenceParent?: boolean | Prisma.Task$recurrenceParentArgs<ExtArgs>
   recurrenceInstances?: boolean | Prisma.Task$recurrenceInstancesArgs<ExtArgs>
   _count?: boolean | Prisma.TaskCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type TaskIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
   column?: boolean | Prisma.ColumnDefaultArgs<ExtArgs>
+  project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
   recurrenceParent?: boolean | Prisma.Task$recurrenceParentArgs<ExtArgs>
 }
 export type TaskIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
   column?: boolean | Prisma.ColumnDefaultArgs<ExtArgs>
+  project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
   recurrenceParent?: boolean | Prisma.Task$recurrenceParentArgs<ExtArgs>
 }
 
 export type $TaskPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Task"
   objects: {
-    project: Prisma.$ProjectPayload<ExtArgs>
     column: Prisma.$ColumnPayload<ExtArgs>
+    project: Prisma.$ProjectPayload<ExtArgs>
     recurrenceParent: Prisma.$TaskPayload<ExtArgs> | null
     recurrenceInstances: Prisma.$TaskPayload<ExtArgs>[]
   }
@@ -1634,20 +1634,20 @@ export type $TaskPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     userId: string
     title: string
     description: string | null
-    notes: string | null
     priority: string
     dueDate: Date | null
     position: number
     labels: string[]
     createdAt: Date
     updatedAt: Date
-    isUrgent: boolean
-    isImportant: boolean
-    myDayDate: Date | null
+    notes: string | null
     completedAt: Date | null
+    isImportant: boolean
     isRecurring: boolean
-    recurrenceRule: runtime.JsonValue | null
+    isUrgent: boolean
+    myDayDate: Date | null
     recurrenceParentId: string | null
+    recurrenceRule: runtime.JsonValue | null
   }, ExtArgs["result"]["task"]>
   composites: {}
 }
@@ -2042,8 +2042,8 @@ readonly fields: TaskFieldRefs;
  */
 export interface Prisma__TaskClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  project<T extends Prisma.ProjectDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProjectDefaultArgs<ExtArgs>>): Prisma.Prisma__ProjectClient<runtime.Types.Result.GetResult<Prisma.$ProjectPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   column<T extends Prisma.ColumnDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ColumnDefaultArgs<ExtArgs>>): Prisma.Prisma__ColumnClient<runtime.Types.Result.GetResult<Prisma.$ColumnPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  project<T extends Prisma.ProjectDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProjectDefaultArgs<ExtArgs>>): Prisma.Prisma__ProjectClient<runtime.Types.Result.GetResult<Prisma.$ProjectPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   recurrenceParent<T extends Prisma.Task$recurrenceParentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Task$recurrenceParentArgs<ExtArgs>>): Prisma.Prisma__TaskClient<runtime.Types.Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   recurrenceInstances<T extends Prisma.Task$recurrenceInstancesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Task$recurrenceInstancesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
@@ -2081,20 +2081,20 @@ export interface TaskFieldRefs {
   readonly userId: Prisma.FieldRef<"Task", 'String'>
   readonly title: Prisma.FieldRef<"Task", 'String'>
   readonly description: Prisma.FieldRef<"Task", 'String'>
-  readonly notes: Prisma.FieldRef<"Task", 'String'>
   readonly priority: Prisma.FieldRef<"Task", 'String'>
   readonly dueDate: Prisma.FieldRef<"Task", 'DateTime'>
   readonly position: Prisma.FieldRef<"Task", 'Int'>
   readonly labels: Prisma.FieldRef<"Task", 'String[]'>
   readonly createdAt: Prisma.FieldRef<"Task", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Task", 'DateTime'>
-  readonly isUrgent: Prisma.FieldRef<"Task", 'Boolean'>
-  readonly isImportant: Prisma.FieldRef<"Task", 'Boolean'>
-  readonly myDayDate: Prisma.FieldRef<"Task", 'DateTime'>
+  readonly notes: Prisma.FieldRef<"Task", 'String'>
   readonly completedAt: Prisma.FieldRef<"Task", 'DateTime'>
+  readonly isImportant: Prisma.FieldRef<"Task", 'Boolean'>
   readonly isRecurring: Prisma.FieldRef<"Task", 'Boolean'>
-  readonly recurrenceRule: Prisma.FieldRef<"Task", 'Json'>
+  readonly isUrgent: Prisma.FieldRef<"Task", 'Boolean'>
+  readonly myDayDate: Prisma.FieldRef<"Task", 'DateTime'>
   readonly recurrenceParentId: Prisma.FieldRef<"Task", 'String'>
+  readonly recurrenceRule: Prisma.FieldRef<"Task", 'Json'>
 }
     
 

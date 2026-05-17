@@ -3,7 +3,7 @@ import { EmailController } from "./email.controller";
 import { EmailService } from "./email.service";
 import { GmailService } from "./gmail.service";
 import { AiTriageService } from "./ai-triage.service";
-import { PrismaService } from "../../prisma/prisma.service";
+import { PrismaService } from "src/common/prisma/prisma.service";
 
 @Module({
   controllers: [EmailController],
