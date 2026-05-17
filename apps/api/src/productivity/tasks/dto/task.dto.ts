@@ -14,10 +14,10 @@ import { Type } from "class-transformer";
 
 export class RecurrenceRuleDto {
   @IsIn(["daily", "weekly", "monthly"])
-  type!: "daily" | "weekly" | "monthly";
+  type: "daily" | "weekly" | "monthly";
 
   @IsInt()
-  interval!: number;
+  interval: number;
 
   @IsArray()
   @IsInt({ each: true })
@@ -31,7 +31,7 @@ export class RecurrenceRuleDto {
 
 export class CreateQuickTaskDto {
   @IsString()
-  title!: string;
+  title: string;
 
   @IsDateString()
   @IsOptional()

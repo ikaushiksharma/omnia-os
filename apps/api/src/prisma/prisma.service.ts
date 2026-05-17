@@ -1,6 +1,6 @@
-import { Injectable } from '@nestjs/common';
-import { PrismaPg } from '@prisma/adapter-pg';
-import { PrismaClient } from '@repo/prisma';
+import { Injectable } from "@nestjs/common";
+import { PrismaPg } from "@prisma/adapter-pg";
+import { PrismaClient } from "../../prisma/lib/prisma";
 
 @Injectable()
 export class PrismaService extends PrismaClient {
