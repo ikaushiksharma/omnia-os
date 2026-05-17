@@ -1,7 +1,7 @@
 import { Module } from "@nestjs/common";
 import { AppController } from "./app.controller";
 import { AppService } from "./app.service";
-import { PrismaService } from "./prisma/prisma.service";
+import { PrismaService } from "./common/prisma/prisma.service";
 import { WatchlistModule } from "./lifestyle/watchlist/watchlist.module";
 import { ConfigModule } from "@nestjs/config";
 import { NotesModule } from "./productivity/notes/notes.module";
@@ -21,6 +21,5 @@ import { TasksModule } from "./productivity/tasks/tasks.module";
   ],
   controllers: [AppController],
   providers: [AppService, PrismaService],
-  exports: [PrismaService],
 })
 export class AppModule {}

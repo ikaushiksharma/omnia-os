@@ -1,6 +1,5 @@
 import { Injectable, NotFoundException, ForbiddenException } from "@nestjs/common";
-import { Prisma } from "../../../prisma/lib/prisma";
-import { PrismaService } from "../../prisma/prisma.service";
+import { PrismaService } from "../../common/prisma/prisma.service";
 import { CreateProjectDto, UpdateProjectDto } from "./dto/project.dto";
 import {
   CreateColumnDto,
@@ -11,6 +10,7 @@ import {
   MoveTaskDto,
 } from "./dto/task.dto";
 import { calculateNextOccurrence, type RecurrenceRule } from "../../common/utils/recurrence";
+import { Prisma } from "../../generated/prisma/client";
 
 @Injectable()
 export class ProjectsService {
