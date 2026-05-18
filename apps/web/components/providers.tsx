@@ -1,6 +1,7 @@
 "use client";
 import { idbPersister, queryClient } from "@repo/api-client";
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
+import { ThemeStoreProvider } from "@/lib/theme-store";
 
 const ONE_DAY_MS = 1000 * 60 * 60 * 24;
 
@@ -14,7 +15,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
         buster: "", // bump this string to invalidate all persisted caches on deploy
       }}
     >
-      {children}
+      <ThemeStoreProvider>{children}</ThemeStoreProvider>
     </PersistQueryClientProvider>
   );
 }

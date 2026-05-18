@@ -8,7 +8,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     <SidebarProvider>
       <AppSidebar />
       <main className="w-full">
-        <header className="sticky top-0 z-10 w-full bg-background/95 shadow backdrop-blur supports-backdrop-filter:bg-background/60 dark:shadow-secondary">
+        <header className="sticky border-b border-glass-border top-0 z-10 w-full backdrop-blur-sm">
           <div className="mx-4 sm:mx-8 flex h-14 items-center">
             <div className="flex items-center space-x-4 lg:space-x-0">
               <SidebarTrigger />
@@ -20,7 +20,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             </div>
           </div>
         </header>
-        <div className="h-[calc(100dvh-56px)]">{children}</div>
+        <div className="h-[calc(100dvh-56px)] overflow-auto">{children}</div>
       </main>
     </SidebarProvider>
   );

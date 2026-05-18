@@ -19,6 +19,7 @@ import {
   Mail,
   LayoutDashboard,
   CalendarDays,
+  Palette,
 } from "lucide-react";
 import { Button } from "@repo/ui/components/button";
 import Link from "next/link";
@@ -50,18 +51,15 @@ const navData: NavGroup[] = [
     group: "Communications",
     items: [{ title: "Emails", icon: Mail, href: "/communications/emails" }],
   },
-  // {
-  //   group: "Settings",
-  //   items: [
-  //     { title: "Profile", icon: PieChart, href: "/settings/profile" },
-  //     { title: "Account", icon: PieChart, href: "/settings/account" },
-  //   ],
-  // },
+  {
+    group: "Settings",
+    items: [{ title: "Appearance", icon: Palette, href: "/settings" }],
+  },
 ];
 
 export function AppSidebar() {
   return (
-    <Sidebar className="px-0 h-full **:data-[slot=sidebar-inner]:h-full">
+    <Sidebar className="px-0 h-full backdrop-blur-sm **:data-[slot=sidebar-inner]:h-full">
       {/* ---------------- Header ---------------- */}
       <SidebarHeader className="px-4">
         <SidebarMenu>
