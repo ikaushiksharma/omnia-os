@@ -10,21 +10,12 @@ export function LiquidBackground() {
       />
 
       {/* Dark mode darkness overlay */}
-      <div className="absolute inset-0 bg-black/0 dark:bg-black/40 transition-colors duration-700" />
+      <div className="absolute inset-0 bg-transparent dark:bg-black/40 transition-colors duration-700" />
 
       {/* Animated floating blobs for refractive depth */}
-      <div
-        className="absolute top-1/4 left-1/4 w-[50vw] h-[50vw] rounded-full mix-blend-screen filter blur-[180px] animate-blob opacity-40 dark:opacity-50"
-        style={{ backgroundColor: "var(--primary)" }}
-      />
-      <div
-        className="absolute top-1/3 right-1/4 w-[40vw] h-[40vw] rounded-full mix-blend-screen filter blur-[150px] animate-blob animation-delay-2000 opacity-30 dark:opacity-40"
-        style={{ backgroundColor: "var(--secondary)" }}
-      />
-      <div
-        className="absolute bottom-1/4 left-1/3 w-[35vw] h-[35vw] rounded-full mix-blend-screen filter blur-[120px] animate-blob animation-delay-4000 opacity-40 dark:opacity-50"
-        style={{ backgroundColor: "var(--primary)" }}
-      />
+      <div className="absolute top-1/4 left-1/4 w-[50vw] h-[50vw] bg-primary rounded-full mix-blend-screen filter blur-[180px] animate-blob opacity-40 dark:opacity-10" />
+      <div className="absolute top-1/3 right-1/4 w-[40vw] h-[40vw] bg-secondary rounded-full mix-blend-screen filter blur-[150px] animate-blob animation-delay-2000 opacity-30 dark:opacity-5" />
+      <div className="absolute bottom-1/4 left-1/3 w-[35vw] h-[35vw] bg-primary rounded-full mix-blend-screen filter blur-[120px] animate-blob animation-delay-4000 opacity-40 dark:opacity-10" />
 
       {/* Subtle noise texture overlay for depth */}
       <div
@@ -35,7 +26,7 @@ export function LiquidBackground() {
       />
 
       {/* Vignette effect for depth */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_0%,rgba(0,0,0,0.1)_100%)] dark:bg-[radial-gradient(ellipse_at_center,rgba(0,0,0,0.3),rgba(0,0,0,0.6)_100%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_0%,rgba(0,0,0,0.1)_100%)] dark:bg-[radial-gradient(ellipse_at_center,rgba(0,0,0,0.1),rgba(0,0,0,0.4)_100%)]" />
     </div>
   );
 }
