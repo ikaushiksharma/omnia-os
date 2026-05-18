@@ -1,11 +1,25 @@
 "use client";
 import React, { useRef, useCallback, useState, useEffect } from "react";
-import { useEditor, EditorContent, useEditorState, type JSONContent } from "@tiptap/react";
+import { useEditor, EditorContent, useEditorState, type JSONContent, Editor } from "@tiptap/react";
 import { get, set, del } from "idb-keyval";
 import StarterKit from "@tiptap/starter-kit";
-import Document from "@tiptap/extension-document";
-import Paragraph from "@tiptap/extension-paragraph";
-import Text from "@tiptap/extension-text";
+import Highlight from "@tiptap/extension-highlight";
+import Link from "@tiptap/extension-link";
+import Underline from "@tiptap/extension-underline";
+import TextAlign from "@tiptap/extension-text-align";
+import { Table } from "@tiptap/extension-table";
+import { TableRow } from "@tiptap/extension-table";
+import { TableHeader } from "@tiptap/extension-table";
+import { TableCell } from "@tiptap/extension-table";
+import TaskList from "@tiptap/extension-task-list";
+import TaskItem from "@tiptap/extension-task-item";
+import CodeBlockLowlight from "@tiptap/extension-code-block-lowlight";
+import Color from "@tiptap/extension-color";
+import { TextStyleKit } from "@tiptap/extension-text-style";
+import Superscript from "@tiptap/extension-superscript";
+import Subscript from "@tiptap/extension-subscript";
+import Placeholder from "@tiptap/extension-placeholder";
+import { all, createLowlight } from "lowlight";
 import { Button } from "@repo/ui/components/button";
 import {
   DropdownMenu,
@@ -20,61 +34,184 @@ import {
   Italic,
   Strikethrough,
   Code,
-  Underline,
-  Link,
+  Underline as UnderlineIcon,
+  Link as LinkIcon,
   List,
   ListOrdered,
+  ListChecks,
   AlignLeft,
   AlignCenter,
   AlignRight,
   AlignJustify,
-  Plus,
   ChevronDown,
-  Superscript,
-  Subscript,
+  Highlighter,
+  Table as TableIcon,
+  Superscript as SuperscriptIcon,
+  Subscript as SubscriptIcon,
+  SquareCode,
+  Quote,
+  Search,
+  Minus,
+  Indent,
+  Outdent,
+  Pilcrow,
 } from "lucide-react";
 
 const DEBOUNCE_MS = 5_000;
+const lowlight = createLowlight(all);
 
 interface RichTextEditorProps {
-  /** Stable note id — used to scope the IndexedDB draft key */
   noteId: number;
-  content?: any;
-  /**
-   * Called after DEBOUNCE_MS of inactivity — triggers the API save.
-   * Content is already in IDB before this fires.
-   */
-  onUpdate: ({ content }: { content: any }) => void;
+  content?: JSONContent;
+  onUpdate: ({ content }: { content: JSONContent }) => void;
 }
 
 type SyncStatus = "idle" | "draft" | "syncing" | "synced";
 
+// ── Search bar component ─────────────────────────────────────────────────────
+function SearchBar({ editor }: { editor: ReturnType<typeof useEditor> }) {
+  const [find, setFind] = useState("");
+  const [replace, setReplace] = useState("");
+  if (!editor) return null;
+
+  const doFind = () => {
+    const text = editor.getText();
+    const idx = text.indexOf(find);
+    if (idx === -1 || !find) return;
+    // Simple highlight — just select first match via setTextSelection
+    const { doc } = editor.state;
+    let pos = 0;
+    let found = -1;
+    doc.descendants((node, nodePos) => {
+      if (found !== -1) return false;
+      if (node.isText && node.text) {
+        const i = node.text.indexOf(find);
+        if (i !== -1) {
+          found = nodePos + i;
+          return false;
+        }
+        pos += node.nodeSize;
+      }
+    });
+    if (found !== -1) {
+      editor
+        .chain()
+        .focus()
+        .setTextSelection({ from: found + 1, to: found + 1 + find.length })
+        .run();
+    }
+  };
+
+  const doReplace = () => {
+    if (!find) return;
+    const { state, dispatch } = editor.view;
+    const { doc, tr } = state;
+    let replaced = false;
+    doc.descendants((node, pos) => {
+      if (replaced || !node.isText || !node.text) return;
+      const idx = node.text.indexOf(find);
+      if (idx !== -1) {
+        tr.insertText(replace, pos + idx + 1, pos + idx + 1 + find.length);
+        replaced = true;
+      }
+    });
+    if (replaced) dispatch(tr);
+  };
+
+  return (
+    <div className="flex items-center gap-1 px-2 py-1 bg-muted/30 border-b text-xs flex-wrap">
+      <input
+        className="h-6 px-2 rounded border bg-background text-foreground text-xs outline-none focus:ring-1 focus:ring-ring"
+        placeholder="Find…"
+        value={find}
+        onChange={(e) => setFind(e.target.value)}
+        onKeyDown={(e) => e.key === "Enter" && doFind()}
+      />
+      <input
+        className="h-6 px-2 rounded border bg-background text-foreground text-xs outline-none focus:ring-1 focus:ring-ring"
+        placeholder="Replace…"
+        value={replace}
+        onChange={(e) => setReplace(e.target.value)}
+      />
+      <button
+        className="h-6 px-2 rounded bg-muted hover:bg-accent text-foreground text-xs"
+        onClick={doFind}
+        type="button"
+      >
+        Find
+      </button>
+      <button
+        className="h-6 px-2 rounded bg-muted hover:bg-accent text-foreground text-xs"
+        onClick={doReplace}
+        type="button"
+      >
+        Replace
+      </button>
+    </div>
+  );
+}
+
+// ── Toolbar button helper ─────────────────────────────────────────────────────
+function TB({
+  onClick,
+  active,
+  disabled,
+  title,
+  children,
+}: {
+  onClick?: () => void;
+  active?: boolean;
+  disabled?: boolean;
+  title: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <Button
+      variant="ghost"
+      size="sm"
+      onClick={onClick}
+      disabled={disabled}
+      title={title}
+      className={`size-7 p-0 hover:bg-accent ${
+        active ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:text-foreground"
+      }`}
+    >
+      {children}
+    </Button>
+  );
+}
+
+// ── Separator ─────────────────────────────────────────────────────────────────
+function Sep() {
+  return <div className="w-px h-5 bg-border mx-0.5 shrink-0" />;
+}
+
+// ── Main component ─────────────────────────────────────────────────────────────
 const RichTextEditor = ({ noteId, content, onUpdate }: RichTextEditorProps) => {
   const idbKey = `note-draft-${noteId}`;
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [syncStatus, setSyncStatus] = useState<SyncStatus>("idle");
+  const [showSearch, setShowSearch] = useState(false);
+  const [codeViewMode, setCodeViewMode] = useState(false);
+  const [rawHtml, setRawHtml] = useState("");
+  const [linkPopoverOpen, setLinkPopoverOpen] = useState(false);
+  const [linkUrl, setLinkUrl] = useState("");
+  const linkInputRef = useRef<HTMLInputElement>(null);
   const onUpdateRef = useRef(onUpdate);
   useEffect(() => {
     onUpdateRef.current = onUpdate;
   }, [onUpdate]);
 
-  // Stable handler: write to IDB immediately, debounce the API call
   const handleEditorUpdate = useCallback(
     async (json: JSONContent) => {
-      // 1. Persist draft to IndexedDB right away (no network)
       await set(idbKey, json);
       setSyncStatus("draft");
-
-      // 2. Reset the debounce timer
       if (debounceRef.current) clearTimeout(debounceRef.current);
       debounceRef.current = setTimeout(async () => {
         setSyncStatus("syncing");
-        // Fire the API-save callback
         onUpdateRef.current({ content: json });
-        // Clean up the draft from IDB after syncing
         await del(idbKey);
         setSyncStatus("synced");
-        // Reset to idle after a moment so the indicator fades
         setTimeout(() => setSyncStatus("idle"), 2000);
       }, DEBOUNCE_MS);
     },
@@ -82,7 +219,28 @@ const RichTextEditor = ({ noteId, content, onUpdate }: RichTextEditorProps) => {
   );
 
   const editor = useEditor({
-    extensions: [StarterKit, Document, Paragraph, Text],
+    extensions: [
+      StarterKit.configure({
+        // Disable StarterKit's basic codeBlock so CodeBlockLowlight takes over
+        codeBlock: false,
+      }),
+      Highlight.configure({ multicolor: true }),
+      Link.configure({ openOnClick: false, autolink: true }),
+      Underline,
+      TextAlign.configure({ types: ["heading", "paragraph"] }),
+      Table.configure({ resizable: false }),
+      TableRow,
+      TableHeader,
+      TableCell,
+      TaskList,
+      TaskItem.configure({ nested: true }),
+      CodeBlockLowlight.configure({ lowlight }),
+      TextStyleKit,
+      Color,
+      Superscript,
+      Subscript,
+      Placeholder.configure({ placeholder: "Start writing…" }),
+    ],
     immediatelyRender: false,
     autofocus: true,
     editable: true,
@@ -90,112 +248,13 @@ const RichTextEditor = ({ noteId, content, onUpdate }: RichTextEditorProps) => {
     onUpdate: ({ editor }) => {
       void handleEditorUpdate(editor.getJSON());
     },
-    // initialContent is set later via useEffect after IDB draft check
     content: content ?? {
       type: "doc",
-      content: [
-        {
-          type: "heading",
-          attrs: { level: 1 },
-          content: [{ type: "text", text: "Getting started" }],
-        },
-        {
-          type: "paragraph",
-          content: [
-            { type: "text", text: "Welcome to the " },
-            {
-              type: "text",
-              text: "Simple Editor",
-              marks: [{ type: "italic" }],
-            },
-            { type: "text", text: " template! This template integrates " },
-            { type: "text", text: "open source", marks: [{ type: "bold" }] },
-            {
-              type: "text",
-              text: " UI components and Tiptap extensions licensed under ",
-            },
-            { type: "text", text: "MIT", marks: [{ type: "bold" }] },
-            { type: "text", text: "." },
-          ],
-        },
-        {
-          type: "paragraph",
-          content: [
-            { type: "text", text: "Integrate it by following the " },
-            {
-              type: "text",
-              text: "Tiptap UI Components docs",
-              marks: [{ type: "code" }],
-            },
-            { type: "text", text: " or using our CLI tool." },
-          ],
-        },
-        {
-          type: "codeBlock",
-          content: [{ type: "text", text: "npx @tiptap/cli init" }],
-        },
-        {
-          type: "heading",
-          attrs: { level: 2 },
-          content: [{ type: "text", text: "Features" }],
-        },
-        {
-          type: "blockquote",
-          content: [
-            {
-              type: "paragraph",
-              content: [
-                {
-                  type: "text",
-                  text: "A fully responsive rich text editor with built-in support for common formatting and layout tools. Type markdown ",
-                },
-                { type: "text", text: "**", marks: [{ type: "bold" }] },
-                { type: "text", text: " or use keyboard shortcuts " },
-                { type: "text", text: "⌘+B", marks: [{ type: "code" }] },
-                { type: "text", text: " for most all common markdown marks." },
-              ],
-            },
-          ],
-        },
-      ],
+      content: [{ type: "paragraph" }],
     },
   });
 
-  const editorState = useEditorState({
-    editor,
-    selector: (ctx) => {
-      if (!ctx.editor) return {};
-      return {
-        isBold: ctx.editor?.isActive("bold"),
-        canBold: ctx.editor?.can().chain().focus().toggleBold().run(),
-        isItalic: ctx.editor?.isActive("italic"),
-        canItalic: ctx.editor?.can().chain().focus().toggleItalic().run(),
-        isStrike: ctx.editor?.isActive("strike"),
-        canStrike: ctx.editor?.can().chain().focus().toggleStrike().run(),
-        isCode: ctx.editor?.isActive("code"),
-        canCode: ctx.editor?.can().chain().focus().toggleCode().run(),
-        isParagraph: ctx.editor?.isActive("paragraph"),
-        isHeading1: ctx.editor?.isActive("heading", { level: 1 }),
-        isHeading2: ctx.editor?.isActive("heading", { level: 2 }),
-        isHeading3: ctx.editor?.isActive("heading", { level: 3 }),
-        isBulletList: ctx.editor?.isActive("bulletList"),
-        isOrderedList: ctx.editor?.isActive("orderedList"),
-        isCodeBlock: ctx.editor?.isActive("codeBlock"),
-        isBlockquote: ctx.editor?.isActive("blockquote"),
-        canUndo: ctx.editor?.can().chain().focus().undo().run(),
-        canRedo: ctx.editor?.can().chain().focus().redo().run(),
-      };
-    },
-  });
-
-  const getActiveHeading = () => {
-    if (editorState?.isHeading1) return "H1";
-    if (editorState?.isHeading2) return "H2";
-    if (editorState?.isHeading3) return "H3";
-    return "H1";
-  };
-
-  // Restore any persisted IDB draft on mount
+  // Restore IDB draft on mount
   useEffect(() => {
     get<JSONContent>(idbKey).then((draft) => {
       if (draft && editor) {
@@ -204,233 +263,397 @@ const RichTextEditor = ({ noteId, content, onUpdate }: RichTextEditorProps) => {
       }
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [editor]); // run once after editor is ready
+  }, [editor]);
 
-  // Clean up the debounce timer on unmount
   useEffect(() => {
     return () => {
       if (debounceRef.current) clearTimeout(debounceRef.current);
     };
   }, []);
 
+  const s = useEditorState({
+    editor,
+    selector: (ctx) => {
+      if (!ctx.editor) return {} as Record<string, boolean>;
+      const e = ctx.editor;
+      return {
+        isBold: e.isActive("bold"),
+        isItalic: e.isActive("italic"),
+        isUnderline: e.isActive("underline"),
+        isStrike: e.isActive("strike"),
+        isCode: e.isActive("code"),
+        isHighlight: e.isActive("highlight"),
+        isLink: e.isActive("link"),
+        isBullet: e.isActive("bulletList"),
+        isOrdered: e.isActive("orderedList"),
+        isTask: e.isActive("taskList"),
+        isBlockquote: e.isActive("blockquote"),
+        isCodeBlock: e.isActive("codeBlock"),
+        isH1: e.isActive("heading", { level: 1 }),
+        isH2: e.isActive("heading", { level: 2 }),
+        isH3: e.isActive("heading", { level: 3 }),
+        isH4: e.isActive("heading", { level: 4 }),
+        isAlignLeft: e.isActive({ textAlign: "left" }),
+        isAlignCenter: e.isActive({ textAlign: "center" }),
+        isAlignRight: e.isActive({ textAlign: "right" }),
+        isAlignJustify: e.isActive({ textAlign: "justify" }),
+        canUndo: e.can().undo(),
+        canRedo: e.can().redo(),
+      };
+    },
+  }) as Record<string, boolean>;
+
+  const getBlockLabel = () => {
+    if (s?.isH1) return "H1";
+    if (s?.isH2) return "H2";
+    if (s?.isH3) return "H3";
+    if (s?.isH4) return "H4";
+    return "¶";
+  };
+
+  const openLinkPopover = () => {
+    if (s?.isLink) {
+      // If cursor is on a link, pre-fill its href
+      const href = editor?.getAttributes("link").href ?? "";
+      setLinkUrl(href);
+    } else {
+      setLinkUrl("");
+    }
+    setLinkPopoverOpen(true);
+    // Focus the input after render
+    setTimeout(() => linkInputRef.current?.focus(), 0);
+  };
+
+  const applyLink = () => {
+    const url = linkUrl.trim();
+    if (!url) {
+      editor?.chain().focus().unsetLink().run();
+    } else {
+      const href = url.startsWith("http") ? url : `https://${url}`;
+      editor?.chain().focus().setLink({ href }).run();
+    }
+    setLinkPopoverOpen(false);
+  };
+
+  const closeLinkPopover = () => {
+    setLinkPopoverOpen(false);
+    editor?.commands.focus();
+  };
+
+  const insertTable = () => {
+    editor?.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run();
+  };
+
+  const toggleCodeView = () => {
+    if (!editor) return;
+    if (!codeViewMode) {
+      setRawHtml(editor.getHTML());
+      setCodeViewMode(true);
+    } else {
+      editor.commands.setContent(rawHtml, { emitUpdate: true });
+      setCodeViewMode(false);
+    }
+  };
+
   return (
     <div className="w-full max-w-7xl bg-card text-card-foreground rounded-lg overflow-hidden border">
       {/* Toolbar */}
-      <div className="flex items-center gap-1 p-2 bg-muted/50 border-b">
-        {/* Undo/Redo */}
-        <Button
-          variant="ghost"
-          size="sm"
+      <div className="flex items-center gap-0.5 px-2 py-1.5 bg-muted/50 border-b flex-wrap">
+        {/* History */}
+        <TB
+          title="Undo (⌘Z)"
           onClick={() => editor?.chain().focus().undo().run()}
-          disabled={!editorState?.canUndo}
-          className="size-8 p-0 text-muted-foreground hover:text-foreground hover:bg-accent"
+          disabled={!s?.canUndo}
         >
-          <Undo className="h-4 w-4" />
-        </Button>
-        <Button
-          variant="ghost"
-          size="sm"
+          <Undo className="h-3.5 w-3.5" />
+        </TB>
+        <TB
+          title="Redo (⌘⇧Z)"
           onClick={() => editor?.chain().focus().redo().run()}
-          disabled={!editorState?.canRedo}
-          className="size-8 p-0 text-muted-foreground hover:text-foreground hover:bg-accent"
+          disabled={!s?.canRedo}
         >
-          <Redo className="h-4 w-4" />
-        </Button>
+          <Redo className="h-3.5 w-3.5" />
+        </TB>
 
-        <div className="w-px h-6 bg-border mx-1" />
+        <Sep />
 
-        {/* Heading Dropdown */}
+        {/* Block type */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button
               variant="ghost"
               size="sm"
-              className="h-8 px-2 text-muted-foreground hover:text-foreground hover:bg-accent gap-1"
+              className="h-7 px-1.5 text-muted-foreground hover:text-foreground hover:bg-accent gap-1 text-xs font-mono"
             >
-              {getActiveHeading()}
-              <ChevronDown className="h-3 w-3" />
+              {getBlockLabel()}
+              <ChevronDown className="h-2.5 w-2.5" />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent className="bg-popover border">
-            <DropdownMenuItem
-              onClick={() => editor?.chain().focus().toggleHeading({ level: 1 }).run()}
-              className="text-popover-foreground hover:bg-accent hover:text-accent-foreground"
-            >
-              Heading 1
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              onClick={() => editor?.chain().focus().toggleHeading({ level: 2 }).run()}
-              className="text-popover-foreground hover:bg-accent hover:text-accent-foreground"
-            >
-              Heading 2
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              onClick={() => editor?.chain().focus().toggleHeading({ level: 3 }).run()}
-              className="text-popover-foreground hover:bg-accent hover:text-accent-foreground"
-            >
-              Heading 3
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              onClick={() => editor?.chain().focus().setParagraph().run()}
-              className="text-popover-foreground hover:bg-accent hover:text-accent-foreground"
-            >
-              Paragraph
+            {([1, 2, 3, 4] as const).map((lvl) => (
+              <DropdownMenuItem
+                key={lvl}
+                onClick={() => editor?.chain().focus().toggleHeading({ level: lvl }).run()}
+              >
+                Heading {lvl}
+              </DropdownMenuItem>
+            ))}
+            <DropdownMenuItem onClick={() => editor?.chain().focus().setParagraph().run()}>
+              <Pilcrow className="h-3.5 w-3.5 mr-2" /> Paragraph
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
 
-        {/* Lists */}
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => editor?.chain().focus().toggleBulletList().run()}
-          className={`size-8 p-0 hover:bg-accent ${
-            editorState?.isBulletList
-              ? "bg-accent text-accent-foreground"
-              : "text-muted-foreground hover:text-foreground"
-          }`}
-        >
-          <List className="h-4 w-4" />
-        </Button>
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => editor?.chain().focus().toggleOrderedList().run()}
-          className={`size-8 p-0 hover:bg-accent ${
-            editorState?.isOrderedList
-              ? "bg-accent text-accent-foreground"
-              : "text-muted-foreground hover:text-foreground"
-          }`}
-        >
-          <ListOrdered className="h-4 w-4" />
-        </Button>
+        <Sep />
 
-        <div className="w-px h-6 bg-border mx-1" />
-
-        {/* Text Formatting */}
-        <Button
-          variant="ghost"
-          size="sm"
+        {/* Inline formatting */}
+        <TB
+          title="Bold (⌘B)"
+          active={s?.isBold}
           onClick={() => editor?.chain().focus().toggleBold().run()}
-          disabled={!editorState?.canBold}
-          className={`size-8 p-0 hover:bg-accent ${
-            editorState?.isBold
-              ? "bg-accent text-accent-foreground"
-              : "text-muted-foreground hover:text-foreground"
-          }`}
         >
-          <Bold className="h-4 w-4" />
-        </Button>
-        <Button
-          variant="ghost"
-          size="sm"
+          <Bold className="h-3.5 w-3.5" />
+        </TB>
+        <TB
+          title="Italic (⌘I)"
+          active={s?.isItalic}
           onClick={() => editor?.chain().focus().toggleItalic().run()}
-          disabled={!editorState?.canItalic}
-          className={`size-8 p-0 hover:bg-accent ${
-            editorState?.isItalic
-              ? "bg-accent text-accent-foreground"
-              : "text-muted-foreground hover:text-foreground"
-          }`}
         >
-          <Italic className="h-4 w-4" />
-        </Button>
-        <Button
-          variant="ghost"
-          size="sm"
+          <Italic className="h-3.5 w-3.5" />
+        </TB>
+        <TB
+          title="Underline (⌘U)"
+          active={s?.isUnderline}
+          onClick={() => editor?.chain().focus().toggleUnderline().run()}
+        >
+          <UnderlineIcon className="h-3.5 w-3.5" />
+        </TB>
+        <TB
+          title="Strikethrough"
+          active={s?.isStrike}
           onClick={() => editor?.chain().focus().toggleStrike().run()}
-          disabled={!editorState?.canStrike}
-          className={`size-8 p-0 hover:bg-accent ${
-            editorState?.isStrike
-              ? "bg-accent text-accent-foreground"
-              : "text-muted-foreground hover:text-foreground"
-          }`}
         >
-          <Strikethrough className="h-4 w-4" />
-        </Button>
-        <Button
-          variant="ghost"
-          size="sm"
+          <Strikethrough className="h-3.5 w-3.5" />
+        </TB>
+        <TB
+          title="Inline code"
+          active={s?.isCode}
           onClick={() => editor?.chain().focus().toggleCode().run()}
-          disabled={!editorState?.canCode}
-          className={`size-8 p-0 hover:bg-accent ${
-            editorState?.isCode
-              ? "bg-accent text-accent-foreground"
-              : "text-muted-foreground hover:text-foreground"
-          }`}
         >
-          <Code className="h-4 w-4" />
-        </Button>
-        <Button
-          variant="ghost"
-          size="sm"
-          className="size-8 p-0 text-muted-foreground hover:text-foreground hover:bg-accent"
+          <Code className="h-3.5 w-3.5" />
+        </TB>
+        <TB
+          title="Highlight"
+          active={s?.isHighlight}
+          onClick={() => editor?.chain().focus().toggleHighlight().run()}
         >
-          <Underline className="h-4 w-4" />
-        </Button>
+          <Highlighter className="h-3.5 w-3.5" />
+        </TB>
+        <TB title="Superscript" onClick={() => editor?.chain().focus().toggleSuperscript().run()}>
+          <SuperscriptIcon className="h-3.5 w-3.5" />
+        </TB>
+        <TB title="Subscript" onClick={() => editor?.chain().focus().toggleSubscript().run()}>
+          <SubscriptIcon className="h-3.5 w-3.5" />
+        </TB>
 
-        <div className="w-px h-6 bg-border mx-1" />
+        <Sep />
 
-        {/* Additional Tools */}
-        <Button
-          variant="ghost"
-          size="sm"
-          className="size-8 p-0 text-muted-foreground hover:text-foreground hover:bg-accent"
+        {/* Text color */}
+        <label
+          title="Text color"
+          className="relative size-7 flex items-center justify-center rounded hover:bg-accent cursor-pointer text-muted-foreground hover:text-foreground"
         >
-          <Link className="h-4 w-4" />
-        </Button>
-        <Button
-          variant="ghost"
-          size="sm"
-          className="size-8 p-0 text-muted-foreground hover:text-foreground hover:bg-accent"
-        >
-          <Superscript className="h-4 w-4" />
-        </Button>
-        <Button
-          variant="ghost"
-          size="sm"
-          className="size-8 p-0 text-muted-foreground hover:text-foreground hover:bg-accent"
-        >
-          <Subscript className="h-4 w-4" />
-        </Button>
+          <span className="text-[10px] font-bold leading-none">A</span>
+          <input
+            type="color"
+            className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
+            onChange={(e) => editor?.chain().focus().setColor(e.target.value).run()}
+          />
+        </label>
 
-        <div className="w-px h-6 bg-border mx-1" />
+        <Sep />
+
+        {/* Link */}
+        <div className="relative">
+          <TB title="Link (⌘K)" active={s?.isLink || linkPopoverOpen} onClick={openLinkPopover}>
+            <LinkIcon className="h-3.5 w-3.5" />
+          </TB>
+
+          {linkPopoverOpen && (
+            <>
+              {/* Backdrop to close on outside click */}
+              <div className="fixed inset-0 z-40" role="none" onClick={closeLinkPopover} />
+              {/* Popover panel */}
+              <div className="absolute left-0 top-full mt-1.5 z-50 flex items-center gap-1.5 rounded-md border bg-popover p-1.5 shadow-lg">
+                <LinkIcon className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                <input
+                  ref={linkInputRef}
+                  type="url"
+                  placeholder="https://"
+                  value={linkUrl}
+                  onChange={(e) => setLinkUrl(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      applyLink();
+                    }
+                    if (e.key === "Escape") closeLinkPopover();
+                  }}
+                  className="h-7 w-52 rounded border bg-background/30 px-2 text-xs text-foreground outline-none focus:ring-1 focus:ring-ring"
+                />
+                {s?.isLink && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-7 px-2 text-xs text-destructive hover:text-destructive"
+                    onClick={() => {
+                      editor?.chain().focus().unsetLink().run();
+                      setLinkPopoverOpen(false);
+                    }}
+                  >
+                    Remove
+                  </Button>
+                )}
+                <Button size="sm" className="h-7 px-2 text-xs" onClick={applyLink}>
+                  Apply
+                </Button>
+              </div>
+            </>
+          )}
+        </div>
+
+        <Sep />
+
+        {/* Lists */}
+        <TB
+          title="Bullet list"
+          active={s?.isBullet}
+          onClick={() => editor?.chain().focus().toggleBulletList().run()}
+        >
+          <List className="h-3.5 w-3.5" />
+        </TB>
+        <TB
+          title="Ordered list"
+          active={s?.isOrdered}
+          onClick={() => editor?.chain().focus().toggleOrderedList().run()}
+        >
+          <ListOrdered className="h-3.5 w-3.5" />
+        </TB>
+        <TB
+          title="Task list"
+          active={s?.isTask}
+          onClick={() => editor?.chain().focus().toggleTaskList().run()}
+        >
+          <ListChecks className="h-3.5 w-3.5" />
+        </TB>
+
+        <Sep />
+
+        {/* Indent */}
+        <TB title="Indent" onClick={() => editor?.chain().focus().sinkListItem("listItem").run()}>
+          <Indent className="h-3.5 w-3.5" />
+        </TB>
+        <TB title="Outdent" onClick={() => editor?.chain().focus().liftListItem("listItem").run()}>
+          <Outdent className="h-3.5 w-3.5" />
+        </TB>
+
+        <Sep />
 
         {/* Alignment */}
-        <Button
-          variant="ghost"
-          size="sm"
-          className="size-8 p-0 text-muted-foreground hover:text-foreground hover:bg-accent"
+        <TB
+          title="Align left"
+          active={s?.isAlignLeft}
+          onClick={() => editor?.chain().focus().setTextAlign("left").run()}
         >
-          <AlignLeft className="h-4 w-4" />
-        </Button>
-        <Button
-          variant="ghost"
-          size="sm"
-          className="size-8 p-0 text-muted-foreground hover:text-foreground hover:bg-accent"
+          <AlignLeft className="h-3.5 w-3.5" />
+        </TB>
+        <TB
+          title="Align center"
+          active={s?.isAlignCenter}
+          onClick={() => editor?.chain().focus().setTextAlign("center").run()}
         >
-          <AlignCenter className="h-4 w-4" />
-        </Button>
-        <Button
-          variant="ghost"
-          size="sm"
-          className="size-8 p-0 text-muted-foreground hover:text-foreground hover:bg-accent"
+          <AlignCenter className="h-3.5 w-3.5" />
+        </TB>
+        <TB
+          title="Align right"
+          active={s?.isAlignRight}
+          onClick={() => editor?.chain().focus().setTextAlign("right").run()}
         >
-          <AlignRight className="h-4 w-4" />
-        </Button>
-        <Button
-          variant="ghost"
-          size="sm"
-          className="size-8 p-0 text-muted-foreground hover:text-foreground hover:bg-accent"
+          <AlignRight className="h-3.5 w-3.5" />
+        </TB>
+        <TB
+          title="Justify"
+          active={s?.isAlignJustify}
+          onClick={() => editor?.chain().focus().setTextAlign("justify").run()}
         >
-          <AlignJustify className="h-4 w-4" />
-        </Button>
+          <AlignJustify className="h-3.5 w-3.5" />
+        </TB>
 
-        {/* Spacer + sync status */}
+        <Sep />
+
+        {/* Block-level nodes */}
+        <TB
+          title="Blockquote"
+          active={s?.isBlockquote}
+          onClick={() => editor?.chain().focus().toggleBlockquote().run()}
+        >
+          <Quote className="h-3.5 w-3.5" />
+        </TB>
+        <TB
+          title="Code block"
+          active={s?.isCodeBlock}
+          onClick={() => editor?.chain().focus().toggleCodeBlock().run()}
+        >
+          <SquareCode className="h-3.5 w-3.5" />
+        </TB>
+        <TB
+          title="Horizontal rule"
+          onClick={() => editor?.chain().focus().setHorizontalRule().run()}
+        >
+          <Minus className="h-3.5 w-3.5" />
+        </TB>
+
+        <Sep />
+
+        {/* Table */}
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-7 px-1.5 text-muted-foreground hover:text-foreground hover:bg-accent gap-0.5"
+            >
+              <TableIcon className="h-3.5 w-3.5" />
+              <ChevronDown className="h-2.5 w-2.5" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent className="bg-popover border">
+            <DropdownMenuItem onClick={insertTable}>Insert table (3×3)</DropdownMenuItem>
+            <DropdownMenuItem onClick={() => editor?.chain().focus().addColumnAfter().run()}>
+              Add column after
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => editor?.chain().focus().deleteColumn().run()}>
+              Delete column
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => editor?.chain().focus().addRowAfter().run()}>
+              Add row after
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => editor?.chain().focus().deleteRow().run()}>
+              Delete row
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => editor?.chain().focus().deleteTable().run()}>
+              Delete table
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+
+        {/* Spacer */}
         <div className="flex-1" />
 
+        {/* Sync status */}
         {syncStatus !== "idle" && (
           <span
-            className={`mr-1 text-[11px] font-medium transition-opacity ${
+            className={`mr-1 text-[10px] font-medium ${
               syncStatus === "draft"
                 ? "text-amber-500"
                 : syncStatus === "syncing"
@@ -444,24 +667,34 @@ const RichTextEditor = ({ noteId, content, onUpdate }: RichTextEditorProps) => {
           </span>
         )}
 
-        {/* Add Button */}
-        <Button
-          variant="ghost"
-          size="sm"
-          className="h-8 px-2 text-muted-foreground hover:text-foreground hover:bg-accent gap-1"
-        >
-          <Plus className="h-4 w-4" />
-          Add
-        </Button>
+        {/* Code view toggle */}
+        <TB title="Code view (raw HTML)" active={codeViewMode} onClick={toggleCodeView}>
+          <Code className="h-3.5 w-3.5" />
+        </TB>
+
+        {/* Search toggle */}
+        <TB title="Find & replace" active={showSearch} onClick={() => setShowSearch((v) => !v)}>
+          <Search className="h-3.5 w-3.5" />
+        </TB>
       </div>
 
-      {/* Editor Content */}
-      <div className="min-h-96 p-6 bg-card">
-        <EditorContent
-          editor={editor}
-          className="prose prose-neutral dark:prose-invert max-w-none focus:outline-none [&_.ProseMirror]:focus:outline-none [&_.ProseMirror]:min-h-96 [&_.ProseMirror_h1]:text-3xl [&_.ProseMirror_h1]:font-bold [&_.ProseMirror_h1]:mb-4 [&_.ProseMirror_h2]:text-2xl [&_.ProseMirror_h2]:font-bold [&_.ProseMirror_h2]:mb-3 [&_.ProseMirror_p]:mb-4 [&_.ProseMirror_blockquote]:border-l-4 [&_.ProseMirror_blockquote]:border-border [&_.ProseMirror_blockquote]:pl-4 [&_.ProseMirror_blockquote]:italic [&_.ProseMirror_pre]:bg-muted [&_.ProseMirror_pre]:p-4 [&_.ProseMirror_pre]:rounded [&_.ProseMirror_pre]:overflow-x-auto [&_.ProseMirror_code]:bg-muted [&_.ProseMirror_code]:px-1 [&_.ProseMirror_code]:rounded"
-        />
-      </div>
+      {/* Search bar */}
+      {showSearch && <SearchBar editor={editor as Editor} />}
+
+      {/* Editor */}
+      {codeViewMode ? (
+        <div className="min-h-96 p-4 bg-muted/30">
+          <textarea
+            className="w-full min-h-96 bg-transparent text-sm font-mono text-foreground outline-none resize-none"
+            value={rawHtml}
+            onChange={(e) => setRawHtml(e.target.value)}
+          />
+        </div>
+      ) : (
+        <div className="tiptap-editor min-h-96 p-6 bg-card">
+          <EditorContent editor={editor} />
+        </div>
+      )}
     </div>
   );
 };

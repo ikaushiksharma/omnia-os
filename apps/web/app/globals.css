@@ -4,3 +4,8 @@
 .h {
   border: 1px solid red;
 }
+
+/* ─── Tiptap / ProseMirror scoped styles ─────────────────────────────────────
+   Tailwind v4 preflight resets list-style, margin, padding on all elements.
+   We restore them here under .tiptap-editor so they don't bleed globally.
+────────────────────────────────────────────────────────────────────────────── */
