@@ -207,7 +207,7 @@ export default function NoteDetailPage() {
           setTitle(e.target.value);
           setDirty(true);
         }}
-        className="mb-2 border-0 bg-transparent px-0 text-2xl font-bold shadow-none ring-0 focus-visible:ring-0"
+        className="mb-2 border-0 bg-transparent px-3 text-2xl font-bold shadow-none ring-0 focus-visible:ring-0"
         placeholder="Untitled"
       />
 
