@@ -57,51 +57,39 @@ export const emailApi = {
     if (params?.pageSize) qs.set("pageSize", String(params.pageSize));
     if (params?.urgency) qs.set("urgency", params.urgency);
     const query = qs.toString();
-    return apiFetch<EmailListResponse>(`/communications/emails${query ? `?${query}` : ""}`, {
-      credentials: "include",
-    });
+    return apiFetch<EmailListResponse>(`/communications/emails${query ? `?${query}` : ""}`, {});
   },
 
   sync: () =>
     apiFetch<{ synced: number }>("/communications/emails/sync", {
       method: "POST",
-      credentials: "include",
     }),
 
   triage: () =>
     apiFetch<{ triaged: number }>("/communications/emails/triage", {
       method: "POST",
-      credentials: "include",
     }),
 
   send: (input: SendEmailInput) =>
     apiFetch("/communications/emails/send", {
       method: "POST",
-      credentials: "include",
       body: JSON.stringify(input),
     }),
 
   getThread: (threadId: string) =>
-    apiFetch<EmailThread>(`/communications/emails/thread/${threadId}`, {
-      credentials: "include",
-    }),
+    apiFetch<EmailThread>(`/communications/emails/thread/${threadId}`),
 
-  getMessage: (messageId: string) =>
-    apiFetch<EmailMessage>(`/communications/emails/${messageId}`, {
-      credentials: "include",
-    }),
+  getMessage: (messageId: string) => apiFetch<EmailMessage>(`/communications/emails/${messageId}`),
 
   markRead: (messageId: string, isRead: boolean) =>
     apiFetch(`/communications/emails/${messageId}/read`, {
       method: "PATCH",
-      credentials: "include",
       body: JSON.stringify({ isRead }),
     }),
 
   toggleStar: (messageId: string, starred: boolean) =>
     apiFetch(`/communications/emails/${messageId}/star`, {
       method: "PATCH",
-      credentials: "include",
       body: JSON.stringify({ starred }),
     }),
 };

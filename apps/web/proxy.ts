@@ -18,7 +18,8 @@ export async function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
-  // Verify session against the NestJS API
+  // Verify session against the NestJS API directly (middleware runs server-side,
+  // so it cannot use relative URLs or go through the Next.js rewrite).
   const apiBase = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:3000";
 
   let hasSession = false;

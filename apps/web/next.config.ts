@@ -15,8 +15,12 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return [
       {
-        source: "/api/auth/:path*",
-        destination: `${API_BASE}/api/auth/:path*`,
+        // Proxy ALL /api/* requests to the backend.
+        // This keeps everything same-origin in the browser, so SameSite=Lax
+        // cookies set by the API are sent back on every request without
+        // needing SameSite=none or any CORS cookie workarounds.
+        source: "/api/:path*",
+        destination: `${API_BASE}/api/:path*`,
       },
     ];
   },

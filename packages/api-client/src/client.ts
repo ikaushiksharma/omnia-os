@@ -1,7 +1,8 @@
-const API_BASE =
-  typeof process !== "undefined"
-    ? (process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:3000")
-    : "http://localhost:3000";
+// All requests are relative so they route through the Next.js rewrite:
+//   /api/:path*  →  ${NEXT_PUBLIC_API_BASE_URL}/api/:path*
+// This keeps everything same-origin in the browser (SameSite=Lax cookies work
+// without any CORS cookie workarounds).
+const API_BASE = "/api";
 
 export class ApiError extends Error {
   constructor(
