@@ -1,170 +1,15 @@
 "use client";
 
 import React, { useState } from "react";
-import Image from "next/image";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@repo/ui/components/button";
 import { Input } from "@repo/ui/components/input";
-import { Card } from "@repo/ui/components/card";
-import { Skeleton } from "@repo/ui/components/skeleton";
 import { watchlistApi, ApiError } from "@repo/api-client";
 import type { MediaItem, WatchlistItem } from "@repo/api-client";
+import { MediaCard, CardSkeletons } from "@/components/lifestyle/watchlist/media-card";
 
 type Tab = "trending" | "watchlist" | "search";
-
-// ─── Small presentational helpers ────────────────────────────────────────────
-
-function StarRating({ value }: { value: number }) {
-  const pct = Math.round((value / 10) * 100);
-  return (
-    <span className="text-xs text-muted-foreground tabular-nums">
-      ★ {value.toFixed(1)}
-      <span className="ml-1 opacity-50">({pct}%)</span>
-    </span>
-  );
-}
-
-function MediaBadge({ type }: { type: string }) {
-  return (
-    <span
-      className={`inline-flex items-center rounded-sm px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide ${
-        type === "movie" ? "bg-blue-500/15 text-blue-500" : "bg-purple-500/15 text-purple-500"
-      }`}
-    >
-      {type === "movie" ? "Movie" : "TV"}
-    </span>
-  );
-}
-
-function Poster({ url, title }: { url: string | null; title: string }) {
-  return url ? (
-    <Image src={url} alt={title} fill className="object-cover" sizes="96px" />
-  ) : (
-    <div className="flex h-full min-h-[136px] items-center justify-center text-2xl text-muted-foreground">
-      🎬
-    </div>
-  );
-}
-
-function CardSkeletons() {
-  const ids = ["a", "b", "c", "d", "e"];
-  return (
-    <div className="flex flex-col gap-3">
-      {ids.map((id) => (
-        <div key={id} className="flex gap-0 overflow-hidden rounded-xl border">
-          <Skeleton className="h-[136px] w-24 shrink-0 rounded-none" />
-          <div className="flex flex-1 flex-col gap-2 p-4">
-            <Skeleton className="h-4 w-2/3" />
-            <Skeleton className="h-3 w-1/3" />
-            <Skeleton className="h-3 w-full" />
-            <Skeleton className="h-3 w-4/5" />
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-// ─── Media card (trending / search) ──────────────────────────────────────────
-
-function MediaCard({
-  item,
-  inWatchlist,
-  onAdd,
-  onRemove,
-  isPending,
-}: {
-  item: MediaItem;
-  inWatchlist: boolean;
-  onAdd: (item: MediaItem) => void;
-  onRemove: (tmdbId: number, mediaType: string) => void;
-  isPending: boolean;
-}) {
-  return (
-    <Card className="flex flex-row gap-0 overflow-hidden py-0">
-      <div className="relative w-24 shrink-0 bg-muted">
-        <Poster url={item.posterUrl} title={item.title} />
-      </div>
-      <div className="flex flex-1 flex-col gap-2 p-4">
-        <div className="flex items-start justify-between gap-2">
-          <div className="flex flex-col gap-1">
-            <span className="font-semibold leading-tight">{item.title}</span>
-            <div className="flex items-center gap-2">
-              <MediaBadge type={item.mediaType} />
-              {item.releaseDate && (
-                <span className="text-xs text-muted-foreground">
-                  {item.releaseDate.slice(0, 4)}
-                </span>
-              )}
-              <StarRating value={item.voteAverage} />
-            </div>
-          </div>
-          <Button
-            size="sm"
-            variant={inWatchlist ? "outline" : "default"}
-            disabled={isPending}
-            className="shrink-0 text-xs"
-            onClick={() => (inWatchlist ? onRemove(item.id, item.mediaType) : onAdd(item))}
-          >
-            {inWatchlist ? "Remove" : "+ Add"}
-          </Button>
-        </div>
-        {item.overview && (
-          <p className="line-clamp-2 text-sm text-muted-foreground">{item.overview}</p>
-        )}
-      </div>
-    </Card>
-  );
-}
-
-// ─── Watchlist card ───────────────────────────────────────────────────────────
-
-function WatchlistCard({
-  item,
-  onRemove,
-  isPending,
-}: {
-  item: WatchlistItem;
-  onRemove: (tmdbId: number, mediaType: string) => void;
-  isPending: boolean;
-}) {
-  return (
-    <Card className="flex flex-row gap-0 overflow-hidden py-0">
-      <div className="relative w-24 shrink-0 bg-muted">
-        <Poster url={item.posterUrl} title={item.title} />
-      </div>
-      <div className="flex flex-1 flex-col gap-2 p-4">
-        <div className="flex items-start justify-between gap-2">
-          <div className="flex flex-col gap-1">
-            <span className="font-semibold leading-tight">{item.title}</span>
-            <div className="flex items-center gap-2">
-              <MediaBadge type={item.mediaType} />
-              {item.releaseDate && (
-                <span className="text-xs text-muted-foreground">
-                  {item.releaseDate.slice(0, 4)}
-                </span>
-              )}
-              <StarRating value={item.voteAverage} />
-            </div>
-          </div>
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={isPending}
-            className="shrink-0 text-xs"
-            onClick={() => onRemove(item.tmdbId, item.mediaType)}
-          >
-            Remove
-          </Button>
-        </div>
-        {item.overview && (
-          <p className="line-clamp-2 text-sm text-muted-foreground">{item.overview}</p>
-        )}
-      </div>
-    </Card>
-  );
-}
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
@@ -280,7 +125,7 @@ export default function WatchlistPage() {
   // ── Render ────────────────────────────────────────────────────────────────
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-8">
+    <div className="mx-auto max-w-7xl px-2 py-6 sm:px-4 md:px-8">
       <div className="mb-6 flex flex-col gap-1">
         <h2 className="text-2xl font-bold tracking-tight">Watchlist</h2>
         <p className="text-sm text-muted-foreground">
@@ -289,34 +134,40 @@ export default function WatchlistPage() {
       </div>
 
       {/* Search */}
-      <form onSubmit={handleSearch} className="mb-6 flex gap-2">
+      <form onSubmit={handleSearch} className="mb-8 flex gap-2 max-w-lg">
         <Input
           placeholder="Search movies & TV shows..."
           value={searchInput}
           onChange={(e) => setSearchInput(e.target.value)}
-          className="flex-1"
+          className="flex-1 shadow-sm"
         />
-        <Button type="submit" disabled={loadingSearch || !searchInput.trim()}>
+        <Button type="submit" disabled={loadingSearch || !searchInput.trim()} className="shadow-sm">
           {loadingSearch ? "Searching…" : "Search"}
         </Button>
       </form>
 
       {/* Tabs */}
-      <div className="mb-4 flex gap-1 border-b">
+      <div className="mb-6 flex gap-2 border-b">
         {tabs.map((tab) => (
           <button
             key={tab.key}
             type="button"
             onClick={() => setActiveTab(tab.key)}
-            className={`relative px-4 py-2 text-sm font-medium transition-colors ${
+            className={`relative px-4 py-3 text-sm font-medium transition-colors ${
               activeTab === tab.key
-                ? "text-foreground after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-foreground"
-                : "text-muted-foreground hover:text-foreground"
+                ? "text-foreground after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[2px] after:bg-foreground"
+                : "text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-t-lg"
             }`}
           >
             {tab.label}
             {tab.count !== undefined && tab.count > 0 && (
-              <span className="ml-1.5 rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-normal text-muted-foreground">
+              <span
+                className={`ml-2 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                  activeTab === tab.key
+                    ? "bg-foreground text-background"
+                    : "bg-muted text-muted-foreground"
+                }`}
+              >
                 {tab.count}
               </span>
             )}
@@ -325,63 +176,101 @@ export default function WatchlistPage() {
       </div>
 
       {/* Content */}
-      {isLoading ? (
-        <CardSkeletons />
-      ) : (
-        <div className="flex flex-col gap-3">
-          {activeTab === "trending" &&
-            (trendingItems.length === 0 ? (
-              <p className="py-8 text-center text-sm text-muted-foreground">
-                No trending items found.
-              </p>
-            ) : (
-              trendingItems.map((item) => (
-                <MediaCard
-                  key={`${item.id}-${item.mediaType}`}
-                  item={item}
-                  inWatchlist={watchlistSet.has(`${item.id}-${item.mediaType}`)}
-                  onAdd={handleAdd}
-                  onRemove={handleRemove}
-                  isPending={isMutatingKey(`${item.id}-${item.mediaType}`)}
-                />
-              ))
-            ))}
+      <div className="pb-10">
+        {isLoading ? (
+          <CardSkeletons />
+        ) : (
+          <div>
+            {activeTab === "trending" &&
+              (trendingItems.length === 0 ? (
+                <div className="flex flex-col items-center justify-center py-16 text-center">
+                  <span className="text-4xl mb-4">🍿</span>
+                  <h3 className="text-lg font-semibold">No trending items found</h3>
+                  <p className="text-sm text-muted-foreground mt-1 max-w-sm">
+                    We couldn't load the trending movies and TV shows at this time.
+                  </p>
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5">
+                  {trendingItems.map((item) => (
+                    <MediaCard
+                      key={`${item.id}-${item.mediaType}`}
+                      item={item}
+                      inWatchlist={watchlistSet.has(`${item.id}-${item.mediaType}`)}
+                      onAdd={() => handleAdd(item)}
+                      onRemove={() => handleRemove(item.id, item.mediaType)}
+                      isPending={isMutatingKey(`${item.id}-${item.mediaType}`)}
+                    />
+                  ))}
+                </div>
+              ))}
 
-          {activeTab === "watchlist" &&
-            (watchlistItems.length === 0 ? (
-              <p className="py-8 text-center text-sm text-muted-foreground">
-                Your watchlist is empty. Search or browse trending titles to add some.
-              </p>
-            ) : (
-              watchlistItems.map((item) => (
-                <WatchlistCard
-                  key={item.tmdbId}
-                  item={item}
-                  onRemove={handleRemove}
-                  isPending={isMutatingKey(`${item.tmdbId}-${item.mediaType}`)}
-                />
-              ))
-            ))}
+            {activeTab === "watchlist" &&
+              (watchlistItems.length === 0 ? (
+                <div className="flex flex-col items-center justify-center py-16 text-center">
+                  <span className="text-4xl mb-4">👀</span>
+                  <h3 className="text-lg font-semibold">Your watchlist is empty</h3>
+                  <p className="text-sm text-muted-foreground mt-1 max-w-sm">
+                    Search or browse trending titles to add them to your watchlist and keep track of
+                    what to watch next.
+                  </p>
+                  <Button
+                    variant="outline"
+                    className="mt-6"
+                    onClick={() => setActiveTab("trending")}
+                  >
+                    Browse Trending
+                  </Button>
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5">
+                  {watchlistItems.map((item) => (
+                    <MediaCard
+                      key={item.tmdbId}
+                      item={{
+                        id: item.tmdbId,
+                        mediaType: item.mediaType,
+                        title: item.title,
+                        overview: item.overview,
+                        posterUrl: item.posterUrl,
+                        releaseDate: item.releaseDate,
+                        voteAverage: item.voteAverage,
+                      }}
+                      inWatchlist={true}
+                      onRemove={() => handleRemove(item.tmdbId, item.mediaType)}
+                      isPending={isMutatingKey(`${item.tmdbId}-${item.mediaType}`)}
+                    />
+                  ))}
+                </div>
+              ))}
 
-          {activeTab === "search" &&
-            (searchResults.length === 0 ? (
-              <p className="py-8 text-center text-sm text-muted-foreground">
-                No results found. Try a different query.
-              </p>
-            ) : (
-              searchResults.map((item) => (
-                <MediaCard
-                  key={`${item.id}-${item.mediaType}`}
-                  item={item}
-                  inWatchlist={watchlistSet.has(`${item.id}-${item.mediaType}`)}
-                  onAdd={handleAdd}
-                  onRemove={handleRemove}
-                  isPending={isMutatingKey(`${item.id}-${item.mediaType}`)}
-                />
-              ))
-            ))}
-        </div>
-      )}
+            {activeTab === "search" &&
+              (searchResults.length === 0 ? (
+                <div className="flex flex-col items-center justify-center py-16 text-center">
+                  <span className="text-4xl mb-4">🔍</span>
+                  <h3 className="text-lg font-semibold">No results found</h3>
+                  <p className="text-sm text-muted-foreground mt-1 max-w-sm">
+                    We couldn't find any movies or TV shows matching your search query. Try a
+                    different term.
+                  </p>
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5">
+                  {searchResults.map((item) => (
+                    <MediaCard
+                      key={`${item.id}-${item.mediaType}`}
+                      item={item}
+                      inWatchlist={watchlistSet.has(`${item.id}-${item.mediaType}`)}
+                      onAdd={() => handleAdd(item)}
+                      onRemove={() => handleRemove(item.id, item.mediaType)}
+                      isPending={isMutatingKey(`${item.id}-${item.mediaType}`)}
+                    />
+                  ))}
+                </div>
+              ))}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

@@ -10,13 +10,11 @@ import {
   CardTitle,
 } from "@repo/ui/components/card";
 import { Button } from "@repo/ui/components/button";
-import { Input } from "@repo/ui/components/input";
-import { Label } from "@repo/ui/components/label";
 import { Check, Moon, Palette, RotateCcw, Sun, Monitor } from "lucide-react";
 import { cn } from "@repo/ui/lib/utils";
 
 export default function SettingsPage() {
-  const { config, setPreset, setPrimary, setSecondary, setGradient, reset } = useThemeStore();
+  const { config, setPreset, reset } = useThemeStore();
   const { theme, setTheme } = useTheme();
 
   return (
@@ -24,7 +22,7 @@ export default function SettingsPage() {
       <div className="space-y-2">
         <h1 className="text-3xl font-bold tracking-tight">Appearance</h1>
         <p className="text-muted-foreground">
-          Customize the look and feel of your workspace with the Liquid Glass design system.
+          Customize the look and feel of your workspace with the predefined themes.
         </p>
       </div>
 
@@ -74,7 +72,7 @@ export default function SettingsPage() {
             <Palette className="size-5" />
             Theme Presets
           </CardTitle>
-          <CardDescription>Select a preset color theme or customize your own</CardDescription>
+          <CardDescription>Select a predefined color theme for your workspace</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -119,118 +117,6 @@ export default function SettingsPage() {
                 <span className="text-sm font-medium">{preset.name}</span>
               </button>
             ))}
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Custom Colors Section */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Custom Colors</CardTitle>
-          <CardDescription>Fine-tune your primary and secondary accent colors</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-            {/* Primary Color */}
-            <div className="space-y-2">
-              <Label htmlFor="primary">Primary Color</Label>
-              <div className="flex gap-2">
-                <div
-                  className="size-10 rounded-lg border border-glass-border shrink-0"
-                  style={{ backgroundColor: config.primary }}
-                />
-                <Input
-                  id="primary"
-                  type="text"
-                  value={config.primary}
-                  onChange={(e) => setPrimary(e.target.value)}
-                  placeholder="#d2bbff"
-                />
-                <input
-                  type="color"
-                  value={config.primary}
-                  onChange={(e) => setPrimary(e.target.value)}
-                  className="size-10 rounded-lg cursor-pointer border-0 p-0 bg-transparent"
-                />
-              </div>
-            </div>
-
-            {/* Secondary Color */}
-            <div className="space-y-2">
-              <Label htmlFor="secondary">Secondary Color</Label>
-              <div className="flex gap-2">
-                <div
-                  className="size-10 rounded-lg border border-glass-border shrink-0"
-                  style={{ backgroundColor: config.secondary }}
-                />
-                <Input
-                  id="secondary"
-                  type="text"
-                  value={config.secondary}
-                  onChange={(e) => setSecondary(e.target.value)}
-                  placeholder="#4cd7f6"
-                />
-                <input
-                  type="color"
-                  value={config.secondary}
-                  onChange={(e) => setSecondary(e.target.value)}
-                  className="size-10 rounded-lg cursor-pointer border-0 p-0 bg-transparent"
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Gradient Colors */}
-          <div className="space-y-3">
-            <Label>Background Gradient</Label>
-            <div className="grid grid-cols-3 gap-4">
-              <div className="space-y-2">
-                <span className="text-xs text-muted-foreground">From</span>
-                <div className="flex gap-2">
-                  <input
-                    type="color"
-                    value={config.gradientFrom}
-                    onChange={(e) =>
-                      setGradient(e.target.value, config.gradientVia, config.gradientTo)
-                    }
-                    className="size-10 rounded-lg cursor-pointer border border-glass-border p-0 bg-transparent"
-                  />
-                </div>
-              </div>
-              <div className="space-y-2">
-                <span className="text-xs text-muted-foreground">Via</span>
-                <div className="flex gap-2">
-                  <input
-                    type="color"
-                    value={config.gradientVia}
-                    onChange={(e) =>
-                      setGradient(config.gradientFrom, e.target.value, config.gradientTo)
-                    }
-                    className="size-10 rounded-lg cursor-pointer border border-glass-border p-0 bg-transparent"
-                  />
-                </div>
-              </div>
-              <div className="space-y-2">
-                <span className="text-xs text-muted-foreground">To</span>
-                <div className="flex gap-2">
-                  <input
-                    type="color"
-                    value={config.gradientTo}
-                    onChange={(e) =>
-                      setGradient(config.gradientFrom, config.gradientVia, e.target.value)
-                    }
-                    className="size-10 rounded-lg cursor-pointer border border-glass-border p-0 bg-transparent"
-                  />
-                </div>
-              </div>
-            </div>
-            {/* Gradient Preview */}
-            <div
-              className="h-12 rounded-xl border border-glass-border"
-              style={{
-                background: `linear-gradient(135deg, ${config.gradientFrom}, ${config.gradientVia}, ${config.gradientTo})`,
-              }}
-            />
           </div>
         </CardContent>
       </Card>

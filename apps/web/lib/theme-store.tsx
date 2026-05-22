@@ -27,9 +27,9 @@ export const themePresets: ThemePreset[] = [
     name: "Midnight Aurora",
     primary: "#7c3aed",
     secondary: "#06b6d4",
-    gradientFrom: "#0f172a",
-    gradientVia: "#581c87",
-    gradientTo: "#0891b2",
+    gradientFrom: "#e0e7ff",
+    gradientVia: "#ede9fe",
+    gradientTo: "#cffafe",
   },
   {
     id: "sunset-glow",
@@ -72,9 +72,9 @@ export const themePresets: ThemePreset[] = [
     name: "Neon Nights",
     primary: "#e879f9",
     secondary: "#22d3ee",
-    gradientFrom: "#18181b",
-    gradientVia: "#701a75",
-    gradientTo: "#164e63",
+    gradientFrom: "#fae8ff",
+    gradientVia: "#fdf4ff",
+    gradientTo: "#e0f2fe",
   },
   {
     id: "golden-hour",
@@ -87,45 +87,20 @@ export const themePresets: ThemePreset[] = [
   },
 ];
 
-// Dark mode variants for gradients
-export const darkGradients: Record<string, { from: string; via: string; to: string }> = {
-  "liquid-glass": { from: "#101415", via: "#3f008e", to: "#7c3aed" },
-  "midnight-aurora": { from: "#020617", via: "#4c1d95", to: "#155e75" },
-  "sunset-glow": { from: "#1c1917", via: "#831843", to: "#7c2d12" },
-  "ocean-depths": { from: "#042f2e", via: "#164e63", to: "#14532d" },
-  "rose-garden": { from: "#1c1917", via: "#831843", to: "#581c87" },
-  "forest-mist": { from: "#052e16", via: "#365314", to: "#422006" },
-  "neon-nights": { from: "#09090b", via: "#4a044e", to: "#083344" },
-  "golden-hour": { from: "#1c1917", via: "#713f12", to: "#7c2d12" },
-};
-
 interface ThemeConfig {
   presetId: string;
-  primary: string;
-  secondary: string;
-  gradientFrom: string;
-  gradientVia: string;
-  gradientTo: string;
   refractionIntensity: number;
 }
 
 interface ThemeStore {
   config: ThemeConfig;
   setPreset: (presetId: string) => void;
-  setPrimary: (color: string) => void;
-  setSecondary: (color: string) => void;
-  setGradient: (from: string, via: string, to: string) => void;
   setRefractionIntensity: (value: number) => void;
   reset: () => void;
 }
 
 const defaultConfig: ThemeConfig = {
   presetId: "liquid-glass",
-  primary: "#d2bbff",
-  secondary: "#4cd7f6",
-  gradientFrom: "#ffdcc6",
-  gradientVia: "#f0e6ff",
-  gradientTo: "#acedff",
   refractionIntensity: 1,
 };
 
@@ -133,28 +108,20 @@ const STORAGE_KEY = "everything-os-theme";
 
 const ThemeStoreContext = createContext<ThemeStore | null>(null);
 
-function applyThemeToDOM(config: ThemeConfig, isDark: boolean) {
+function applyThemeToDOM(config: ThemeConfig) {
   const root = document.documentElement;
+  // Clear any legacy inline styles that were previously set by the store
+  root.style.removeProperty("--primary");
+  root.style.removeProperty("--secondary");
+  root.style.removeProperty("--ring");
+  root.style.removeProperty("--gradient-from");
+  root.style.removeProperty("--gradient-via");
+  root.style.removeProperty("--gradient-to");
 
-  root.style.setProperty("--primary", config.primary);
-  root.style.setProperty("--secondary", config.secondary);
-  root.style.setProperty("--ring", config.primary);
-
-  // Apply gradients based on theme
-  if (isDark) {
-    const darkGradient = darkGradients[config.presetId] || {
-      from: config.gradientFrom,
-      via: config.gradientVia,
-      to: config.gradientTo,
-    };
-    root.style.setProperty("--gradient-from", darkGradient.from);
-    root.style.setProperty("--gradient-via", darkGradient.via);
-    root.style.setProperty("--gradient-to", darkGradient.to);
-  } else {
-    root.style.setProperty("--gradient-from", config.gradientFrom);
-    root.style.setProperty("--gradient-via", config.gradientVia);
-    root.style.setProperty("--gradient-to", config.gradientTo);
-  }
+  // Apply preset as data attribute so predefined CSS variables from themes.css can kick in
+  root.setAttribute("data-theme", config.presetId);
+  // Apply refraction intensity
+  root.style.setProperty("--refraction-intensity", config.refractionIntensity.toString());
 }
 
 export function ThemeStoreProvider({ children }: { children: ReactNode }) {
@@ -178,60 +145,12 @@ export function ThemeStoreProvider({ children }: { children: ReactNode }) {
   // Apply theme to DOM and save to localStorage
   useEffect(() => {
     if (!mounted) return;
-
-    const isDark = document.documentElement.classList.contains("dark");
-    applyThemeToDOM(config, isDark);
+    applyThemeToDOM(config);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
   }, [config, mounted]);
 
-  // Listen for theme changes (dark/light mode toggle)
-  useEffect(() => {
-    if (!mounted) return;
-
-    const observer = new MutationObserver((mutations) => {
-      for (const mutation of mutations) {
-        if (mutation.attributeName === "class") {
-          const isDark = document.documentElement.classList.contains("dark");
-          applyThemeToDOM(config, isDark);
-        }
-      }
-    });
-
-    observer.observe(document.documentElement, { attributes: true });
-    return () => observer.disconnect();
-  }, [config, mounted]);
-
   const setPreset = useCallback((presetId: string) => {
-    const preset = themePresets.find((p) => p.id === presetId);
-    if (preset) {
-      setConfig((prev) => ({
-        ...prev,
-        presetId: preset.id,
-        primary: preset.primary,
-        secondary: preset.secondary,
-        gradientFrom: preset.gradientFrom,
-        gradientVia: preset.gradientVia,
-        gradientTo: preset.gradientTo,
-      }));
-    }
-  }, []);
-
-  const setPrimary = useCallback((color: string) => {
-    setConfig((prev) => ({ ...prev, primary: color, presetId: "custom" }));
-  }, []);
-
-  const setSecondary = useCallback((color: string) => {
-    setConfig((prev) => ({ ...prev, secondary: color, presetId: "custom" }));
-  }, []);
-
-  const setGradient = useCallback((from: string, via: string, to: string) => {
-    setConfig((prev) => ({
-      ...prev,
-      gradientFrom: from,
-      gradientVia: via,
-      gradientTo: to,
-      presetId: "custom",
-    }));
+    setConfig((prev) => ({ ...prev, presetId }));
   }, []);
 
   const setRefractionIntensity = useCallback((value: number) => {
@@ -247,9 +166,6 @@ export function ThemeStoreProvider({ children }: { children: ReactNode }) {
       value={{
         config,
         setPreset,
-        setPrimary,
-        setSecondary,
-        setGradient,
         setRefractionIntensity,
         reset,
       }}
