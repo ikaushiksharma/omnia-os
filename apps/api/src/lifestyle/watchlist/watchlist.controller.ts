@@ -12,14 +12,15 @@ import {
 } from "@nestjs/common";
 import { Session, type UserSession } from "@thallesp/nestjs-better-auth";
 import { plainToInstance } from "class-transformer";
-import { WatchlistService } from "./watchlist.service";
-import { SearchWatchlistDto } from "./dto/search-watchlist.dto";
 import { AddToWatchlistDto } from "./dto/add-to-watchlist.dto";
-import { WatchlistItemResponseDto } from "./dto/watchlist-item-response.dto";
+import { ImportWatchlistDto } from "./dto/import-watchlist.dto";
 import {
   MediaItemResponseDto,
   PaginatedMediaItemsResponseDto,
 } from "./dto/media-item-response.dto";
+import { SearchWatchlistDto } from "./dto/search-watchlist.dto";
+import { WatchlistItemResponseDto } from "./dto/watchlist-item-response.dto";
+import { WatchlistService } from "./watchlist.service";
 
 @Controller("lifestyle/watchlist")
 export class WatchlistController {
@@ -38,6 +39,11 @@ export class WatchlistController {
   ): Promise<WatchlistItemResponseDto> {
     const item = await this.watchlistService.addToWatchlist(session.user.id, dto);
     return plainToInstance(WatchlistItemResponseDto, item, { excludeExtraneousValues: true });
+  }
+
+  @Post("import")
+  async importWatchlist(@Session() session: UserSession, @Body() dto: ImportWatchlistDto) {
+    return this.watchlistService.importWatchlist(session.user.id, dto.titles);
   }
 
   @Delete(":tmdbId/:mediaType")

@@ -7,16 +7,17 @@ import {
 } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import axios, { AxiosError } from "axios";
+import { PrismaService } from "../../common/prisma/prisma.service";
+import { WatchlistItem } from "../../generated/prisma/client";
+import type { AddToWatchlistDto } from "./dto/add-to-watchlist.dto";
+import type { SearchWatchlistDto } from "./dto/search-watchlist.dto";
+import { MediaType } from "./dto/search-watchlist.dto";
 import type {
+  PaginatedMediaItems,
   TmdbMediaItem,
   TmdbPaginatedResponse,
   TrendingItem,
-  PaginatedMediaItems,
 } from "./interfaces/watchlist.interface";
-import type { SearchWatchlistDto } from "./dto/search-watchlist.dto";
-import type { AddToWatchlistDto } from "./dto/add-to-watchlist.dto";
-import { PrismaService } from "../../common/prisma/prisma.service";
-import { WatchlistItem } from "../../generated/prisma/client";
 
 @Injectable()
 export class WatchlistService {
@@ -144,6 +145,64 @@ export class WatchlistService {
     await this.prisma.watchlistItem.delete({
       where: { userId_tmdbId_mediaType: { userId, tmdbId, mediaType } },
     });
+  }
+
+  async importWatchlist(
+    userId: string,
+    titles: string[],
+  ): Promise<{ imported: number; failed: string[]; alreadyExists: string[] }> {
+    this.logger.log(`Importing ${titles.length} items to watchlist for user ${userId}`);
+
+    const result = {
+      imported: 0,
+      failed: [] as string[],
+      alreadyExists: [] as string[],
+    };
+
+    for (const title of titles) {
+      try {
+        const searchResult = await this.search({ query: title, page: "1" });
+
+        if (searchResult.results && searchResult.results.length > 0) {
+          const item = searchResult.results[0];
+
+          await this.addToWatchlist(userId, {
+            tmdbId: item.id,
+            mediaType: item.mediaType as MediaType,
+            title: item.title,
+            overview: item.overview,
+            posterUrl: item.posterUrl ?? undefined,
+            backdropUrl: item.backdropUrl ?? undefined,
+            voteAverage: item.voteAverage,
+            voteCount: item.voteCount,
+            popularity: item.popularity,
+            releaseDate: item.releaseDate ?? undefined,
+            originalLanguage: item.originalLanguage,
+            adult: item.adult,
+            genreIds: item.genreIds,
+          });
+
+          result.imported++;
+        } else {
+          result.failed.push(title);
+        }
+      } catch (error) {
+        if (error instanceof ConflictException) {
+          result.alreadyExists.push(title);
+        } else {
+          this.logger.error(`Failed to import "${title}"`, error);
+          result.failed.push(title);
+        }
+      }
+
+      // 250ms delay to avoid TMDB rate limits
+      await new Promise((resolve) => setTimeout(resolve, 250));
+    }
+
+    this.logger.log(
+      `Import complete: ${result.imported} added, ${result.alreadyExists.length} already exist, ${result.failed.length} failed`,
+    );
+    return result;
   }
 
   private buildHeaders(token: string): Record<string, string> {
