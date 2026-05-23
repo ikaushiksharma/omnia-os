@@ -47,7 +47,6 @@
   --sidebar: rgba(255, 255, 255, 0.4);
   --sidebar-foreground: #1a1a2e;
   --sidebar-primary: #d2bbff;
-  --sidebar-foreground: #3f008e;
   --sidebar-accent: rgba(210, 187, 255, 0.3);
   --sidebar-accent-foreground: #3f008e;
   --sidebar-border: rgba(0, 0, 0, 0.1);
@@ -107,7 +106,6 @@
   --sidebar: rgba(255, 255, 255, 0.05);
   --sidebar-foreground: #e0e3e5;
   --sidebar-primary: #d2bbff;
-  --sidebar-foreground: #1a1a2e;
   --sidebar-accent: rgba(210, 187, 255, 0.15);
   --sidebar-accent-foreground: #d2bbff;
   --sidebar-border: rgba(255, 255, 255, 0.1);
