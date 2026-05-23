@@ -194,6 +194,7 @@ exports.Prisma.WatchlistItemScalarFieldEnum = {
   releaseDate: 'releaseDate',
   originalLanguage: 'originalLanguage',
   adult: 'adult',
+  userId: 'userId',
   genreIds: 'genreIds',
   createdAt: 'createdAt'
 };
@@ -201,6 +202,7 @@ exports.Prisma.WatchlistItemScalarFieldEnum = {
 exports.Prisma.NoteScalarFieldEnum = {
   id: 'id',
   title: 'title',
+  userId: 'userId',
   content: 'content',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',

@@ -65,6 +65,7 @@ model Verification {
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
 
+  @@unique([identifier, value])
   @@index([identifier])
   @@map("verification")
 }
@@ -102,15 +103,17 @@ model WatchlistItem {
   releaseDate      String?
   originalLanguage String
   adult            Boolean  @default(false)
+  userId           String
   genreIds         Int[]
   createdAt        DateTime @default(now())
 
-  @@unique([tmdbId, mediaType])
+  @@unique([userId, tmdbId, mediaType])
 }
 
 model Note {
   id        Int      @id @unique @default(autoincrement())
   title     String
+  userId    String
   content   Json
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

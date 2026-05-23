@@ -89,16 +89,21 @@ export class WatchlistService {
     }
   }
 
-  async getWatchlist(): Promise<WatchlistItem[]> {
-    this.logger.log("Fetching watchlist from database");
-    return this.prisma.watchlistItem.findMany({ orderBy: { createdAt: "desc" } });
+  async getWatchlist(userId: string): Promise<WatchlistItem[]> {
+    this.logger.log(`Fetching watchlist from database for user ${userId}`);
+    return this.prisma.watchlistItem.findMany({
+      where: { userId },
+      orderBy: { createdAt: "desc" },
+    });
   }
 
-  async addToWatchlist(dto: AddToWatchlistDto): Promise<WatchlistItem> {
-    this.logger.log(`Adding tmdbId=${dto.tmdbId} (${dto.mediaType}) to watchlist`);
+  async addToWatchlist(userId: string, dto: AddToWatchlistDto): Promise<WatchlistItem> {
+    this.logger.log(
+      `Adding tmdbId=${dto.tmdbId} (${dto.mediaType}) to watchlist for user ${userId}`,
+    );
 
     const existing = await this.prisma.watchlistItem.findUnique({
-      where: { tmdbId_mediaType: { tmdbId: dto.tmdbId, mediaType: dto.mediaType } },
+      where: { userId_tmdbId_mediaType: { userId, tmdbId: dto.tmdbId, mediaType: dto.mediaType } },
     });
 
     if (existing) {
@@ -107,6 +112,7 @@ export class WatchlistService {
 
     return this.prisma.watchlistItem.create({
       data: {
+        userId,
         tmdbId: dto.tmdbId,
         mediaType: dto.mediaType,
         title: dto.title,
@@ -124,11 +130,11 @@ export class WatchlistService {
     });
   }
 
-  async removeFromWatchlist(tmdbId: number, mediaType: string): Promise<void> {
-    this.logger.log(`Removing tmdbId=${tmdbId} (${mediaType}) from watchlist`);
+  async removeFromWatchlist(userId: string, tmdbId: number, mediaType: string): Promise<void> {
+    this.logger.log(`Removing tmdbId=${tmdbId} (${mediaType}) from watchlist for user ${userId}`);
 
     const existing = await this.prisma.watchlistItem.findUnique({
-      where: { tmdbId_mediaType: { tmdbId, mediaType } },
+      where: { userId_tmdbId_mediaType: { userId, tmdbId, mediaType } },
     });
 
     if (!existing) {
@@ -136,7 +142,7 @@ export class WatchlistService {
     }
 
     await this.prisma.watchlistItem.delete({
-      where: { tmdbId_mediaType: { tmdbId, mediaType } },
+      where: { userId_tmdbId_mediaType: { userId, tmdbId, mediaType } },
     });
   }
 

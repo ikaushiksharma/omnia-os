@@ -7584,6 +7584,7 @@ export namespace Prisma {
     releaseDate: string | null
     originalLanguage: string | null
     adult: boolean | null
+    userId: string | null
     createdAt: Date | null
   }
 
@@ -7601,6 +7602,7 @@ export namespace Prisma {
     releaseDate: string | null
     originalLanguage: string | null
     adult: boolean | null
+    userId: string | null
     createdAt: Date | null
   }
 
@@ -7618,6 +7620,7 @@ export namespace Prisma {
     releaseDate: number
     originalLanguage: number
     adult: number
+    userId: number
     genreIds: number
     createdAt: number
     _all: number
@@ -7656,6 +7659,7 @@ export namespace Prisma {
     releaseDate?: true
     originalLanguage?: true
     adult?: true
+    userId?: true
     createdAt?: true
   }
 
@@ -7673,6 +7677,7 @@ export namespace Prisma {
     releaseDate?: true
     originalLanguage?: true
     adult?: true
+    userId?: true
     createdAt?: true
   }
 
@@ -7690,6 +7695,7 @@ export namespace Prisma {
     releaseDate?: true
     originalLanguage?: true
     adult?: true
+    userId?: true
     genreIds?: true
     createdAt?: true
     _all?: true
@@ -7795,6 +7801,7 @@ export namespace Prisma {
     releaseDate: string | null
     originalLanguage: string
     adult: boolean
+    userId: string
     genreIds: number[]
     createdAt: Date
     _count: WatchlistItemCountAggregateOutputType | null
@@ -7832,6 +7839,7 @@ export namespace Prisma {
     releaseDate?: boolean
     originalLanguage?: boolean
     adult?: boolean
+    userId?: boolean
     genreIds?: boolean
     createdAt?: boolean
   }, ExtArgs["result"]["watchlistItem"]>
@@ -7850,6 +7858,7 @@ export namespace Prisma {
     releaseDate?: boolean
     originalLanguage?: boolean
     adult?: boolean
+    userId?: boolean
     genreIds?: boolean
     createdAt?: boolean
   }, ExtArgs["result"]["watchlistItem"]>
@@ -7868,6 +7877,7 @@ export namespace Prisma {
     releaseDate?: boolean
     originalLanguage?: boolean
     adult?: boolean
+    userId?: boolean
     genreIds?: boolean
     createdAt?: boolean
   }, ExtArgs["result"]["watchlistItem"]>
@@ -7886,11 +7896,12 @@ export namespace Prisma {
     releaseDate?: boolean
     originalLanguage?: boolean
     adult?: boolean
+    userId?: boolean
     genreIds?: boolean
     createdAt?: boolean
   }
 
-  export type WatchlistItemOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "tmdbId" | "mediaType" | "title" | "overview" | "posterUrl" | "backdropUrl" | "voteAverage" | "voteCount" | "popularity" | "releaseDate" | "originalLanguage" | "adult" | "genreIds" | "createdAt", ExtArgs["result"]["watchlistItem"]>
+  export type WatchlistItemOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "tmdbId" | "mediaType" | "title" | "overview" | "posterUrl" | "backdropUrl" | "voteAverage" | "voteCount" | "popularity" | "releaseDate" | "originalLanguage" | "adult" | "userId" | "genreIds" | "createdAt", ExtArgs["result"]["watchlistItem"]>
 
   export type $WatchlistItemPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "WatchlistItem"
@@ -7909,6 +7920,7 @@ export namespace Prisma {
       releaseDate: string | null
       originalLanguage: string
       adult: boolean
+      userId: string
       genreIds: number[]
       createdAt: Date
     }, ExtArgs["result"]["watchlistItem"]>
@@ -8347,6 +8359,7 @@ export namespace Prisma {
     readonly releaseDate: FieldRef<"WatchlistItem", 'String'>
     readonly originalLanguage: FieldRef<"WatchlistItem", 'String'>
     readonly adult: FieldRef<"WatchlistItem", 'Boolean'>
+    readonly userId: FieldRef<"WatchlistItem", 'String'>
     readonly genreIds: FieldRef<"WatchlistItem", 'Int[]'>
     readonly createdAt: FieldRef<"WatchlistItem", 'DateTime'>
   }
@@ -8743,6 +8756,7 @@ export namespace Prisma {
   export type NoteMinAggregateOutputType = {
     id: number | null
     title: string | null
+    userId: string | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -8750,6 +8764,7 @@ export namespace Prisma {
   export type NoteMaxAggregateOutputType = {
     id: number | null
     title: string | null
+    userId: string | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -8757,6 +8772,7 @@ export namespace Prisma {
   export type NoteCountAggregateOutputType = {
     id: number
     title: number
+    userId: number
     content: number
     createdAt: number
     updatedAt: number
@@ -8776,6 +8792,7 @@ export namespace Prisma {
   export type NoteMinAggregateInputType = {
     id?: true
     title?: true
+    userId?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -8783,6 +8800,7 @@ export namespace Prisma {
   export type NoteMaxAggregateInputType = {
     id?: true
     title?: true
+    userId?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -8790,6 +8808,7 @@ export namespace Prisma {
   export type NoteCountAggregateInputType = {
     id?: true
     title?: true
+    userId?: true
     content?: true
     createdAt?: true
     updatedAt?: true
@@ -8886,6 +8905,7 @@ export namespace Prisma {
   export type NoteGroupByOutputType = {
     id: number
     title: string
+    userId: string
     content: JsonValue
     createdAt: Date
     updatedAt: Date
@@ -8914,6 +8934,7 @@ export namespace Prisma {
   export type NoteSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     title?: boolean
+    userId?: boolean
     content?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -8923,6 +8944,7 @@ export namespace Prisma {
   export type NoteSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     title?: boolean
+    userId?: boolean
     content?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -8932,6 +8954,7 @@ export namespace Prisma {
   export type NoteSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     title?: boolean
+    userId?: boolean
     content?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -8941,13 +8964,14 @@ export namespace Prisma {
   export type NoteSelectScalar = {
     id?: boolean
     title?: boolean
+    userId?: boolean
     content?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     tags?: boolean
   }
 
-  export type NoteOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "title" | "content" | "createdAt" | "updatedAt" | "tags", ExtArgs["result"]["note"]>
+  export type NoteOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "title" | "userId" | "content" | "createdAt" | "updatedAt" | "tags", ExtArgs["result"]["note"]>
 
   export type $NotePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "Note"
@@ -8955,6 +8979,7 @@ export namespace Prisma {
     scalars: $Extensions.GetPayloadResult<{
       id: number
       title: string
+      userId: string
       content: Prisma.JsonValue
       createdAt: Date
       updatedAt: Date
@@ -9384,6 +9409,7 @@ export namespace Prisma {
   interface NoteFieldRefs {
     readonly id: FieldRef<"Note", 'Int'>
     readonly title: FieldRef<"Note", 'String'>
+    readonly userId: FieldRef<"Note", 'String'>
     readonly content: FieldRef<"Note", 'Json'>
     readonly createdAt: FieldRef<"Note", 'DateTime'>
     readonly updatedAt: FieldRef<"Note", 'DateTime'>
@@ -14632,6 +14658,7 @@ export namespace Prisma {
     releaseDate: 'releaseDate',
     originalLanguage: 'originalLanguage',
     adult: 'adult',
+    userId: 'userId',
     genreIds: 'genreIds',
     createdAt: 'createdAt'
   };
@@ -14642,6 +14669,7 @@ export namespace Prisma {
   export const NoteScalarFieldEnum: {
     id: 'id',
     title: 'title',
+    userId: 'userId',
     content: 'content',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt',
@@ -15117,6 +15145,7 @@ export namespace Prisma {
 
   export type VerificationWhereUniqueInput = Prisma.AtLeast<{
     id?: string
+    identifier_value?: VerificationIdentifierValueCompoundUniqueInput
     AND?: VerificationWhereInput | VerificationWhereInput[]
     OR?: VerificationWhereInput[]
     NOT?: VerificationWhereInput | VerificationWhereInput[]
@@ -15125,7 +15154,7 @@ export namespace Prisma {
     expiresAt?: DateTimeFilter<"Verification"> | Date | string
     createdAt?: DateTimeFilter<"Verification"> | Date | string
     updatedAt?: DateTimeFilter<"Verification"> | Date | string
-  }, "id">
+  }, "id" | "identifier_value">
 
   export type VerificationOrderByWithAggregationInput = {
     id?: SortOrder
@@ -15255,6 +15284,7 @@ export namespace Prisma {
     releaseDate?: StringNullableFilter<"WatchlistItem"> | string | null
     originalLanguage?: StringFilter<"WatchlistItem"> | string
     adult?: BoolFilter<"WatchlistItem"> | boolean
+    userId?: StringFilter<"WatchlistItem"> | string
     genreIds?: IntNullableListFilter<"WatchlistItem">
     createdAt?: DateTimeFilter<"WatchlistItem"> | Date | string
   }
@@ -15273,13 +15303,14 @@ export namespace Prisma {
     releaseDate?: SortOrderInput | SortOrder
     originalLanguage?: SortOrder
     adult?: SortOrder
+    userId?: SortOrder
     genreIds?: SortOrder
     createdAt?: SortOrder
   }
 
   export type WatchlistItemWhereUniqueInput = Prisma.AtLeast<{
     id?: number
-    tmdbId_mediaType?: WatchlistItemTmdbIdMediaTypeCompoundUniqueInput
+    userId_tmdbId_mediaType?: WatchlistItemUserIdTmdbIdMediaTypeCompoundUniqueInput
     AND?: WatchlistItemWhereInput | WatchlistItemWhereInput[]
     OR?: WatchlistItemWhereInput[]
     NOT?: WatchlistItemWhereInput | WatchlistItemWhereInput[]
@@ -15295,9 +15326,10 @@ export namespace Prisma {
     releaseDate?: StringNullableFilter<"WatchlistItem"> | string | null
     originalLanguage?: StringFilter<"WatchlistItem"> | string
     adult?: BoolFilter<"WatchlistItem"> | boolean
+    userId?: StringFilter<"WatchlistItem"> | string
     genreIds?: IntNullableListFilter<"WatchlistItem">
     createdAt?: DateTimeFilter<"WatchlistItem"> | Date | string
-  }, "id" | "tmdbId_mediaType">
+  }, "id" | "userId_tmdbId_mediaType">
 
   export type WatchlistItemOrderByWithAggregationInput = {
     id?: SortOrder
@@ -15313,6 +15345,7 @@ export namespace Prisma {
     releaseDate?: SortOrderInput | SortOrder
     originalLanguage?: SortOrder
     adult?: SortOrder
+    userId?: SortOrder
     genreIds?: SortOrder
     createdAt?: SortOrder
     _count?: WatchlistItemCountOrderByAggregateInput
@@ -15339,6 +15372,7 @@ export namespace Prisma {
     releaseDate?: StringNullableWithAggregatesFilter<"WatchlistItem"> | string | null
     originalLanguage?: StringWithAggregatesFilter<"WatchlistItem"> | string
     adult?: BoolWithAggregatesFilter<"WatchlistItem"> | boolean
+    userId?: StringWithAggregatesFilter<"WatchlistItem"> | string
     genreIds?: IntNullableListFilter<"WatchlistItem">
     createdAt?: DateTimeWithAggregatesFilter<"WatchlistItem"> | Date | string
   }
@@ -15349,6 +15383,7 @@ export namespace Prisma {
     NOT?: NoteWhereInput | NoteWhereInput[]
     id?: IntFilter<"Note"> | number
     title?: StringFilter<"Note"> | string
+    userId?: StringFilter<"Note"> | string
     content?: JsonFilter<"Note">
     createdAt?: DateTimeFilter<"Note"> | Date | string
     updatedAt?: DateTimeFilter<"Note"> | Date | string
@@ -15358,6 +15393,7 @@ export namespace Prisma {
   export type NoteOrderByWithRelationInput = {
     id?: SortOrder
     title?: SortOrder
+    userId?: SortOrder
     content?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -15370,6 +15406,7 @@ export namespace Prisma {
     OR?: NoteWhereInput[]
     NOT?: NoteWhereInput | NoteWhereInput[]
     title?: StringFilter<"Note"> | string
+    userId?: StringFilter<"Note"> | string
     content?: JsonFilter<"Note">
     createdAt?: DateTimeFilter<"Note"> | Date | string
     updatedAt?: DateTimeFilter<"Note"> | Date | string
@@ -15379,6 +15416,7 @@ export namespace Prisma {
   export type NoteOrderByWithAggregationInput = {
     id?: SortOrder
     title?: SortOrder
+    userId?: SortOrder
     content?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -15396,6 +15434,7 @@ export namespace Prisma {
     NOT?: NoteScalarWhereWithAggregatesInput | NoteScalarWhereWithAggregatesInput[]
     id?: IntWithAggregatesFilter<"Note"> | number
     title?: StringWithAggregatesFilter<"Note"> | string
+    userId?: StringWithAggregatesFilter<"Note"> | string
     content?: JsonWithAggregatesFilter<"Note">
     createdAt?: DateTimeWithAggregatesFilter<"Note"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"Note"> | Date | string
@@ -16230,6 +16269,7 @@ export namespace Prisma {
     releaseDate?: string | null
     originalLanguage: string
     adult?: boolean
+    userId: string
     genreIds?: WatchlistItemCreategenreIdsInput | number[]
     createdAt?: Date | string
   }
@@ -16248,6 +16288,7 @@ export namespace Prisma {
     releaseDate?: string | null
     originalLanguage: string
     adult?: boolean
+    userId: string
     genreIds?: WatchlistItemCreategenreIdsInput | number[]
     createdAt?: Date | string
   }
@@ -16265,6 +16306,7 @@ export namespace Prisma {
     releaseDate?: NullableStringFieldUpdateOperationsInput | string | null
     originalLanguage?: StringFieldUpdateOperationsInput | string
     adult?: BoolFieldUpdateOperationsInput | boolean
+    userId?: StringFieldUpdateOperationsInput | string
     genreIds?: WatchlistItemUpdategenreIdsInput | number[]
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -16283,6 +16325,7 @@ export namespace Prisma {
     releaseDate?: NullableStringFieldUpdateOperationsInput | string | null
     originalLanguage?: StringFieldUpdateOperationsInput | string
     adult?: BoolFieldUpdateOperationsInput | boolean
+    userId?: StringFieldUpdateOperationsInput | string
     genreIds?: WatchlistItemUpdategenreIdsInput | number[]
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -16301,6 +16344,7 @@ export namespace Prisma {
     releaseDate?: string | null
     originalLanguage: string
     adult?: boolean
+    userId: string
     genreIds?: WatchlistItemCreategenreIdsInput | number[]
     createdAt?: Date | string
   }
@@ -16318,6 +16362,7 @@ export namespace Prisma {
     releaseDate?: NullableStringFieldUpdateOperationsInput | string | null
     originalLanguage?: StringFieldUpdateOperationsInput | string
     adult?: BoolFieldUpdateOperationsInput | boolean
+    userId?: StringFieldUpdateOperationsInput | string
     genreIds?: WatchlistItemUpdategenreIdsInput | number[]
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -16336,12 +16381,14 @@ export namespace Prisma {
     releaseDate?: NullableStringFieldUpdateOperationsInput | string | null
     originalLanguage?: StringFieldUpdateOperationsInput | string
     adult?: BoolFieldUpdateOperationsInput | boolean
+    userId?: StringFieldUpdateOperationsInput | string
     genreIds?: WatchlistItemUpdategenreIdsInput | number[]
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type NoteCreateInput = {
     title: string
+    userId: string
     content: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -16351,6 +16398,7 @@ export namespace Prisma {
   export type NoteUncheckedCreateInput = {
     id?: number
     title: string
+    userId: string
     content: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -16359,6 +16407,7 @@ export namespace Prisma {
 
   export type NoteUpdateInput = {
     title?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -16368,6 +16417,7 @@ export namespace Prisma {
   export type NoteUncheckedUpdateInput = {
     id?: IntFieldUpdateOperationsInput | number
     title?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -16377,6 +16427,7 @@ export namespace Prisma {
   export type NoteCreateManyInput = {
     id?: number
     title: string
+    userId: string
     content: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -16385,6 +16436,7 @@ export namespace Prisma {
 
   export type NoteUpdateManyMutationInput = {
     title?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -16394,6 +16446,7 @@ export namespace Prisma {
   export type NoteUncheckedUpdateManyInput = {
     id?: IntFieldUpdateOperationsInput | number
     title?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -17126,6 +17179,11 @@ export namespace Prisma {
     _max?: NestedDateTimeNullableFilter<$PrismaModel>
   }
 
+  export type VerificationIdentifierValueCompoundUniqueInput = {
+    identifier: string
+    value: string
+  }
+
   export type VerificationCountOrderByAggregateInput = {
     id?: SortOrder
     identifier?: SortOrder
@@ -17249,7 +17307,8 @@ export namespace Prisma {
     isEmpty?: boolean
   }
 
-  export type WatchlistItemTmdbIdMediaTypeCompoundUniqueInput = {
+  export type WatchlistItemUserIdTmdbIdMediaTypeCompoundUniqueInput = {
+    userId: string
     tmdbId: number
     mediaType: string
   }
@@ -17268,6 +17327,7 @@ export namespace Prisma {
     releaseDate?: SortOrder
     originalLanguage?: SortOrder
     adult?: SortOrder
+    userId?: SortOrder
     genreIds?: SortOrder
     createdAt?: SortOrder
   }
@@ -17295,6 +17355,7 @@ export namespace Prisma {
     releaseDate?: SortOrder
     originalLanguage?: SortOrder
     adult?: SortOrder
+    userId?: SortOrder
     createdAt?: SortOrder
   }
 
@@ -17312,6 +17373,7 @@ export namespace Prisma {
     releaseDate?: SortOrder
     originalLanguage?: SortOrder
     adult?: SortOrder
+    userId?: SortOrder
     createdAt?: SortOrder
   }
 
@@ -17374,6 +17436,7 @@ export namespace Prisma {
   export type NoteCountOrderByAggregateInput = {
     id?: SortOrder
     title?: SortOrder
+    userId?: SortOrder
     content?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -17387,6 +17450,7 @@ export namespace Prisma {
   export type NoteMaxOrderByAggregateInput = {
     id?: SortOrder
     title?: SortOrder
+    userId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -17394,6 +17458,7 @@ export namespace Prisma {
   export type NoteMinOrderByAggregateInput = {
     id?: SortOrder
     title?: SortOrder
+    userId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }

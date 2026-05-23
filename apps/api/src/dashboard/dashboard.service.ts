@@ -7,13 +7,13 @@ export class DashboardService {
 
   async getDashboardData(userId: string) {
     const [notesCount, tasks, projects, watchlistCount] = await Promise.all([
-      this.prisma.note.count({ where: {} }),
-      this.prisma.task.findMany({ where: {} }),
+      this.prisma.note.count({ where: { userId } }),
+      this.prisma.task.findMany({ where: { userId } }),
       this.prisma.project.findMany({
         where: {},
         include: { _count: { select: { tasks: true } } },
       }),
-      this.prisma.watchlistItem.count({ where: {} }),
+      this.prisma.watchlistItem.count({ where: { userId } }),
     ]);
 
     const completedTasks = tasks.filter((t) => t.completedAt !== null);
@@ -43,12 +43,12 @@ export class DashboardService {
         overdue: overdueTasks.length,
         priorityBreakdown: priorityCounts,
       },
-      projects: projects.map(p => ({
+      projects: projects.map((p) => ({
         id: p.id,
         name: p.name,
         color: p.color,
-        tasksCount: p._count.tasks
-      }))
+        tasksCount: p._count.tasks,
+      })),
     };
   }
 }
