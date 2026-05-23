@@ -7,7 +7,8 @@
     ".": "./src/index.ts",
     "./client": "./src/client.ts",
     "./watchlist": "./src/watchlist.ts",
-    "./email": "./src/email.ts"
+    "./email": "./src/email.ts",
+    "./dashboard": "./src/dashboard.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.4.13",

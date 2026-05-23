@@ -33,4 +33,6 @@ export type {
   MoveTaskInput,
   CreateQuickTaskInput,
 } from "./tasks";
+export { dashboardApi } from "./dashboard";
+export type { DashboardData } from "./dashboard";
 export { queryClient, idbPersister } from "./query-client";

@@ -12,7 +12,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           <div className="mx-4 sm:mx-8 flex h-14 items-center">
             <div className="flex items-center space-x-4 lg:space-x-0">
               <SidebarTrigger />
-              <h1 className="font-bold">Dashboard</h1>
             </div>
             <div className="flex flex-1 gap-2 items-center justify-end">
               <ModeToggle />
