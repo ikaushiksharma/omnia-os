@@ -1,0 +1,14 @@
+{
+  "root": [
+    "./src/client.ts",
+    "./src/email.ts",
+    "./src/index.ts",
+    "./src/notes.ts",
+    "./src/tasks.ts",
+    "./src/watchlist.ts",
+    "./src/query-client/index.ts",
+    "./src/query-client/persister.ts"
+  ],
+  "errors": true,
+  "version": "5.9.3"
+}

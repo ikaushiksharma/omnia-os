@@ -1,3 +1,5 @@
+import axios from "axios";
+
 // All requests are relative so they route through the Next.js rewrite:
 //   /api/:path*  →  ${NEXT_PUBLIC_API_BASE_URL}/api/:path*
 // This keeps everything same-origin in the browser (SameSite=Lax cookies work
@@ -31,26 +33,66 @@ interface ApiErrorResponse {
 
 type ApiResponseEnvelope<T> = ApiSuccessResponse<T> | ApiErrorResponse;
 
+const apiClient = axios.create({
+  baseURL: API_BASE,
+  withCredentials: true,
+  headers: {
+    "Content-Type": "application/json",
+  },
+});
+
+apiClient.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.response && error.response.status === 401) {
+      if (typeof window !== "undefined") {
+        window.location.href = "/auth/sign-in";
+      }
+    }
+    return Promise.reject(error);
+  },
+);
+
 export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${API_BASE}${path}`, {
-    ...init,
-    credentials: "include",
-    headers: {
-      "Content-Type": "application/json",
-      ...init?.headers,
-    },
-  });
+  try {
+    const res = await apiClient.request<ApiResponseEnvelope<T>>({
+      url: path,
+      method: init?.method || "GET",
+      headers: init?.headers as any,
+      data: init?.body,
+    });
 
-  // 204 No Content — no body to parse
-  if (res.status === 204) {
-    return undefined as T;
+    // 204 No Content — no body to parse
+    if (res.status === 204) {
+      return undefined as T;
+    }
+
+    const envelope = res.data;
+
+    if (envelope && typeof envelope === "object" && "success" in envelope && !envelope.success) {
+      throw new ApiError(envelope.statusCode, envelope.message, envelope.path);
+    }
+
+    // In case the envelope structure is bypassed (e.g. standard axios response)
+    if (envelope && typeof envelope === "object" && "success" in envelope && envelope.success) {
+      return envelope.data;
+    }
+
+    return envelope as unknown as T;
+  } catch (error) {
+    if (error instanceof ApiError) {
+      throw error;
+    }
+    if (axios.isAxiosError(error) && error.response?.data) {
+      const envelope = error.response.data as ApiErrorResponse;
+      if (envelope && typeof envelope === "object" && "success" in envelope && !envelope.success) {
+        throw new ApiError(
+          envelope.statusCode || error.response.status,
+          envelope.message || error.message,
+          envelope.path,
+        );
+      }
+    }
+    throw error;
   }
-
-  const envelope = (await res.json()) as ApiResponseEnvelope<T>;
-
-  if (!envelope.success) {
-    throw new ApiError(envelope.statusCode, envelope.message, envelope.path);
-  }
-
-  return envelope.data;
 }

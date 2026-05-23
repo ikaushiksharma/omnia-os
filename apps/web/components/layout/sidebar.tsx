@@ -24,6 +24,7 @@ import {
 import { Button } from "@repo/ui/components/button";
 import Link from "next/link";
 import { signOut } from "@/lib/auth-client";
+import { useRouter } from "next/navigation";
 
 const navData: NavGroup[] = [
   {
@@ -58,6 +59,7 @@ const navData: NavGroup[] = [
 ];
 
 export function AppSidebar() {
+  const router = useRouter();
   return (
     <Sidebar className="px-0 h-full backdrop-blur-sm **:data-[slot=sidebar-inner]:h-full">
       {/* ---------------- Header ---------------- */}
@@ -82,7 +84,9 @@ export function AppSidebar() {
       <SidebarFooter>
         <Button
           variant={"outline"}
-          onClick={() => signOut()}
+          onClick={() =>
+            signOut({ fetchOptions: { onSuccess: () => router.push("/auth/sign-in") } })
+          }
           className="flex items-center justify-center gap-2"
         >
           <LogOut className="size-4" />
