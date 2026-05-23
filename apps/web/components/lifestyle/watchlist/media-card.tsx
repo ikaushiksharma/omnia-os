@@ -9,7 +9,7 @@ export function StarRating({ value, className }: { value: number; className?: st
   const pct = Math.round((value / 10) * 100);
   return (
     <span className={`text-xs tabular-nums ${className || "text-muted-foreground"}`}>
-      ★ {(+value)?.toFixed(1)}
+      ★ {value?.toFixed(1) || 0}
       <span className="ml-1 opacity-50">({pct}%)</span>
     </span>
   );
