@@ -20,6 +20,7 @@ import {
   LayoutDashboard,
   CalendarDays,
   Palette,
+  User,
 } from "lucide-react";
 import { Button } from "@repo/ui/components/button";
 import Link from "next/link";
@@ -54,7 +55,10 @@ const navData: NavGroup[] = [
   },
   {
     group: "Settings",
-    items: [{ title: "Appearance", icon: Palette, href: "/settings" }],
+    items: [
+      { title: "Profile", icon: User, href: "/settings/profile" },
+      { title: "Appearance", icon: Palette, href: "/settings/appearance" },
+    ],
   },
 ];
 

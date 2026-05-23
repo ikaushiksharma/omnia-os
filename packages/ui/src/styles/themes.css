@@ -8,7 +8,6 @@
   --sidebar: rgba(255, 255, 255, 0.6);
   --sidebar-foreground: #0f172a;
   --sidebar-primary: #7c3aed;
-  --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: rgba(124, 58, 237, 0.15);
   --sidebar-accent-foreground: #7c3aed;
   --sidebar-border: rgba(0, 0, 0, 0.1);
@@ -29,7 +28,6 @@
   --sidebar: rgba(0, 0, 0, 0.2);
   --sidebar-foreground: #f8fafc;
   --sidebar-primary: #8b5cf6;
-  --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: rgba(139, 92, 246, 0.2);
   --sidebar-accent-foreground: #8b5cf6;
   --sidebar-border: rgba(255, 255, 255, 0.1);
@@ -50,7 +48,6 @@
   --sidebar: rgba(255, 255, 255, 0.6);
   --sidebar-foreground: #431407;
   --sidebar-primary: #f97316;
-  --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: rgba(249, 115, 22, 0.15);
   --sidebar-accent-foreground: #f97316;
   --sidebar-border: rgba(0, 0, 0, 0.1);
@@ -71,7 +68,6 @@
   --sidebar: rgba(0, 0, 0, 0.2);
   --sidebar-foreground: #fdba74;
   --sidebar-primary: #ea580c;
-  --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: rgba(234, 88, 12, 0.2);
   --sidebar-accent-foreground: #ea580c;
   --sidebar-border: rgba(255, 255, 255, 0.1);
@@ -92,7 +88,6 @@
   --sidebar: rgba(255, 255, 255, 0.6);
   --sidebar-foreground: #082f49;
   --sidebar-primary: #0ea5e9;
-  --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: rgba(14, 165, 233, 0.15);
   --sidebar-accent-foreground: #0ea5e9;
   --sidebar-border: rgba(0, 0, 0, 0.1);
@@ -113,7 +108,6 @@
   --sidebar: rgba(0, 0, 0, 0.2);
   --sidebar-foreground: #bae6fd;
   --sidebar-primary: #38bdf8;
-  --sidebar-primary-foreground: #000000;
   --sidebar-accent: rgba(56, 189, 248, 0.2);
   --sidebar-accent-foreground: #38bdf8;
   --sidebar-border: rgba(255, 255, 255, 0.1);
@@ -134,7 +128,6 @@
   --sidebar: rgba(255, 255, 255, 0.6);
   --sidebar-foreground: #4c0519;
   --sidebar-primary: #f43f5e;
-  --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: rgba(244, 63, 94, 0.15);
   --sidebar-accent-foreground: #f43f5e;
   --sidebar-border: rgba(0, 0, 0, 0.1);
@@ -155,7 +148,6 @@
   --sidebar: rgba(0, 0, 0, 0.2);
   --sidebar-foreground: #fecdd3;
   --sidebar-primary: #fb7185;
-  --sidebar-primary-foreground: #000000;
   --sidebar-accent: rgba(251, 113, 133, 0.2);
   --sidebar-accent-foreground: #fb7185;
   --sidebar-border: rgba(255, 255, 255, 0.1);
@@ -176,7 +168,6 @@
   --sidebar: rgba(255, 255, 255, 0.6);
   --sidebar-foreground: #052e16;
   --sidebar-primary: #22c55e;
-  --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: rgba(34, 197, 94, 0.15);
   --sidebar-accent-foreground: #22c55e;
   --sidebar-border: rgba(0, 0, 0, 0.1);
@@ -197,7 +188,6 @@
   --sidebar: rgba(0, 0, 0, 0.2);
   --sidebar-foreground: #bbf7d0;
   --sidebar-primary: #4ade80;
-  --sidebar-primary-foreground: #000000;
   --sidebar-accent: rgba(74, 222, 128, 0.2);
   --sidebar-accent-foreground: #4ade80;
   --sidebar-border: rgba(255, 255, 255, 0.1);
@@ -218,7 +208,6 @@
   --sidebar: rgba(255, 255, 255, 0.6);
   --sidebar-foreground: #4a044e;
   --sidebar-primary: #e879f9;
-  --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: rgba(232, 121, 249, 0.15);
   --sidebar-accent-foreground: #e879f9;
   --sidebar-border: rgba(0, 0, 0, 0.1);
@@ -239,7 +228,6 @@
   --sidebar: rgba(0, 0, 0, 0.2);
   --sidebar-foreground: #f5d0fe;
   --sidebar-primary: #f0abfc;
-  --sidebar-primary-foreground: #000000;
   --sidebar-accent: rgba(240, 171, 252, 0.2);
   --sidebar-accent-foreground: #f0abfc;
   --sidebar-border: rgba(255, 255, 255, 0.1);
@@ -260,8 +248,7 @@
   --sidebar: rgba(255, 255, 255, 0.6);
   --sidebar-foreground: #422006;
   --sidebar-primary: #eab308;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: rgba(234, 179, 8, 0.15);
+  --sidebar-accent: rgba(25, 20, 7, 0.15);
   --sidebar-accent-foreground: #eab308;
   --sidebar-border: rgba(0, 0, 0, 0.1);
   --sidebar-ring: #eab308;
@@ -281,7 +268,6 @@
   --sidebar: rgba(0, 0, 0, 0.2);
   --sidebar-foreground: #fef08a;
   --sidebar-primary: #fde047;
-  --sidebar-primary-foreground: #000000;
   --sidebar-accent: rgba(253, 224, 71, 0.2);
   --sidebar-accent-foreground: #fde047;
   --sidebar-border: rgba(255, 255, 255, 0.1);
@@ -291,4 +277,3 @@
   --gradient-to: #7c2d12;
   --ring: #fde047;
 }
-
