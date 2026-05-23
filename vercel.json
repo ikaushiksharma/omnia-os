@@ -1,0 +1,10 @@
+{
+  "build": {
+    "env": {
+      "NODE_OPTIONS": "--experimental-require-module"
+    }
+  },
+  "env": {
+    "NODE_OPTIONS": "--experimental-require-module"
+  }
+}
