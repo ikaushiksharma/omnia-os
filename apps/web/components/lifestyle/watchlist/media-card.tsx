@@ -1,5 +1,6 @@
 import React from "react";
 import Image from "next/image";
+import { Plus, X } from "lucide-react";
 import { Button } from "@repo/ui/components/button";
 import { Card } from "@repo/ui/components/card";
 import { Skeleton } from "@repo/ui/components/skeleton";
@@ -69,38 +70,44 @@ export function MediaCard({
     <Card className="group relative h-full py-0 flex flex-col gap-0 rounded-lg overflow-hidden transition-all hover:shadow-xl hover:-translate-y-1 aspect-9/16">
       <div className="relative flex-1 w-full bg-muted overflow-hidden">
         <Poster url={item.posterUrl ?? null} title={item.title} />
-        <div className="absolute top-2 left-2 z-10">
+        <div className="absolute top-2 left-2 z-10 flex flex-col gap-2">
           <MediaBadge type={item.mediaType} />
         </div>
-        <div className="absolute inset-0 bg-black/60 opacity-0 transition-opacity duration-300 group-hover:opacity-100 flex flex-col justify-between p-3 z-20">
-          <div className="flex justify-end">
-            <StarRating value={item.voteAverage} className="text-white drop-shadow-md" />
-          </div>
+        <div className="absolute top-2 right-2 z-30">
+          <Button
+            size="icon"
+            variant={inWatchlist ? "secondary" : "default"}
+            disabled={isPending}
+            className="h-8 w-8 rounded-full shadow-md transition-opacity duration-300 sm:opacity-0 sm:group-hover:opacity-100 opacity-100"
+            onClick={(e) => {
+              e.preventDefault();
+              inWatchlist ? onRemove() : onAdd?.();
+            }}
+          >
+            {inWatchlist ? <X className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
+            <span className="sr-only">{inWatchlist ? "Remove" : "Add to Watchlist"}</span>
+          </Button>
+        </div>
+        <div className="absolute inset-0 bg-black/60 opacity-0 transition-opacity duration-300 group-hover:opacity-100 flex flex-col justify-end p-3 z-20 pointer-events-none">
           {item.overview && (
-            <p className="line-clamp-5 text-xs leading-relaxed text-white/90 drop-shadow-sm">
+            <p className="line-clamp-6 text-xs leading-relaxed text-white/90 drop-shadow-sm">
               {item.overview}
             </p>
           )}
         </div>
       </div>
-      <div className="flex flex-col justify-between p-3 gap-2 bg-card">
-        <div className="flex flex-col gap-1">
-          <span className="font-semibold leading-tight line-clamp-1" title={item.title}>
-            {item.title}
-          </span>
-          {item.releaseDate && (
+      <div className="flex flex-col justify-between p-3 gap-1 bg-card">
+        <span className="font-semibold leading-tight line-clamp-2 min-h-[2.5rem]" title={item.title}>
+          {item.title}
+        </span>
+        <div className="flex justify-between items-center mt-1">
+          {item.releaseDate ? (
             <span className="text-xs text-muted-foreground">{item.releaseDate.slice(0, 4)}</span>
+          ) : (
+            <span className="text-xs text-muted-foreground">N/A</span>
           )}
+          <StarRating value={item.voteAverage} />
         </div>
-        <Button
-          size="sm"
-          variant={inWatchlist ? "secondary" : "default"}
-          disabled={isPending}
-          className="w-full text-xs font-medium"
-          onClick={inWatchlist ? onRemove : onAdd}
-        >
-          {inWatchlist ? "Remove" : "+ Watchlist"}
-        </Button>
       </div>
     </Card>
   );
@@ -113,11 +120,14 @@ export function CardSkeletons() {
       {ids.map((id) => (
         <Card key={id} className="flex flex-col overflow-hidden aspect-9/16">
           <Skeleton className="flex-1 w-full rounded-none" />
-          <div className="flex flex-col gap-2 p-3">
-            <Skeleton className="h-4 w-3/4" />
-            <Skeleton className="h-3 w-1/2" />
-            <div className="mt-2">
-              <Skeleton className="h-8 w-full" />
+          <div className="flex flex-col p-3 gap-2 bg-card">
+            <div className="flex flex-col gap-1">
+              <Skeleton className="h-4 w-full" />
+              <Skeleton className="h-4 w-3/4" />
+            </div>
+            <div className="flex justify-between items-center mt-1">
+              <Skeleton className="h-3 w-8" />
+              <Skeleton className="h-3 w-16" />
             </div>
           </div>
         </Card>
