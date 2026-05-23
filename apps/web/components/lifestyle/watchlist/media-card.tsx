@@ -9,7 +9,7 @@ export function StarRating({ value, className }: { value: number; className?: st
   const pct = Math.round((value / 10) * 100);
   return (
     <span className={`text-xs tabular-nums ${className || "text-muted-foreground"}`}>
-      ★ {value.toFixed(1)}
+      ★ {(+value)?.toFixed(1)}
       <span className="ml-1 opacity-50">({pct}%)</span>
     </span>
   );
@@ -97,7 +97,10 @@ export function MediaCard({
         </div>
       </div>
       <div className="flex flex-col justify-between p-3 gap-1 bg-card">
-        <span className="font-semibold leading-tight line-clamp-2 min-h-[2.5rem]" title={item.title}>
+        <span
+          className="font-semibold leading-tight line-clamp-2 min-h-[2.5rem]"
+          title={item.title}
+        >
           {item.title}
         </span>
         <div className="flex justify-between items-center mt-1">
