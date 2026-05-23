@@ -57,6 +57,12 @@ export interface AddToWatchlistInput {
   genreIds: number[];
 }
 
+export interface ImportWatchlistResult {
+  imported: number;
+  failed: string[];
+  alreadyExists: string[];
+}
+
 export const watchlistApi = {
   getWatchlist: () => apiFetch<WatchlistItem[]>("/lifestyle/watchlist"),
 
@@ -72,6 +78,12 @@ export const watchlistApi = {
     apiFetch<WatchlistItem>("/lifestyle/watchlist", {
       method: "POST",
       body: JSON.stringify(dto),
+    }),
+
+  import: (titles: string[]) =>
+    apiFetch<ImportWatchlistResult>("/lifestyle/watchlist/import", {
+      method: "POST",
+      body: JSON.stringify({ titles }),
     }),
 
   remove: (tmdbId: number, mediaType: string) =>
