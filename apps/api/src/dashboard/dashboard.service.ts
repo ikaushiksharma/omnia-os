@@ -10,7 +10,7 @@ export class DashboardService {
       this.prisma.note.count({ where: { userId } }),
       this.prisma.task.findMany({ where: { userId } }),
       this.prisma.project.findMany({
-        where: {},
+        where: { userId },
         include: { _count: { select: { tasks: true } } },
       }),
       this.prisma.watchlistItem.count({ where: { userId } }),
