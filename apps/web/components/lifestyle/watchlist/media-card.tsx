@@ -84,7 +84,7 @@ export function MediaCard({
               inWatchlist ? onRemove() : onAdd?.();
             }}
           >
-            {inWatchlist ? <X className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
+            {inWatchlist ? <X className="h-4 w-4 text-white" /> : <Plus className="h-4 w-4" />}
             <span className="sr-only">{inWatchlist ? "Remove" : "Add to Watchlist"}</span>
           </Button>
         </div>
@@ -97,10 +97,7 @@ export function MediaCard({
         </div>
       </div>
       <div className="flex flex-col justify-between p-3 gap-1 bg-card">
-        <span
-          className="font-semibold leading-tight line-clamp-2 min-h-[2.5rem]"
-          title={item.title}
-        >
+        <span className="font-semibold leading-tight line-clamp-2 min-h-10" title={item.title}>
           {item.title}
         </span>
         <div className="flex justify-between items-center mt-1">
@@ -121,7 +118,10 @@ export function CardSkeletons() {
   return (
     <div className="grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5">
       {ids.map((id) => (
-        <Card key={id} className="flex flex-col overflow-hidden aspect-9/16">
+        <Card
+          key={id}
+          className="h-full py-0 flex flex-col gap-0 rounded-lg overflow-hidden aspect-9/16"
+        >
           <Skeleton className="flex-1 w-full rounded-none" />
           <div className="flex flex-col p-3 gap-2 bg-card">
             <div className="flex flex-col gap-1">

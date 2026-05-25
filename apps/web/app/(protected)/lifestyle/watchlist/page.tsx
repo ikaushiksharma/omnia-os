@@ -155,7 +155,7 @@ export default function WatchlistPage() {
             onClick={() => setActiveTab(tab.key)}
             className={`relative px-4 py-3 text-sm font-medium transition-colors ${
               activeTab === tab.key
-                ? "text-foreground after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[2px] after:bg-foreground"
+                ? "text-foreground after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-foreground"
                 : "text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-t-lg"
             }`}
           >
