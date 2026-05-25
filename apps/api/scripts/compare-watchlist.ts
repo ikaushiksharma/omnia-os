@@ -21,10 +21,10 @@ async function bootstrap() {
 
   console.log(`🎬 Checking ${titlesToImport.length} items against the database...`);
 
-  const watchlist = await watchlistService.getWatchlist(userId);
+  const watchlist = await watchlistService.getWatchlist(userId, {});
 
   // Create a set of lowercased titles for easier comparison
-  const existingTitles = new Set(watchlist.map((item) => item.title.toLowerCase()));
+  const existingTitles = new Set(watchlist.items.map((item) => item.title.toLowerCase()));
 
   const missingTitles: string[] = [];
 

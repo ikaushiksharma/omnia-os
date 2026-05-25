@@ -1,14 +1,34 @@
 "use client";
 
 import React, { useState } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+  useQuery,
+  useInfiniteQuery,
+  useMutation,
+  useQueryClient,
+  type InfiniteData,
+} from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@repo/ui/components/button";
 import { Input } from "@repo/ui/components/input";
 import { watchlistApi, ApiError } from "@repo/api-client";
-import type { MediaItem, WatchlistItem, WatchlistResponse } from "@repo/api-client";
+import type {
+  MediaItem,
+  WatchlistKey,
+  PaginatedWatchlistItems,
+  SharedWatchlistMeta,
+  AddToWatchlistInput,
+} from "@repo/api-client";
 import { MediaCard, CardSkeletons } from "@/components/lifestyle/watchlist/media-card";
 import { ShareWatchlistButton } from "@/components/lifestyle/watchlist/share-watchlist-sheet";
+import {
+  WatchlistFiltersBar,
+  DEFAULT_FILTERS,
+  isDefaultFilters,
+} from "@/components/lifestyle/watchlist/watchlist-filters";
+import type { WatchlistFilters } from "@/components/lifestyle/watchlist/watchlist-filters";
+import { SharedWatchlistSection } from "@/components/lifestyle/watchlist/shared-watchlist-section";
+import { VirtualizedWatchlistGrid } from "@/components/lifestyle/watchlist/virtualized-watchlist-grid";
 
 type Tab = "trending" | "watchlist" | "shared" | "search";
 
@@ -19,6 +39,7 @@ export default function WatchlistPage() {
   const [activeTab, setActiveTab] = useState<Tab>("trending");
   const [searchInput, setSearchInput] = useState("");
   const [submittedQuery, setSubmittedQuery] = useState("");
+  const [watchlistFilters, setWatchlistFilters] = useState<WatchlistFilters>(DEFAULT_FILTERS);
 
   // ── Queries ──────────────────────────────────────────────────────────────
 
@@ -28,10 +49,36 @@ export default function WatchlistPage() {
     staleTime: 1000 * 60 * 60 * 24,
   });
 
-  const { data: watchlistItems = [], isLoading: loadingWatchlist } = useQuery({
-    queryKey: ["watchlist"],
-    queryFn: watchlistApi.getWatchlist,
+  // Lightweight membership check — only tmdbId + mediaType pairs
+  const { data: watchlistKeys = [] } = useQuery({
+    queryKey: ["watchlist", "keys"],
+    queryFn: watchlistApi.getWatchlistKeys,
   });
+
+  // Paginated + sorted + filtered watchlist for display
+  const {
+    data: watchlistData,
+    isLoading: loadingWatchlist,
+    isFetchingNextPage,
+    fetchNextPage,
+    hasNextPage,
+  } = useInfiniteQuery({
+    queryKey: ["watchlist", "paginated", watchlistFilters],
+    queryFn: ({ pageParam }) =>
+      watchlistApi.getWatchlist({
+        page: pageParam as number,
+        limit: 20,
+        sortBy: watchlistFilters.sortBy,
+        order: watchlistFilters.order,
+        genres: watchlistFilters.genres.length ? watchlistFilters.genres : undefined,
+        mediaType: watchlistFilters.mediaType,
+      }),
+    initialPageParam: 1,
+    getNextPageParam: (lastPage) => (lastPage.hasNextPage ? lastPage.page + 1 : undefined),
+  });
+
+  const watchlistItems = watchlistData?.pages.flatMap((p) => p.items) ?? [];
+  const watchlistTotal = watchlistData?.pages[0]?.total ?? 0;
 
   const { data: watchlistInfo } = useQuery({
     queryKey: ["watchlist", "info"],
@@ -57,7 +104,13 @@ export default function WatchlistPage() {
   const addMutation = useMutation({
     mutationFn: watchlistApi.add,
     onSuccess: (saved) => {
-      queryClient.setQueryData<WatchlistItem[]>(["watchlist"], (prev = []) => [saved, ...prev]);
+      // Optimistically update membership keys
+      queryClient.setQueryData<WatchlistKey[]>(["watchlist", "keys"], (prev = []) => [
+        ...prev,
+        { tmdbId: saved.tmdbId, mediaType: saved.mediaType },
+      ]);
+      // Invalidate paginated display so new item appears at top (sorted by date added)
+      queryClient.invalidateQueries({ queryKey: ["watchlist", "paginated"] });
       toast.success(`Added "${saved.title}" to your watchlist`);
     },
     onError: (err) => {
@@ -69,8 +122,26 @@ export default function WatchlistPage() {
     mutationFn: ({ tmdbId, mediaType }: { tmdbId: number; mediaType: string }) =>
       watchlistApi.remove(tmdbId, mediaType),
     onSuccess: (_, { tmdbId, mediaType }) => {
-      queryClient.setQueryData<WatchlistItem[]>(["watchlist"], (prev = []) =>
-        prev.filter((w) => !(w.tmdbId === tmdbId && w.mediaType === mediaType)),
+      // Remove from membership keys
+      queryClient.setQueryData<WatchlistKey[]>(["watchlist", "keys"], (prev = []) =>
+        prev.filter((k) => !(k.tmdbId === tmdbId && k.mediaType === mediaType)),
+      );
+      // Optimistically remove from all paginated query pages
+      queryClient.setQueriesData<InfiniteData<PaginatedWatchlistItems>>(
+        { queryKey: ["watchlist", "paginated"] },
+        (old) => {
+          if (!old) return old;
+          return {
+            ...old,
+            pages: old.pages.map((page) => ({
+              ...page,
+              items: page.items.filter(
+                (item) => !(item.tmdbId === tmdbId && item.mediaType === mediaType),
+              ),
+              total: Math.max(0, page.total - 1),
+            })),
+          };
+        },
       );
       toast.success("Removed from watchlist");
     },
@@ -81,7 +152,7 @@ export default function WatchlistPage() {
 
   // ── Helpers ───────────────────────────────────────────────────────────────
 
-  const watchlistSet = new Set(watchlistItems.map((w) => `${w.tmdbId}-${w.mediaType}`));
+  const watchlistSet = new Set(watchlistKeys.map((k) => `${k.tmdbId}-${k.mediaType}`));
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -91,7 +162,7 @@ export default function WatchlistPage() {
     setActiveTab("search");
   };
 
-  const handleAdd = (item: MediaItem) =>
+  const handleAddFromMedia = (item: MediaItem) =>
     addMutation.mutate({
       tmdbId: item.id,
       mediaType: item.mediaType,
@@ -108,6 +179,8 @@ export default function WatchlistPage() {
       genreIds: item.genreIds,
     });
 
+  const handleAdd = (dto: AddToWatchlistInput) => addMutation.mutate(dto);
+
   const handleRemove = (tmdbId: number, mediaType: string) =>
     removeMutation.mutate({ tmdbId, mediaType });
 
@@ -123,8 +196,12 @@ export default function WatchlistPage() {
 
   const tabs: { key: Tab; label: string; count?: number }[] = [
     { key: "trending", label: "Trending" },
-    { key: "watchlist", label: "My Watchlist", count: watchlistItems.length },
-    { key: "shared", label: "Shared with me", count: sharedWatchlists.length || undefined },
+    { key: "watchlist", label: "My Watchlist", count: watchlistTotal || undefined },
+    {
+      key: "shared",
+      label: "Shared with me",
+      count: (sharedWatchlists as SharedWatchlistMeta[]).length || undefined,
+    },
     ...(submittedQuery || activeTab === "search"
       ? [{ key: "search" as Tab, label: "Search Results", count: searchResults.length }]
       : []),
@@ -203,6 +280,7 @@ export default function WatchlistPage() {
           <CardSkeletons />
         ) : (
           <div>
+            {/* ── Trending ─────────────────────────────────────────────────── */}
             {activeTab === "trending" &&
               (trendingItems.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-16 text-center">
@@ -219,7 +297,7 @@ export default function WatchlistPage() {
                       key={`${item.id}-${item.mediaType}`}
                       item={item}
                       inWatchlist={watchlistSet.has(`${item.id}-${item.mediaType}`)}
-                      onAdd={() => handleAdd(item)}
+                      onAdd={() => handleAddFromMedia(item)}
                       onRemove={() => handleRemove(item.id, item.mediaType)}
                       isPending={isMutatingKey(`${item.id}-${item.mediaType}`)}
                     />
@@ -227,47 +305,72 @@ export default function WatchlistPage() {
                 </div>
               ))}
 
-            {activeTab === "watchlist" &&
-              (watchlistItems.length === 0 ? (
-                <div className="flex flex-col items-center justify-center py-16 text-center">
-                  <span className="text-4xl mb-4">👀</span>
-                  <h3 className="text-lg font-semibold">Your watchlist is empty</h3>
-                  <p className="text-sm text-muted-foreground mt-1 max-w-sm">
-                    Search or browse trending titles to add them to your watchlist and keep track of
-                    what to watch next.
-                  </p>
-                  <Button
-                    variant="outline"
-                    className="mt-6"
-                    onClick={() => setActiveTab("trending")}
-                  >
-                    Browse Trending
-                  </Button>
-                </div>
-              ) : (
-                <div className="grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5">
-                  {watchlistItems.map((item) => (
-                    <MediaCard
-                      key={`${item.tmdbId}-${item.mediaType}`}
-                      item={{
-                        id: item.tmdbId,
-                        mediaType: item.mediaType,
-                        title: item.title,
-                        overview: item.overview,
-                        posterUrl: item.posterUrl,
-                        releaseDate: item.releaseDate,
-                        voteAverage: item.voteAverage,
-                      }}
-                      inWatchlist={true}
-                      onRemove={() => handleRemove(item.tmdbId, item.mediaType)}
-                      isPending={isMutatingKey(`${item.tmdbId}-${item.mediaType}`)}
+            {/* ── My Watchlist ─────────────────────────────────────────────── */}
+            {activeTab === "watchlist" && (
+              <>
+                {watchlistData && watchlistItems.length === 0 ? (
+                  isDefaultFilters(watchlistFilters) ? (
+                    <div className="flex flex-col items-center justify-center py-16 text-center">
+                      <span className="text-4xl mb-4">👀</span>
+                      <h3 className="text-lg font-semibold">Your watchlist is empty</h3>
+                      <p className="text-sm text-muted-foreground mt-1 max-w-sm">
+                        Search or browse trending titles to add them to your watchlist and keep
+                        track of what to watch next.
+                      </p>
+                      <Button
+                        variant="outline"
+                        className="mt-6"
+                        onClick={() => setActiveTab("trending")}
+                      >
+                        Browse Trending
+                      </Button>
+                    </div>
+                  ) : (
+                    <div>
+                      <WatchlistFiltersBar
+                        filters={watchlistFilters}
+                        onChange={setWatchlistFilters}
+                        totalItems={0}
+                      />
+                      <div className="flex flex-col items-center justify-center py-16 text-center">
+                        <span className="text-4xl mb-4">🔎</span>
+                        <h3 className="text-lg font-semibold">No items match your filters</h3>
+                        <p className="text-sm text-muted-foreground mt-1 max-w-sm">
+                          Try adjusting or clearing the active filters.
+                        </p>
+                        <Button
+                          variant="outline"
+                          className="mt-6"
+                          onClick={() => setWatchlistFilters(DEFAULT_FILTERS)}
+                        >
+                          Clear Filters
+                        </Button>
+                      </div>
+                    </div>
+                  )
+                ) : (
+                  <>
+                    <WatchlistFiltersBar
+                      filters={watchlistFilters}
+                      onChange={setWatchlistFilters}
+                      totalItems={watchlistTotal}
                     />
-                  ))}
-                </div>
-              ))}
+                    <VirtualizedWatchlistGrid
+                      items={watchlistItems}
+                      hasNextPage={hasNextPage ?? false}
+                      isFetchingNextPage={isFetchingNextPage}
+                      onFetchNextPage={fetchNextPage}
+                      onRemove={handleRemove}
+                      isMutatingKey={isMutatingKey}
+                    />
+                  </>
+                )}
+              </>
+            )}
 
+            {/* ── Shared with me ───────────────────────────────────────────── */}
             {activeTab === "shared" &&
-              (sharedWatchlists.length === 0 ? (
+              ((sharedWatchlists as SharedWatchlistMeta[]).length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-16 text-center">
                   <span className="text-4xl mb-4">🤝</span>
                   <h3 className="text-lg font-semibold">No shared watchlists yet</h3>
@@ -277,60 +380,25 @@ export default function WatchlistPage() {
                   </p>
                 </div>
               ) : (
-                <div className="flex flex-col gap-10">
-                  {sharedWatchlists.map((wl: WatchlistResponse) => (
-                    <div key={wl.id}>
-                      <div className="mb-3 flex items-baseline gap-2">
-                        <h3 className="text-base font-semibold">{wl.name}</h3>
-                        <span className="text-xs text-muted-foreground">
-                          shared by {wl.user.name}
-                        </span>
-                      </div>
-                      {wl.items.length === 0 ? (
-                        <p className="text-sm text-muted-foreground">This watchlist is empty.</p>
-                      ) : (
-                        <div className="grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5">
-                          {wl.items.map((item) => (
-                            <MediaCard
-                              key={`${item.tmdbId}-${item.mediaType}`}
-                              item={{
-                                id: item.tmdbId,
-                                mediaType: item.mediaType,
-                                title: item.title,
-                                overview: item.overview,
-                                posterUrl: item.posterUrl,
-                                releaseDate: item.releaseDate,
-                                voteAverage: item.voteAverage,
-                              }}
-                              inWatchlist={watchlistSet.has(`${item.tmdbId}-${item.mediaType}`)}
-                              onAdd={() =>
-                                handleAdd({
-                                  id: item.tmdbId,
-                                  mediaType: item.mediaType,
-                                  title: item.title,
-                                  overview: item.overview,
-                                  posterUrl: item.posterUrl,
-                                  backdropUrl: item.backdropUrl,
-                                  releaseDate: item.releaseDate,
-                                  voteAverage: item.voteAverage,
-                                  voteCount: item.voteCount,
-                                  popularity: item.popularity,
-                                  originalLanguage: item.originalLanguage,
-                                  adult: item.adult,
-                                  genreIds: item.genreIds,
-                                })
-                              }
-                              onRemove={() => handleRemove(item.tmdbId, item.mediaType)}
-                              isPending={isMutatingKey(`${item.tmdbId}-${item.mediaType}`)}
-                            />
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  ))}
-                </div>
+                <>
+                  <WatchlistFiltersBar filters={watchlistFilters} onChange={setWatchlistFilters} />
+                  <div className="flex flex-col gap-10">
+                    {(sharedWatchlists as SharedWatchlistMeta[]).map((wl) => (
+                      <SharedWatchlistSection
+                        key={wl.id}
+                        watchlist={wl}
+                        filters={watchlistFilters}
+                        watchlistSet={watchlistSet}
+                        onAdd={handleAdd}
+                        onRemove={handleRemove}
+                        isMutatingKey={isMutatingKey}
+                      />
+                    ))}
+                  </div>
+                </>
               ))}
 
+            {/* ── Search ───────────────────────────────────────────────────── */}
             {activeTab === "search" &&
               (searchResults.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-16 text-center">
@@ -348,7 +416,7 @@ export default function WatchlistPage() {
                       key={`${item.id}-${item.mediaType}`}
                       item={item}
                       inWatchlist={watchlistSet.has(`${item.id}-${item.mediaType}`)}
-                      onAdd={() => handleAdd(item)}
+                      onAdd={() => handleAddFromMedia(item)}
                       onRemove={() => handleRemove(item.id, item.mediaType)}
                       isPending={isMutatingKey(`${item.id}-${item.mediaType}`)}
                     />

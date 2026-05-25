@@ -13,16 +13,21 @@ import {
 import { Session, type UserSession } from "@thallesp/nestjs-better-auth";
 import { plainToInstance } from "class-transformer";
 import { AddToWatchlistDto } from "./dto/add-to-watchlist.dto";
+import { GetWatchlistQueryDto } from "./dto/get-watchlist-query.dto";
 import { ImportWatchlistDto } from "./dto/import-watchlist.dto";
 import { InvitationResponseDto } from "./dto/invitation-response.dto";
 import {
   MediaItemResponseDto,
   PaginatedMediaItemsResponseDto,
 } from "./dto/media-item-response.dto";
+import {
+  PaginatedWatchlistDetailResponseDto,
+  PaginatedWatchlistItemsResponseDto,
+  SharedWatchlistMetaResponseDto,
+} from "./dto/paginated-watchlist-response.dto";
 import { SearchWatchlistDto } from "./dto/search-watchlist.dto";
 import { ShareWatchlistDto } from "./dto/share-watchlist.dto";
 import { WatchlistItemResponseDto } from "./dto/watchlist-item-response.dto";
-import { WatchlistResponseDto } from "./dto/watchlist-response.dto";
 import { WatchlistService } from "./watchlist.service";
 
 @Controller("lifestyle/watchlist")
@@ -30,9 +35,14 @@ export class WatchlistController {
   constructor(private readonly watchlistService: WatchlistService) {}
 
   @Get()
-  async getWatchlist(@Session() session: UserSession): Promise<WatchlistItemResponseDto[]> {
-    const items = await this.watchlistService.getWatchlist(session.user.id);
-    return plainToInstance(WatchlistItemResponseDto, items, { excludeExtraneousValues: true });
+  async getWatchlist(
+    @Session() session: UserSession,
+    @Query() query: GetWatchlistQueryDto,
+  ): Promise<PaginatedWatchlistItemsResponseDto> {
+    const result = await this.watchlistService.getWatchlist(session.user.id, query);
+    return plainToInstance(PaginatedWatchlistItemsResponseDto, result, {
+      excludeExtraneousValues: true,
+    });
   }
 
   @Post()
@@ -79,19 +89,33 @@ export class WatchlistController {
     return this.watchlistService.getMyWatchlistInfo(session.user.id);
   }
 
+  @Get("keys")
+  async getWatchlistKeys(
+    @Session() session: UserSession,
+  ): Promise<{ tmdbId: number; mediaType: string }[]> {
+    return this.watchlistService.getWatchlistKeys(session.user.id);
+  }
+
   @Get("shared")
-  async getSharedWatchlists(@Session() session: UserSession): Promise<WatchlistResponseDto[]> {
+  async getSharedWatchlists(
+    @Session() session: UserSession,
+  ): Promise<SharedWatchlistMetaResponseDto[]> {
     const watchlists = await this.watchlistService.getSharedWatchlists(session.user.id);
-    return plainToInstance(WatchlistResponseDto, watchlists, { excludeExtraneousValues: true });
+    return plainToInstance(SharedWatchlistMetaResponseDto, watchlists, {
+      excludeExtraneousValues: true,
+    });
   }
 
   @Get(":id")
   async getWatchlistById(
     @Session() session: UserSession,
     @Param("id") id: string,
-  ): Promise<WatchlistResponseDto> {
-    const watchlist = await this.watchlistService.getWatchlistById(id, session.user.id);
-    return plainToInstance(WatchlistResponseDto, watchlist, { excludeExtraneousValues: true });
+    @Query() query: GetWatchlistQueryDto,
+  ): Promise<PaginatedWatchlistDetailResponseDto> {
+    const watchlist = await this.watchlistService.getWatchlistById(id, session.user.id, query);
+    return plainToInstance(PaginatedWatchlistDetailResponseDto, watchlist, {
+      excludeExtraneousValues: true,
+    });
   }
 
   @Post(":id/share")

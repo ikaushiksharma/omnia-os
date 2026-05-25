@@ -35,6 +35,11 @@ export interface WatchlistItem {
   createdAt: string;
 }
 
+export interface WatchlistKey {
+  tmdbId: number;
+  mediaType: string;
+}
+
 export interface WatchlistInfo {
   id: string;
   name: string;
@@ -47,6 +52,7 @@ export interface WatchlistOwner {
   image: string | null;
 }
 
+/** @deprecated Use PaginatedWatchlistDetail for getById responses */
 export interface WatchlistResponse {
   id: string;
   name: string;
@@ -55,6 +61,33 @@ export interface WatchlistResponse {
   updatedAt: string;
   user: WatchlistOwner;
   items: WatchlistItem[];
+}
+
+export interface PaginatedWatchlistItems {
+  items: WatchlistItem[];
+  total: number;
+  page: number;
+  limit: number;
+  hasNextPage: boolean;
+}
+
+export interface PaginatedWatchlistDetail extends PaginatedWatchlistItems {
+  id: string;
+  name: string;
+  userId: string;
+  createdAt: string;
+  updatedAt: string;
+  user: WatchlistOwner;
+}
+
+export interface SharedWatchlistMeta {
+  id: string;
+  name: string;
+  userId: string;
+  createdAt: string;
+  updatedAt: string;
+  user: WatchlistOwner;
+  totalItems: number;
 }
 
 export interface InvitationResponse {
@@ -106,8 +139,34 @@ export interface ImportWatchlistResult {
   alreadyExists: string[];
 }
 
+export interface WatchlistQueryParams {
+  page?: number;
+  limit?: number;
+  sortBy?: "createdAt" | "voteAverage" | "popularity";
+  order?: "asc" | "desc";
+  genres?: number[];
+  mediaType?: "movie" | "tv";
+}
+
+function buildWatchlistParams(params?: WatchlistQueryParams): string {
+  if (!params) return "";
+  const p = new URLSearchParams();
+  if (params.page !== undefined) p.set("page", String(params.page));
+  if (params.limit !== undefined) p.set("limit", String(params.limit));
+  if (params.sortBy) p.set("sortBy", params.sortBy);
+  if (params.order) p.set("order", params.order);
+  if (params.genres?.length) p.set("genres", params.genres.join(","));
+  if (params.mediaType) p.set("mediaType", params.mediaType);
+  const str = p.toString();
+  return str ? `?${str}` : "";
+}
+
+
 export const watchlistApi = {
-  getWatchlist: () => apiFetch<WatchlistItem[]>("/lifestyle/watchlist"),
+  getWatchlist: (params?: WatchlistQueryParams) =>
+    apiFetch<PaginatedWatchlistItems>(`/lifestyle/watchlist${buildWatchlistParams(params)}`),
+
+  getWatchlistKeys: () => apiFetch<WatchlistKey[]>("/lifestyle/watchlist/keys"),
 
   getInfo: () => apiFetch<WatchlistInfo>("/lifestyle/watchlist/mine"),
 
@@ -119,9 +178,10 @@ export const watchlistApi = {
     return apiFetch<PaginatedMediaItems>(`/lifestyle/watchlist/search?${params}`);
   },
 
-  getShared: () => apiFetch<WatchlistResponse[]>("/lifestyle/watchlist/shared"),
+  getShared: () => apiFetch<SharedWatchlistMeta[]>("/lifestyle/watchlist/shared"),
 
-  getById: (id: string) => apiFetch<WatchlistResponse>(`/lifestyle/watchlist/${id}`),
+  getById: (id: string, params?: WatchlistQueryParams) =>
+    apiFetch<PaginatedWatchlistDetail>(`/lifestyle/watchlist/${id}${buildWatchlistParams(params)}`),
 
   shareWatchlist: (watchlistId: string, email: string) =>
     apiFetch<InvitationResponse>(`/lifestyle/watchlist/${watchlistId}/share`, {

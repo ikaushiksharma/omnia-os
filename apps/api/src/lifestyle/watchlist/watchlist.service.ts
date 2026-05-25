@@ -14,6 +14,7 @@ import { InvitationStatus, Watchlist, WatchlistItem } from "../../generated/pris
 import type { AddToWatchlistDto } from "./dto/add-to-watchlist.dto";
 import type { ShareWatchlistDto } from "./dto/share-watchlist.dto";
 import type { SearchWatchlistDto } from "./dto/search-watchlist.dto";
+import type { GetWatchlistQueryDto } from "./dto/get-watchlist-query.dto";
 import { MediaType } from "./dto/search-watchlist.dto";
 import type {
   PaginatedMediaItems,
@@ -93,61 +94,137 @@ export class WatchlistService {
     }
   }
 
-  async getWatchlist(userId: string): Promise<WatchlistItem[]> {
-    this.logger.log(`Fetching watchlist from database for user ${userId}`);
+  async getWatchlist(userId: string, query: GetWatchlistQueryDto) {
+    this.logger.log(`Fetching paginated watchlist for user ${userId}`);
+    const page = Math.max(1, parseInt(query.page ?? "1", 10));
+    const limit = Math.min(100, Math.max(1, parseInt(query.limit ?? "20", 10)));
+    const sortBy = query.sortBy ?? "createdAt";
+    const order = (query.order ?? "desc") as "asc" | "desc";
+    const genres = query.genres
+      ? query.genres
+          .split(",")
+          .map(Number)
+          .filter((n) => !isNaN(n) && n > 0)
+      : [];
+
+    const where = {
+      userId,
+      ...(genres.length ? { genreIds: { hasSome: genres } } : {}),
+      ...(query.mediaType ? { mediaType: query.mediaType } : {}),
+    };
+
+    const [items, total] = await this.prisma.$transaction([
+      this.prisma.watchlistItem.findMany({
+        where,
+        orderBy: { [sortBy]: order },
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+      this.prisma.watchlistItem.count({ where }),
+    ]);
+
+    return { items, total, page, limit, hasNextPage: page * limit < total };
+  }
+
+  async getWatchlistKeys(userId: string): Promise<{ tmdbId: number; mediaType: string }[]> {
     return this.prisma.watchlistItem.findMany({
       where: { userId },
-      orderBy: { createdAt: "desc" },
+      select: { tmdbId: true, mediaType: true },
     });
   }
 
   async getWatchlistById(
     watchlistId: string,
     requestingUserId: string,
-  ): Promise<Watchlist & { items: WatchlistItem[] }> {
+    query: GetWatchlistQueryDto,
+  ) {
     this.logger.log(`Fetching watchlist ${watchlistId} for user ${requestingUserId}`);
     const watchlist = await this.prisma.watchlist.findUnique({
       where: { id: watchlistId },
-      include: { items: { orderBy: { createdAt: "desc" } }, user: true },
+      include: { user: true },
     });
 
     if (!watchlist) {
       throw new NotFoundException("Watchlist not found");
     }
 
-    if (watchlist.userId === requestingUserId) {
-      return watchlist;
+    if (watchlist.userId !== requestingUserId) {
+      const accepted = await this.prisma.watchlistInvitation.findFirst({
+        where: {
+          watchlistId,
+          receiverId: requestingUserId,
+          status: InvitationStatus.ACCEPTED,
+        },
+      });
+      if (!accepted) {
+        throw new ForbiddenException("You do not have access to this watchlist");
+      }
     }
 
-    const accepted = await this.prisma.watchlistInvitation.findFirst({
-      where: {
-        watchlistId,
-        receiverId: requestingUserId,
-        status: InvitationStatus.ACCEPTED,
-      },
-    });
+    const page = Math.max(1, parseInt(query.page ?? "1", 10));
+    const limit = Math.min(100, Math.max(1, parseInt(query.limit ?? "20", 10)));
+    const sortBy = query.sortBy ?? "createdAt";
+    const order = (query.order ?? "desc") as "asc" | "desc";
+    const genres = query.genres
+      ? query.genres
+          .split(",")
+          .map(Number)
+          .filter((n) => !isNaN(n) && n > 0)
+      : [];
 
-    if (!accepted) {
-      throw new ForbiddenException("You do not have access to this watchlist");
-    }
+    const itemWhere = {
+      watchlistId,
+      ...(genres.length ? { genreIds: { hasSome: genres } } : {}),
+      ...(query.mediaType ? { mediaType: query.mediaType } : {}),
+    };
 
-    return watchlist;
+    const [items, total] = await this.prisma.$transaction([
+      this.prisma.watchlistItem.findMany({
+        where: itemWhere,
+        orderBy: { [sortBy]: order },
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+      this.prisma.watchlistItem.count({ where: itemWhere }),
+    ]);
+
+    return {
+      id: watchlist.id,
+      name: watchlist.name,
+      userId: watchlist.userId,
+      createdAt: watchlist.createdAt,
+      updatedAt: watchlist.updatedAt,
+      user: watchlist.user,
+      items,
+      total,
+      page,
+      limit,
+      hasNextPage: page * limit < total,
+    };
   }
 
   async getSharedWatchlists(userId: string) {
-    this.logger.log(`Fetching shared watchlists for user ${userId}`);
+    this.logger.log(`Fetching shared watchlist metadata for user ${userId}`);
     const invitations = await this.prisma.watchlistInvitation.findMany({
       where: { receiverId: userId, status: InvitationStatus.ACCEPTED },
       include: {
         watchlist: {
           include: {
-            items: { orderBy: { createdAt: "desc" } },
             user: { select: { id: true, name: true, email: true, image: true } },
+            _count: { select: { items: true } },
           },
         },
       },
     });
-    return invitations.map((inv) => inv.watchlist);
+    return invitations.map((inv) => ({
+      id: inv.watchlist.id,
+      name: inv.watchlist.name,
+      userId: inv.watchlist.userId,
+      createdAt: inv.watchlist.createdAt,
+      updatedAt: inv.watchlist.updatedAt,
+      user: inv.watchlist.user,
+      totalItems: inv.watchlist._count.items,
+    }));
   }
 
   async shareWatchlist(watchlistId: string, senderId: string, dto: ShareWatchlistDto) {

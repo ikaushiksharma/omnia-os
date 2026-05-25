@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { useSession } from "@/lib/auth-client";
-import { dashboardApi, notesApi, watchlistApi } from "@repo/api-client";
+import { dashboardApi, notesApi } from "@repo/api-client";
 import Link from "next/link";
 import {
   Card,
@@ -26,11 +26,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { Button } from "@repo/ui/components/button";
-import {
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
-} from "@repo/ui/components/chart";
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@repo/ui/components/chart";
 import { PieChart, Pie, Cell, Label, BarChart, Bar, XAxis, YAxis, CartesianGrid } from "recharts";
 
 function getGreeting() {
@@ -104,11 +100,6 @@ export default function DashboardPage() {
     queryFn: notesApi.getAll,
   });
 
-  const { data: watchlist = [], isLoading: watchlistLoading } = useQuery({
-    queryKey: ["watchlist"],
-    queryFn: watchlistApi.getWatchlist,
-  });
-
   const recentNotes = [...notes]
     .sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime())
     .slice(0, 4);
@@ -130,11 +121,12 @@ export default function DashboardPage() {
   ];
 
   // Data for the Bar Chart
-  const priorityChartData = taskStats?.priorityBreakdown.map((p) => ({
-    name: PRIORITY_CONFIG[p.priority]?.label || p.priority,
-    value: p.count,
-    fill: PRIORITY_CONFIG[p.priority]?.color,
-  })) || [];
+  const priorityChartData =
+    taskStats?.priorityBreakdown.map((p) => ({
+      name: PRIORITY_CONFIG[p.priority]?.label || p.priority,
+      value: p.count,
+      fill: PRIORITY_CONFIG[p.priority]?.color,
+    })) || [];
 
   return (
     <div className="space-y-8 p-4 sm:p-6 lg:p-8">
@@ -201,7 +193,9 @@ export default function DashboardPage() {
           <CardContent className="flex-1 pb-0">
             {dashboardLoading ? (
               <div className="space-y-3 mt-4">
-                {["a", "b", "c", "d"].map((k) => <Skeleton key={k} className="h-7 w-full" />)}
+                {["a", "b", "c", "d"].map((k) => (
+                  <Skeleton key={k} className="h-7 w-full" />
+                ))}
               </div>
             ) : (
               <div className="h-[200px] w-full mt-4">
@@ -211,31 +205,34 @@ export default function DashboardPage() {
                   }}
                   className="h-full w-full"
                 >
-                  <BarChart data={priorityChartData} margin={{ top: 0, right: 0, left: -20, bottom: 0 }}>
-                    <CartesianGrid vertical={false} strokeDasharray="3 3" className="stroke-muted" />
-                    <XAxis 
-                      dataKey="name" 
-                      tickLine={false} 
-                      axisLine={false} 
-                      tickMargin={10} 
+                  <BarChart
+                    data={priorityChartData}
+                    margin={{ top: 0, right: 0, left: -20, bottom: 0 }}
+                  >
+                    <CartesianGrid
+                      vertical={false}
+                      strokeDasharray="3 3"
+                      className="stroke-muted"
+                    />
+                    <XAxis
+                      dataKey="name"
+                      tickLine={false}
+                      axisLine={false}
+                      tickMargin={10}
                       className="text-xs text-muted-foreground"
                     />
-                    <YAxis 
-                      tickLine={false} 
-                      axisLine={false} 
-                      tickMargin={10} 
+                    <YAxis
+                      tickLine={false}
+                      axisLine={false}
+                      tickMargin={10}
                       allowDecimals={false}
                       className="text-xs text-muted-foreground"
                     />
-                    <ChartTooltip 
-                      cursor={{ fill: 'var(--accent)', opacity: 0.2 }}
-                      content={<ChartTooltipContent hideLabel />} 
+                    <ChartTooltip
+                      cursor={{ fill: "var(--accent)", opacity: 0.2 }}
+                      content={<ChartTooltipContent hideLabel />}
                     />
-                    <Bar 
-                      dataKey="value" 
-                      radius={[4, 4, 0, 0]}
-                      maxBarSize={40}
-                    >
+                    <Bar dataKey="value" radius={[4, 4, 0, 0]} maxBarSize={40}>
                       {priorityChartData.map((entry, index) => (
                         <Cell key={`cell-${index}`} fill={entry.fill} />
                       ))}
@@ -288,9 +285,10 @@ export default function DashboardPage() {
                         <Label
                           content={({ viewBox }) => {
                             if (viewBox && "cx" in viewBox && "cy" in viewBox) {
-                              const pct = taskStats && taskStats.total > 0
-                                ? Math.round((taskStats.completed / taskStats.total) * 100)
-                                : 0;
+                              const pct =
+                                taskStats && taskStats.total > 0
+                                  ? Math.round((taskStats.completed / taskStats.total) * 100)
+                                  : 0;
                               return (
                                 <text
                                   x={viewBox.cx}
@@ -313,7 +311,7 @@ export default function DashboardPage() {
                                     Done
                                   </tspan>
                                 </text>
-                              )
+                              );
                             }
                           }}
                         />
@@ -321,7 +319,7 @@ export default function DashboardPage() {
                     </PieChart>
                   </ChartContainer>
                 </div>
-                
+
                 <div className="space-y-3 w-full sm:w-auto min-w-[140px]">
                   <div className="flex items-center justify-between gap-4 text-sm">
                     <div className="flex items-center gap-2">
