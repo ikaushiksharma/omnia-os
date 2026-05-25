@@ -6,6 +6,9 @@ export class WatchlistItemResponseDto {
   declare id: number;
 
   @Expose()
+  declare watchlistId: string;
+
+  @Expose()
   declare tmdbId: number;
 
   @Expose()

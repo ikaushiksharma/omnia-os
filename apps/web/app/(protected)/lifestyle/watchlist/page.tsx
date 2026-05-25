@@ -6,10 +6,11 @@ import { toast } from "sonner";
 import { Button } from "@repo/ui/components/button";
 import { Input } from "@repo/ui/components/input";
 import { watchlistApi, ApiError } from "@repo/api-client";
-import type { MediaItem, WatchlistItem } from "@repo/api-client";
+import type { MediaItem, WatchlistItem, WatchlistResponse } from "@repo/api-client";
 import { MediaCard, CardSkeletons } from "@/components/lifestyle/watchlist/media-card";
+import { ShareWatchlistButton } from "@/components/lifestyle/watchlist/share-watchlist-sheet";
 
-type Tab = "trending" | "watchlist" | "search";
+type Tab = "trending" | "watchlist" | "shared" | "search";
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
@@ -30,6 +31,17 @@ export default function WatchlistPage() {
   const { data: watchlistItems = [], isLoading: loadingWatchlist } = useQuery({
     queryKey: ["watchlist"],
     queryFn: watchlistApi.getWatchlist,
+  });
+
+  const { data: watchlistInfo } = useQuery({
+    queryKey: ["watchlist", "info"],
+    queryFn: watchlistApi.getInfo,
+  });
+
+  const { data: sharedWatchlists = [], isLoading: loadingShared } = useQuery({
+    queryKey: ["watchlist", "shared"],
+    queryFn: watchlistApi.getShared,
+    enabled: activeTab === "shared",
   });
 
   const { data: searchData, isLoading: loadingSearch } = useQuery({
@@ -112,6 +124,7 @@ export default function WatchlistPage() {
   const tabs: { key: Tab; label: string; count?: number }[] = [
     { key: "trending", label: "Trending" },
     { key: "watchlist", label: "My Watchlist", count: watchlistItems.length },
+    { key: "shared", label: "Shared with me", count: sharedWatchlists.length || undefined },
     ...(submittedQuery || activeTab === "search"
       ? [{ key: "search" as Tab, label: "Search Results", count: searchResults.length }]
       : []),
@@ -120,6 +133,7 @@ export default function WatchlistPage() {
   const isLoading =
     (activeTab === "trending" && loadingTrending) ||
     (activeTab === "watchlist" && loadingWatchlist) ||
+    (activeTab === "shared" && loadingShared) ||
     (activeTab === "search" && loadingSearch);
 
   // ── Render ────────────────────────────────────────────────────────────────
@@ -127,7 +141,15 @@ export default function WatchlistPage() {
   return (
     <div className="mx-auto max-w-7xl px-2 py-6 sm:px-4 md:px-8">
       <div className="mb-6 flex flex-col gap-1">
-        <h2 className="text-2xl font-bold tracking-tight">Watchlist</h2>
+        <div className="flex items-center justify-between">
+          <h2 className="text-2xl font-bold tracking-tight">Watchlist</h2>
+          {watchlistInfo && (
+            <ShareWatchlistButton
+              watchlistId={watchlistInfo.id}
+              watchlistName={watchlistInfo.name}
+            />
+          )}
+        </div>
         <p className="text-sm text-muted-foreground">
           Browse trending titles, search, and manage your personal watchlist.
         </p>
@@ -240,6 +262,71 @@ export default function WatchlistPage() {
                       onRemove={() => handleRemove(item.tmdbId, item.mediaType)}
                       isPending={isMutatingKey(`${item.tmdbId}-${item.mediaType}`)}
                     />
+                  ))}
+                </div>
+              ))}
+
+            {activeTab === "shared" &&
+              (sharedWatchlists.length === 0 ? (
+                <div className="flex flex-col items-center justify-center py-16 text-center">
+                  <span className="text-4xl mb-4">🤝</span>
+                  <h3 className="text-lg font-semibold">No shared watchlists yet</h3>
+                  <p className="text-sm text-muted-foreground mt-1 max-w-sm">
+                    When someone shares their watchlist with you and you accept, it will appear
+                    here.
+                  </p>
+                </div>
+              ) : (
+                <div className="flex flex-col gap-10">
+                  {sharedWatchlists.map((wl: WatchlistResponse) => (
+                    <div key={wl.id}>
+                      <div className="mb-3 flex items-baseline gap-2">
+                        <h3 className="text-base font-semibold">{wl.name}</h3>
+                        <span className="text-xs text-muted-foreground">
+                          shared by {wl.user.name}
+                        </span>
+                      </div>
+                      {wl.items.length === 0 ? (
+                        <p className="text-sm text-muted-foreground">This watchlist is empty.</p>
+                      ) : (
+                        <div className="grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5">
+                          {wl.items.map((item) => (
+                            <MediaCard
+                              key={`${item.tmdbId}-${item.mediaType}`}
+                              item={{
+                                id: item.tmdbId,
+                                mediaType: item.mediaType,
+                                title: item.title,
+                                overview: item.overview,
+                                posterUrl: item.posterUrl,
+                                releaseDate: item.releaseDate,
+                                voteAverage: item.voteAverage,
+                              }}
+                              inWatchlist={watchlistSet.has(`${item.tmdbId}-${item.mediaType}`)}
+                              onAdd={() =>
+                                handleAdd({
+                                  id: item.tmdbId,
+                                  mediaType: item.mediaType,
+                                  title: item.title,
+                                  overview: item.overview,
+                                  posterUrl: item.posterUrl,
+                                  backdropUrl: item.backdropUrl,
+                                  releaseDate: item.releaseDate,
+                                  voteAverage: item.voteAverage,
+                                  voteCount: item.voteCount,
+                                  popularity: item.popularity,
+                                  originalLanguage: item.originalLanguage,
+                                  adult: item.adult,
+                                  genreIds: item.genreIds,
+                                })
+                              }
+                              onRemove={() => handleRemove(item.tmdbId, item.mediaType)}
+                              isPending={isMutatingKey(`${item.tmdbId}-${item.mediaType}`)}
+                            />
+                          ))}
+                        </div>
+                      )}
+                    </div>
                   ))}
                 </div>
               ))}

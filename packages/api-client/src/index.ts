@@ -3,9 +3,14 @@ export { watchlistApi } from "./watchlist";
 export type {
   MediaItem,
   WatchlistItem,
+  WatchlistInfo,
+  WatchlistOwner,
+  WatchlistResponse,
+  InvitationResponse,
   PaginatedMediaItems,
   AddToWatchlistInput,
 } from "./watchlist";
+export { invitationsApi } from "./invitations";
 export { notesApi } from "./notes";
 export type { Note, CreateNoteInput, UpdateNoteInput } from "./notes";
 export { emailApi } from "./email";

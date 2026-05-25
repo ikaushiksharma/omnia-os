@@ -74,6 +74,11 @@ export class WatchlistController {
   }
 
   // Must come before :id to avoid route conflicts
+  @Get("mine")
+  async getMyWatchlistInfo(@Session() session: UserSession): Promise<{ id: string; name: string }> {
+    return this.watchlistService.getMyWatchlistInfo(session.user.id);
+  }
+
   @Get("shared")
   async getSharedWatchlists(@Session() session: UserSession): Promise<WatchlistResponseDto[]> {
     const watchlists = await this.watchlistService.getSharedWatchlists(session.user.id);

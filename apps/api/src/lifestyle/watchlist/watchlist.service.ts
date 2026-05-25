@@ -181,6 +181,11 @@ export class WatchlistService {
     });
   }
 
+  async getMyWatchlistInfo(userId: string): Promise<{ id: string; name: string }> {
+    const watchlist = await this.getOrCreateDefaultWatchlist(userId);
+    return { id: watchlist.id, name: watchlist.name };
+  }
+
   private async getOrCreateDefaultWatchlist(userId: string): Promise<Watchlist> {
     const existing = await this.prisma.watchlist.findFirst({
       where: { userId },

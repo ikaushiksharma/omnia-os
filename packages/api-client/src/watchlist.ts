@@ -18,6 +18,7 @@ export interface MediaItem {
 
 export interface WatchlistItem {
   id: number;
+  watchlistId: string;
   tmdbId: number;
   title: string;
   overview: string;
@@ -32,6 +33,48 @@ export interface WatchlistItem {
   posterUrl: string | null;
   backdropUrl: string | null;
   createdAt: string;
+}
+
+export interface WatchlistInfo {
+  id: string;
+  name: string;
+}
+
+export interface WatchlistOwner {
+  id: string;
+  name: string;
+  email: string;
+  image: string | null;
+}
+
+export interface WatchlistResponse {
+  id: string;
+  name: string;
+  userId: string;
+  createdAt: string;
+  updatedAt: string;
+  user: WatchlistOwner;
+  items: WatchlistItem[];
+}
+
+export interface InvitationResponse {
+  id: string;
+  watchlistId: string;
+  senderId: string;
+  receiverId: string;
+  status: "PENDING" | "ACCEPTED" | "REJECTED";
+  createdAt: string;
+  updatedAt: string;
+  sender: {
+    id: string;
+    name: string;
+    email: string;
+    image: string | null;
+  };
+  watchlist: {
+    id: string;
+    name: string;
+  };
 }
 
 export interface PaginatedMediaItems {
@@ -66,6 +109,8 @@ export interface ImportWatchlistResult {
 export const watchlistApi = {
   getWatchlist: () => apiFetch<WatchlistItem[]>("/lifestyle/watchlist"),
 
+  getInfo: () => apiFetch<WatchlistInfo>("/lifestyle/watchlist/mine"),
+
   getTrending: () => apiFetch<MediaItem[]>("/lifestyle/watchlist/trending"),
 
   search: (query: string, mediaType?: string, page = 1) => {
@@ -73,6 +118,16 @@ export const watchlistApi = {
     if (mediaType) params.set("media_type", mediaType);
     return apiFetch<PaginatedMediaItems>(`/lifestyle/watchlist/search?${params}`);
   },
+
+  getShared: () => apiFetch<WatchlistResponse[]>("/lifestyle/watchlist/shared"),
+
+  getById: (id: string) => apiFetch<WatchlistResponse>(`/lifestyle/watchlist/${id}`),
+
+  shareWatchlist: (watchlistId: string, email: string) =>
+    apiFetch<InvitationResponse>(`/lifestyle/watchlist/${watchlistId}/share`, {
+      method: "POST",
+      body: JSON.stringify({ email }),
+    }),
 
   add: (dto: AddToWatchlistInput) =>
     apiFetch<WatchlistItem>("/lifestyle/watchlist", {
