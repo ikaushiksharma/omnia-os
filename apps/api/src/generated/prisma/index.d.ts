@@ -39,10 +39,20 @@ export type Verification = $Result.DefaultSelection<Prisma.$VerificationPayload>
  */
 export type Passkey = $Result.DefaultSelection<Prisma.$PasskeyPayload>
 /**
+ * Model Watchlist
+ * 
+ */
+export type Watchlist = $Result.DefaultSelection<Prisma.$WatchlistPayload>
+/**
  * Model WatchlistItem
  * 
  */
 export type WatchlistItem = $Result.DefaultSelection<Prisma.$WatchlistItemPayload>
+/**
+ * Model WatchlistInvitation
+ * 
+ */
+export type WatchlistInvitation = $Result.DefaultSelection<Prisma.$WatchlistInvitationPayload>
 /**
  * Model Note
  * 
@@ -68,6 +78,24 @@ export type Column = $Result.DefaultSelection<Prisma.$ColumnPayload>
  * 
  */
 export type Task = $Result.DefaultSelection<Prisma.$TaskPayload>
+
+/**
+ * Enums
+ */
+export namespace $Enums {
+  export const InvitationStatus: {
+  PENDING: 'PENDING',
+  ACCEPTED: 'ACCEPTED',
+  REJECTED: 'REJECTED'
+};
+
+export type InvitationStatus = (typeof InvitationStatus)[keyof typeof InvitationStatus]
+
+}
+
+export type InvitationStatus = $Enums.InvitationStatus
+
+export const InvitationStatus: typeof $Enums.InvitationStatus
 
 /**
  * ##  Prisma Client ʲˢ
@@ -241,6 +269,16 @@ export class PrismaClient<
   get passkey(): Prisma.PasskeyDelegate<ExtArgs, ClientOptions>;
 
   /**
+   * `prisma.watchlist`: Exposes CRUD operations for the **Watchlist** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more Watchlists
+    * const watchlists = await prisma.watchlist.findMany()
+    * ```
+    */
+  get watchlist(): Prisma.WatchlistDelegate<ExtArgs, ClientOptions>;
+
+  /**
    * `prisma.watchlistItem`: Exposes CRUD operations for the **WatchlistItem** model.
     * Example usage:
     * ```ts
@@ -249,6 +287,16 @@ export class PrismaClient<
     * ```
     */
   get watchlistItem(): Prisma.WatchlistItemDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.watchlistInvitation`: Exposes CRUD operations for the **WatchlistInvitation** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more WatchlistInvitations
+    * const watchlistInvitations = await prisma.watchlistInvitation.findMany()
+    * ```
+    */
+  get watchlistInvitation(): Prisma.WatchlistInvitationDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.note`: Exposes CRUD operations for the **Note** model.
@@ -738,7 +786,9 @@ export namespace Prisma {
     Account: 'Account',
     Verification: 'Verification',
     Passkey: 'Passkey',
+    Watchlist: 'Watchlist',
     WatchlistItem: 'WatchlistItem',
+    WatchlistInvitation: 'WatchlistInvitation',
     Note: 'Note',
     EmailCache: 'EmailCache',
     Project: 'Project',
@@ -759,7 +809,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "session" | "account" | "verification" | "passkey" | "watchlistItem" | "note" | "emailCache" | "project" | "column" | "task"
+      modelProps: "user" | "session" | "account" | "verification" | "passkey" | "watchlist" | "watchlistItem" | "watchlistInvitation" | "note" | "emailCache" | "project" | "column" | "task"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -1133,6 +1183,80 @@ export namespace Prisma {
           }
         }
       }
+      Watchlist: {
+        payload: Prisma.$WatchlistPayload<ExtArgs>
+        fields: Prisma.WatchlistFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.WatchlistFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WatchlistPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.WatchlistFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WatchlistPayload>
+          }
+          findFirst: {
+            args: Prisma.WatchlistFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WatchlistPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.WatchlistFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WatchlistPayload>
+          }
+          findMany: {
+            args: Prisma.WatchlistFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WatchlistPayload>[]
+          }
+          create: {
+            args: Prisma.WatchlistCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WatchlistPayload>
+          }
+          createMany: {
+            args: Prisma.WatchlistCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.WatchlistCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WatchlistPayload>[]
+          }
+          delete: {
+            args: Prisma.WatchlistDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WatchlistPayload>
+          }
+          update: {
+            args: Prisma.WatchlistUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WatchlistPayload>
+          }
+          deleteMany: {
+            args: Prisma.WatchlistDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.WatchlistUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.WatchlistUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WatchlistPayload>[]
+          }
+          upsert: {
+            args: Prisma.WatchlistUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WatchlistPayload>
+          }
+          aggregate: {
+            args: Prisma.WatchlistAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateWatchlist>
+          }
+          groupBy: {
+            args: Prisma.WatchlistGroupByArgs<ExtArgs>
+            result: $Utils.Optional<WatchlistGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.WatchlistCountArgs<ExtArgs>
+            result: $Utils.Optional<WatchlistCountAggregateOutputType> | number
+          }
+        }
+      }
       WatchlistItem: {
         payload: Prisma.$WatchlistItemPayload<ExtArgs>
         fields: Prisma.WatchlistItemFieldRefs
@@ -1204,6 +1328,80 @@ export namespace Prisma {
           count: {
             args: Prisma.WatchlistItemCountArgs<ExtArgs>
             result: $Utils.Optional<WatchlistItemCountAggregateOutputType> | number
+          }
+        }
+      }
+      WatchlistInvitation: {
+        payload: Prisma.$WatchlistInvitationPayload<ExtArgs>
+        fields: Prisma.WatchlistInvitationFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.WatchlistInvitationFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WatchlistInvitationPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.WatchlistInvitationFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WatchlistInvitationPayload>
+          }
+          findFirst: {
+            args: Prisma.WatchlistInvitationFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WatchlistInvitationPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.WatchlistInvitationFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WatchlistInvitationPayload>
+          }
+          findMany: {
+            args: Prisma.WatchlistInvitationFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WatchlistInvitationPayload>[]
+          }
+          create: {
+            args: Prisma.WatchlistInvitationCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WatchlistInvitationPayload>
+          }
+          createMany: {
+            args: Prisma.WatchlistInvitationCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.WatchlistInvitationCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WatchlistInvitationPayload>[]
+          }
+          delete: {
+            args: Prisma.WatchlistInvitationDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WatchlistInvitationPayload>
+          }
+          update: {
+            args: Prisma.WatchlistInvitationUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WatchlistInvitationPayload>
+          }
+          deleteMany: {
+            args: Prisma.WatchlistInvitationDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.WatchlistInvitationUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.WatchlistInvitationUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WatchlistInvitationPayload>[]
+          }
+          upsert: {
+            args: Prisma.WatchlistInvitationUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WatchlistInvitationPayload>
+          }
+          aggregate: {
+            args: Prisma.WatchlistInvitationAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateWatchlistInvitation>
+          }
+          groupBy: {
+            args: Prisma.WatchlistInvitationGroupByArgs<ExtArgs>
+            result: $Utils.Optional<WatchlistInvitationGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.WatchlistInvitationCountArgs<ExtArgs>
+            result: $Utils.Optional<WatchlistInvitationCountAggregateOutputType> | number
           }
         }
       }
@@ -1690,7 +1888,9 @@ export namespace Prisma {
     account?: AccountOmit
     verification?: VerificationOmit
     passkey?: PasskeyOmit
+    watchlist?: WatchlistOmit
     watchlistItem?: WatchlistItemOmit
+    watchlistInvitation?: WatchlistInvitationOmit
     note?: NoteOmit
     emailCache?: EmailCacheOmit
     project?: ProjectOmit
@@ -1779,12 +1979,18 @@ export namespace Prisma {
     accounts: number
     passkeys: number
     sessions: number
+    watchlists: number
+    sentInvitations: number
+    receivedInvitations: number
   }
 
   export type UserCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     accounts?: boolean | UserCountOutputTypeCountAccountsArgs
     passkeys?: boolean | UserCountOutputTypeCountPasskeysArgs
     sessions?: boolean | UserCountOutputTypeCountSessionsArgs
+    watchlists?: boolean | UserCountOutputTypeCountWatchlistsArgs
+    sentInvitations?: boolean | UserCountOutputTypeCountSentInvitationsArgs
+    receivedInvitations?: boolean | UserCountOutputTypeCountReceivedInvitationsArgs
   }
 
   // Custom InputTypes
@@ -1817,6 +2023,67 @@ export namespace Prisma {
    */
   export type UserCountOutputTypeCountSessionsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: SessionWhereInput
+  }
+
+  /**
+   * UserCountOutputType without action
+   */
+  export type UserCountOutputTypeCountWatchlistsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: WatchlistWhereInput
+  }
+
+  /**
+   * UserCountOutputType without action
+   */
+  export type UserCountOutputTypeCountSentInvitationsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: WatchlistInvitationWhereInput
+  }
+
+  /**
+   * UserCountOutputType without action
+   */
+  export type UserCountOutputTypeCountReceivedInvitationsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: WatchlistInvitationWhereInput
+  }
+
+
+  /**
+   * Count Type WatchlistCountOutputType
+   */
+
+  export type WatchlistCountOutputType = {
+    items: number
+    invitations: number
+  }
+
+  export type WatchlistCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    items?: boolean | WatchlistCountOutputTypeCountItemsArgs
+    invitations?: boolean | WatchlistCountOutputTypeCountInvitationsArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * WatchlistCountOutputType without action
+   */
+  export type WatchlistCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WatchlistCountOutputType
+     */
+    select?: WatchlistCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * WatchlistCountOutputType without action
+   */
+  export type WatchlistCountOutputTypeCountItemsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: WatchlistItemWhereInput
+  }
+
+  /**
+   * WatchlistCountOutputType without action
+   */
+  export type WatchlistCountOutputTypeCountInvitationsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: WatchlistInvitationWhereInput
   }
 
 
@@ -2109,6 +2376,9 @@ export namespace Prisma {
     accounts?: boolean | User$accountsArgs<ExtArgs>
     passkeys?: boolean | User$passkeysArgs<ExtArgs>
     sessions?: boolean | User$sessionsArgs<ExtArgs>
+    watchlists?: boolean | User$watchlistsArgs<ExtArgs>
+    sentInvitations?: boolean | User$sentInvitationsArgs<ExtArgs>
+    receivedInvitations?: boolean | User$receivedInvitationsArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["user"]>
 
@@ -2147,6 +2417,9 @@ export namespace Prisma {
     accounts?: boolean | User$accountsArgs<ExtArgs>
     passkeys?: boolean | User$passkeysArgs<ExtArgs>
     sessions?: boolean | User$sessionsArgs<ExtArgs>
+    watchlists?: boolean | User$watchlistsArgs<ExtArgs>
+    sentInvitations?: boolean | User$sentInvitationsArgs<ExtArgs>
+    receivedInvitations?: boolean | User$receivedInvitationsArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type UserIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
@@ -2158,6 +2431,9 @@ export namespace Prisma {
       accounts: Prisma.$AccountPayload<ExtArgs>[]
       passkeys: Prisma.$PasskeyPayload<ExtArgs>[]
       sessions: Prisma.$SessionPayload<ExtArgs>[]
+      watchlists: Prisma.$WatchlistPayload<ExtArgs>[]
+      sentInvitations: Prisma.$WatchlistInvitationPayload<ExtArgs>[]
+      receivedInvitations: Prisma.$WatchlistInvitationPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -2564,6 +2840,9 @@ export namespace Prisma {
     accounts<T extends User$accountsArgs<ExtArgs> = {}>(args?: Subset<T, User$accountsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AccountPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     passkeys<T extends User$passkeysArgs<ExtArgs> = {}>(args?: Subset<T, User$passkeysArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PasskeyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     sessions<T extends User$sessionsArgs<ExtArgs> = {}>(args?: Subset<T, User$sessionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    watchlists<T extends User$watchlistsArgs<ExtArgs> = {}>(args?: Subset<T, User$watchlistsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WatchlistPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    sentInvitations<T extends User$sentInvitationsArgs<ExtArgs> = {}>(args?: Subset<T, User$sentInvitationsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WatchlistInvitationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    receivedInvitations<T extends User$receivedInvitationsArgs<ExtArgs> = {}>(args?: Subset<T, User$receivedInvitationsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WatchlistInvitationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3062,6 +3341,78 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: SessionScalarFieldEnum | SessionScalarFieldEnum[]
+  }
+
+  /**
+   * User.watchlists
+   */
+  export type User$watchlistsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Watchlist
+     */
+    select?: WatchlistSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Watchlist
+     */
+    omit?: WatchlistOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WatchlistInclude<ExtArgs> | null
+    where?: WatchlistWhereInput
+    orderBy?: WatchlistOrderByWithRelationInput | WatchlistOrderByWithRelationInput[]
+    cursor?: WatchlistWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: WatchlistScalarFieldEnum | WatchlistScalarFieldEnum[]
+  }
+
+  /**
+   * User.sentInvitations
+   */
+  export type User$sentInvitationsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WatchlistInvitation
+     */
+    select?: WatchlistInvitationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WatchlistInvitation
+     */
+    omit?: WatchlistInvitationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WatchlistInvitationInclude<ExtArgs> | null
+    where?: WatchlistInvitationWhereInput
+    orderBy?: WatchlistInvitationOrderByWithRelationInput | WatchlistInvitationOrderByWithRelationInput[]
+    cursor?: WatchlistInvitationWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: WatchlistInvitationScalarFieldEnum | WatchlistInvitationScalarFieldEnum[]
+  }
+
+  /**
+   * User.receivedInvitations
+   */
+  export type User$receivedInvitationsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WatchlistInvitation
+     */
+    select?: WatchlistInvitationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WatchlistInvitation
+     */
+    omit?: WatchlistInvitationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WatchlistInvitationInclude<ExtArgs> | null
+    where?: WatchlistInvitationWhereInput
+    orderBy?: WatchlistInvitationOrderByWithRelationInput | WatchlistInvitationOrderByWithRelationInput[]
+    cursor?: WatchlistInvitationWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: WatchlistInvitationScalarFieldEnum | WatchlistInvitationScalarFieldEnum[]
   }
 
   /**
@@ -7541,6 +7892,1127 @@ export namespace Prisma {
 
 
   /**
+   * Model Watchlist
+   */
+
+  export type AggregateWatchlist = {
+    _count: WatchlistCountAggregateOutputType | null
+    _min: WatchlistMinAggregateOutputType | null
+    _max: WatchlistMaxAggregateOutputType | null
+  }
+
+  export type WatchlistMinAggregateOutputType = {
+    id: string | null
+    userId: string | null
+    name: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type WatchlistMaxAggregateOutputType = {
+    id: string | null
+    userId: string | null
+    name: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type WatchlistCountAggregateOutputType = {
+    id: number
+    userId: number
+    name: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type WatchlistMinAggregateInputType = {
+    id?: true
+    userId?: true
+    name?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type WatchlistMaxAggregateInputType = {
+    id?: true
+    userId?: true
+    name?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type WatchlistCountAggregateInputType = {
+    id?: true
+    userId?: true
+    name?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type WatchlistAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which Watchlist to aggregate.
+     */
+    where?: WatchlistWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Watchlists to fetch.
+     */
+    orderBy?: WatchlistOrderByWithRelationInput | WatchlistOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: WatchlistWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Watchlists from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Watchlists.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned Watchlists
+    **/
+    _count?: true | WatchlistCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: WatchlistMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: WatchlistMaxAggregateInputType
+  }
+
+  export type GetWatchlistAggregateType<T extends WatchlistAggregateArgs> = {
+        [P in keyof T & keyof AggregateWatchlist]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateWatchlist[P]>
+      : GetScalarType<T[P], AggregateWatchlist[P]>
+  }
+
+
+
+
+  export type WatchlistGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: WatchlistWhereInput
+    orderBy?: WatchlistOrderByWithAggregationInput | WatchlistOrderByWithAggregationInput[]
+    by: WatchlistScalarFieldEnum[] | WatchlistScalarFieldEnum
+    having?: WatchlistScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: WatchlistCountAggregateInputType | true
+    _min?: WatchlistMinAggregateInputType
+    _max?: WatchlistMaxAggregateInputType
+  }
+
+  export type WatchlistGroupByOutputType = {
+    id: string
+    userId: string
+    name: string
+    createdAt: Date
+    updatedAt: Date
+    _count: WatchlistCountAggregateOutputType | null
+    _min: WatchlistMinAggregateOutputType | null
+    _max: WatchlistMaxAggregateOutputType | null
+  }
+
+  type GetWatchlistGroupByPayload<T extends WatchlistGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<WatchlistGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof WatchlistGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], WatchlistGroupByOutputType[P]>
+            : GetScalarType<T[P], WatchlistGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type WatchlistSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    name?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+    items?: boolean | Watchlist$itemsArgs<ExtArgs>
+    invitations?: boolean | Watchlist$invitationsArgs<ExtArgs>
+    _count?: boolean | WatchlistCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["watchlist"]>
+
+  export type WatchlistSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    name?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["watchlist"]>
+
+  export type WatchlistSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    name?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["watchlist"]>
+
+  export type WatchlistSelectScalar = {
+    id?: boolean
+    userId?: boolean
+    name?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type WatchlistOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "name" | "createdAt" | "updatedAt", ExtArgs["result"]["watchlist"]>
+  export type WatchlistInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+    items?: boolean | Watchlist$itemsArgs<ExtArgs>
+    invitations?: boolean | Watchlist$invitationsArgs<ExtArgs>
+    _count?: boolean | WatchlistCountOutputTypeDefaultArgs<ExtArgs>
+  }
+  export type WatchlistIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }
+  export type WatchlistIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }
+
+  export type $WatchlistPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "Watchlist"
+    objects: {
+      user: Prisma.$UserPayload<ExtArgs>
+      items: Prisma.$WatchlistItemPayload<ExtArgs>[]
+      invitations: Prisma.$WatchlistInvitationPayload<ExtArgs>[]
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      userId: string
+      name: string
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["watchlist"]>
+    composites: {}
+  }
+
+  type WatchlistGetPayload<S extends boolean | null | undefined | WatchlistDefaultArgs> = $Result.GetResult<Prisma.$WatchlistPayload, S>
+
+  type WatchlistCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<WatchlistFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: WatchlistCountAggregateInputType | true
+    }
+
+  export interface WatchlistDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['Watchlist'], meta: { name: 'Watchlist' } }
+    /**
+     * Find zero or one Watchlist that matches the filter.
+     * @param {WatchlistFindUniqueArgs} args - Arguments to find a Watchlist
+     * @example
+     * // Get one Watchlist
+     * const watchlist = await prisma.watchlist.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends WatchlistFindUniqueArgs>(args: SelectSubset<T, WatchlistFindUniqueArgs<ExtArgs>>): Prisma__WatchlistClient<$Result.GetResult<Prisma.$WatchlistPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one Watchlist that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {WatchlistFindUniqueOrThrowArgs} args - Arguments to find a Watchlist
+     * @example
+     * // Get one Watchlist
+     * const watchlist = await prisma.watchlist.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends WatchlistFindUniqueOrThrowArgs>(args: SelectSubset<T, WatchlistFindUniqueOrThrowArgs<ExtArgs>>): Prisma__WatchlistClient<$Result.GetResult<Prisma.$WatchlistPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first Watchlist that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WatchlistFindFirstArgs} args - Arguments to find a Watchlist
+     * @example
+     * // Get one Watchlist
+     * const watchlist = await prisma.watchlist.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends WatchlistFindFirstArgs>(args?: SelectSubset<T, WatchlistFindFirstArgs<ExtArgs>>): Prisma__WatchlistClient<$Result.GetResult<Prisma.$WatchlistPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first Watchlist that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WatchlistFindFirstOrThrowArgs} args - Arguments to find a Watchlist
+     * @example
+     * // Get one Watchlist
+     * const watchlist = await prisma.watchlist.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends WatchlistFindFirstOrThrowArgs>(args?: SelectSubset<T, WatchlistFindFirstOrThrowArgs<ExtArgs>>): Prisma__WatchlistClient<$Result.GetResult<Prisma.$WatchlistPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more Watchlists that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WatchlistFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all Watchlists
+     * const watchlists = await prisma.watchlist.findMany()
+     * 
+     * // Get first 10 Watchlists
+     * const watchlists = await prisma.watchlist.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const watchlistWithIdOnly = await prisma.watchlist.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends WatchlistFindManyArgs>(args?: SelectSubset<T, WatchlistFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WatchlistPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a Watchlist.
+     * @param {WatchlistCreateArgs} args - Arguments to create a Watchlist.
+     * @example
+     * // Create one Watchlist
+     * const Watchlist = await prisma.watchlist.create({
+     *   data: {
+     *     // ... data to create a Watchlist
+     *   }
+     * })
+     * 
+     */
+    create<T extends WatchlistCreateArgs>(args: SelectSubset<T, WatchlistCreateArgs<ExtArgs>>): Prisma__WatchlistClient<$Result.GetResult<Prisma.$WatchlistPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many Watchlists.
+     * @param {WatchlistCreateManyArgs} args - Arguments to create many Watchlists.
+     * @example
+     * // Create many Watchlists
+     * const watchlist = await prisma.watchlist.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends WatchlistCreateManyArgs>(args?: SelectSubset<T, WatchlistCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many Watchlists and returns the data saved in the database.
+     * @param {WatchlistCreateManyAndReturnArgs} args - Arguments to create many Watchlists.
+     * @example
+     * // Create many Watchlists
+     * const watchlist = await prisma.watchlist.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many Watchlists and only return the `id`
+     * const watchlistWithIdOnly = await prisma.watchlist.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends WatchlistCreateManyAndReturnArgs>(args?: SelectSubset<T, WatchlistCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WatchlistPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a Watchlist.
+     * @param {WatchlistDeleteArgs} args - Arguments to delete one Watchlist.
+     * @example
+     * // Delete one Watchlist
+     * const Watchlist = await prisma.watchlist.delete({
+     *   where: {
+     *     // ... filter to delete one Watchlist
+     *   }
+     * })
+     * 
+     */
+    delete<T extends WatchlistDeleteArgs>(args: SelectSubset<T, WatchlistDeleteArgs<ExtArgs>>): Prisma__WatchlistClient<$Result.GetResult<Prisma.$WatchlistPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one Watchlist.
+     * @param {WatchlistUpdateArgs} args - Arguments to update one Watchlist.
+     * @example
+     * // Update one Watchlist
+     * const watchlist = await prisma.watchlist.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends WatchlistUpdateArgs>(args: SelectSubset<T, WatchlistUpdateArgs<ExtArgs>>): Prisma__WatchlistClient<$Result.GetResult<Prisma.$WatchlistPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more Watchlists.
+     * @param {WatchlistDeleteManyArgs} args - Arguments to filter Watchlists to delete.
+     * @example
+     * // Delete a few Watchlists
+     * const { count } = await prisma.watchlist.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends WatchlistDeleteManyArgs>(args?: SelectSubset<T, WatchlistDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more Watchlists.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WatchlistUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many Watchlists
+     * const watchlist = await prisma.watchlist.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends WatchlistUpdateManyArgs>(args: SelectSubset<T, WatchlistUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more Watchlists and returns the data updated in the database.
+     * @param {WatchlistUpdateManyAndReturnArgs} args - Arguments to update many Watchlists.
+     * @example
+     * // Update many Watchlists
+     * const watchlist = await prisma.watchlist.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more Watchlists and only return the `id`
+     * const watchlistWithIdOnly = await prisma.watchlist.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends WatchlistUpdateManyAndReturnArgs>(args: SelectSubset<T, WatchlistUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WatchlistPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one Watchlist.
+     * @param {WatchlistUpsertArgs} args - Arguments to update or create a Watchlist.
+     * @example
+     * // Update or create a Watchlist
+     * const watchlist = await prisma.watchlist.upsert({
+     *   create: {
+     *     // ... data to create a Watchlist
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the Watchlist we want to update
+     *   }
+     * })
+     */
+    upsert<T extends WatchlistUpsertArgs>(args: SelectSubset<T, WatchlistUpsertArgs<ExtArgs>>): Prisma__WatchlistClient<$Result.GetResult<Prisma.$WatchlistPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of Watchlists.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WatchlistCountArgs} args - Arguments to filter Watchlists to count.
+     * @example
+     * // Count the number of Watchlists
+     * const count = await prisma.watchlist.count({
+     *   where: {
+     *     // ... the filter for the Watchlists we want to count
+     *   }
+     * })
+    **/
+    count<T extends WatchlistCountArgs>(
+      args?: Subset<T, WatchlistCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], WatchlistCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a Watchlist.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WatchlistAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends WatchlistAggregateArgs>(args: Subset<T, WatchlistAggregateArgs>): Prisma.PrismaPromise<GetWatchlistAggregateType<T>>
+
+    /**
+     * Group by Watchlist.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WatchlistGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends WatchlistGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: WatchlistGroupByArgs['orderBy'] }
+        : { orderBy?: WatchlistGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, WatchlistGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetWatchlistGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the Watchlist model
+   */
+  readonly fields: WatchlistFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for Watchlist.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__WatchlistClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    user<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    items<T extends Watchlist$itemsArgs<ExtArgs> = {}>(args?: Subset<T, Watchlist$itemsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WatchlistItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    invitations<T extends Watchlist$invitationsArgs<ExtArgs> = {}>(args?: Subset<T, Watchlist$invitationsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WatchlistInvitationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the Watchlist model
+   */
+  interface WatchlistFieldRefs {
+    readonly id: FieldRef<"Watchlist", 'String'>
+    readonly userId: FieldRef<"Watchlist", 'String'>
+    readonly name: FieldRef<"Watchlist", 'String'>
+    readonly createdAt: FieldRef<"Watchlist", 'DateTime'>
+    readonly updatedAt: FieldRef<"Watchlist", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * Watchlist findUnique
+   */
+  export type WatchlistFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Watchlist
+     */
+    select?: WatchlistSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Watchlist
+     */
+    omit?: WatchlistOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WatchlistInclude<ExtArgs> | null
+    /**
+     * Filter, which Watchlist to fetch.
+     */
+    where: WatchlistWhereUniqueInput
+  }
+
+  /**
+   * Watchlist findUniqueOrThrow
+   */
+  export type WatchlistFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Watchlist
+     */
+    select?: WatchlistSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Watchlist
+     */
+    omit?: WatchlistOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WatchlistInclude<ExtArgs> | null
+    /**
+     * Filter, which Watchlist to fetch.
+     */
+    where: WatchlistWhereUniqueInput
+  }
+
+  /**
+   * Watchlist findFirst
+   */
+  export type WatchlistFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Watchlist
+     */
+    select?: WatchlistSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Watchlist
+     */
+    omit?: WatchlistOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WatchlistInclude<ExtArgs> | null
+    /**
+     * Filter, which Watchlist to fetch.
+     */
+    where?: WatchlistWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Watchlists to fetch.
+     */
+    orderBy?: WatchlistOrderByWithRelationInput | WatchlistOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for Watchlists.
+     */
+    cursor?: WatchlistWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Watchlists from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Watchlists.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of Watchlists.
+     */
+    distinct?: WatchlistScalarFieldEnum | WatchlistScalarFieldEnum[]
+  }
+
+  /**
+   * Watchlist findFirstOrThrow
+   */
+  export type WatchlistFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Watchlist
+     */
+    select?: WatchlistSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Watchlist
+     */
+    omit?: WatchlistOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WatchlistInclude<ExtArgs> | null
+    /**
+     * Filter, which Watchlist to fetch.
+     */
+    where?: WatchlistWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Watchlists to fetch.
+     */
+    orderBy?: WatchlistOrderByWithRelationInput | WatchlistOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for Watchlists.
+     */
+    cursor?: WatchlistWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Watchlists from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Watchlists.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of Watchlists.
+     */
+    distinct?: WatchlistScalarFieldEnum | WatchlistScalarFieldEnum[]
+  }
+
+  /**
+   * Watchlist findMany
+   */
+  export type WatchlistFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Watchlist
+     */
+    select?: WatchlistSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Watchlist
+     */
+    omit?: WatchlistOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WatchlistInclude<ExtArgs> | null
+    /**
+     * Filter, which Watchlists to fetch.
+     */
+    where?: WatchlistWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Watchlists to fetch.
+     */
+    orderBy?: WatchlistOrderByWithRelationInput | WatchlistOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing Watchlists.
+     */
+    cursor?: WatchlistWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Watchlists from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Watchlists.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of Watchlists.
+     */
+    distinct?: WatchlistScalarFieldEnum | WatchlistScalarFieldEnum[]
+  }
+
+  /**
+   * Watchlist create
+   */
+  export type WatchlistCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Watchlist
+     */
+    select?: WatchlistSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Watchlist
+     */
+    omit?: WatchlistOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WatchlistInclude<ExtArgs> | null
+    /**
+     * The data needed to create a Watchlist.
+     */
+    data: XOR<WatchlistCreateInput, WatchlistUncheckedCreateInput>
+  }
+
+  /**
+   * Watchlist createMany
+   */
+  export type WatchlistCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many Watchlists.
+     */
+    data: WatchlistCreateManyInput | WatchlistCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * Watchlist createManyAndReturn
+   */
+  export type WatchlistCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Watchlist
+     */
+    select?: WatchlistSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the Watchlist
+     */
+    omit?: WatchlistOmit<ExtArgs> | null
+    /**
+     * The data used to create many Watchlists.
+     */
+    data: WatchlistCreateManyInput | WatchlistCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WatchlistIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * Watchlist update
+   */
+  export type WatchlistUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Watchlist
+     */
+    select?: WatchlistSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Watchlist
+     */
+    omit?: WatchlistOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WatchlistInclude<ExtArgs> | null
+    /**
+     * The data needed to update a Watchlist.
+     */
+    data: XOR<WatchlistUpdateInput, WatchlistUncheckedUpdateInput>
+    /**
+     * Choose, which Watchlist to update.
+     */
+    where: WatchlistWhereUniqueInput
+  }
+
+  /**
+   * Watchlist updateMany
+   */
+  export type WatchlistUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update Watchlists.
+     */
+    data: XOR<WatchlistUpdateManyMutationInput, WatchlistUncheckedUpdateManyInput>
+    /**
+     * Filter which Watchlists to update
+     */
+    where?: WatchlistWhereInput
+    /**
+     * Limit how many Watchlists to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * Watchlist updateManyAndReturn
+   */
+  export type WatchlistUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Watchlist
+     */
+    select?: WatchlistSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the Watchlist
+     */
+    omit?: WatchlistOmit<ExtArgs> | null
+    /**
+     * The data used to update Watchlists.
+     */
+    data: XOR<WatchlistUpdateManyMutationInput, WatchlistUncheckedUpdateManyInput>
+    /**
+     * Filter which Watchlists to update
+     */
+    where?: WatchlistWhereInput
+    /**
+     * Limit how many Watchlists to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WatchlistIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * Watchlist upsert
+   */
+  export type WatchlistUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Watchlist
+     */
+    select?: WatchlistSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Watchlist
+     */
+    omit?: WatchlistOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WatchlistInclude<ExtArgs> | null
+    /**
+     * The filter to search for the Watchlist to update in case it exists.
+     */
+    where: WatchlistWhereUniqueInput
+    /**
+     * In case the Watchlist found by the `where` argument doesn't exist, create a new Watchlist with this data.
+     */
+    create: XOR<WatchlistCreateInput, WatchlistUncheckedCreateInput>
+    /**
+     * In case the Watchlist was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<WatchlistUpdateInput, WatchlistUncheckedUpdateInput>
+  }
+
+  /**
+   * Watchlist delete
+   */
+  export type WatchlistDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Watchlist
+     */
+    select?: WatchlistSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Watchlist
+     */
+    omit?: WatchlistOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WatchlistInclude<ExtArgs> | null
+    /**
+     * Filter which Watchlist to delete.
+     */
+    where: WatchlistWhereUniqueInput
+  }
+
+  /**
+   * Watchlist deleteMany
+   */
+  export type WatchlistDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which Watchlists to delete
+     */
+    where?: WatchlistWhereInput
+    /**
+     * Limit how many Watchlists to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * Watchlist.items
+   */
+  export type Watchlist$itemsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WatchlistItem
+     */
+    select?: WatchlistItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WatchlistItem
+     */
+    omit?: WatchlistItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WatchlistItemInclude<ExtArgs> | null
+    where?: WatchlistItemWhereInput
+    orderBy?: WatchlistItemOrderByWithRelationInput | WatchlistItemOrderByWithRelationInput[]
+    cursor?: WatchlistItemWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: WatchlistItemScalarFieldEnum | WatchlistItemScalarFieldEnum[]
+  }
+
+  /**
+   * Watchlist.invitations
+   */
+  export type Watchlist$invitationsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WatchlistInvitation
+     */
+    select?: WatchlistInvitationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WatchlistInvitation
+     */
+    omit?: WatchlistInvitationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WatchlistInvitationInclude<ExtArgs> | null
+    where?: WatchlistInvitationWhereInput
+    orderBy?: WatchlistInvitationOrderByWithRelationInput | WatchlistInvitationOrderByWithRelationInput[]
+    cursor?: WatchlistInvitationWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: WatchlistInvitationScalarFieldEnum | WatchlistInvitationScalarFieldEnum[]
+  }
+
+  /**
+   * Watchlist without action
+   */
+  export type WatchlistDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Watchlist
+     */
+    select?: WatchlistSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Watchlist
+     */
+    omit?: WatchlistOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WatchlistInclude<ExtArgs> | null
+  }
+
+
+  /**
    * Model WatchlistItem
    */
 
@@ -7572,6 +9044,7 @@ export namespace Prisma {
 
   export type WatchlistItemMinAggregateOutputType = {
     id: number | null
+    watchlistId: string | null
     tmdbId: number | null
     mediaType: string | null
     title: string | null
@@ -7590,6 +9063,7 @@ export namespace Prisma {
 
   export type WatchlistItemMaxAggregateOutputType = {
     id: number | null
+    watchlistId: string | null
     tmdbId: number | null
     mediaType: string | null
     title: string | null
@@ -7608,6 +9082,7 @@ export namespace Prisma {
 
   export type WatchlistItemCountAggregateOutputType = {
     id: number
+    watchlistId: number
     tmdbId: number
     mediaType: number
     title: number
@@ -7647,6 +9122,7 @@ export namespace Prisma {
 
   export type WatchlistItemMinAggregateInputType = {
     id?: true
+    watchlistId?: true
     tmdbId?: true
     mediaType?: true
     title?: true
@@ -7665,6 +9141,7 @@ export namespace Prisma {
 
   export type WatchlistItemMaxAggregateInputType = {
     id?: true
+    watchlistId?: true
     tmdbId?: true
     mediaType?: true
     title?: true
@@ -7683,6 +9160,7 @@ export namespace Prisma {
 
   export type WatchlistItemCountAggregateInputType = {
     id?: true
+    watchlistId?: true
     tmdbId?: true
     mediaType?: true
     title?: true
@@ -7789,6 +9267,7 @@ export namespace Prisma {
 
   export type WatchlistItemGroupByOutputType = {
     id: number
+    watchlistId: string
     tmdbId: number
     mediaType: string
     title: string
@@ -7827,6 +9306,7 @@ export namespace Prisma {
 
   export type WatchlistItemSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
+    watchlistId?: boolean
     tmdbId?: boolean
     mediaType?: boolean
     title?: boolean
@@ -7842,10 +9322,12 @@ export namespace Prisma {
     userId?: boolean
     genreIds?: boolean
     createdAt?: boolean
+    watchlist?: boolean | WatchlistDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["watchlistItem"]>
 
   export type WatchlistItemSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
+    watchlistId?: boolean
     tmdbId?: boolean
     mediaType?: boolean
     title?: boolean
@@ -7861,10 +9343,12 @@ export namespace Prisma {
     userId?: boolean
     genreIds?: boolean
     createdAt?: boolean
+    watchlist?: boolean | WatchlistDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["watchlistItem"]>
 
   export type WatchlistItemSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
+    watchlistId?: boolean
     tmdbId?: boolean
     mediaType?: boolean
     title?: boolean
@@ -7880,10 +9364,12 @@ export namespace Prisma {
     userId?: boolean
     genreIds?: boolean
     createdAt?: boolean
+    watchlist?: boolean | WatchlistDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["watchlistItem"]>
 
   export type WatchlistItemSelectScalar = {
     id?: boolean
+    watchlistId?: boolean
     tmdbId?: boolean
     mediaType?: boolean
     title?: boolean
@@ -7901,13 +9387,25 @@ export namespace Prisma {
     createdAt?: boolean
   }
 
-  export type WatchlistItemOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "tmdbId" | "mediaType" | "title" | "overview" | "posterUrl" | "backdropUrl" | "voteAverage" | "voteCount" | "popularity" | "releaseDate" | "originalLanguage" | "adult" | "userId" | "genreIds" | "createdAt", ExtArgs["result"]["watchlistItem"]>
+  export type WatchlistItemOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "watchlistId" | "tmdbId" | "mediaType" | "title" | "overview" | "posterUrl" | "backdropUrl" | "voteAverage" | "voteCount" | "popularity" | "releaseDate" | "originalLanguage" | "adult" | "userId" | "genreIds" | "createdAt", ExtArgs["result"]["watchlistItem"]>
+  export type WatchlistItemInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    watchlist?: boolean | WatchlistDefaultArgs<ExtArgs>
+  }
+  export type WatchlistItemIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    watchlist?: boolean | WatchlistDefaultArgs<ExtArgs>
+  }
+  export type WatchlistItemIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    watchlist?: boolean | WatchlistDefaultArgs<ExtArgs>
+  }
 
   export type $WatchlistItemPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "WatchlistItem"
-    objects: {}
+    objects: {
+      watchlist: Prisma.$WatchlistPayload<ExtArgs>
+    }
     scalars: $Extensions.GetPayloadResult<{
       id: number
+      watchlistId: string
       tmdbId: number
       mediaType: string
       title: string
@@ -8317,6 +9815,7 @@ export namespace Prisma {
    */
   export interface Prisma__WatchlistItemClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
+    watchlist<T extends WatchlistDefaultArgs<ExtArgs> = {}>(args?: Subset<T, WatchlistDefaultArgs<ExtArgs>>): Prisma__WatchlistClient<$Result.GetResult<Prisma.$WatchlistPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -8347,6 +9846,7 @@ export namespace Prisma {
    */
   interface WatchlistItemFieldRefs {
     readonly id: FieldRef<"WatchlistItem", 'Int'>
+    readonly watchlistId: FieldRef<"WatchlistItem", 'String'>
     readonly tmdbId: FieldRef<"WatchlistItem", 'Int'>
     readonly mediaType: FieldRef<"WatchlistItem", 'String'>
     readonly title: FieldRef<"WatchlistItem", 'String'>
@@ -8379,6 +9879,10 @@ export namespace Prisma {
      */
     omit?: WatchlistItemOmit<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WatchlistItemInclude<ExtArgs> | null
+    /**
      * Filter, which WatchlistItem to fetch.
      */
     where: WatchlistItemWhereUniqueInput
@@ -8397,6 +9901,10 @@ export namespace Prisma {
      */
     omit?: WatchlistItemOmit<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WatchlistItemInclude<ExtArgs> | null
+    /**
      * Filter, which WatchlistItem to fetch.
      */
     where: WatchlistItemWhereUniqueInput
@@ -8414,6 +9922,10 @@ export namespace Prisma {
      * Omit specific fields from the WatchlistItem
      */
     omit?: WatchlistItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WatchlistItemInclude<ExtArgs> | null
     /**
      * Filter, which WatchlistItem to fetch.
      */
@@ -8463,6 +9975,10 @@ export namespace Prisma {
      */
     omit?: WatchlistItemOmit<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WatchlistItemInclude<ExtArgs> | null
+    /**
      * Filter, which WatchlistItem to fetch.
      */
     where?: WatchlistItemWhereInput
@@ -8510,6 +10026,10 @@ export namespace Prisma {
      * Omit specific fields from the WatchlistItem
      */
     omit?: WatchlistItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WatchlistItemInclude<ExtArgs> | null
     /**
      * Filter, which WatchlistItems to fetch.
      */
@@ -8559,6 +10079,10 @@ export namespace Prisma {
      */
     omit?: WatchlistItemOmit<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WatchlistItemInclude<ExtArgs> | null
+    /**
      * The data needed to create a WatchlistItem.
      */
     data: XOR<WatchlistItemCreateInput, WatchlistItemUncheckedCreateInput>
@@ -8592,6 +10116,10 @@ export namespace Prisma {
      */
     data: WatchlistItemCreateManyInput | WatchlistItemCreateManyInput[]
     skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WatchlistItemIncludeCreateManyAndReturn<ExtArgs> | null
   }
 
   /**
@@ -8606,6 +10134,10 @@ export namespace Prisma {
      * Omit specific fields from the WatchlistItem
      */
     omit?: WatchlistItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WatchlistItemInclude<ExtArgs> | null
     /**
      * The data needed to update a WatchlistItem.
      */
@@ -8658,6 +10190,10 @@ export namespace Prisma {
      * Limit how many WatchlistItems to update.
      */
     limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WatchlistItemIncludeUpdateManyAndReturn<ExtArgs> | null
   }
 
   /**
@@ -8672,6 +10208,10 @@ export namespace Prisma {
      * Omit specific fields from the WatchlistItem
      */
     omit?: WatchlistItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WatchlistItemInclude<ExtArgs> | null
     /**
      * The filter to search for the WatchlistItem to update in case it exists.
      */
@@ -8698,6 +10238,10 @@ export namespace Prisma {
      * Omit specific fields from the WatchlistItem
      */
     omit?: WatchlistItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WatchlistItemInclude<ExtArgs> | null
     /**
      * Filter which WatchlistItem to delete.
      */
@@ -8730,6 +10274,1115 @@ export namespace Prisma {
      * Omit specific fields from the WatchlistItem
      */
     omit?: WatchlistItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WatchlistItemInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model WatchlistInvitation
+   */
+
+  export type AggregateWatchlistInvitation = {
+    _count: WatchlistInvitationCountAggregateOutputType | null
+    _min: WatchlistInvitationMinAggregateOutputType | null
+    _max: WatchlistInvitationMaxAggregateOutputType | null
+  }
+
+  export type WatchlistInvitationMinAggregateOutputType = {
+    id: string | null
+    watchlistId: string | null
+    senderId: string | null
+    receiverId: string | null
+    status: $Enums.InvitationStatus | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type WatchlistInvitationMaxAggregateOutputType = {
+    id: string | null
+    watchlistId: string | null
+    senderId: string | null
+    receiverId: string | null
+    status: $Enums.InvitationStatus | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type WatchlistInvitationCountAggregateOutputType = {
+    id: number
+    watchlistId: number
+    senderId: number
+    receiverId: number
+    status: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type WatchlistInvitationMinAggregateInputType = {
+    id?: true
+    watchlistId?: true
+    senderId?: true
+    receiverId?: true
+    status?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type WatchlistInvitationMaxAggregateInputType = {
+    id?: true
+    watchlistId?: true
+    senderId?: true
+    receiverId?: true
+    status?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type WatchlistInvitationCountAggregateInputType = {
+    id?: true
+    watchlistId?: true
+    senderId?: true
+    receiverId?: true
+    status?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type WatchlistInvitationAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which WatchlistInvitation to aggregate.
+     */
+    where?: WatchlistInvitationWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of WatchlistInvitations to fetch.
+     */
+    orderBy?: WatchlistInvitationOrderByWithRelationInput | WatchlistInvitationOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: WatchlistInvitationWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` WatchlistInvitations from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` WatchlistInvitations.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned WatchlistInvitations
+    **/
+    _count?: true | WatchlistInvitationCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: WatchlistInvitationMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: WatchlistInvitationMaxAggregateInputType
+  }
+
+  export type GetWatchlistInvitationAggregateType<T extends WatchlistInvitationAggregateArgs> = {
+        [P in keyof T & keyof AggregateWatchlistInvitation]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateWatchlistInvitation[P]>
+      : GetScalarType<T[P], AggregateWatchlistInvitation[P]>
+  }
+
+
+
+
+  export type WatchlistInvitationGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: WatchlistInvitationWhereInput
+    orderBy?: WatchlistInvitationOrderByWithAggregationInput | WatchlistInvitationOrderByWithAggregationInput[]
+    by: WatchlistInvitationScalarFieldEnum[] | WatchlistInvitationScalarFieldEnum
+    having?: WatchlistInvitationScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: WatchlistInvitationCountAggregateInputType | true
+    _min?: WatchlistInvitationMinAggregateInputType
+    _max?: WatchlistInvitationMaxAggregateInputType
+  }
+
+  export type WatchlistInvitationGroupByOutputType = {
+    id: string
+    watchlistId: string
+    senderId: string
+    receiverId: string
+    status: $Enums.InvitationStatus
+    createdAt: Date
+    updatedAt: Date
+    _count: WatchlistInvitationCountAggregateOutputType | null
+    _min: WatchlistInvitationMinAggregateOutputType | null
+    _max: WatchlistInvitationMaxAggregateOutputType | null
+  }
+
+  type GetWatchlistInvitationGroupByPayload<T extends WatchlistInvitationGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<WatchlistInvitationGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof WatchlistInvitationGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], WatchlistInvitationGroupByOutputType[P]>
+            : GetScalarType<T[P], WatchlistInvitationGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type WatchlistInvitationSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    watchlistId?: boolean
+    senderId?: boolean
+    receiverId?: boolean
+    status?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    watchlist?: boolean | WatchlistDefaultArgs<ExtArgs>
+    sender?: boolean | UserDefaultArgs<ExtArgs>
+    receiver?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["watchlistInvitation"]>
+
+  export type WatchlistInvitationSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    watchlistId?: boolean
+    senderId?: boolean
+    receiverId?: boolean
+    status?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    watchlist?: boolean | WatchlistDefaultArgs<ExtArgs>
+    sender?: boolean | UserDefaultArgs<ExtArgs>
+    receiver?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["watchlistInvitation"]>
+
+  export type WatchlistInvitationSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    watchlistId?: boolean
+    senderId?: boolean
+    receiverId?: boolean
+    status?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    watchlist?: boolean | WatchlistDefaultArgs<ExtArgs>
+    sender?: boolean | UserDefaultArgs<ExtArgs>
+    receiver?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["watchlistInvitation"]>
+
+  export type WatchlistInvitationSelectScalar = {
+    id?: boolean
+    watchlistId?: boolean
+    senderId?: boolean
+    receiverId?: boolean
+    status?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type WatchlistInvitationOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "watchlistId" | "senderId" | "receiverId" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["watchlistInvitation"]>
+  export type WatchlistInvitationInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    watchlist?: boolean | WatchlistDefaultArgs<ExtArgs>
+    sender?: boolean | UserDefaultArgs<ExtArgs>
+    receiver?: boolean | UserDefaultArgs<ExtArgs>
+  }
+  export type WatchlistInvitationIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    watchlist?: boolean | WatchlistDefaultArgs<ExtArgs>
+    sender?: boolean | UserDefaultArgs<ExtArgs>
+    receiver?: boolean | UserDefaultArgs<ExtArgs>
+  }
+  export type WatchlistInvitationIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    watchlist?: boolean | WatchlistDefaultArgs<ExtArgs>
+    sender?: boolean | UserDefaultArgs<ExtArgs>
+    receiver?: boolean | UserDefaultArgs<ExtArgs>
+  }
+
+  export type $WatchlistInvitationPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "WatchlistInvitation"
+    objects: {
+      watchlist: Prisma.$WatchlistPayload<ExtArgs>
+      sender: Prisma.$UserPayload<ExtArgs>
+      receiver: Prisma.$UserPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      watchlistId: string
+      senderId: string
+      receiverId: string
+      status: $Enums.InvitationStatus
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["watchlistInvitation"]>
+    composites: {}
+  }
+
+  type WatchlistInvitationGetPayload<S extends boolean | null | undefined | WatchlistInvitationDefaultArgs> = $Result.GetResult<Prisma.$WatchlistInvitationPayload, S>
+
+  type WatchlistInvitationCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<WatchlistInvitationFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: WatchlistInvitationCountAggregateInputType | true
+    }
+
+  export interface WatchlistInvitationDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['WatchlistInvitation'], meta: { name: 'WatchlistInvitation' } }
+    /**
+     * Find zero or one WatchlistInvitation that matches the filter.
+     * @param {WatchlistInvitationFindUniqueArgs} args - Arguments to find a WatchlistInvitation
+     * @example
+     * // Get one WatchlistInvitation
+     * const watchlistInvitation = await prisma.watchlistInvitation.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends WatchlistInvitationFindUniqueArgs>(args: SelectSubset<T, WatchlistInvitationFindUniqueArgs<ExtArgs>>): Prisma__WatchlistInvitationClient<$Result.GetResult<Prisma.$WatchlistInvitationPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one WatchlistInvitation that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {WatchlistInvitationFindUniqueOrThrowArgs} args - Arguments to find a WatchlistInvitation
+     * @example
+     * // Get one WatchlistInvitation
+     * const watchlistInvitation = await prisma.watchlistInvitation.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends WatchlistInvitationFindUniqueOrThrowArgs>(args: SelectSubset<T, WatchlistInvitationFindUniqueOrThrowArgs<ExtArgs>>): Prisma__WatchlistInvitationClient<$Result.GetResult<Prisma.$WatchlistInvitationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first WatchlistInvitation that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WatchlistInvitationFindFirstArgs} args - Arguments to find a WatchlistInvitation
+     * @example
+     * // Get one WatchlistInvitation
+     * const watchlistInvitation = await prisma.watchlistInvitation.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends WatchlistInvitationFindFirstArgs>(args?: SelectSubset<T, WatchlistInvitationFindFirstArgs<ExtArgs>>): Prisma__WatchlistInvitationClient<$Result.GetResult<Prisma.$WatchlistInvitationPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first WatchlistInvitation that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WatchlistInvitationFindFirstOrThrowArgs} args - Arguments to find a WatchlistInvitation
+     * @example
+     * // Get one WatchlistInvitation
+     * const watchlistInvitation = await prisma.watchlistInvitation.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends WatchlistInvitationFindFirstOrThrowArgs>(args?: SelectSubset<T, WatchlistInvitationFindFirstOrThrowArgs<ExtArgs>>): Prisma__WatchlistInvitationClient<$Result.GetResult<Prisma.$WatchlistInvitationPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more WatchlistInvitations that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WatchlistInvitationFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all WatchlistInvitations
+     * const watchlistInvitations = await prisma.watchlistInvitation.findMany()
+     * 
+     * // Get first 10 WatchlistInvitations
+     * const watchlistInvitations = await prisma.watchlistInvitation.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const watchlistInvitationWithIdOnly = await prisma.watchlistInvitation.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends WatchlistInvitationFindManyArgs>(args?: SelectSubset<T, WatchlistInvitationFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WatchlistInvitationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a WatchlistInvitation.
+     * @param {WatchlistInvitationCreateArgs} args - Arguments to create a WatchlistInvitation.
+     * @example
+     * // Create one WatchlistInvitation
+     * const WatchlistInvitation = await prisma.watchlistInvitation.create({
+     *   data: {
+     *     // ... data to create a WatchlistInvitation
+     *   }
+     * })
+     * 
+     */
+    create<T extends WatchlistInvitationCreateArgs>(args: SelectSubset<T, WatchlistInvitationCreateArgs<ExtArgs>>): Prisma__WatchlistInvitationClient<$Result.GetResult<Prisma.$WatchlistInvitationPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many WatchlistInvitations.
+     * @param {WatchlistInvitationCreateManyArgs} args - Arguments to create many WatchlistInvitations.
+     * @example
+     * // Create many WatchlistInvitations
+     * const watchlistInvitation = await prisma.watchlistInvitation.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends WatchlistInvitationCreateManyArgs>(args?: SelectSubset<T, WatchlistInvitationCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many WatchlistInvitations and returns the data saved in the database.
+     * @param {WatchlistInvitationCreateManyAndReturnArgs} args - Arguments to create many WatchlistInvitations.
+     * @example
+     * // Create many WatchlistInvitations
+     * const watchlistInvitation = await prisma.watchlistInvitation.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many WatchlistInvitations and only return the `id`
+     * const watchlistInvitationWithIdOnly = await prisma.watchlistInvitation.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends WatchlistInvitationCreateManyAndReturnArgs>(args?: SelectSubset<T, WatchlistInvitationCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WatchlistInvitationPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a WatchlistInvitation.
+     * @param {WatchlistInvitationDeleteArgs} args - Arguments to delete one WatchlistInvitation.
+     * @example
+     * // Delete one WatchlistInvitation
+     * const WatchlistInvitation = await prisma.watchlistInvitation.delete({
+     *   where: {
+     *     // ... filter to delete one WatchlistInvitation
+     *   }
+     * })
+     * 
+     */
+    delete<T extends WatchlistInvitationDeleteArgs>(args: SelectSubset<T, WatchlistInvitationDeleteArgs<ExtArgs>>): Prisma__WatchlistInvitationClient<$Result.GetResult<Prisma.$WatchlistInvitationPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one WatchlistInvitation.
+     * @param {WatchlistInvitationUpdateArgs} args - Arguments to update one WatchlistInvitation.
+     * @example
+     * // Update one WatchlistInvitation
+     * const watchlistInvitation = await prisma.watchlistInvitation.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends WatchlistInvitationUpdateArgs>(args: SelectSubset<T, WatchlistInvitationUpdateArgs<ExtArgs>>): Prisma__WatchlistInvitationClient<$Result.GetResult<Prisma.$WatchlistInvitationPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more WatchlistInvitations.
+     * @param {WatchlistInvitationDeleteManyArgs} args - Arguments to filter WatchlistInvitations to delete.
+     * @example
+     * // Delete a few WatchlistInvitations
+     * const { count } = await prisma.watchlistInvitation.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends WatchlistInvitationDeleteManyArgs>(args?: SelectSubset<T, WatchlistInvitationDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more WatchlistInvitations.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WatchlistInvitationUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many WatchlistInvitations
+     * const watchlistInvitation = await prisma.watchlistInvitation.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends WatchlistInvitationUpdateManyArgs>(args: SelectSubset<T, WatchlistInvitationUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more WatchlistInvitations and returns the data updated in the database.
+     * @param {WatchlistInvitationUpdateManyAndReturnArgs} args - Arguments to update many WatchlistInvitations.
+     * @example
+     * // Update many WatchlistInvitations
+     * const watchlistInvitation = await prisma.watchlistInvitation.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more WatchlistInvitations and only return the `id`
+     * const watchlistInvitationWithIdOnly = await prisma.watchlistInvitation.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends WatchlistInvitationUpdateManyAndReturnArgs>(args: SelectSubset<T, WatchlistInvitationUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WatchlistInvitationPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one WatchlistInvitation.
+     * @param {WatchlistInvitationUpsertArgs} args - Arguments to update or create a WatchlistInvitation.
+     * @example
+     * // Update or create a WatchlistInvitation
+     * const watchlistInvitation = await prisma.watchlistInvitation.upsert({
+     *   create: {
+     *     // ... data to create a WatchlistInvitation
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the WatchlistInvitation we want to update
+     *   }
+     * })
+     */
+    upsert<T extends WatchlistInvitationUpsertArgs>(args: SelectSubset<T, WatchlistInvitationUpsertArgs<ExtArgs>>): Prisma__WatchlistInvitationClient<$Result.GetResult<Prisma.$WatchlistInvitationPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of WatchlistInvitations.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WatchlistInvitationCountArgs} args - Arguments to filter WatchlistInvitations to count.
+     * @example
+     * // Count the number of WatchlistInvitations
+     * const count = await prisma.watchlistInvitation.count({
+     *   where: {
+     *     // ... the filter for the WatchlistInvitations we want to count
+     *   }
+     * })
+    **/
+    count<T extends WatchlistInvitationCountArgs>(
+      args?: Subset<T, WatchlistInvitationCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], WatchlistInvitationCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a WatchlistInvitation.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WatchlistInvitationAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends WatchlistInvitationAggregateArgs>(args: Subset<T, WatchlistInvitationAggregateArgs>): Prisma.PrismaPromise<GetWatchlistInvitationAggregateType<T>>
+
+    /**
+     * Group by WatchlistInvitation.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WatchlistInvitationGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends WatchlistInvitationGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: WatchlistInvitationGroupByArgs['orderBy'] }
+        : { orderBy?: WatchlistInvitationGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, WatchlistInvitationGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetWatchlistInvitationGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the WatchlistInvitation model
+   */
+  readonly fields: WatchlistInvitationFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for WatchlistInvitation.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__WatchlistInvitationClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    watchlist<T extends WatchlistDefaultArgs<ExtArgs> = {}>(args?: Subset<T, WatchlistDefaultArgs<ExtArgs>>): Prisma__WatchlistClient<$Result.GetResult<Prisma.$WatchlistPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    sender<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    receiver<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the WatchlistInvitation model
+   */
+  interface WatchlistInvitationFieldRefs {
+    readonly id: FieldRef<"WatchlistInvitation", 'String'>
+    readonly watchlistId: FieldRef<"WatchlistInvitation", 'String'>
+    readonly senderId: FieldRef<"WatchlistInvitation", 'String'>
+    readonly receiverId: FieldRef<"WatchlistInvitation", 'String'>
+    readonly status: FieldRef<"WatchlistInvitation", 'InvitationStatus'>
+    readonly createdAt: FieldRef<"WatchlistInvitation", 'DateTime'>
+    readonly updatedAt: FieldRef<"WatchlistInvitation", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * WatchlistInvitation findUnique
+   */
+  export type WatchlistInvitationFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WatchlistInvitation
+     */
+    select?: WatchlistInvitationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WatchlistInvitation
+     */
+    omit?: WatchlistInvitationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WatchlistInvitationInclude<ExtArgs> | null
+    /**
+     * Filter, which WatchlistInvitation to fetch.
+     */
+    where: WatchlistInvitationWhereUniqueInput
+  }
+
+  /**
+   * WatchlistInvitation findUniqueOrThrow
+   */
+  export type WatchlistInvitationFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WatchlistInvitation
+     */
+    select?: WatchlistInvitationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WatchlistInvitation
+     */
+    omit?: WatchlistInvitationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WatchlistInvitationInclude<ExtArgs> | null
+    /**
+     * Filter, which WatchlistInvitation to fetch.
+     */
+    where: WatchlistInvitationWhereUniqueInput
+  }
+
+  /**
+   * WatchlistInvitation findFirst
+   */
+  export type WatchlistInvitationFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WatchlistInvitation
+     */
+    select?: WatchlistInvitationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WatchlistInvitation
+     */
+    omit?: WatchlistInvitationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WatchlistInvitationInclude<ExtArgs> | null
+    /**
+     * Filter, which WatchlistInvitation to fetch.
+     */
+    where?: WatchlistInvitationWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of WatchlistInvitations to fetch.
+     */
+    orderBy?: WatchlistInvitationOrderByWithRelationInput | WatchlistInvitationOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for WatchlistInvitations.
+     */
+    cursor?: WatchlistInvitationWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` WatchlistInvitations from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` WatchlistInvitations.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of WatchlistInvitations.
+     */
+    distinct?: WatchlistInvitationScalarFieldEnum | WatchlistInvitationScalarFieldEnum[]
+  }
+
+  /**
+   * WatchlistInvitation findFirstOrThrow
+   */
+  export type WatchlistInvitationFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WatchlistInvitation
+     */
+    select?: WatchlistInvitationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WatchlistInvitation
+     */
+    omit?: WatchlistInvitationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WatchlistInvitationInclude<ExtArgs> | null
+    /**
+     * Filter, which WatchlistInvitation to fetch.
+     */
+    where?: WatchlistInvitationWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of WatchlistInvitations to fetch.
+     */
+    orderBy?: WatchlistInvitationOrderByWithRelationInput | WatchlistInvitationOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for WatchlistInvitations.
+     */
+    cursor?: WatchlistInvitationWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` WatchlistInvitations from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` WatchlistInvitations.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of WatchlistInvitations.
+     */
+    distinct?: WatchlistInvitationScalarFieldEnum | WatchlistInvitationScalarFieldEnum[]
+  }
+
+  /**
+   * WatchlistInvitation findMany
+   */
+  export type WatchlistInvitationFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WatchlistInvitation
+     */
+    select?: WatchlistInvitationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WatchlistInvitation
+     */
+    omit?: WatchlistInvitationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WatchlistInvitationInclude<ExtArgs> | null
+    /**
+     * Filter, which WatchlistInvitations to fetch.
+     */
+    where?: WatchlistInvitationWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of WatchlistInvitations to fetch.
+     */
+    orderBy?: WatchlistInvitationOrderByWithRelationInput | WatchlistInvitationOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing WatchlistInvitations.
+     */
+    cursor?: WatchlistInvitationWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` WatchlistInvitations from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` WatchlistInvitations.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of WatchlistInvitations.
+     */
+    distinct?: WatchlistInvitationScalarFieldEnum | WatchlistInvitationScalarFieldEnum[]
+  }
+
+  /**
+   * WatchlistInvitation create
+   */
+  export type WatchlistInvitationCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WatchlistInvitation
+     */
+    select?: WatchlistInvitationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WatchlistInvitation
+     */
+    omit?: WatchlistInvitationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WatchlistInvitationInclude<ExtArgs> | null
+    /**
+     * The data needed to create a WatchlistInvitation.
+     */
+    data: XOR<WatchlistInvitationCreateInput, WatchlistInvitationUncheckedCreateInput>
+  }
+
+  /**
+   * WatchlistInvitation createMany
+   */
+  export type WatchlistInvitationCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many WatchlistInvitations.
+     */
+    data: WatchlistInvitationCreateManyInput | WatchlistInvitationCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * WatchlistInvitation createManyAndReturn
+   */
+  export type WatchlistInvitationCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WatchlistInvitation
+     */
+    select?: WatchlistInvitationSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the WatchlistInvitation
+     */
+    omit?: WatchlistInvitationOmit<ExtArgs> | null
+    /**
+     * The data used to create many WatchlistInvitations.
+     */
+    data: WatchlistInvitationCreateManyInput | WatchlistInvitationCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WatchlistInvitationIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * WatchlistInvitation update
+   */
+  export type WatchlistInvitationUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WatchlistInvitation
+     */
+    select?: WatchlistInvitationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WatchlistInvitation
+     */
+    omit?: WatchlistInvitationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WatchlistInvitationInclude<ExtArgs> | null
+    /**
+     * The data needed to update a WatchlistInvitation.
+     */
+    data: XOR<WatchlistInvitationUpdateInput, WatchlistInvitationUncheckedUpdateInput>
+    /**
+     * Choose, which WatchlistInvitation to update.
+     */
+    where: WatchlistInvitationWhereUniqueInput
+  }
+
+  /**
+   * WatchlistInvitation updateMany
+   */
+  export type WatchlistInvitationUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update WatchlistInvitations.
+     */
+    data: XOR<WatchlistInvitationUpdateManyMutationInput, WatchlistInvitationUncheckedUpdateManyInput>
+    /**
+     * Filter which WatchlistInvitations to update
+     */
+    where?: WatchlistInvitationWhereInput
+    /**
+     * Limit how many WatchlistInvitations to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * WatchlistInvitation updateManyAndReturn
+   */
+  export type WatchlistInvitationUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WatchlistInvitation
+     */
+    select?: WatchlistInvitationSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the WatchlistInvitation
+     */
+    omit?: WatchlistInvitationOmit<ExtArgs> | null
+    /**
+     * The data used to update WatchlistInvitations.
+     */
+    data: XOR<WatchlistInvitationUpdateManyMutationInput, WatchlistInvitationUncheckedUpdateManyInput>
+    /**
+     * Filter which WatchlistInvitations to update
+     */
+    where?: WatchlistInvitationWhereInput
+    /**
+     * Limit how many WatchlistInvitations to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WatchlistInvitationIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * WatchlistInvitation upsert
+   */
+  export type WatchlistInvitationUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WatchlistInvitation
+     */
+    select?: WatchlistInvitationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WatchlistInvitation
+     */
+    omit?: WatchlistInvitationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WatchlistInvitationInclude<ExtArgs> | null
+    /**
+     * The filter to search for the WatchlistInvitation to update in case it exists.
+     */
+    where: WatchlistInvitationWhereUniqueInput
+    /**
+     * In case the WatchlistInvitation found by the `where` argument doesn't exist, create a new WatchlistInvitation with this data.
+     */
+    create: XOR<WatchlistInvitationCreateInput, WatchlistInvitationUncheckedCreateInput>
+    /**
+     * In case the WatchlistInvitation was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<WatchlistInvitationUpdateInput, WatchlistInvitationUncheckedUpdateInput>
+  }
+
+  /**
+   * WatchlistInvitation delete
+   */
+  export type WatchlistInvitationDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WatchlistInvitation
+     */
+    select?: WatchlistInvitationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WatchlistInvitation
+     */
+    omit?: WatchlistInvitationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WatchlistInvitationInclude<ExtArgs> | null
+    /**
+     * Filter which WatchlistInvitation to delete.
+     */
+    where: WatchlistInvitationWhereUniqueInput
+  }
+
+  /**
+   * WatchlistInvitation deleteMany
+   */
+  export type WatchlistInvitationDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which WatchlistInvitations to delete
+     */
+    where?: WatchlistInvitationWhereInput
+    /**
+     * Limit how many WatchlistInvitations to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * WatchlistInvitation without action
+   */
+  export type WatchlistInvitationDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WatchlistInvitation
+     */
+    select?: WatchlistInvitationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WatchlistInvitation
+     */
+    omit?: WatchlistInvitationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WatchlistInvitationInclude<ExtArgs> | null
   }
 
 
@@ -14644,8 +17297,20 @@ export namespace Prisma {
   export type PasskeyScalarFieldEnum = (typeof PasskeyScalarFieldEnum)[keyof typeof PasskeyScalarFieldEnum]
 
 
+  export const WatchlistScalarFieldEnum: {
+    id: 'id',
+    userId: 'userId',
+    name: 'name',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type WatchlistScalarFieldEnum = (typeof WatchlistScalarFieldEnum)[keyof typeof WatchlistScalarFieldEnum]
+
+
   export const WatchlistItemScalarFieldEnum: {
     id: 'id',
+    watchlistId: 'watchlistId',
     tmdbId: 'tmdbId',
     mediaType: 'mediaType',
     title: 'title',
@@ -14664,6 +17329,19 @@ export namespace Prisma {
   };
 
   export type WatchlistItemScalarFieldEnum = (typeof WatchlistItemScalarFieldEnum)[keyof typeof WatchlistItemScalarFieldEnum]
+
+
+  export const WatchlistInvitationScalarFieldEnum: {
+    id: 'id',
+    watchlistId: 'watchlistId',
+    senderId: 'senderId',
+    receiverId: 'receiverId',
+    status: 'status',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type WatchlistInvitationScalarFieldEnum = (typeof WatchlistInvitationScalarFieldEnum)[keyof typeof WatchlistInvitationScalarFieldEnum]
 
 
   export const NoteScalarFieldEnum: {
@@ -14870,6 +17548,20 @@ export namespace Prisma {
 
 
   /**
+   * Reference to a field of type 'InvitationStatus'
+   */
+  export type EnumInvitationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'InvitationStatus'>
+    
+
+
+  /**
+   * Reference to a field of type 'InvitationStatus[]'
+   */
+  export type ListEnumInvitationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'InvitationStatus[]'>
+    
+
+
+  /**
    * Reference to a field of type 'Json'
    */
   export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Json'>
@@ -14900,6 +17592,9 @@ export namespace Prisma {
     accounts?: AccountListRelationFilter
     passkeys?: PasskeyListRelationFilter
     sessions?: SessionListRelationFilter
+    watchlists?: WatchlistListRelationFilter
+    sentInvitations?: WatchlistInvitationListRelationFilter
+    receivedInvitations?: WatchlistInvitationListRelationFilter
   }
 
   export type UserOrderByWithRelationInput = {
@@ -14913,6 +17608,9 @@ export namespace Prisma {
     accounts?: AccountOrderByRelationAggregateInput
     passkeys?: PasskeyOrderByRelationAggregateInput
     sessions?: SessionOrderByRelationAggregateInput
+    watchlists?: WatchlistOrderByRelationAggregateInput
+    sentInvitations?: WatchlistInvitationOrderByRelationAggregateInput
+    receivedInvitations?: WatchlistInvitationOrderByRelationAggregateInput
   }
 
   export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -14929,6 +17627,9 @@ export namespace Prisma {
     accounts?: AccountListRelationFilter
     passkeys?: PasskeyListRelationFilter
     sessions?: SessionListRelationFilter
+    watchlists?: WatchlistListRelationFilter
+    sentInvitations?: WatchlistInvitationListRelationFilter
+    receivedInvitations?: WatchlistInvitationListRelationFilter
   }, "id" | "email">
 
   export type UserOrderByWithAggregationInput = {
@@ -15267,11 +17968,73 @@ export namespace Prisma {
     aaguid?: StringNullableWithAggregatesFilter<"Passkey"> | string | null
   }
 
+  export type WatchlistWhereInput = {
+    AND?: WatchlistWhereInput | WatchlistWhereInput[]
+    OR?: WatchlistWhereInput[]
+    NOT?: WatchlistWhereInput | WatchlistWhereInput[]
+    id?: StringFilter<"Watchlist"> | string
+    userId?: StringFilter<"Watchlist"> | string
+    name?: StringFilter<"Watchlist"> | string
+    createdAt?: DateTimeFilter<"Watchlist"> | Date | string
+    updatedAt?: DateTimeFilter<"Watchlist"> | Date | string
+    user?: XOR<UserScalarRelationFilter, UserWhereInput>
+    items?: WatchlistItemListRelationFilter
+    invitations?: WatchlistInvitationListRelationFilter
+  }
+
+  export type WatchlistOrderByWithRelationInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    name?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    user?: UserOrderByWithRelationInput
+    items?: WatchlistItemOrderByRelationAggregateInput
+    invitations?: WatchlistInvitationOrderByRelationAggregateInput
+  }
+
+  export type WatchlistWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: WatchlistWhereInput | WatchlistWhereInput[]
+    OR?: WatchlistWhereInput[]
+    NOT?: WatchlistWhereInput | WatchlistWhereInput[]
+    userId?: StringFilter<"Watchlist"> | string
+    name?: StringFilter<"Watchlist"> | string
+    createdAt?: DateTimeFilter<"Watchlist"> | Date | string
+    updatedAt?: DateTimeFilter<"Watchlist"> | Date | string
+    user?: XOR<UserScalarRelationFilter, UserWhereInput>
+    items?: WatchlistItemListRelationFilter
+    invitations?: WatchlistInvitationListRelationFilter
+  }, "id">
+
+  export type WatchlistOrderByWithAggregationInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    name?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: WatchlistCountOrderByAggregateInput
+    _max?: WatchlistMaxOrderByAggregateInput
+    _min?: WatchlistMinOrderByAggregateInput
+  }
+
+  export type WatchlistScalarWhereWithAggregatesInput = {
+    AND?: WatchlistScalarWhereWithAggregatesInput | WatchlistScalarWhereWithAggregatesInput[]
+    OR?: WatchlistScalarWhereWithAggregatesInput[]
+    NOT?: WatchlistScalarWhereWithAggregatesInput | WatchlistScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"Watchlist"> | string
+    userId?: StringWithAggregatesFilter<"Watchlist"> | string
+    name?: StringWithAggregatesFilter<"Watchlist"> | string
+    createdAt?: DateTimeWithAggregatesFilter<"Watchlist"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"Watchlist"> | Date | string
+  }
+
   export type WatchlistItemWhereInput = {
     AND?: WatchlistItemWhereInput | WatchlistItemWhereInput[]
     OR?: WatchlistItemWhereInput[]
     NOT?: WatchlistItemWhereInput | WatchlistItemWhereInput[]
     id?: IntFilter<"WatchlistItem"> | number
+    watchlistId?: StringFilter<"WatchlistItem"> | string
     tmdbId?: IntFilter<"WatchlistItem"> | number
     mediaType?: StringFilter<"WatchlistItem"> | string
     title?: StringFilter<"WatchlistItem"> | string
@@ -15287,10 +18050,12 @@ export namespace Prisma {
     userId?: StringFilter<"WatchlistItem"> | string
     genreIds?: IntNullableListFilter<"WatchlistItem">
     createdAt?: DateTimeFilter<"WatchlistItem"> | Date | string
+    watchlist?: XOR<WatchlistScalarRelationFilter, WatchlistWhereInput>
   }
 
   export type WatchlistItemOrderByWithRelationInput = {
     id?: SortOrder
+    watchlistId?: SortOrder
     tmdbId?: SortOrder
     mediaType?: SortOrder
     title?: SortOrder
@@ -15306,14 +18071,16 @@ export namespace Prisma {
     userId?: SortOrder
     genreIds?: SortOrder
     createdAt?: SortOrder
+    watchlist?: WatchlistOrderByWithRelationInput
   }
 
   export type WatchlistItemWhereUniqueInput = Prisma.AtLeast<{
     id?: number
-    userId_tmdbId_mediaType?: WatchlistItemUserIdTmdbIdMediaTypeCompoundUniqueInput
+    watchlistId_tmdbId_mediaType?: WatchlistItemWatchlistIdTmdbIdMediaTypeCompoundUniqueInput
     AND?: WatchlistItemWhereInput | WatchlistItemWhereInput[]
     OR?: WatchlistItemWhereInput[]
     NOT?: WatchlistItemWhereInput | WatchlistItemWhereInput[]
+    watchlistId?: StringFilter<"WatchlistItem"> | string
     tmdbId?: IntFilter<"WatchlistItem"> | number
     mediaType?: StringFilter<"WatchlistItem"> | string
     title?: StringFilter<"WatchlistItem"> | string
@@ -15329,10 +18096,12 @@ export namespace Prisma {
     userId?: StringFilter<"WatchlistItem"> | string
     genreIds?: IntNullableListFilter<"WatchlistItem">
     createdAt?: DateTimeFilter<"WatchlistItem"> | Date | string
-  }, "id" | "userId_tmdbId_mediaType">
+    watchlist?: XOR<WatchlistScalarRelationFilter, WatchlistWhereInput>
+  }, "id" | "watchlistId_tmdbId_mediaType">
 
   export type WatchlistItemOrderByWithAggregationInput = {
     id?: SortOrder
+    watchlistId?: SortOrder
     tmdbId?: SortOrder
     mediaType?: SortOrder
     title?: SortOrder
@@ -15360,6 +18129,7 @@ export namespace Prisma {
     OR?: WatchlistItemScalarWhereWithAggregatesInput[]
     NOT?: WatchlistItemScalarWhereWithAggregatesInput | WatchlistItemScalarWhereWithAggregatesInput[]
     id?: IntWithAggregatesFilter<"WatchlistItem"> | number
+    watchlistId?: StringWithAggregatesFilter<"WatchlistItem"> | string
     tmdbId?: IntWithAggregatesFilter<"WatchlistItem"> | number
     mediaType?: StringWithAggregatesFilter<"WatchlistItem"> | string
     title?: StringWithAggregatesFilter<"WatchlistItem"> | string
@@ -15375,6 +18145,78 @@ export namespace Prisma {
     userId?: StringWithAggregatesFilter<"WatchlistItem"> | string
     genreIds?: IntNullableListFilter<"WatchlistItem">
     createdAt?: DateTimeWithAggregatesFilter<"WatchlistItem"> | Date | string
+  }
+
+  export type WatchlistInvitationWhereInput = {
+    AND?: WatchlistInvitationWhereInput | WatchlistInvitationWhereInput[]
+    OR?: WatchlistInvitationWhereInput[]
+    NOT?: WatchlistInvitationWhereInput | WatchlistInvitationWhereInput[]
+    id?: StringFilter<"WatchlistInvitation"> | string
+    watchlistId?: StringFilter<"WatchlistInvitation"> | string
+    senderId?: StringFilter<"WatchlistInvitation"> | string
+    receiverId?: StringFilter<"WatchlistInvitation"> | string
+    status?: EnumInvitationStatusFilter<"WatchlistInvitation"> | $Enums.InvitationStatus
+    createdAt?: DateTimeFilter<"WatchlistInvitation"> | Date | string
+    updatedAt?: DateTimeFilter<"WatchlistInvitation"> | Date | string
+    watchlist?: XOR<WatchlistScalarRelationFilter, WatchlistWhereInput>
+    sender?: XOR<UserScalarRelationFilter, UserWhereInput>
+    receiver?: XOR<UserScalarRelationFilter, UserWhereInput>
+  }
+
+  export type WatchlistInvitationOrderByWithRelationInput = {
+    id?: SortOrder
+    watchlistId?: SortOrder
+    senderId?: SortOrder
+    receiverId?: SortOrder
+    status?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    watchlist?: WatchlistOrderByWithRelationInput
+    sender?: UserOrderByWithRelationInput
+    receiver?: UserOrderByWithRelationInput
+  }
+
+  export type WatchlistInvitationWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    watchlistId_receiverId?: WatchlistInvitationWatchlistIdReceiverIdCompoundUniqueInput
+    AND?: WatchlistInvitationWhereInput | WatchlistInvitationWhereInput[]
+    OR?: WatchlistInvitationWhereInput[]
+    NOT?: WatchlistInvitationWhereInput | WatchlistInvitationWhereInput[]
+    watchlistId?: StringFilter<"WatchlistInvitation"> | string
+    senderId?: StringFilter<"WatchlistInvitation"> | string
+    receiverId?: StringFilter<"WatchlistInvitation"> | string
+    status?: EnumInvitationStatusFilter<"WatchlistInvitation"> | $Enums.InvitationStatus
+    createdAt?: DateTimeFilter<"WatchlistInvitation"> | Date | string
+    updatedAt?: DateTimeFilter<"WatchlistInvitation"> | Date | string
+    watchlist?: XOR<WatchlistScalarRelationFilter, WatchlistWhereInput>
+    sender?: XOR<UserScalarRelationFilter, UserWhereInput>
+    receiver?: XOR<UserScalarRelationFilter, UserWhereInput>
+  }, "id" | "watchlistId_receiverId">
+
+  export type WatchlistInvitationOrderByWithAggregationInput = {
+    id?: SortOrder
+    watchlistId?: SortOrder
+    senderId?: SortOrder
+    receiverId?: SortOrder
+    status?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: WatchlistInvitationCountOrderByAggregateInput
+    _max?: WatchlistInvitationMaxOrderByAggregateInput
+    _min?: WatchlistInvitationMinOrderByAggregateInput
+  }
+
+  export type WatchlistInvitationScalarWhereWithAggregatesInput = {
+    AND?: WatchlistInvitationScalarWhereWithAggregatesInput | WatchlistInvitationScalarWhereWithAggregatesInput[]
+    OR?: WatchlistInvitationScalarWhereWithAggregatesInput[]
+    NOT?: WatchlistInvitationScalarWhereWithAggregatesInput | WatchlistInvitationScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"WatchlistInvitation"> | string
+    watchlistId?: StringWithAggregatesFilter<"WatchlistInvitation"> | string
+    senderId?: StringWithAggregatesFilter<"WatchlistInvitation"> | string
+    receiverId?: StringWithAggregatesFilter<"WatchlistInvitation"> | string
+    status?: EnumInvitationStatusWithAggregatesFilter<"WatchlistInvitation"> | $Enums.InvitationStatus
+    createdAt?: DateTimeWithAggregatesFilter<"WatchlistInvitation"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"WatchlistInvitation"> | Date | string
   }
 
   export type NoteWhereInput = {
@@ -15838,6 +18680,9 @@ export namespace Prisma {
     accounts?: AccountCreateNestedManyWithoutUserInput
     passkeys?: PasskeyCreateNestedManyWithoutUserInput
     sessions?: SessionCreateNestedManyWithoutUserInput
+    watchlists?: WatchlistCreateNestedManyWithoutUserInput
+    sentInvitations?: WatchlistInvitationCreateNestedManyWithoutSenderInput
+    receivedInvitations?: WatchlistInvitationCreateNestedManyWithoutReceiverInput
   }
 
   export type UserUncheckedCreateInput = {
@@ -15851,6 +18696,9 @@ export namespace Prisma {
     accounts?: AccountUncheckedCreateNestedManyWithoutUserInput
     passkeys?: PasskeyUncheckedCreateNestedManyWithoutUserInput
     sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
+    watchlists?: WatchlistUncheckedCreateNestedManyWithoutUserInput
+    sentInvitations?: WatchlistInvitationUncheckedCreateNestedManyWithoutSenderInput
+    receivedInvitations?: WatchlistInvitationUncheckedCreateNestedManyWithoutReceiverInput
   }
 
   export type UserUpdateInput = {
@@ -15864,6 +18712,9 @@ export namespace Prisma {
     accounts?: AccountUpdateManyWithoutUserNestedInput
     passkeys?: PasskeyUpdateManyWithoutUserNestedInput
     sessions?: SessionUpdateManyWithoutUserNestedInput
+    watchlists?: WatchlistUpdateManyWithoutUserNestedInput
+    sentInvitations?: WatchlistInvitationUpdateManyWithoutSenderNestedInput
+    receivedInvitations?: WatchlistInvitationUpdateManyWithoutReceiverNestedInput
   }
 
   export type UserUncheckedUpdateInput = {
@@ -15877,6 +18728,9 @@ export namespace Prisma {
     accounts?: AccountUncheckedUpdateManyWithoutUserNestedInput
     passkeys?: PasskeyUncheckedUpdateManyWithoutUserNestedInput
     sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
+    watchlists?: WatchlistUncheckedUpdateManyWithoutUserNestedInput
+    sentInvitations?: WatchlistInvitationUncheckedUpdateManyWithoutSenderNestedInput
+    receivedInvitations?: WatchlistInvitationUncheckedUpdateManyWithoutReceiverNestedInput
   }
 
   export type UserCreateManyInput = {
@@ -16256,6 +19110,69 @@ export namespace Prisma {
     aaguid?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
+  export type WatchlistCreateInput = {
+    id?: string
+    name?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    user: UserCreateNestedOneWithoutWatchlistsInput
+    items?: WatchlistItemCreateNestedManyWithoutWatchlistInput
+    invitations?: WatchlistInvitationCreateNestedManyWithoutWatchlistInput
+  }
+
+  export type WatchlistUncheckedCreateInput = {
+    id?: string
+    userId: string
+    name?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    items?: WatchlistItemUncheckedCreateNestedManyWithoutWatchlistInput
+    invitations?: WatchlistInvitationUncheckedCreateNestedManyWithoutWatchlistInput
+  }
+
+  export type WatchlistUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    user?: UserUpdateOneRequiredWithoutWatchlistsNestedInput
+    items?: WatchlistItemUpdateManyWithoutWatchlistNestedInput
+    invitations?: WatchlistInvitationUpdateManyWithoutWatchlistNestedInput
+  }
+
+  export type WatchlistUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    items?: WatchlistItemUncheckedUpdateManyWithoutWatchlistNestedInput
+    invitations?: WatchlistInvitationUncheckedUpdateManyWithoutWatchlistNestedInput
+  }
+
+  export type WatchlistCreateManyInput = {
+    id?: string
+    userId: string
+    name?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type WatchlistUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type WatchlistUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type WatchlistItemCreateInput = {
     tmdbId: number
     mediaType: string
@@ -16272,10 +19189,12 @@ export namespace Prisma {
     userId: string
     genreIds?: WatchlistItemCreategenreIdsInput | number[]
     createdAt?: Date | string
+    watchlist: WatchlistCreateNestedOneWithoutItemsInput
   }
 
   export type WatchlistItemUncheckedCreateInput = {
     id?: number
+    watchlistId: string
     tmdbId: number
     mediaType: string
     title: string
@@ -16309,10 +19228,12 @@ export namespace Prisma {
     userId?: StringFieldUpdateOperationsInput | string
     genreIds?: WatchlistItemUpdategenreIdsInput | number[]
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    watchlist?: WatchlistUpdateOneRequiredWithoutItemsNestedInput
   }
 
   export type WatchlistItemUncheckedUpdateInput = {
     id?: IntFieldUpdateOperationsInput | number
+    watchlistId?: StringFieldUpdateOperationsInput | string
     tmdbId?: IntFieldUpdateOperationsInput | number
     mediaType?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
@@ -16332,6 +19253,7 @@ export namespace Prisma {
 
   export type WatchlistItemCreateManyInput = {
     id?: number
+    watchlistId: string
     tmdbId: number
     mediaType: string
     title: string
@@ -16369,6 +19291,7 @@ export namespace Prisma {
 
   export type WatchlistItemUncheckedUpdateManyInput = {
     id?: IntFieldUpdateOperationsInput | number
+    watchlistId?: StringFieldUpdateOperationsInput | string
     tmdbId?: IntFieldUpdateOperationsInput | number
     mediaType?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
@@ -16384,6 +19307,73 @@ export namespace Prisma {
     userId?: StringFieldUpdateOperationsInput | string
     genreIds?: WatchlistItemUpdategenreIdsInput | number[]
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type WatchlistInvitationCreateInput = {
+    id?: string
+    status?: $Enums.InvitationStatus
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    watchlist: WatchlistCreateNestedOneWithoutInvitationsInput
+    sender: UserCreateNestedOneWithoutSentInvitationsInput
+    receiver: UserCreateNestedOneWithoutReceivedInvitationsInput
+  }
+
+  export type WatchlistInvitationUncheckedCreateInput = {
+    id?: string
+    watchlistId: string
+    senderId: string
+    receiverId: string
+    status?: $Enums.InvitationStatus
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type WatchlistInvitationUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    status?: EnumInvitationStatusFieldUpdateOperationsInput | $Enums.InvitationStatus
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    watchlist?: WatchlistUpdateOneRequiredWithoutInvitationsNestedInput
+    sender?: UserUpdateOneRequiredWithoutSentInvitationsNestedInput
+    receiver?: UserUpdateOneRequiredWithoutReceivedInvitationsNestedInput
+  }
+
+  export type WatchlistInvitationUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    watchlistId?: StringFieldUpdateOperationsInput | string
+    senderId?: StringFieldUpdateOperationsInput | string
+    receiverId?: StringFieldUpdateOperationsInput | string
+    status?: EnumInvitationStatusFieldUpdateOperationsInput | $Enums.InvitationStatus
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type WatchlistInvitationCreateManyInput = {
+    id?: string
+    watchlistId: string
+    senderId: string
+    receiverId: string
+    status?: $Enums.InvitationStatus
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type WatchlistInvitationUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    status?: EnumInvitationStatusFieldUpdateOperationsInput | $Enums.InvitationStatus
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type WatchlistInvitationUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    watchlistId?: StringFieldUpdateOperationsInput | string
+    senderId?: StringFieldUpdateOperationsInput | string
+    receiverId?: StringFieldUpdateOperationsInput | string
+    status?: EnumInvitationStatusFieldUpdateOperationsInput | $Enums.InvitationStatus
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type NoteCreateInput = {
@@ -16963,6 +19953,18 @@ export namespace Prisma {
     none?: SessionWhereInput
   }
 
+  export type WatchlistListRelationFilter = {
+    every?: WatchlistWhereInput
+    some?: WatchlistWhereInput
+    none?: WatchlistWhereInput
+  }
+
+  export type WatchlistInvitationListRelationFilter = {
+    every?: WatchlistInvitationWhereInput
+    some?: WatchlistInvitationWhereInput
+    none?: WatchlistInvitationWhereInput
+  }
+
   export type SortOrderInput = {
     sort: SortOrder
     nulls?: NullsOrder
@@ -16977,6 +19979,14 @@ export namespace Prisma {
   }
 
   export type SessionOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type WatchlistOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type WatchlistInvitationOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -17288,6 +20298,40 @@ export namespace Prisma {
     _max?: NestedIntFilter<$PrismaModel>
   }
 
+  export type WatchlistItemListRelationFilter = {
+    every?: WatchlistItemWhereInput
+    some?: WatchlistItemWhereInput
+    none?: WatchlistItemWhereInput
+  }
+
+  export type WatchlistItemOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type WatchlistCountOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    name?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type WatchlistMaxOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    name?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type WatchlistMinOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    name?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
   export type FloatFilter<$PrismaModel = never> = {
     equals?: number | FloatFieldRefInput<$PrismaModel>
     in?: number[] | ListFloatFieldRefInput<$PrismaModel>
@@ -17307,14 +20351,20 @@ export namespace Prisma {
     isEmpty?: boolean
   }
 
-  export type WatchlistItemUserIdTmdbIdMediaTypeCompoundUniqueInput = {
-    userId: string
+  export type WatchlistScalarRelationFilter = {
+    is?: WatchlistWhereInput
+    isNot?: WatchlistWhereInput
+  }
+
+  export type WatchlistItemWatchlistIdTmdbIdMediaTypeCompoundUniqueInput = {
+    watchlistId: string
     tmdbId: number
     mediaType: string
   }
 
   export type WatchlistItemCountOrderByAggregateInput = {
     id?: SortOrder
+    watchlistId?: SortOrder
     tmdbId?: SortOrder
     mediaType?: SortOrder
     title?: SortOrder
@@ -17343,6 +20393,7 @@ export namespace Prisma {
 
   export type WatchlistItemMaxOrderByAggregateInput = {
     id?: SortOrder
+    watchlistId?: SortOrder
     tmdbId?: SortOrder
     mediaType?: SortOrder
     title?: SortOrder
@@ -17361,6 +20412,7 @@ export namespace Prisma {
 
   export type WatchlistItemMinOrderByAggregateInput = {
     id?: SortOrder
+    watchlistId?: SortOrder
     tmdbId?: SortOrder
     mediaType?: SortOrder
     title?: SortOrder
@@ -17400,6 +20452,58 @@ export namespace Prisma {
     _sum?: NestedFloatFilter<$PrismaModel>
     _min?: NestedFloatFilter<$PrismaModel>
     _max?: NestedFloatFilter<$PrismaModel>
+  }
+
+  export type EnumInvitationStatusFilter<$PrismaModel = never> = {
+    equals?: $Enums.InvitationStatus | EnumInvitationStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.InvitationStatus[] | ListEnumInvitationStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.InvitationStatus[] | ListEnumInvitationStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumInvitationStatusFilter<$PrismaModel> | $Enums.InvitationStatus
+  }
+
+  export type WatchlistInvitationWatchlistIdReceiverIdCompoundUniqueInput = {
+    watchlistId: string
+    receiverId: string
+  }
+
+  export type WatchlistInvitationCountOrderByAggregateInput = {
+    id?: SortOrder
+    watchlistId?: SortOrder
+    senderId?: SortOrder
+    receiverId?: SortOrder
+    status?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type WatchlistInvitationMaxOrderByAggregateInput = {
+    id?: SortOrder
+    watchlistId?: SortOrder
+    senderId?: SortOrder
+    receiverId?: SortOrder
+    status?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type WatchlistInvitationMinOrderByAggregateInput = {
+    id?: SortOrder
+    watchlistId?: SortOrder
+    senderId?: SortOrder
+    receiverId?: SortOrder
+    status?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type EnumInvitationStatusWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.InvitationStatus | EnumInvitationStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.InvitationStatus[] | ListEnumInvitationStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.InvitationStatus[] | ListEnumInvitationStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumInvitationStatusWithAggregatesFilter<$PrismaModel> | $Enums.InvitationStatus
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumInvitationStatusFilter<$PrismaModel>
+    _max?: NestedEnumInvitationStatusFilter<$PrismaModel>
   }
   export type JsonFilter<$PrismaModel = never> =
     | PatchUndefined<
@@ -17794,6 +20898,27 @@ export namespace Prisma {
     connect?: SessionWhereUniqueInput | SessionWhereUniqueInput[]
   }
 
+  export type WatchlistCreateNestedManyWithoutUserInput = {
+    create?: XOR<WatchlistCreateWithoutUserInput, WatchlistUncheckedCreateWithoutUserInput> | WatchlistCreateWithoutUserInput[] | WatchlistUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: WatchlistCreateOrConnectWithoutUserInput | WatchlistCreateOrConnectWithoutUserInput[]
+    createMany?: WatchlistCreateManyUserInputEnvelope
+    connect?: WatchlistWhereUniqueInput | WatchlistWhereUniqueInput[]
+  }
+
+  export type WatchlistInvitationCreateNestedManyWithoutSenderInput = {
+    create?: XOR<WatchlistInvitationCreateWithoutSenderInput, WatchlistInvitationUncheckedCreateWithoutSenderInput> | WatchlistInvitationCreateWithoutSenderInput[] | WatchlistInvitationUncheckedCreateWithoutSenderInput[]
+    connectOrCreate?: WatchlistInvitationCreateOrConnectWithoutSenderInput | WatchlistInvitationCreateOrConnectWithoutSenderInput[]
+    createMany?: WatchlistInvitationCreateManySenderInputEnvelope
+    connect?: WatchlistInvitationWhereUniqueInput | WatchlistInvitationWhereUniqueInput[]
+  }
+
+  export type WatchlistInvitationCreateNestedManyWithoutReceiverInput = {
+    create?: XOR<WatchlistInvitationCreateWithoutReceiverInput, WatchlistInvitationUncheckedCreateWithoutReceiverInput> | WatchlistInvitationCreateWithoutReceiverInput[] | WatchlistInvitationUncheckedCreateWithoutReceiverInput[]
+    connectOrCreate?: WatchlistInvitationCreateOrConnectWithoutReceiverInput | WatchlistInvitationCreateOrConnectWithoutReceiverInput[]
+    createMany?: WatchlistInvitationCreateManyReceiverInputEnvelope
+    connect?: WatchlistInvitationWhereUniqueInput | WatchlistInvitationWhereUniqueInput[]
+  }
+
   export type AccountUncheckedCreateNestedManyWithoutUserInput = {
     create?: XOR<AccountCreateWithoutUserInput, AccountUncheckedCreateWithoutUserInput> | AccountCreateWithoutUserInput[] | AccountUncheckedCreateWithoutUserInput[]
     connectOrCreate?: AccountCreateOrConnectWithoutUserInput | AccountCreateOrConnectWithoutUserInput[]
@@ -17813,6 +20938,27 @@ export namespace Prisma {
     connectOrCreate?: SessionCreateOrConnectWithoutUserInput | SessionCreateOrConnectWithoutUserInput[]
     createMany?: SessionCreateManyUserInputEnvelope
     connect?: SessionWhereUniqueInput | SessionWhereUniqueInput[]
+  }
+
+  export type WatchlistUncheckedCreateNestedManyWithoutUserInput = {
+    create?: XOR<WatchlistCreateWithoutUserInput, WatchlistUncheckedCreateWithoutUserInput> | WatchlistCreateWithoutUserInput[] | WatchlistUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: WatchlistCreateOrConnectWithoutUserInput | WatchlistCreateOrConnectWithoutUserInput[]
+    createMany?: WatchlistCreateManyUserInputEnvelope
+    connect?: WatchlistWhereUniqueInput | WatchlistWhereUniqueInput[]
+  }
+
+  export type WatchlistInvitationUncheckedCreateNestedManyWithoutSenderInput = {
+    create?: XOR<WatchlistInvitationCreateWithoutSenderInput, WatchlistInvitationUncheckedCreateWithoutSenderInput> | WatchlistInvitationCreateWithoutSenderInput[] | WatchlistInvitationUncheckedCreateWithoutSenderInput[]
+    connectOrCreate?: WatchlistInvitationCreateOrConnectWithoutSenderInput | WatchlistInvitationCreateOrConnectWithoutSenderInput[]
+    createMany?: WatchlistInvitationCreateManySenderInputEnvelope
+    connect?: WatchlistInvitationWhereUniqueInput | WatchlistInvitationWhereUniqueInput[]
+  }
+
+  export type WatchlistInvitationUncheckedCreateNestedManyWithoutReceiverInput = {
+    create?: XOR<WatchlistInvitationCreateWithoutReceiverInput, WatchlistInvitationUncheckedCreateWithoutReceiverInput> | WatchlistInvitationCreateWithoutReceiverInput[] | WatchlistInvitationUncheckedCreateWithoutReceiverInput[]
+    connectOrCreate?: WatchlistInvitationCreateOrConnectWithoutReceiverInput | WatchlistInvitationCreateOrConnectWithoutReceiverInput[]
+    createMany?: WatchlistInvitationCreateManyReceiverInputEnvelope
+    connect?: WatchlistInvitationWhereUniqueInput | WatchlistInvitationWhereUniqueInput[]
   }
 
   export type StringFieldUpdateOperationsInput = {
@@ -17873,6 +21019,48 @@ export namespace Prisma {
     deleteMany?: SessionScalarWhereInput | SessionScalarWhereInput[]
   }
 
+  export type WatchlistUpdateManyWithoutUserNestedInput = {
+    create?: XOR<WatchlistCreateWithoutUserInput, WatchlistUncheckedCreateWithoutUserInput> | WatchlistCreateWithoutUserInput[] | WatchlistUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: WatchlistCreateOrConnectWithoutUserInput | WatchlistCreateOrConnectWithoutUserInput[]
+    upsert?: WatchlistUpsertWithWhereUniqueWithoutUserInput | WatchlistUpsertWithWhereUniqueWithoutUserInput[]
+    createMany?: WatchlistCreateManyUserInputEnvelope
+    set?: WatchlistWhereUniqueInput | WatchlistWhereUniqueInput[]
+    disconnect?: WatchlistWhereUniqueInput | WatchlistWhereUniqueInput[]
+    delete?: WatchlistWhereUniqueInput | WatchlistWhereUniqueInput[]
+    connect?: WatchlistWhereUniqueInput | WatchlistWhereUniqueInput[]
+    update?: WatchlistUpdateWithWhereUniqueWithoutUserInput | WatchlistUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: WatchlistUpdateManyWithWhereWithoutUserInput | WatchlistUpdateManyWithWhereWithoutUserInput[]
+    deleteMany?: WatchlistScalarWhereInput | WatchlistScalarWhereInput[]
+  }
+
+  export type WatchlistInvitationUpdateManyWithoutSenderNestedInput = {
+    create?: XOR<WatchlistInvitationCreateWithoutSenderInput, WatchlistInvitationUncheckedCreateWithoutSenderInput> | WatchlistInvitationCreateWithoutSenderInput[] | WatchlistInvitationUncheckedCreateWithoutSenderInput[]
+    connectOrCreate?: WatchlistInvitationCreateOrConnectWithoutSenderInput | WatchlistInvitationCreateOrConnectWithoutSenderInput[]
+    upsert?: WatchlistInvitationUpsertWithWhereUniqueWithoutSenderInput | WatchlistInvitationUpsertWithWhereUniqueWithoutSenderInput[]
+    createMany?: WatchlistInvitationCreateManySenderInputEnvelope
+    set?: WatchlistInvitationWhereUniqueInput | WatchlistInvitationWhereUniqueInput[]
+    disconnect?: WatchlistInvitationWhereUniqueInput | WatchlistInvitationWhereUniqueInput[]
+    delete?: WatchlistInvitationWhereUniqueInput | WatchlistInvitationWhereUniqueInput[]
+    connect?: WatchlistInvitationWhereUniqueInput | WatchlistInvitationWhereUniqueInput[]
+    update?: WatchlistInvitationUpdateWithWhereUniqueWithoutSenderInput | WatchlistInvitationUpdateWithWhereUniqueWithoutSenderInput[]
+    updateMany?: WatchlistInvitationUpdateManyWithWhereWithoutSenderInput | WatchlistInvitationUpdateManyWithWhereWithoutSenderInput[]
+    deleteMany?: WatchlistInvitationScalarWhereInput | WatchlistInvitationScalarWhereInput[]
+  }
+
+  export type WatchlistInvitationUpdateManyWithoutReceiverNestedInput = {
+    create?: XOR<WatchlistInvitationCreateWithoutReceiverInput, WatchlistInvitationUncheckedCreateWithoutReceiverInput> | WatchlistInvitationCreateWithoutReceiverInput[] | WatchlistInvitationUncheckedCreateWithoutReceiverInput[]
+    connectOrCreate?: WatchlistInvitationCreateOrConnectWithoutReceiverInput | WatchlistInvitationCreateOrConnectWithoutReceiverInput[]
+    upsert?: WatchlistInvitationUpsertWithWhereUniqueWithoutReceiverInput | WatchlistInvitationUpsertWithWhereUniqueWithoutReceiverInput[]
+    createMany?: WatchlistInvitationCreateManyReceiverInputEnvelope
+    set?: WatchlistInvitationWhereUniqueInput | WatchlistInvitationWhereUniqueInput[]
+    disconnect?: WatchlistInvitationWhereUniqueInput | WatchlistInvitationWhereUniqueInput[]
+    delete?: WatchlistInvitationWhereUniqueInput | WatchlistInvitationWhereUniqueInput[]
+    connect?: WatchlistInvitationWhereUniqueInput | WatchlistInvitationWhereUniqueInput[]
+    update?: WatchlistInvitationUpdateWithWhereUniqueWithoutReceiverInput | WatchlistInvitationUpdateWithWhereUniqueWithoutReceiverInput[]
+    updateMany?: WatchlistInvitationUpdateManyWithWhereWithoutReceiverInput | WatchlistInvitationUpdateManyWithWhereWithoutReceiverInput[]
+    deleteMany?: WatchlistInvitationScalarWhereInput | WatchlistInvitationScalarWhereInput[]
+  }
+
   export type AccountUncheckedUpdateManyWithoutUserNestedInput = {
     create?: XOR<AccountCreateWithoutUserInput, AccountUncheckedCreateWithoutUserInput> | AccountCreateWithoutUserInput[] | AccountUncheckedCreateWithoutUserInput[]
     connectOrCreate?: AccountCreateOrConnectWithoutUserInput | AccountCreateOrConnectWithoutUserInput[]
@@ -17913,6 +21101,48 @@ export namespace Prisma {
     update?: SessionUpdateWithWhereUniqueWithoutUserInput | SessionUpdateWithWhereUniqueWithoutUserInput[]
     updateMany?: SessionUpdateManyWithWhereWithoutUserInput | SessionUpdateManyWithWhereWithoutUserInput[]
     deleteMany?: SessionScalarWhereInput | SessionScalarWhereInput[]
+  }
+
+  export type WatchlistUncheckedUpdateManyWithoutUserNestedInput = {
+    create?: XOR<WatchlistCreateWithoutUserInput, WatchlistUncheckedCreateWithoutUserInput> | WatchlistCreateWithoutUserInput[] | WatchlistUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: WatchlistCreateOrConnectWithoutUserInput | WatchlistCreateOrConnectWithoutUserInput[]
+    upsert?: WatchlistUpsertWithWhereUniqueWithoutUserInput | WatchlistUpsertWithWhereUniqueWithoutUserInput[]
+    createMany?: WatchlistCreateManyUserInputEnvelope
+    set?: WatchlistWhereUniqueInput | WatchlistWhereUniqueInput[]
+    disconnect?: WatchlistWhereUniqueInput | WatchlistWhereUniqueInput[]
+    delete?: WatchlistWhereUniqueInput | WatchlistWhereUniqueInput[]
+    connect?: WatchlistWhereUniqueInput | WatchlistWhereUniqueInput[]
+    update?: WatchlistUpdateWithWhereUniqueWithoutUserInput | WatchlistUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: WatchlistUpdateManyWithWhereWithoutUserInput | WatchlistUpdateManyWithWhereWithoutUserInput[]
+    deleteMany?: WatchlistScalarWhereInput | WatchlistScalarWhereInput[]
+  }
+
+  export type WatchlistInvitationUncheckedUpdateManyWithoutSenderNestedInput = {
+    create?: XOR<WatchlistInvitationCreateWithoutSenderInput, WatchlistInvitationUncheckedCreateWithoutSenderInput> | WatchlistInvitationCreateWithoutSenderInput[] | WatchlistInvitationUncheckedCreateWithoutSenderInput[]
+    connectOrCreate?: WatchlistInvitationCreateOrConnectWithoutSenderInput | WatchlistInvitationCreateOrConnectWithoutSenderInput[]
+    upsert?: WatchlistInvitationUpsertWithWhereUniqueWithoutSenderInput | WatchlistInvitationUpsertWithWhereUniqueWithoutSenderInput[]
+    createMany?: WatchlistInvitationCreateManySenderInputEnvelope
+    set?: WatchlistInvitationWhereUniqueInput | WatchlistInvitationWhereUniqueInput[]
+    disconnect?: WatchlistInvitationWhereUniqueInput | WatchlistInvitationWhereUniqueInput[]
+    delete?: WatchlistInvitationWhereUniqueInput | WatchlistInvitationWhereUniqueInput[]
+    connect?: WatchlistInvitationWhereUniqueInput | WatchlistInvitationWhereUniqueInput[]
+    update?: WatchlistInvitationUpdateWithWhereUniqueWithoutSenderInput | WatchlistInvitationUpdateWithWhereUniqueWithoutSenderInput[]
+    updateMany?: WatchlistInvitationUpdateManyWithWhereWithoutSenderInput | WatchlistInvitationUpdateManyWithWhereWithoutSenderInput[]
+    deleteMany?: WatchlistInvitationScalarWhereInput | WatchlistInvitationScalarWhereInput[]
+  }
+
+  export type WatchlistInvitationUncheckedUpdateManyWithoutReceiverNestedInput = {
+    create?: XOR<WatchlistInvitationCreateWithoutReceiverInput, WatchlistInvitationUncheckedCreateWithoutReceiverInput> | WatchlistInvitationCreateWithoutReceiverInput[] | WatchlistInvitationUncheckedCreateWithoutReceiverInput[]
+    connectOrCreate?: WatchlistInvitationCreateOrConnectWithoutReceiverInput | WatchlistInvitationCreateOrConnectWithoutReceiverInput[]
+    upsert?: WatchlistInvitationUpsertWithWhereUniqueWithoutReceiverInput | WatchlistInvitationUpsertWithWhereUniqueWithoutReceiverInput[]
+    createMany?: WatchlistInvitationCreateManyReceiverInputEnvelope
+    set?: WatchlistInvitationWhereUniqueInput | WatchlistInvitationWhereUniqueInput[]
+    disconnect?: WatchlistInvitationWhereUniqueInput | WatchlistInvitationWhereUniqueInput[]
+    delete?: WatchlistInvitationWhereUniqueInput | WatchlistInvitationWhereUniqueInput[]
+    connect?: WatchlistInvitationWhereUniqueInput | WatchlistInvitationWhereUniqueInput[]
+    update?: WatchlistInvitationUpdateWithWhereUniqueWithoutReceiverInput | WatchlistInvitationUpdateWithWhereUniqueWithoutReceiverInput[]
+    updateMany?: WatchlistInvitationUpdateManyWithWhereWithoutReceiverInput | WatchlistInvitationUpdateManyWithWhereWithoutReceiverInput[]
+    deleteMany?: WatchlistInvitationScalarWhereInput | WatchlistInvitationScalarWhereInput[]
   }
 
   export type UserCreateNestedOneWithoutSessionsInput = {
@@ -17969,8 +21199,112 @@ export namespace Prisma {
     update?: XOR<XOR<UserUpdateToOneWithWhereWithoutPasskeysInput, UserUpdateWithoutPasskeysInput>, UserUncheckedUpdateWithoutPasskeysInput>
   }
 
+  export type UserCreateNestedOneWithoutWatchlistsInput = {
+    create?: XOR<UserCreateWithoutWatchlistsInput, UserUncheckedCreateWithoutWatchlistsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutWatchlistsInput
+    connect?: UserWhereUniqueInput
+  }
+
+  export type WatchlistItemCreateNestedManyWithoutWatchlistInput = {
+    create?: XOR<WatchlistItemCreateWithoutWatchlistInput, WatchlistItemUncheckedCreateWithoutWatchlistInput> | WatchlistItemCreateWithoutWatchlistInput[] | WatchlistItemUncheckedCreateWithoutWatchlistInput[]
+    connectOrCreate?: WatchlistItemCreateOrConnectWithoutWatchlistInput | WatchlistItemCreateOrConnectWithoutWatchlistInput[]
+    createMany?: WatchlistItemCreateManyWatchlistInputEnvelope
+    connect?: WatchlistItemWhereUniqueInput | WatchlistItemWhereUniqueInput[]
+  }
+
+  export type WatchlistInvitationCreateNestedManyWithoutWatchlistInput = {
+    create?: XOR<WatchlistInvitationCreateWithoutWatchlistInput, WatchlistInvitationUncheckedCreateWithoutWatchlistInput> | WatchlistInvitationCreateWithoutWatchlistInput[] | WatchlistInvitationUncheckedCreateWithoutWatchlistInput[]
+    connectOrCreate?: WatchlistInvitationCreateOrConnectWithoutWatchlistInput | WatchlistInvitationCreateOrConnectWithoutWatchlistInput[]
+    createMany?: WatchlistInvitationCreateManyWatchlistInputEnvelope
+    connect?: WatchlistInvitationWhereUniqueInput | WatchlistInvitationWhereUniqueInput[]
+  }
+
+  export type WatchlistItemUncheckedCreateNestedManyWithoutWatchlistInput = {
+    create?: XOR<WatchlistItemCreateWithoutWatchlistInput, WatchlistItemUncheckedCreateWithoutWatchlistInput> | WatchlistItemCreateWithoutWatchlistInput[] | WatchlistItemUncheckedCreateWithoutWatchlistInput[]
+    connectOrCreate?: WatchlistItemCreateOrConnectWithoutWatchlistInput | WatchlistItemCreateOrConnectWithoutWatchlistInput[]
+    createMany?: WatchlistItemCreateManyWatchlistInputEnvelope
+    connect?: WatchlistItemWhereUniqueInput | WatchlistItemWhereUniqueInput[]
+  }
+
+  export type WatchlistInvitationUncheckedCreateNestedManyWithoutWatchlistInput = {
+    create?: XOR<WatchlistInvitationCreateWithoutWatchlistInput, WatchlistInvitationUncheckedCreateWithoutWatchlistInput> | WatchlistInvitationCreateWithoutWatchlistInput[] | WatchlistInvitationUncheckedCreateWithoutWatchlistInput[]
+    connectOrCreate?: WatchlistInvitationCreateOrConnectWithoutWatchlistInput | WatchlistInvitationCreateOrConnectWithoutWatchlistInput[]
+    createMany?: WatchlistInvitationCreateManyWatchlistInputEnvelope
+    connect?: WatchlistInvitationWhereUniqueInput | WatchlistInvitationWhereUniqueInput[]
+  }
+
+  export type UserUpdateOneRequiredWithoutWatchlistsNestedInput = {
+    create?: XOR<UserCreateWithoutWatchlistsInput, UserUncheckedCreateWithoutWatchlistsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutWatchlistsInput
+    upsert?: UserUpsertWithoutWatchlistsInput
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutWatchlistsInput, UserUpdateWithoutWatchlistsInput>, UserUncheckedUpdateWithoutWatchlistsInput>
+  }
+
+  export type WatchlistItemUpdateManyWithoutWatchlistNestedInput = {
+    create?: XOR<WatchlistItemCreateWithoutWatchlistInput, WatchlistItemUncheckedCreateWithoutWatchlistInput> | WatchlistItemCreateWithoutWatchlistInput[] | WatchlistItemUncheckedCreateWithoutWatchlistInput[]
+    connectOrCreate?: WatchlistItemCreateOrConnectWithoutWatchlistInput | WatchlistItemCreateOrConnectWithoutWatchlistInput[]
+    upsert?: WatchlistItemUpsertWithWhereUniqueWithoutWatchlistInput | WatchlistItemUpsertWithWhereUniqueWithoutWatchlistInput[]
+    createMany?: WatchlistItemCreateManyWatchlistInputEnvelope
+    set?: WatchlistItemWhereUniqueInput | WatchlistItemWhereUniqueInput[]
+    disconnect?: WatchlistItemWhereUniqueInput | WatchlistItemWhereUniqueInput[]
+    delete?: WatchlistItemWhereUniqueInput | WatchlistItemWhereUniqueInput[]
+    connect?: WatchlistItemWhereUniqueInput | WatchlistItemWhereUniqueInput[]
+    update?: WatchlistItemUpdateWithWhereUniqueWithoutWatchlistInput | WatchlistItemUpdateWithWhereUniqueWithoutWatchlistInput[]
+    updateMany?: WatchlistItemUpdateManyWithWhereWithoutWatchlistInput | WatchlistItemUpdateManyWithWhereWithoutWatchlistInput[]
+    deleteMany?: WatchlistItemScalarWhereInput | WatchlistItemScalarWhereInput[]
+  }
+
+  export type WatchlistInvitationUpdateManyWithoutWatchlistNestedInput = {
+    create?: XOR<WatchlistInvitationCreateWithoutWatchlistInput, WatchlistInvitationUncheckedCreateWithoutWatchlistInput> | WatchlistInvitationCreateWithoutWatchlistInput[] | WatchlistInvitationUncheckedCreateWithoutWatchlistInput[]
+    connectOrCreate?: WatchlistInvitationCreateOrConnectWithoutWatchlistInput | WatchlistInvitationCreateOrConnectWithoutWatchlistInput[]
+    upsert?: WatchlistInvitationUpsertWithWhereUniqueWithoutWatchlistInput | WatchlistInvitationUpsertWithWhereUniqueWithoutWatchlistInput[]
+    createMany?: WatchlistInvitationCreateManyWatchlistInputEnvelope
+    set?: WatchlistInvitationWhereUniqueInput | WatchlistInvitationWhereUniqueInput[]
+    disconnect?: WatchlistInvitationWhereUniqueInput | WatchlistInvitationWhereUniqueInput[]
+    delete?: WatchlistInvitationWhereUniqueInput | WatchlistInvitationWhereUniqueInput[]
+    connect?: WatchlistInvitationWhereUniqueInput | WatchlistInvitationWhereUniqueInput[]
+    update?: WatchlistInvitationUpdateWithWhereUniqueWithoutWatchlistInput | WatchlistInvitationUpdateWithWhereUniqueWithoutWatchlistInput[]
+    updateMany?: WatchlistInvitationUpdateManyWithWhereWithoutWatchlistInput | WatchlistInvitationUpdateManyWithWhereWithoutWatchlistInput[]
+    deleteMany?: WatchlistInvitationScalarWhereInput | WatchlistInvitationScalarWhereInput[]
+  }
+
+  export type WatchlistItemUncheckedUpdateManyWithoutWatchlistNestedInput = {
+    create?: XOR<WatchlistItemCreateWithoutWatchlistInput, WatchlistItemUncheckedCreateWithoutWatchlistInput> | WatchlistItemCreateWithoutWatchlistInput[] | WatchlistItemUncheckedCreateWithoutWatchlistInput[]
+    connectOrCreate?: WatchlistItemCreateOrConnectWithoutWatchlistInput | WatchlistItemCreateOrConnectWithoutWatchlistInput[]
+    upsert?: WatchlistItemUpsertWithWhereUniqueWithoutWatchlistInput | WatchlistItemUpsertWithWhereUniqueWithoutWatchlistInput[]
+    createMany?: WatchlistItemCreateManyWatchlistInputEnvelope
+    set?: WatchlistItemWhereUniqueInput | WatchlistItemWhereUniqueInput[]
+    disconnect?: WatchlistItemWhereUniqueInput | WatchlistItemWhereUniqueInput[]
+    delete?: WatchlistItemWhereUniqueInput | WatchlistItemWhereUniqueInput[]
+    connect?: WatchlistItemWhereUniqueInput | WatchlistItemWhereUniqueInput[]
+    update?: WatchlistItemUpdateWithWhereUniqueWithoutWatchlistInput | WatchlistItemUpdateWithWhereUniqueWithoutWatchlistInput[]
+    updateMany?: WatchlistItemUpdateManyWithWhereWithoutWatchlistInput | WatchlistItemUpdateManyWithWhereWithoutWatchlistInput[]
+    deleteMany?: WatchlistItemScalarWhereInput | WatchlistItemScalarWhereInput[]
+  }
+
+  export type WatchlistInvitationUncheckedUpdateManyWithoutWatchlistNestedInput = {
+    create?: XOR<WatchlistInvitationCreateWithoutWatchlistInput, WatchlistInvitationUncheckedCreateWithoutWatchlistInput> | WatchlistInvitationCreateWithoutWatchlistInput[] | WatchlistInvitationUncheckedCreateWithoutWatchlistInput[]
+    connectOrCreate?: WatchlistInvitationCreateOrConnectWithoutWatchlistInput | WatchlistInvitationCreateOrConnectWithoutWatchlistInput[]
+    upsert?: WatchlistInvitationUpsertWithWhereUniqueWithoutWatchlistInput | WatchlistInvitationUpsertWithWhereUniqueWithoutWatchlistInput[]
+    createMany?: WatchlistInvitationCreateManyWatchlistInputEnvelope
+    set?: WatchlistInvitationWhereUniqueInput | WatchlistInvitationWhereUniqueInput[]
+    disconnect?: WatchlistInvitationWhereUniqueInput | WatchlistInvitationWhereUniqueInput[]
+    delete?: WatchlistInvitationWhereUniqueInput | WatchlistInvitationWhereUniqueInput[]
+    connect?: WatchlistInvitationWhereUniqueInput | WatchlistInvitationWhereUniqueInput[]
+    update?: WatchlistInvitationUpdateWithWhereUniqueWithoutWatchlistInput | WatchlistInvitationUpdateWithWhereUniqueWithoutWatchlistInput[]
+    updateMany?: WatchlistInvitationUpdateManyWithWhereWithoutWatchlistInput | WatchlistInvitationUpdateManyWithWhereWithoutWatchlistInput[]
+    deleteMany?: WatchlistInvitationScalarWhereInput | WatchlistInvitationScalarWhereInput[]
+  }
+
   export type WatchlistItemCreategenreIdsInput = {
     set: number[]
+  }
+
+  export type WatchlistCreateNestedOneWithoutItemsInput = {
+    create?: XOR<WatchlistCreateWithoutItemsInput, WatchlistUncheckedCreateWithoutItemsInput>
+    connectOrCreate?: WatchlistCreateOrConnectWithoutItemsInput
+    connect?: WatchlistWhereUniqueInput
   }
 
   export type FloatFieldUpdateOperationsInput = {
@@ -17984,6 +21318,60 @@ export namespace Prisma {
   export type WatchlistItemUpdategenreIdsInput = {
     set?: number[]
     push?: number | number[]
+  }
+
+  export type WatchlistUpdateOneRequiredWithoutItemsNestedInput = {
+    create?: XOR<WatchlistCreateWithoutItemsInput, WatchlistUncheckedCreateWithoutItemsInput>
+    connectOrCreate?: WatchlistCreateOrConnectWithoutItemsInput
+    upsert?: WatchlistUpsertWithoutItemsInput
+    connect?: WatchlistWhereUniqueInput
+    update?: XOR<XOR<WatchlistUpdateToOneWithWhereWithoutItemsInput, WatchlistUpdateWithoutItemsInput>, WatchlistUncheckedUpdateWithoutItemsInput>
+  }
+
+  export type WatchlistCreateNestedOneWithoutInvitationsInput = {
+    create?: XOR<WatchlistCreateWithoutInvitationsInput, WatchlistUncheckedCreateWithoutInvitationsInput>
+    connectOrCreate?: WatchlistCreateOrConnectWithoutInvitationsInput
+    connect?: WatchlistWhereUniqueInput
+  }
+
+  export type UserCreateNestedOneWithoutSentInvitationsInput = {
+    create?: XOR<UserCreateWithoutSentInvitationsInput, UserUncheckedCreateWithoutSentInvitationsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutSentInvitationsInput
+    connect?: UserWhereUniqueInput
+  }
+
+  export type UserCreateNestedOneWithoutReceivedInvitationsInput = {
+    create?: XOR<UserCreateWithoutReceivedInvitationsInput, UserUncheckedCreateWithoutReceivedInvitationsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutReceivedInvitationsInput
+    connect?: UserWhereUniqueInput
+  }
+
+  export type EnumInvitationStatusFieldUpdateOperationsInput = {
+    set?: $Enums.InvitationStatus
+  }
+
+  export type WatchlistUpdateOneRequiredWithoutInvitationsNestedInput = {
+    create?: XOR<WatchlistCreateWithoutInvitationsInput, WatchlistUncheckedCreateWithoutInvitationsInput>
+    connectOrCreate?: WatchlistCreateOrConnectWithoutInvitationsInput
+    upsert?: WatchlistUpsertWithoutInvitationsInput
+    connect?: WatchlistWhereUniqueInput
+    update?: XOR<XOR<WatchlistUpdateToOneWithWhereWithoutInvitationsInput, WatchlistUpdateWithoutInvitationsInput>, WatchlistUncheckedUpdateWithoutInvitationsInput>
+  }
+
+  export type UserUpdateOneRequiredWithoutSentInvitationsNestedInput = {
+    create?: XOR<UserCreateWithoutSentInvitationsInput, UserUncheckedCreateWithoutSentInvitationsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutSentInvitationsInput
+    upsert?: UserUpsertWithoutSentInvitationsInput
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutSentInvitationsInput, UserUpdateWithoutSentInvitationsInput>, UserUncheckedUpdateWithoutSentInvitationsInput>
+  }
+
+  export type UserUpdateOneRequiredWithoutReceivedInvitationsNestedInput = {
+    create?: XOR<UserCreateWithoutReceivedInvitationsInput, UserUncheckedCreateWithoutReceivedInvitationsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutReceivedInvitationsInput
+    upsert?: UserUpsertWithoutReceivedInvitationsInput
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutReceivedInvitationsInput, UserUpdateWithoutReceivedInvitationsInput>, UserUncheckedUpdateWithoutReceivedInvitationsInput>
   }
 
   export type NoteCreatetagsInput = {
@@ -18428,6 +21816,23 @@ export namespace Prisma {
     _min?: NestedFloatFilter<$PrismaModel>
     _max?: NestedFloatFilter<$PrismaModel>
   }
+
+  export type NestedEnumInvitationStatusFilter<$PrismaModel = never> = {
+    equals?: $Enums.InvitationStatus | EnumInvitationStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.InvitationStatus[] | ListEnumInvitationStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.InvitationStatus[] | ListEnumInvitationStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumInvitationStatusFilter<$PrismaModel> | $Enums.InvitationStatus
+  }
+
+  export type NestedEnumInvitationStatusWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.InvitationStatus | EnumInvitationStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.InvitationStatus[] | ListEnumInvitationStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.InvitationStatus[] | ListEnumInvitationStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumInvitationStatusWithAggregatesFilter<$PrismaModel> | $Enums.InvitationStatus
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumInvitationStatusFilter<$PrismaModel>
+    _max?: NestedEnumInvitationStatusFilter<$PrismaModel>
+  }
   export type NestedJsonFilter<$PrismaModel = never> =
     | PatchUndefined<
         Either<Required<NestedJsonFilterBase<$PrismaModel>>, Exclude<keyof Required<NestedJsonFilterBase<$PrismaModel>>, 'path'>>,
@@ -18581,6 +21986,90 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type WatchlistCreateWithoutUserInput = {
+    id?: string
+    name?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    items?: WatchlistItemCreateNestedManyWithoutWatchlistInput
+    invitations?: WatchlistInvitationCreateNestedManyWithoutWatchlistInput
+  }
+
+  export type WatchlistUncheckedCreateWithoutUserInput = {
+    id?: string
+    name?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    items?: WatchlistItemUncheckedCreateNestedManyWithoutWatchlistInput
+    invitations?: WatchlistInvitationUncheckedCreateNestedManyWithoutWatchlistInput
+  }
+
+  export type WatchlistCreateOrConnectWithoutUserInput = {
+    where: WatchlistWhereUniqueInput
+    create: XOR<WatchlistCreateWithoutUserInput, WatchlistUncheckedCreateWithoutUserInput>
+  }
+
+  export type WatchlistCreateManyUserInputEnvelope = {
+    data: WatchlistCreateManyUserInput | WatchlistCreateManyUserInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type WatchlistInvitationCreateWithoutSenderInput = {
+    id?: string
+    status?: $Enums.InvitationStatus
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    watchlist: WatchlistCreateNestedOneWithoutInvitationsInput
+    receiver: UserCreateNestedOneWithoutReceivedInvitationsInput
+  }
+
+  export type WatchlistInvitationUncheckedCreateWithoutSenderInput = {
+    id?: string
+    watchlistId: string
+    receiverId: string
+    status?: $Enums.InvitationStatus
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type WatchlistInvitationCreateOrConnectWithoutSenderInput = {
+    where: WatchlistInvitationWhereUniqueInput
+    create: XOR<WatchlistInvitationCreateWithoutSenderInput, WatchlistInvitationUncheckedCreateWithoutSenderInput>
+  }
+
+  export type WatchlistInvitationCreateManySenderInputEnvelope = {
+    data: WatchlistInvitationCreateManySenderInput | WatchlistInvitationCreateManySenderInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type WatchlistInvitationCreateWithoutReceiverInput = {
+    id?: string
+    status?: $Enums.InvitationStatus
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    watchlist: WatchlistCreateNestedOneWithoutInvitationsInput
+    sender: UserCreateNestedOneWithoutSentInvitationsInput
+  }
+
+  export type WatchlistInvitationUncheckedCreateWithoutReceiverInput = {
+    id?: string
+    watchlistId: string
+    senderId: string
+    status?: $Enums.InvitationStatus
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type WatchlistInvitationCreateOrConnectWithoutReceiverInput = {
+    where: WatchlistInvitationWhereUniqueInput
+    create: XOR<WatchlistInvitationCreateWithoutReceiverInput, WatchlistInvitationUncheckedCreateWithoutReceiverInput>
+  }
+
+  export type WatchlistInvitationCreateManyReceiverInputEnvelope = {
+    data: WatchlistInvitationCreateManyReceiverInput | WatchlistInvitationCreateManyReceiverInput[]
+    skipDuplicates?: boolean
+  }
+
   export type AccountUpsertWithWhereUniqueWithoutUserInput = {
     where: AccountWhereUniqueInput
     update: XOR<AccountUpdateWithoutUserInput, AccountUncheckedUpdateWithoutUserInput>
@@ -18679,6 +22168,78 @@ export namespace Prisma {
     userId?: StringFilter<"Session"> | string
   }
 
+  export type WatchlistUpsertWithWhereUniqueWithoutUserInput = {
+    where: WatchlistWhereUniqueInput
+    update: XOR<WatchlistUpdateWithoutUserInput, WatchlistUncheckedUpdateWithoutUserInput>
+    create: XOR<WatchlistCreateWithoutUserInput, WatchlistUncheckedCreateWithoutUserInput>
+  }
+
+  export type WatchlistUpdateWithWhereUniqueWithoutUserInput = {
+    where: WatchlistWhereUniqueInput
+    data: XOR<WatchlistUpdateWithoutUserInput, WatchlistUncheckedUpdateWithoutUserInput>
+  }
+
+  export type WatchlistUpdateManyWithWhereWithoutUserInput = {
+    where: WatchlistScalarWhereInput
+    data: XOR<WatchlistUpdateManyMutationInput, WatchlistUncheckedUpdateManyWithoutUserInput>
+  }
+
+  export type WatchlistScalarWhereInput = {
+    AND?: WatchlistScalarWhereInput | WatchlistScalarWhereInput[]
+    OR?: WatchlistScalarWhereInput[]
+    NOT?: WatchlistScalarWhereInput | WatchlistScalarWhereInput[]
+    id?: StringFilter<"Watchlist"> | string
+    userId?: StringFilter<"Watchlist"> | string
+    name?: StringFilter<"Watchlist"> | string
+    createdAt?: DateTimeFilter<"Watchlist"> | Date | string
+    updatedAt?: DateTimeFilter<"Watchlist"> | Date | string
+  }
+
+  export type WatchlistInvitationUpsertWithWhereUniqueWithoutSenderInput = {
+    where: WatchlistInvitationWhereUniqueInput
+    update: XOR<WatchlistInvitationUpdateWithoutSenderInput, WatchlistInvitationUncheckedUpdateWithoutSenderInput>
+    create: XOR<WatchlistInvitationCreateWithoutSenderInput, WatchlistInvitationUncheckedCreateWithoutSenderInput>
+  }
+
+  export type WatchlistInvitationUpdateWithWhereUniqueWithoutSenderInput = {
+    where: WatchlistInvitationWhereUniqueInput
+    data: XOR<WatchlistInvitationUpdateWithoutSenderInput, WatchlistInvitationUncheckedUpdateWithoutSenderInput>
+  }
+
+  export type WatchlistInvitationUpdateManyWithWhereWithoutSenderInput = {
+    where: WatchlistInvitationScalarWhereInput
+    data: XOR<WatchlistInvitationUpdateManyMutationInput, WatchlistInvitationUncheckedUpdateManyWithoutSenderInput>
+  }
+
+  export type WatchlistInvitationScalarWhereInput = {
+    AND?: WatchlistInvitationScalarWhereInput | WatchlistInvitationScalarWhereInput[]
+    OR?: WatchlistInvitationScalarWhereInput[]
+    NOT?: WatchlistInvitationScalarWhereInput | WatchlistInvitationScalarWhereInput[]
+    id?: StringFilter<"WatchlistInvitation"> | string
+    watchlistId?: StringFilter<"WatchlistInvitation"> | string
+    senderId?: StringFilter<"WatchlistInvitation"> | string
+    receiverId?: StringFilter<"WatchlistInvitation"> | string
+    status?: EnumInvitationStatusFilter<"WatchlistInvitation"> | $Enums.InvitationStatus
+    createdAt?: DateTimeFilter<"WatchlistInvitation"> | Date | string
+    updatedAt?: DateTimeFilter<"WatchlistInvitation"> | Date | string
+  }
+
+  export type WatchlistInvitationUpsertWithWhereUniqueWithoutReceiverInput = {
+    where: WatchlistInvitationWhereUniqueInput
+    update: XOR<WatchlistInvitationUpdateWithoutReceiverInput, WatchlistInvitationUncheckedUpdateWithoutReceiverInput>
+    create: XOR<WatchlistInvitationCreateWithoutReceiverInput, WatchlistInvitationUncheckedCreateWithoutReceiverInput>
+  }
+
+  export type WatchlistInvitationUpdateWithWhereUniqueWithoutReceiverInput = {
+    where: WatchlistInvitationWhereUniqueInput
+    data: XOR<WatchlistInvitationUpdateWithoutReceiverInput, WatchlistInvitationUncheckedUpdateWithoutReceiverInput>
+  }
+
+  export type WatchlistInvitationUpdateManyWithWhereWithoutReceiverInput = {
+    where: WatchlistInvitationScalarWhereInput
+    data: XOR<WatchlistInvitationUpdateManyMutationInput, WatchlistInvitationUncheckedUpdateManyWithoutReceiverInput>
+  }
+
   export type UserCreateWithoutSessionsInput = {
     id: string
     name: string
@@ -18689,6 +22250,9 @@ export namespace Prisma {
     updatedAt?: Date | string
     accounts?: AccountCreateNestedManyWithoutUserInput
     passkeys?: PasskeyCreateNestedManyWithoutUserInput
+    watchlists?: WatchlistCreateNestedManyWithoutUserInput
+    sentInvitations?: WatchlistInvitationCreateNestedManyWithoutSenderInput
+    receivedInvitations?: WatchlistInvitationCreateNestedManyWithoutReceiverInput
   }
 
   export type UserUncheckedCreateWithoutSessionsInput = {
@@ -18701,6 +22265,9 @@ export namespace Prisma {
     updatedAt?: Date | string
     accounts?: AccountUncheckedCreateNestedManyWithoutUserInput
     passkeys?: PasskeyUncheckedCreateNestedManyWithoutUserInput
+    watchlists?: WatchlistUncheckedCreateNestedManyWithoutUserInput
+    sentInvitations?: WatchlistInvitationUncheckedCreateNestedManyWithoutSenderInput
+    receivedInvitations?: WatchlistInvitationUncheckedCreateNestedManyWithoutReceiverInput
   }
 
   export type UserCreateOrConnectWithoutSessionsInput = {
@@ -18729,6 +22296,9 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     accounts?: AccountUpdateManyWithoutUserNestedInput
     passkeys?: PasskeyUpdateManyWithoutUserNestedInput
+    watchlists?: WatchlistUpdateManyWithoutUserNestedInput
+    sentInvitations?: WatchlistInvitationUpdateManyWithoutSenderNestedInput
+    receivedInvitations?: WatchlistInvitationUpdateManyWithoutReceiverNestedInput
   }
 
   export type UserUncheckedUpdateWithoutSessionsInput = {
@@ -18741,6 +22311,9 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     accounts?: AccountUncheckedUpdateManyWithoutUserNestedInput
     passkeys?: PasskeyUncheckedUpdateManyWithoutUserNestedInput
+    watchlists?: WatchlistUncheckedUpdateManyWithoutUserNestedInput
+    sentInvitations?: WatchlistInvitationUncheckedUpdateManyWithoutSenderNestedInput
+    receivedInvitations?: WatchlistInvitationUncheckedUpdateManyWithoutReceiverNestedInput
   }
 
   export type UserCreateWithoutAccountsInput = {
@@ -18753,6 +22326,9 @@ export namespace Prisma {
     updatedAt?: Date | string
     passkeys?: PasskeyCreateNestedManyWithoutUserInput
     sessions?: SessionCreateNestedManyWithoutUserInput
+    watchlists?: WatchlistCreateNestedManyWithoutUserInput
+    sentInvitations?: WatchlistInvitationCreateNestedManyWithoutSenderInput
+    receivedInvitations?: WatchlistInvitationCreateNestedManyWithoutReceiverInput
   }
 
   export type UserUncheckedCreateWithoutAccountsInput = {
@@ -18765,6 +22341,9 @@ export namespace Prisma {
     updatedAt?: Date | string
     passkeys?: PasskeyUncheckedCreateNestedManyWithoutUserInput
     sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
+    watchlists?: WatchlistUncheckedCreateNestedManyWithoutUserInput
+    sentInvitations?: WatchlistInvitationUncheckedCreateNestedManyWithoutSenderInput
+    receivedInvitations?: WatchlistInvitationUncheckedCreateNestedManyWithoutReceiverInput
   }
 
   export type UserCreateOrConnectWithoutAccountsInput = {
@@ -18793,6 +22372,9 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     passkeys?: PasskeyUpdateManyWithoutUserNestedInput
     sessions?: SessionUpdateManyWithoutUserNestedInput
+    watchlists?: WatchlistUpdateManyWithoutUserNestedInput
+    sentInvitations?: WatchlistInvitationUpdateManyWithoutSenderNestedInput
+    receivedInvitations?: WatchlistInvitationUpdateManyWithoutReceiverNestedInput
   }
 
   export type UserUncheckedUpdateWithoutAccountsInput = {
@@ -18805,6 +22387,9 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     passkeys?: PasskeyUncheckedUpdateManyWithoutUserNestedInput
     sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
+    watchlists?: WatchlistUncheckedUpdateManyWithoutUserNestedInput
+    sentInvitations?: WatchlistInvitationUncheckedUpdateManyWithoutSenderNestedInput
+    receivedInvitations?: WatchlistInvitationUncheckedUpdateManyWithoutReceiverNestedInput
   }
 
   export type UserCreateWithoutPasskeysInput = {
@@ -18817,6 +22402,9 @@ export namespace Prisma {
     updatedAt?: Date | string
     accounts?: AccountCreateNestedManyWithoutUserInput
     sessions?: SessionCreateNestedManyWithoutUserInput
+    watchlists?: WatchlistCreateNestedManyWithoutUserInput
+    sentInvitations?: WatchlistInvitationCreateNestedManyWithoutSenderInput
+    receivedInvitations?: WatchlistInvitationCreateNestedManyWithoutReceiverInput
   }
 
   export type UserUncheckedCreateWithoutPasskeysInput = {
@@ -18829,6 +22417,9 @@ export namespace Prisma {
     updatedAt?: Date | string
     accounts?: AccountUncheckedCreateNestedManyWithoutUserInput
     sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
+    watchlists?: WatchlistUncheckedCreateNestedManyWithoutUserInput
+    sentInvitations?: WatchlistInvitationUncheckedCreateNestedManyWithoutSenderInput
+    receivedInvitations?: WatchlistInvitationUncheckedCreateNestedManyWithoutReceiverInput
   }
 
   export type UserCreateOrConnectWithoutPasskeysInput = {
@@ -18857,6 +22448,9 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     accounts?: AccountUpdateManyWithoutUserNestedInput
     sessions?: SessionUpdateManyWithoutUserNestedInput
+    watchlists?: WatchlistUpdateManyWithoutUserNestedInput
+    sentInvitations?: WatchlistInvitationUpdateManyWithoutSenderNestedInput
+    receivedInvitations?: WatchlistInvitationUpdateManyWithoutReceiverNestedInput
   }
 
   export type UserUncheckedUpdateWithoutPasskeysInput = {
@@ -18869,6 +22463,471 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     accounts?: AccountUncheckedUpdateManyWithoutUserNestedInput
     sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
+    watchlists?: WatchlistUncheckedUpdateManyWithoutUserNestedInput
+    sentInvitations?: WatchlistInvitationUncheckedUpdateManyWithoutSenderNestedInput
+    receivedInvitations?: WatchlistInvitationUncheckedUpdateManyWithoutReceiverNestedInput
+  }
+
+  export type UserCreateWithoutWatchlistsInput = {
+    id: string
+    name: string
+    email: string
+    emailVerified?: boolean
+    image?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    accounts?: AccountCreateNestedManyWithoutUserInput
+    passkeys?: PasskeyCreateNestedManyWithoutUserInput
+    sessions?: SessionCreateNestedManyWithoutUserInput
+    sentInvitations?: WatchlistInvitationCreateNestedManyWithoutSenderInput
+    receivedInvitations?: WatchlistInvitationCreateNestedManyWithoutReceiverInput
+  }
+
+  export type UserUncheckedCreateWithoutWatchlistsInput = {
+    id: string
+    name: string
+    email: string
+    emailVerified?: boolean
+    image?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    accounts?: AccountUncheckedCreateNestedManyWithoutUserInput
+    passkeys?: PasskeyUncheckedCreateNestedManyWithoutUserInput
+    sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
+    sentInvitations?: WatchlistInvitationUncheckedCreateNestedManyWithoutSenderInput
+    receivedInvitations?: WatchlistInvitationUncheckedCreateNestedManyWithoutReceiverInput
+  }
+
+  export type UserCreateOrConnectWithoutWatchlistsInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutWatchlistsInput, UserUncheckedCreateWithoutWatchlistsInput>
+  }
+
+  export type WatchlistItemCreateWithoutWatchlistInput = {
+    tmdbId: number
+    mediaType: string
+    title: string
+    overview: string
+    posterUrl?: string | null
+    backdropUrl?: string | null
+    voteAverage: number
+    voteCount: number
+    popularity: number
+    releaseDate?: string | null
+    originalLanguage: string
+    adult?: boolean
+    userId: string
+    genreIds?: WatchlistItemCreategenreIdsInput | number[]
+    createdAt?: Date | string
+  }
+
+  export type WatchlistItemUncheckedCreateWithoutWatchlistInput = {
+    id?: number
+    tmdbId: number
+    mediaType: string
+    title: string
+    overview: string
+    posterUrl?: string | null
+    backdropUrl?: string | null
+    voteAverage: number
+    voteCount: number
+    popularity: number
+    releaseDate?: string | null
+    originalLanguage: string
+    adult?: boolean
+    userId: string
+    genreIds?: WatchlistItemCreategenreIdsInput | number[]
+    createdAt?: Date | string
+  }
+
+  export type WatchlistItemCreateOrConnectWithoutWatchlistInput = {
+    where: WatchlistItemWhereUniqueInput
+    create: XOR<WatchlistItemCreateWithoutWatchlistInput, WatchlistItemUncheckedCreateWithoutWatchlistInput>
+  }
+
+  export type WatchlistItemCreateManyWatchlistInputEnvelope = {
+    data: WatchlistItemCreateManyWatchlistInput | WatchlistItemCreateManyWatchlistInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type WatchlistInvitationCreateWithoutWatchlistInput = {
+    id?: string
+    status?: $Enums.InvitationStatus
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    sender: UserCreateNestedOneWithoutSentInvitationsInput
+    receiver: UserCreateNestedOneWithoutReceivedInvitationsInput
+  }
+
+  export type WatchlistInvitationUncheckedCreateWithoutWatchlistInput = {
+    id?: string
+    senderId: string
+    receiverId: string
+    status?: $Enums.InvitationStatus
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type WatchlistInvitationCreateOrConnectWithoutWatchlistInput = {
+    where: WatchlistInvitationWhereUniqueInput
+    create: XOR<WatchlistInvitationCreateWithoutWatchlistInput, WatchlistInvitationUncheckedCreateWithoutWatchlistInput>
+  }
+
+  export type WatchlistInvitationCreateManyWatchlistInputEnvelope = {
+    data: WatchlistInvitationCreateManyWatchlistInput | WatchlistInvitationCreateManyWatchlistInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type UserUpsertWithoutWatchlistsInput = {
+    update: XOR<UserUpdateWithoutWatchlistsInput, UserUncheckedUpdateWithoutWatchlistsInput>
+    create: XOR<UserCreateWithoutWatchlistsInput, UserUncheckedCreateWithoutWatchlistsInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutWatchlistsInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutWatchlistsInput, UserUncheckedUpdateWithoutWatchlistsInput>
+  }
+
+  export type UserUpdateWithoutWatchlistsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    emailVerified?: BoolFieldUpdateOperationsInput | boolean
+    image?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    accounts?: AccountUpdateManyWithoutUserNestedInput
+    passkeys?: PasskeyUpdateManyWithoutUserNestedInput
+    sessions?: SessionUpdateManyWithoutUserNestedInput
+    sentInvitations?: WatchlistInvitationUpdateManyWithoutSenderNestedInput
+    receivedInvitations?: WatchlistInvitationUpdateManyWithoutReceiverNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutWatchlistsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    emailVerified?: BoolFieldUpdateOperationsInput | boolean
+    image?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    accounts?: AccountUncheckedUpdateManyWithoutUserNestedInput
+    passkeys?: PasskeyUncheckedUpdateManyWithoutUserNestedInput
+    sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
+    sentInvitations?: WatchlistInvitationUncheckedUpdateManyWithoutSenderNestedInput
+    receivedInvitations?: WatchlistInvitationUncheckedUpdateManyWithoutReceiverNestedInput
+  }
+
+  export type WatchlistItemUpsertWithWhereUniqueWithoutWatchlistInput = {
+    where: WatchlistItemWhereUniqueInput
+    update: XOR<WatchlistItemUpdateWithoutWatchlistInput, WatchlistItemUncheckedUpdateWithoutWatchlistInput>
+    create: XOR<WatchlistItemCreateWithoutWatchlistInput, WatchlistItemUncheckedCreateWithoutWatchlistInput>
+  }
+
+  export type WatchlistItemUpdateWithWhereUniqueWithoutWatchlistInput = {
+    where: WatchlistItemWhereUniqueInput
+    data: XOR<WatchlistItemUpdateWithoutWatchlistInput, WatchlistItemUncheckedUpdateWithoutWatchlistInput>
+  }
+
+  export type WatchlistItemUpdateManyWithWhereWithoutWatchlistInput = {
+    where: WatchlistItemScalarWhereInput
+    data: XOR<WatchlistItemUpdateManyMutationInput, WatchlistItemUncheckedUpdateManyWithoutWatchlistInput>
+  }
+
+  export type WatchlistItemScalarWhereInput = {
+    AND?: WatchlistItemScalarWhereInput | WatchlistItemScalarWhereInput[]
+    OR?: WatchlistItemScalarWhereInput[]
+    NOT?: WatchlistItemScalarWhereInput | WatchlistItemScalarWhereInput[]
+    id?: IntFilter<"WatchlistItem"> | number
+    watchlistId?: StringFilter<"WatchlistItem"> | string
+    tmdbId?: IntFilter<"WatchlistItem"> | number
+    mediaType?: StringFilter<"WatchlistItem"> | string
+    title?: StringFilter<"WatchlistItem"> | string
+    overview?: StringFilter<"WatchlistItem"> | string
+    posterUrl?: StringNullableFilter<"WatchlistItem"> | string | null
+    backdropUrl?: StringNullableFilter<"WatchlistItem"> | string | null
+    voteAverage?: FloatFilter<"WatchlistItem"> | number
+    voteCount?: IntFilter<"WatchlistItem"> | number
+    popularity?: FloatFilter<"WatchlistItem"> | number
+    releaseDate?: StringNullableFilter<"WatchlistItem"> | string | null
+    originalLanguage?: StringFilter<"WatchlistItem"> | string
+    adult?: BoolFilter<"WatchlistItem"> | boolean
+    userId?: StringFilter<"WatchlistItem"> | string
+    genreIds?: IntNullableListFilter<"WatchlistItem">
+    createdAt?: DateTimeFilter<"WatchlistItem"> | Date | string
+  }
+
+  export type WatchlistInvitationUpsertWithWhereUniqueWithoutWatchlistInput = {
+    where: WatchlistInvitationWhereUniqueInput
+    update: XOR<WatchlistInvitationUpdateWithoutWatchlistInput, WatchlistInvitationUncheckedUpdateWithoutWatchlistInput>
+    create: XOR<WatchlistInvitationCreateWithoutWatchlistInput, WatchlistInvitationUncheckedCreateWithoutWatchlistInput>
+  }
+
+  export type WatchlistInvitationUpdateWithWhereUniqueWithoutWatchlistInput = {
+    where: WatchlistInvitationWhereUniqueInput
+    data: XOR<WatchlistInvitationUpdateWithoutWatchlistInput, WatchlistInvitationUncheckedUpdateWithoutWatchlistInput>
+  }
+
+  export type WatchlistInvitationUpdateManyWithWhereWithoutWatchlistInput = {
+    where: WatchlistInvitationScalarWhereInput
+    data: XOR<WatchlistInvitationUpdateManyMutationInput, WatchlistInvitationUncheckedUpdateManyWithoutWatchlistInput>
+  }
+
+  export type WatchlistCreateWithoutItemsInput = {
+    id?: string
+    name?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    user: UserCreateNestedOneWithoutWatchlistsInput
+    invitations?: WatchlistInvitationCreateNestedManyWithoutWatchlistInput
+  }
+
+  export type WatchlistUncheckedCreateWithoutItemsInput = {
+    id?: string
+    userId: string
+    name?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    invitations?: WatchlistInvitationUncheckedCreateNestedManyWithoutWatchlistInput
+  }
+
+  export type WatchlistCreateOrConnectWithoutItemsInput = {
+    where: WatchlistWhereUniqueInput
+    create: XOR<WatchlistCreateWithoutItemsInput, WatchlistUncheckedCreateWithoutItemsInput>
+  }
+
+  export type WatchlistUpsertWithoutItemsInput = {
+    update: XOR<WatchlistUpdateWithoutItemsInput, WatchlistUncheckedUpdateWithoutItemsInput>
+    create: XOR<WatchlistCreateWithoutItemsInput, WatchlistUncheckedCreateWithoutItemsInput>
+    where?: WatchlistWhereInput
+  }
+
+  export type WatchlistUpdateToOneWithWhereWithoutItemsInput = {
+    where?: WatchlistWhereInput
+    data: XOR<WatchlistUpdateWithoutItemsInput, WatchlistUncheckedUpdateWithoutItemsInput>
+  }
+
+  export type WatchlistUpdateWithoutItemsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    user?: UserUpdateOneRequiredWithoutWatchlistsNestedInput
+    invitations?: WatchlistInvitationUpdateManyWithoutWatchlistNestedInput
+  }
+
+  export type WatchlistUncheckedUpdateWithoutItemsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    invitations?: WatchlistInvitationUncheckedUpdateManyWithoutWatchlistNestedInput
+  }
+
+  export type WatchlistCreateWithoutInvitationsInput = {
+    id?: string
+    name?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    user: UserCreateNestedOneWithoutWatchlistsInput
+    items?: WatchlistItemCreateNestedManyWithoutWatchlistInput
+  }
+
+  export type WatchlistUncheckedCreateWithoutInvitationsInput = {
+    id?: string
+    userId: string
+    name?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    items?: WatchlistItemUncheckedCreateNestedManyWithoutWatchlistInput
+  }
+
+  export type WatchlistCreateOrConnectWithoutInvitationsInput = {
+    where: WatchlistWhereUniqueInput
+    create: XOR<WatchlistCreateWithoutInvitationsInput, WatchlistUncheckedCreateWithoutInvitationsInput>
+  }
+
+  export type UserCreateWithoutSentInvitationsInput = {
+    id: string
+    name: string
+    email: string
+    emailVerified?: boolean
+    image?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    accounts?: AccountCreateNestedManyWithoutUserInput
+    passkeys?: PasskeyCreateNestedManyWithoutUserInput
+    sessions?: SessionCreateNestedManyWithoutUserInput
+    watchlists?: WatchlistCreateNestedManyWithoutUserInput
+    receivedInvitations?: WatchlistInvitationCreateNestedManyWithoutReceiverInput
+  }
+
+  export type UserUncheckedCreateWithoutSentInvitationsInput = {
+    id: string
+    name: string
+    email: string
+    emailVerified?: boolean
+    image?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    accounts?: AccountUncheckedCreateNestedManyWithoutUserInput
+    passkeys?: PasskeyUncheckedCreateNestedManyWithoutUserInput
+    sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
+    watchlists?: WatchlistUncheckedCreateNestedManyWithoutUserInput
+    receivedInvitations?: WatchlistInvitationUncheckedCreateNestedManyWithoutReceiverInput
+  }
+
+  export type UserCreateOrConnectWithoutSentInvitationsInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutSentInvitationsInput, UserUncheckedCreateWithoutSentInvitationsInput>
+  }
+
+  export type UserCreateWithoutReceivedInvitationsInput = {
+    id: string
+    name: string
+    email: string
+    emailVerified?: boolean
+    image?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    accounts?: AccountCreateNestedManyWithoutUserInput
+    passkeys?: PasskeyCreateNestedManyWithoutUserInput
+    sessions?: SessionCreateNestedManyWithoutUserInput
+    watchlists?: WatchlistCreateNestedManyWithoutUserInput
+    sentInvitations?: WatchlistInvitationCreateNestedManyWithoutSenderInput
+  }
+
+  export type UserUncheckedCreateWithoutReceivedInvitationsInput = {
+    id: string
+    name: string
+    email: string
+    emailVerified?: boolean
+    image?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    accounts?: AccountUncheckedCreateNestedManyWithoutUserInput
+    passkeys?: PasskeyUncheckedCreateNestedManyWithoutUserInput
+    sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
+    watchlists?: WatchlistUncheckedCreateNestedManyWithoutUserInput
+    sentInvitations?: WatchlistInvitationUncheckedCreateNestedManyWithoutSenderInput
+  }
+
+  export type UserCreateOrConnectWithoutReceivedInvitationsInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutReceivedInvitationsInput, UserUncheckedCreateWithoutReceivedInvitationsInput>
+  }
+
+  export type WatchlistUpsertWithoutInvitationsInput = {
+    update: XOR<WatchlistUpdateWithoutInvitationsInput, WatchlistUncheckedUpdateWithoutInvitationsInput>
+    create: XOR<WatchlistCreateWithoutInvitationsInput, WatchlistUncheckedCreateWithoutInvitationsInput>
+    where?: WatchlistWhereInput
+  }
+
+  export type WatchlistUpdateToOneWithWhereWithoutInvitationsInput = {
+    where?: WatchlistWhereInput
+    data: XOR<WatchlistUpdateWithoutInvitationsInput, WatchlistUncheckedUpdateWithoutInvitationsInput>
+  }
+
+  export type WatchlistUpdateWithoutInvitationsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    user?: UserUpdateOneRequiredWithoutWatchlistsNestedInput
+    items?: WatchlistItemUpdateManyWithoutWatchlistNestedInput
+  }
+
+  export type WatchlistUncheckedUpdateWithoutInvitationsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    items?: WatchlistItemUncheckedUpdateManyWithoutWatchlistNestedInput
+  }
+
+  export type UserUpsertWithoutSentInvitationsInput = {
+    update: XOR<UserUpdateWithoutSentInvitationsInput, UserUncheckedUpdateWithoutSentInvitationsInput>
+    create: XOR<UserCreateWithoutSentInvitationsInput, UserUncheckedCreateWithoutSentInvitationsInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutSentInvitationsInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutSentInvitationsInput, UserUncheckedUpdateWithoutSentInvitationsInput>
+  }
+
+  export type UserUpdateWithoutSentInvitationsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    emailVerified?: BoolFieldUpdateOperationsInput | boolean
+    image?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    accounts?: AccountUpdateManyWithoutUserNestedInput
+    passkeys?: PasskeyUpdateManyWithoutUserNestedInput
+    sessions?: SessionUpdateManyWithoutUserNestedInput
+    watchlists?: WatchlistUpdateManyWithoutUserNestedInput
+    receivedInvitations?: WatchlistInvitationUpdateManyWithoutReceiverNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutSentInvitationsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    emailVerified?: BoolFieldUpdateOperationsInput | boolean
+    image?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    accounts?: AccountUncheckedUpdateManyWithoutUserNestedInput
+    passkeys?: PasskeyUncheckedUpdateManyWithoutUserNestedInput
+    sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
+    watchlists?: WatchlistUncheckedUpdateManyWithoutUserNestedInput
+    receivedInvitations?: WatchlistInvitationUncheckedUpdateManyWithoutReceiverNestedInput
+  }
+
+  export type UserUpsertWithoutReceivedInvitationsInput = {
+    update: XOR<UserUpdateWithoutReceivedInvitationsInput, UserUncheckedUpdateWithoutReceivedInvitationsInput>
+    create: XOR<UserCreateWithoutReceivedInvitationsInput, UserUncheckedCreateWithoutReceivedInvitationsInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutReceivedInvitationsInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutReceivedInvitationsInput, UserUncheckedUpdateWithoutReceivedInvitationsInput>
+  }
+
+  export type UserUpdateWithoutReceivedInvitationsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    emailVerified?: BoolFieldUpdateOperationsInput | boolean
+    image?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    accounts?: AccountUpdateManyWithoutUserNestedInput
+    passkeys?: PasskeyUpdateManyWithoutUserNestedInput
+    sessions?: SessionUpdateManyWithoutUserNestedInput
+    watchlists?: WatchlistUpdateManyWithoutUserNestedInput
+    sentInvitations?: WatchlistInvitationUpdateManyWithoutSenderNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutReceivedInvitationsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    emailVerified?: BoolFieldUpdateOperationsInput | boolean
+    image?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    accounts?: AccountUncheckedUpdateManyWithoutUserNestedInput
+    passkeys?: PasskeyUncheckedUpdateManyWithoutUserNestedInput
+    sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
+    watchlists?: WatchlistUncheckedUpdateManyWithoutUserNestedInput
+    sentInvitations?: WatchlistInvitationUncheckedUpdateManyWithoutSenderNestedInput
   }
 
   export type ColumnCreateWithoutProjectInput = {
@@ -19487,6 +23546,31 @@ export namespace Prisma {
     userAgent?: string | null
   }
 
+  export type WatchlistCreateManyUserInput = {
+    id?: string
+    name?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type WatchlistInvitationCreateManySenderInput = {
+    id?: string
+    watchlistId: string
+    receiverId: string
+    status?: $Enums.InvitationStatus
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type WatchlistInvitationCreateManyReceiverInput = {
+    id?: string
+    watchlistId: string
+    senderId: string
+    status?: $Enums.InvitationStatus
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
   export type AccountUpdateWithoutUserInput = {
     id?: StringFieldUpdateOperationsInput | string
     accountId?: StringFieldUpdateOperationsInput | string
@@ -19599,6 +23683,196 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     ipAddress?: NullableStringFieldUpdateOperationsInput | string | null
     userAgent?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type WatchlistUpdateWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    items?: WatchlistItemUpdateManyWithoutWatchlistNestedInput
+    invitations?: WatchlistInvitationUpdateManyWithoutWatchlistNestedInput
+  }
+
+  export type WatchlistUncheckedUpdateWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    items?: WatchlistItemUncheckedUpdateManyWithoutWatchlistNestedInput
+    invitations?: WatchlistInvitationUncheckedUpdateManyWithoutWatchlistNestedInput
+  }
+
+  export type WatchlistUncheckedUpdateManyWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type WatchlistInvitationUpdateWithoutSenderInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    status?: EnumInvitationStatusFieldUpdateOperationsInput | $Enums.InvitationStatus
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    watchlist?: WatchlistUpdateOneRequiredWithoutInvitationsNestedInput
+    receiver?: UserUpdateOneRequiredWithoutReceivedInvitationsNestedInput
+  }
+
+  export type WatchlistInvitationUncheckedUpdateWithoutSenderInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    watchlistId?: StringFieldUpdateOperationsInput | string
+    receiverId?: StringFieldUpdateOperationsInput | string
+    status?: EnumInvitationStatusFieldUpdateOperationsInput | $Enums.InvitationStatus
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type WatchlistInvitationUncheckedUpdateManyWithoutSenderInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    watchlistId?: StringFieldUpdateOperationsInput | string
+    receiverId?: StringFieldUpdateOperationsInput | string
+    status?: EnumInvitationStatusFieldUpdateOperationsInput | $Enums.InvitationStatus
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type WatchlistInvitationUpdateWithoutReceiverInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    status?: EnumInvitationStatusFieldUpdateOperationsInput | $Enums.InvitationStatus
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    watchlist?: WatchlistUpdateOneRequiredWithoutInvitationsNestedInput
+    sender?: UserUpdateOneRequiredWithoutSentInvitationsNestedInput
+  }
+
+  export type WatchlistInvitationUncheckedUpdateWithoutReceiverInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    watchlistId?: StringFieldUpdateOperationsInput | string
+    senderId?: StringFieldUpdateOperationsInput | string
+    status?: EnumInvitationStatusFieldUpdateOperationsInput | $Enums.InvitationStatus
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type WatchlistInvitationUncheckedUpdateManyWithoutReceiverInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    watchlistId?: StringFieldUpdateOperationsInput | string
+    senderId?: StringFieldUpdateOperationsInput | string
+    status?: EnumInvitationStatusFieldUpdateOperationsInput | $Enums.InvitationStatus
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type WatchlistItemCreateManyWatchlistInput = {
+    id?: number
+    tmdbId: number
+    mediaType: string
+    title: string
+    overview: string
+    posterUrl?: string | null
+    backdropUrl?: string | null
+    voteAverage: number
+    voteCount: number
+    popularity: number
+    releaseDate?: string | null
+    originalLanguage: string
+    adult?: boolean
+    userId: string
+    genreIds?: WatchlistItemCreategenreIdsInput | number[]
+    createdAt?: Date | string
+  }
+
+  export type WatchlistInvitationCreateManyWatchlistInput = {
+    id?: string
+    senderId: string
+    receiverId: string
+    status?: $Enums.InvitationStatus
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type WatchlistItemUpdateWithoutWatchlistInput = {
+    tmdbId?: IntFieldUpdateOperationsInput | number
+    mediaType?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    overview?: StringFieldUpdateOperationsInput | string
+    posterUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    backdropUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    voteAverage?: FloatFieldUpdateOperationsInput | number
+    voteCount?: IntFieldUpdateOperationsInput | number
+    popularity?: FloatFieldUpdateOperationsInput | number
+    releaseDate?: NullableStringFieldUpdateOperationsInput | string | null
+    originalLanguage?: StringFieldUpdateOperationsInput | string
+    adult?: BoolFieldUpdateOperationsInput | boolean
+    userId?: StringFieldUpdateOperationsInput | string
+    genreIds?: WatchlistItemUpdategenreIdsInput | number[]
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type WatchlistItemUncheckedUpdateWithoutWatchlistInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    tmdbId?: IntFieldUpdateOperationsInput | number
+    mediaType?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    overview?: StringFieldUpdateOperationsInput | string
+    posterUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    backdropUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    voteAverage?: FloatFieldUpdateOperationsInput | number
+    voteCount?: IntFieldUpdateOperationsInput | number
+    popularity?: FloatFieldUpdateOperationsInput | number
+    releaseDate?: NullableStringFieldUpdateOperationsInput | string | null
+    originalLanguage?: StringFieldUpdateOperationsInput | string
+    adult?: BoolFieldUpdateOperationsInput | boolean
+    userId?: StringFieldUpdateOperationsInput | string
+    genreIds?: WatchlistItemUpdategenreIdsInput | number[]
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type WatchlistItemUncheckedUpdateManyWithoutWatchlistInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    tmdbId?: IntFieldUpdateOperationsInput | number
+    mediaType?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    overview?: StringFieldUpdateOperationsInput | string
+    posterUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    backdropUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    voteAverage?: FloatFieldUpdateOperationsInput | number
+    voteCount?: IntFieldUpdateOperationsInput | number
+    popularity?: FloatFieldUpdateOperationsInput | number
+    releaseDate?: NullableStringFieldUpdateOperationsInput | string | null
+    originalLanguage?: StringFieldUpdateOperationsInput | string
+    adult?: BoolFieldUpdateOperationsInput | boolean
+    userId?: StringFieldUpdateOperationsInput | string
+    genreIds?: WatchlistItemUpdategenreIdsInput | number[]
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type WatchlistInvitationUpdateWithoutWatchlistInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    status?: EnumInvitationStatusFieldUpdateOperationsInput | $Enums.InvitationStatus
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    sender?: UserUpdateOneRequiredWithoutSentInvitationsNestedInput
+    receiver?: UserUpdateOneRequiredWithoutReceivedInvitationsNestedInput
+  }
+
+  export type WatchlistInvitationUncheckedUpdateWithoutWatchlistInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    senderId?: StringFieldUpdateOperationsInput | string
+    receiverId?: StringFieldUpdateOperationsInput | string
+    status?: EnumInvitationStatusFieldUpdateOperationsInput | $Enums.InvitationStatus
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type WatchlistInvitationUncheckedUpdateManyWithoutWatchlistInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    senderId?: StringFieldUpdateOperationsInput | string
+    receiverId?: StringFieldUpdateOperationsInput | string
+    status?: EnumInvitationStatusFieldUpdateOperationsInput | $Enums.InvitationStatus
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type ColumnCreateManyProjectInput = {

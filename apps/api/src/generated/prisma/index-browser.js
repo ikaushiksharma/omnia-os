@@ -180,8 +180,17 @@ exports.Prisma.PasskeyScalarFieldEnum = {
   aaguid: 'aaguid'
 };
 
+exports.Prisma.WatchlistScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  name: 'name',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
 exports.Prisma.WatchlistItemScalarFieldEnum = {
   id: 'id',
+  watchlistId: 'watchlistId',
   tmdbId: 'tmdbId',
   mediaType: 'mediaType',
   title: 'title',
@@ -197,6 +206,16 @@ exports.Prisma.WatchlistItemScalarFieldEnum = {
   userId: 'userId',
   genreIds: 'genreIds',
   createdAt: 'createdAt'
+};
+
+exports.Prisma.WatchlistInvitationScalarFieldEnum = {
+  id: 'id',
+  watchlistId: 'watchlistId',
+  senderId: 'senderId',
+  receiverId: 'receiverId',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
 };
 
 exports.Prisma.NoteScalarFieldEnum = {
@@ -300,7 +319,11 @@ exports.Prisma.JsonNullValueFilter = {
   JsonNull: Prisma.JsonNull,
   AnyNull: Prisma.AnyNull
 };
-
+exports.InvitationStatus = exports.$Enums.InvitationStatus = {
+  PENDING: 'PENDING',
+  ACCEPTED: 'ACCEPTED',
+  REJECTED: 'REJECTED'
+};
 
 exports.Prisma.ModelName = {
   User: 'User',
@@ -308,7 +331,9 @@ exports.Prisma.ModelName = {
   Account: 'Account',
   Verification: 'Verification',
   Passkey: 'Passkey',
+  Watchlist: 'Watchlist',
   WatchlistItem: 'WatchlistItem',
+  WatchlistInvitation: 'WatchlistInvitation',
   Note: 'Note',
   EmailCache: 'EmailCache',
   Project: 'Project',

@@ -7,17 +7,26 @@ datasource db {
   provider = "postgresql"
 }
 
+enum InvitationStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+}
+
 model User {
-  id            String    @id
-  name          String
-  email         String    @unique
-  emailVerified Boolean   @default(false)
-  image         String?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
-  accounts      Account[]
-  passkeys      Passkey[]
-  sessions      Session[]
+  id                  String                @id
+  name                String
+  email               String                @unique
+  emailVerified       Boolean               @default(false)
+  image               String?
+  createdAt           DateTime              @default(now())
+  updatedAt           DateTime              @updatedAt
+  accounts            Account[]
+  passkeys            Passkey[]
+  sessions            Session[]
+  watchlists          Watchlist[]
+  sentInvitations     WatchlistInvitation[] @relation("SentInvitations")
+  receivedInvitations WatchlistInvitation[] @relation("ReceivedInvitations")
 
   @@map("user")
 }
@@ -89,8 +98,23 @@ model Passkey {
   @@map("passkey")
 }
 
+model Watchlist {
+  id          String                @id @default(cuid())
+  userId      String
+  name        String                @default("My Watchlist")
+  createdAt   DateTime              @default(now())
+  updatedAt   DateTime              @updatedAt
+  user        User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items       WatchlistItem[]
+  invitations WatchlistInvitation[]
+
+  @@index([userId])
+  @@map("watchlist")
+}
+
 model WatchlistItem {
-  id               Int      @id @default(autoincrement())
+  id               Int       @id @default(autoincrement())
+  watchlistId      String
   tmdbId           Int
   mediaType        String
   title            String
@@ -102,12 +126,32 @@ model WatchlistItem {
   popularity       Float
   releaseDate      String?
   originalLanguage String
-  adult            Boolean  @default(false)
+  adult            Boolean   @default(false)
   userId           String
   genreIds         Int[]
-  createdAt        DateTime @default(now())
+  createdAt        DateTime  @default(now())
+  watchlist        Watchlist @relation(fields: [watchlistId], references: [id], onDelete: Cascade)
 
-  @@unique([userId, tmdbId, mediaType])
+  @@unique([watchlistId, tmdbId, mediaType])
+  @@index([watchlistId])
+}
+
+model WatchlistInvitation {
+  id          String           @id @default(cuid())
+  watchlistId String
+  senderId    String
+  receiverId  String
+  status      InvitationStatus @default(PENDING)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  watchlist   Watchlist        @relation(fields: [watchlistId], references: [id], onDelete: Cascade)
+  sender      User             @relation("SentInvitations", fields: [senderId], references: [id], onDelete: Cascade)
+  receiver    User             @relation("ReceivedInvitations", fields: [receiverId], references: [id], onDelete: Cascade)
+
+  @@unique([watchlistId, receiverId])
+  @@index([receiverId])
+  @@index([watchlistId])
+  @@map("watchlist_invitation")
 }
 
 model Note {

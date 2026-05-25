@@ -1,5 +1,7 @@
 import {
+  BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   InternalServerErrorException,
   Logger,
@@ -8,8 +10,9 @@ import {
 import { ConfigService } from "@nestjs/config";
 import axios, { AxiosError } from "axios";
 import { PrismaService } from "../../common/prisma/prisma.service";
-import { WatchlistItem } from "../../generated/prisma/client";
+import { InvitationStatus, Watchlist, WatchlistItem } from "../../generated/prisma/client";
 import type { AddToWatchlistDto } from "./dto/add-to-watchlist.dto";
+import type { ShareWatchlistDto } from "./dto/share-watchlist.dto";
 import type { SearchWatchlistDto } from "./dto/search-watchlist.dto";
 import { MediaType } from "./dto/search-watchlist.dto";
 import type {
@@ -98,13 +101,110 @@ export class WatchlistService {
     });
   }
 
+  async getWatchlistById(
+    watchlistId: string,
+    requestingUserId: string,
+  ): Promise<Watchlist & { items: WatchlistItem[] }> {
+    this.logger.log(`Fetching watchlist ${watchlistId} for user ${requestingUserId}`);
+    const watchlist = await this.prisma.watchlist.findUnique({
+      where: { id: watchlistId },
+      include: { items: { orderBy: { createdAt: "desc" } }, user: true },
+    });
+
+    if (!watchlist) {
+      throw new NotFoundException("Watchlist not found");
+    }
+
+    if (watchlist.userId === requestingUserId) {
+      return watchlist;
+    }
+
+    const accepted = await this.prisma.watchlistInvitation.findFirst({
+      where: {
+        watchlistId,
+        receiverId: requestingUserId,
+        status: InvitationStatus.ACCEPTED,
+      },
+    });
+
+    if (!accepted) {
+      throw new ForbiddenException("You do not have access to this watchlist");
+    }
+
+    return watchlist;
+  }
+
+  async getSharedWatchlists(userId: string) {
+    this.logger.log(`Fetching shared watchlists for user ${userId}`);
+    const invitations = await this.prisma.watchlistInvitation.findMany({
+      where: { receiverId: userId, status: InvitationStatus.ACCEPTED },
+      include: {
+        watchlist: {
+          include: {
+            items: { orderBy: { createdAt: "desc" } },
+            user: { select: { id: true, name: true, email: true, image: true } },
+          },
+        },
+      },
+    });
+    return invitations.map((inv) => inv.watchlist);
+  }
+
+  async shareWatchlist(watchlistId: string, senderId: string, dto: ShareWatchlistDto) {
+    this.logger.log(`User ${senderId} sharing watchlist ${watchlistId} with ${dto.email}`);
+
+    const watchlist = await this.prisma.watchlist.findUnique({ where: { id: watchlistId } });
+    if (!watchlist) {
+      throw new NotFoundException("Watchlist not found");
+    }
+    if (watchlist.userId !== senderId) {
+      throw new ForbiddenException("You do not own this watchlist");
+    }
+
+    const receiver = await this.prisma.user.findUnique({ where: { email: dto.email } });
+    if (!receiver) {
+      throw new NotFoundException("No user found with that email address");
+    }
+    if (receiver.id === senderId) {
+      throw new BadRequestException("You cannot share a watchlist with yourself");
+    }
+
+    const existing = await this.prisma.watchlistInvitation.findUnique({
+      where: { watchlistId_receiverId: { watchlistId, receiverId: receiver.id } },
+    });
+    if (existing) {
+      throw new ConflictException("An invitation has already been sent to this user");
+    }
+
+    return this.prisma.watchlistInvitation.create({
+      data: { watchlistId, senderId, receiverId: receiver.id, status: InvitationStatus.PENDING },
+    });
+  }
+
+  private async getOrCreateDefaultWatchlist(userId: string): Promise<Watchlist> {
+    const existing = await this.prisma.watchlist.findFirst({
+      where: { userId },
+      orderBy: { createdAt: "asc" },
+    });
+    if (existing) return existing;
+    return this.prisma.watchlist.create({ data: { userId, name: "My Watchlist" } });
+  }
+
   async addToWatchlist(userId: string, dto: AddToWatchlistDto): Promise<WatchlistItem> {
     this.logger.log(
       `Adding tmdbId=${dto.tmdbId} (${dto.mediaType}) to watchlist for user ${userId}`,
     );
 
+    const watchlist = await this.getOrCreateDefaultWatchlist(userId);
+
     const existing = await this.prisma.watchlistItem.findUnique({
-      where: { userId_tmdbId_mediaType: { userId, tmdbId: dto.tmdbId, mediaType: dto.mediaType } },
+      where: {
+        watchlistId_tmdbId_mediaType: {
+          watchlistId: watchlist.id,
+          tmdbId: dto.tmdbId,
+          mediaType: dto.mediaType,
+        },
+      },
     });
 
     if (existing) {
@@ -113,6 +213,7 @@ export class WatchlistService {
 
     return this.prisma.watchlistItem.create({
       data: {
+        watchlistId: watchlist.id,
         userId,
         tmdbId: dto.tmdbId,
         mediaType: dto.mediaType,
@@ -134,8 +235,12 @@ export class WatchlistService {
   async removeFromWatchlist(userId: string, tmdbId: number, mediaType: string): Promise<void> {
     this.logger.log(`Removing tmdbId=${tmdbId} (${mediaType}) from watchlist for user ${userId}`);
 
+    const watchlist = await this.getOrCreateDefaultWatchlist(userId);
+
     const existing = await this.prisma.watchlistItem.findUnique({
-      where: { userId_tmdbId_mediaType: { userId, tmdbId, mediaType } },
+      where: {
+        watchlistId_tmdbId_mediaType: { watchlistId: watchlist.id, tmdbId, mediaType },
+      },
     });
 
     if (!existing) {
@@ -143,7 +248,9 @@ export class WatchlistService {
     }
 
     await this.prisma.watchlistItem.delete({
-      where: { userId_tmdbId_mediaType: { userId, tmdbId, mediaType } },
+      where: {
+        watchlistId_tmdbId_mediaType: { watchlistId: watchlist.id, tmdbId, mediaType },
+      },
     });
   }
 
