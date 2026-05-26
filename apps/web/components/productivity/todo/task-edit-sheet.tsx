@@ -1,19 +1,19 @@
-"use client";
+'use client'
 
-import { useState, useEffect } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { tasksApi, type Task, type UpdateTaskInput } from "@repo/api-client";
-import { X, Flag, CalendarDays, Tag, AlignLeft, FileText, Check, Loader2 } from "lucide-react";
-import { cn } from "@repo/ui/lib/utils";
+import { useState, useEffect } from 'react'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { tasksApi, type Task, type UpdateTaskInput } from '@repo/api-client'
+import { X, Flag, CalendarDays, Tag, AlignLeft, FileText, Check, Loader2 } from 'lucide-react'
+import { cn } from '@repo/ui/lib/utils'
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
 const PRIORITY_OPTIONS = [
-  { value: "urgent", label: "Urgent", color: "text-red-500" },
-  { value: "high", label: "High", color: "text-orange-400" },
-  { value: "medium", label: "Medium", color: "text-yellow-400" },
-  { value: "low", label: "Low", color: "text-green-400" },
-] as const;
+  { value: 'urgent', label: 'Urgent', color: 'text-red-500' },
+  { value: 'high', label: 'High', color: 'text-orange-400' },
+  { value: 'medium', label: 'Medium', color: 'text-yellow-400' },
+  { value: 'low', label: 'Low', color: 'text-green-400' }
+] as const
 
 // ── Auto-save textarea ────────────────────────────────────────────────────────
 
@@ -23,32 +23,32 @@ function AutoSaveTextarea({
   placeholder,
   rows,
   onSave,
-  icon: Icon,
+  icon: Icon
 }: {
-  label: string;
-  value: string;
-  placeholder: string;
-  rows?: number;
-  onSave: (v: string) => Promise<unknown>;
-  icon?: React.ElementType;
+  label: string
+  value: string
+  placeholder: string
+  rows?: number
+  onSave: (v: string) => Promise<unknown>
+  icon?: React.ElementType
 }) {
-  const [local, setLocal] = useState(value);
-  const [saving, setSaving] = useState(false);
-  const [saved, setSaved] = useState(false);
+  const [local, setLocal] = useState(value)
+  const [saving, setSaving] = useState(false)
+  const [saved, setSaved] = useState(false)
 
   useEffect(() => {
-    setLocal(value);
-  }, [value]);
+    setLocal(value)
+  }, [value])
 
   async function handleBlur() {
-    if (local === value) return;
-    setSaving(true);
+    if (local === value) return
+    setSaving(true)
     try {
-      await onSave(local);
-      setSaved(true);
-      setTimeout(() => setSaved(false), 1500);
+      await onSave(local)
+      setSaved(true)
+      setTimeout(() => setSaved(false), 1500)
     } finally {
-      setSaving(false);
+      setSaving(false)
     }
   }
 
@@ -69,26 +69,26 @@ function AutoSaveTextarea({
         className="w-full resize-none rounded-lg border border-border/40 bg-muted/20 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50 placeholder:text-muted-foreground/50 transition-colors"
       />
     </div>
-  );
+  )
 }
 
 // ── Label input ───────────────────────────────────────────────────────────────
 
 function LabelInput({
   labels,
-  onUpdate,
+  onUpdate
 }: {
-  labels: string[];
-  onUpdate: (labels: string[]) => void;
+  labels: string[]
+  onUpdate: (labels: string[]) => void
 }) {
-  const [input, setInput] = useState("");
+  const [input, setInput] = useState('')
 
   function add() {
-    const v = input.trim();
+    const v = input.trim()
     if (v && !labels.includes(v)) {
-      onUpdate([...labels, v]);
+      onUpdate([...labels, v])
     }
-    setInput("");
+    setInput('')
   }
 
   return (
@@ -117,18 +117,18 @@ function LabelInput({
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === ",") {
-              e.preventDefault();
-              add();
+            if (e.key === 'Enter' || e.key === ',') {
+              e.preventDefault()
+              add()
             }
           }}
           onBlur={add}
-          placeholder={labels.length ? "+ add label" : "Type label, press Enter"}
+          placeholder={labels.length ? '+ add label' : 'Type label, press Enter'}
           className="flex-1 min-w-[120px] bg-transparent text-[11px] placeholder:text-muted-foreground/50 focus:outline-none"
         />
       </div>
     </div>
-  );
+  )
 }
 
 // ── TaskEditSheet ─────────────────────────────────────────────────────────────
@@ -136,53 +136,53 @@ function LabelInput({
 export function TaskEditSheet({
   task: initialTask,
   onClose,
-  onUpdated,
+  onUpdated
 }: {
-  task: Task;
-  onClose: () => void;
-  onUpdated?: (task: Task) => void;
+  task: Task
+  onClose: () => void
+  onUpdated?: (task: Task) => void
 }) {
-  const qc = useQueryClient();
-  const [task, setTask] = useState(initialTask);
-  const [titleValue, setTitleValue] = useState(initialTask.title);
-  const [titleSaving, setTitleSaving] = useState(false);
-  const [titleSaved, setTitleSaved] = useState(false);
+  const qc = useQueryClient()
+  const [task, setTask] = useState(initialTask)
+  const [titleValue, setTitleValue] = useState(initialTask.title)
+  const [titleSaving, setTitleSaving] = useState(false)
+  const [titleSaved, setTitleSaved] = useState(false)
 
   // Close on Escape
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
-      if (e.key === "Escape") onClose();
+      if (e.key === 'Escape') onClose()
     }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onClose])
 
   const updateMutation = useMutation({
     mutationFn: (data: UpdateTaskInput) => tasksApi.updateTask(task.projectId, task.id, data),
     onSuccess: (updated) => {
-      setTask(updated);
-      onUpdated?.(updated);
-      qc.invalidateQueries({ queryKey: ["my-day"] });
-      qc.invalidateQueries({ queryKey: ["inbox-tasks"] });
-      qc.invalidateQueries({ queryKey: ["eisenhower"] });
-      qc.invalidateQueries({ queryKey: ["project", task.projectId] });
-    },
-  });
+      setTask(updated)
+      onUpdated?.(updated)
+      qc.invalidateQueries({ queryKey: ['my-day'] })
+      qc.invalidateQueries({ queryKey: ['inbox-tasks'] })
+      qc.invalidateQueries({ queryKey: ['eisenhower'] })
+      qc.invalidateQueries({ queryKey: ['project', task.projectId] })
+    }
+  })
 
   async function saveTitle() {
-    const v = titleValue.trim();
-    if (!v || v === task.title) return;
-    setTitleSaving(true);
+    const v = titleValue.trim()
+    if (!v || v === task.title) return
+    setTitleSaving(true)
     try {
-      await updateMutation.mutateAsync({ title: v });
-      setTitleSaved(true);
-      setTimeout(() => setTitleSaved(false), 1500);
+      await updateMutation.mutateAsync({ title: v })
+      setTitleSaved(true)
+      setTimeout(() => setTitleSaved(false), 1500)
     } finally {
-      setTitleSaving(false);
+      setTitleSaving(false)
     }
   }
 
-  const update = (data: UpdateTaskInput) => updateMutation.mutateAsync(data);
+  const update = (data: UpdateTaskInput) => updateMutation.mutateAsync(data)
 
   return (
     <>
@@ -222,7 +222,7 @@ export function TaskEditSheet({
               onChange={(e) => setTitleValue(e.target.value)}
               onBlur={saveTitle}
               onKeyDown={(e) => {
-                if (e.key === "Enter") saveTitle();
+                if (e.key === 'Enter') saveTitle()
               }}
               className="w-full rounded-lg border border-border/40 bg-muted/20 px-3 py-2 text-sm font-medium focus:outline-none focus:ring-1 focus:ring-primary/50 transition-colors"
             />
@@ -261,7 +261,7 @@ export function TaskEditSheet({
               <input
                 id="edit-due-date"
                 type="date"
-                value={task.dueDate ? task.dueDate.slice(0, 10) : ""}
+                value={task.dueDate ? task.dueDate.slice(0, 10) : ''}
                 onChange={(e) => update({ dueDate: e.target.value || null })}
                 className="w-full rounded-lg border border-border/40 bg-muted/20 px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50"
               />
@@ -274,7 +274,7 @@ export function TaskEditSheet({
           {/* Description */}
           <AutoSaveTextarea
             label="Description"
-            value={task.description ?? ""}
+            value={task.description ?? ''}
             placeholder="Add a description…"
             rows={3}
             onSave={(v) => update({ description: v })}
@@ -284,7 +284,7 @@ export function TaskEditSheet({
           {/* Notes */}
           <AutoSaveTextarea
             label="Notes"
-            value={task.notes ?? ""}
+            value={task.notes ?? ''}
             placeholder="Add notes…"
             rows={4}
             onSave={(v) => update({ notes: v || null })}
@@ -299,10 +299,10 @@ export function TaskEditSheet({
                 type="button"
                 onClick={() => update({ priority: p.value })}
                 className={cn(
-                  "flex-1 py-1.5 rounded-lg text-xs font-medium border transition-all",
+                  'flex-1 py-1.5 rounded-lg text-xs font-medium border transition-all',
                   task.priority === p.value
-                    ? cn(p.color, "border-current bg-current/10")
-                    : "border-border/40 text-muted-foreground hover:border-border/70",
+                    ? cn(p.color, 'border-current bg-current/10')
+                    : 'border-border/40 text-muted-foreground hover:border-border/70'
                 )}
               >
                 {p.label}
@@ -312,5 +312,5 @@ export function TaskEditSheet({
         </div>
       </div>
     </>
-  );
+  )
 }

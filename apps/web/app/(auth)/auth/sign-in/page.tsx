@@ -1,76 +1,76 @@
-"use client";
+'use client'
 
-import { useState, useEffect, Suspense } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
-import Link from "next/link";
-import { signIn } from "@/lib/auth-client";
+import { useState, useEffect, Suspense } from 'react'
+import { useRouter, useSearchParams } from 'next/navigation'
+import Link from 'next/link'
+import { signIn } from '@/lib/auth-client'
 
-type Tab = "email" | "magic" | "passkey";
+type Tab = 'email' | 'magic' | 'passkey'
 
 function SignInForm() {
-  const router = useRouter();
-  const searchParams = useSearchParams();
-  const rawCallback = searchParams.get("callbackURL") ?? "/";
-  const callbackURL = rawCallback.startsWith("http")
+  const router = useRouter()
+  const searchParams = useSearchParams()
+  const rawCallback = searchParams.get('callbackURL') ?? '/'
+  const callbackURL = rawCallback.startsWith('http')
     ? rawCallback
-    : `${typeof window !== "undefined" ? window.location.origin : ""}${rawCallback}`;
-  const [tab, setTab] = useState<Tab>("email");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
-  const [info, setInfo] = useState("");
-  const [loading, setLoading] = useState(false);
+    : `${typeof window !== 'undefined' ? window.location.origin : ''}${rawCallback}`
+  const [tab, setTab] = useState<Tab>('email')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [error, setError] = useState('')
+  const [info, setInfo] = useState('')
+  const [loading, setLoading] = useState(false)
 
   // Preload passkey autofill on mount
   useEffect(() => {
     if (
-      typeof PublicKeyCredential !== "undefined" &&
+      typeof PublicKeyCredential !== 'undefined' &&
       PublicKeyCredential.isConditionalMediationAvailable
     ) {
       PublicKeyCredential.isConditionalMediationAvailable().then((available) => {
         if (available) {
-          void signIn.passkey({ autoFill: true });
+          void signIn.passkey({ autoFill: true })
         }
-      });
+      })
     }
-  }, []);
+  }, [])
 
   async function handleEmailSignIn(e: React.FormEvent) {
-    e.preventDefault();
-    setLoading(true);
-    setError("");
-    const { error } = await signIn.email({ email, password, callbackURL });
-    if (error) setError(error.message ?? "Sign in failed");
-    else router.push(rawCallback);
-    setLoading(false);
+    e.preventDefault()
+    setLoading(true)
+    setError('')
+    const { error } = await signIn.email({ email, password, callbackURL })
+    if (error) setError(error.message ?? 'Sign in failed')
+    else router.push(rawCallback)
+    setLoading(false)
   }
 
   async function handleMagicLink(e: React.FormEvent) {
-    e.preventDefault();
-    setLoading(true);
-    setError("");
-    setInfo("");
-    const { error } = await signIn.magicLink({ email, callbackURL });
-    if (error) setError(error.message ?? "Failed to send magic link");
-    else setInfo("Check your email for a sign-in link.");
-    setLoading(false);
+    e.preventDefault()
+    setLoading(true)
+    setError('')
+    setInfo('')
+    const { error } = await signIn.magicLink({ email, callbackURL })
+    if (error) setError(error.message ?? 'Failed to send magic link')
+    else setInfo('Check your email for a sign-in link.')
+    setLoading(false)
   }
 
   async function handlePasskey() {
-    setLoading(true);
-    setError("");
+    setLoading(true)
+    setError('')
     const { error } = await signIn.passkey({
-      fetchOptions: { onSuccess: () => router.push(callbackURL) },
-    });
-    if (error) setError(error.message ?? "Passkey sign-in failed");
-    setLoading(false);
+      fetchOptions: { onSuccess: () => router.push(callbackURL) }
+    })
+    if (error) setError(error.message ?? 'Passkey sign-in failed')
+    setLoading(false)
   }
 
-  async function handleSocial(provider: "google" | "github") {
-    setLoading(true);
-    setError("");
-    await signIn.social({ provider, callbackURL });
-    setLoading(false);
+  async function handleSocial(provider: 'google' | 'github') {
+    setLoading(true)
+    setError('')
+    await signIn.social({ provider, callbackURL })
+    setLoading(false)
   }
 
   return (
@@ -84,28 +84,28 @@ function SignInForm() {
 
         {/* Tabs */}
         <div className="flex rounded-lg bg-muted/50 p-1 gap-1">
-          {(["email", "magic", "passkey"] as Tab[]).map((t) => (
+          {(['email', 'magic', 'passkey'] as Tab[]).map((t) => (
             <button
               key={t}
               type="button"
               onClick={() => {
-                setTab(t);
-                setError("");
-                setInfo("");
+                setTab(t)
+                setError('')
+                setInfo('')
               }}
               className={`flex-1 rounded-md py-1.5 text-xs font-medium transition-colors ${
                 tab === t
-                  ? "bg-background shadow text-foreground"
-                  : "text-muted-foreground hover:text-foreground"
+                  ? 'bg-background shadow text-foreground'
+                  : 'text-muted-foreground hover:text-foreground'
               }`}
             >
-              {t === "email" ? "Password" : t === "magic" ? "Magic Link" : "Passkey"}
+              {t === 'email' ? 'Password' : t === 'magic' ? 'Magic Link' : 'Passkey'}
             </button>
           ))}
         </div>
 
         {/* Email + Password */}
-        {tab === "email" && (
+        {tab === 'email' && (
           <form onSubmit={handleEmailSignIn} className="space-y-4">
             <div className="space-y-2">
               <label className="text-sm font-medium" htmlFor="email">
@@ -151,13 +151,13 @@ function SignInForm() {
               disabled={loading}
               className="w-full rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50 transition-colors"
             >
-              {loading ? "Signing in…" : "Sign in"}
+              {loading ? 'Signing in…' : 'Sign in'}
             </button>
           </form>
         )}
 
         {/* Magic Link */}
-        {tab === "magic" && (
+        {tab === 'magic' && (
           <form onSubmit={handleMagicLink} className="space-y-4">
             <div className="space-y-2">
               <label className="text-sm font-medium" htmlFor="magic-email">
@@ -180,13 +180,13 @@ function SignInForm() {
               disabled={loading}
               className="w-full rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50 transition-colors"
             >
-              {loading ? "Sending…" : "Send magic link"}
+              {loading ? 'Sending…' : 'Send magic link'}
             </button>
           </form>
         )}
 
         {/* Passkey */}
-        {tab === "passkey" && (
+        {tab === 'passkey' && (
           <div className="space-y-4">
             <p className="text-sm text-muted-foreground text-center">
               Sign in using your device's biometrics or a security key.
@@ -198,7 +198,7 @@ function SignInForm() {
               disabled={loading}
               className="w-full rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50 transition-colors"
             >
-              {loading ? "Authenticating…" : "Sign in with passkey"}
+              {loading ? 'Authenticating…' : 'Sign in with passkey'}
             </button>
           </div>
         )}
@@ -217,7 +217,7 @@ function SignInForm() {
         <div className="grid grid-cols-2 gap-3">
           <button
             type="button"
-            onClick={() => handleSocial("google")}
+            onClick={() => handleSocial('google')}
             disabled={loading}
             className="flex items-center justify-center gap-2 rounded-lg border border-border/60 bg-background/50 px-4 py-2 text-sm font-medium hover:bg-muted/50 disabled:opacity-50 transition-colors"
           >
@@ -243,7 +243,7 @@ function SignInForm() {
           </button>
           <button
             type="button"
-            onClick={() => handleSocial("github")}
+            onClick={() => handleSocial('github')}
             disabled={loading}
             className="flex items-center justify-center gap-2 rounded-lg border border-border/60 bg-background/50 px-4 py-2 text-sm font-medium hover:bg-muted/50 disabled:opacity-50 transition-colors"
           >
@@ -256,14 +256,14 @@ function SignInForm() {
 
         {/* Footer */}
         <p className="text-center text-sm text-muted-foreground">
-          Don&apos;t have an account?{" "}
+          Don&apos;t have an account?{' '}
           <Link href="/auth/sign-up" className="text-primary hover:underline font-medium">
             Sign up
           </Link>
         </p>
       </div>
     </div>
-  );
+  )
 }
 
 export default function SignInPage() {
@@ -271,5 +271,5 @@ export default function SignInPage() {
     <Suspense fallback={null}>
       <SignInForm />
     </Suspense>
-  );
+  )
 }

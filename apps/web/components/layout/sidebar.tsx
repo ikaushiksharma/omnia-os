@@ -1,15 +1,15 @@
-"use client";
+'use client'
 import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
   SidebarHeader,
   SidebarMenu,
-  SidebarMenuItem,
-} from "@repo/ui/components/sidebar";
-import { ScrollArea } from "@repo/ui/components/scroll-area";
-import { LogOut, Radar } from "lucide-react";
-import { NavGroup, NavMain } from "./nav-main";
+  SidebarMenuItem
+} from '@repo/ui/components/sidebar'
+import { ScrollArea } from '@repo/ui/components/scroll-area'
+import { LogOut, Radar } from 'lucide-react'
+import { NavGroup, NavMain } from './nav-main'
 import {
   PieChart,
   Notebook,
@@ -20,50 +20,50 @@ import {
   LayoutDashboard,
   CalendarDays,
   Palette,
-  User,
-} from "lucide-react";
-import { Button } from "@repo/ui/components/button";
-import Link from "next/link";
-import { signOut } from "@/lib/auth-client";
-import { useRouter } from "next/navigation";
+  User
+} from 'lucide-react'
+import { Button } from '@repo/ui/components/button'
+import Link from 'next/link'
+import { signOut } from '@/lib/auth-client'
+import { useRouter } from 'next/navigation'
 
 const navData: NavGroup[] = [
   {
-    group: "Dashboard",
-    items: [{ title: "Home", icon: PieChart, href: "/" }],
+    group: 'Dashboard',
+    items: [{ title: 'Home', icon: PieChart, href: '/' }]
   },
   {
-    group: "Lifestyle",
+    group: 'Lifestyle',
     items: [
-      { title: "Watchlist", icon: Bookmark, href: "/lifestyle/watchlist" },
-      { title: "Recipes", icon: ChefHat, href: "/lifestyle/recipes" },
-    ],
+      { title: 'Watchlist', icon: Bookmark, href: '/lifestyle/watchlist' },
+      { title: 'Recipes', icon: ChefHat, href: '/lifestyle/recipes' }
+    ]
   },
   {
-    group: "Productivity",
+    group: 'Productivity',
     items: [
-      { title: "Notes", icon: Notebook, href: "/productivity/notes" },
-      { title: "Projects", icon: LayoutDashboard, href: "/productivity/projects" },
-      { title: "Calendar", icon: CalendarDays, href: "/productivity/calendar" },
-      { title: "Todo", icon: LayoutList, href: "/productivity/todo" },
-    ],
+      { title: 'Notes', icon: Notebook, href: '/productivity/notes' },
+      { title: 'Projects', icon: LayoutDashboard, href: '/productivity/projects' },
+      { title: 'Calendar', icon: CalendarDays, href: '/productivity/calendar' },
+      { title: 'Todo', icon: LayoutList, href: '/productivity/todo' }
+    ]
   },
 
   {
-    group: "Communications",
-    items: [{ title: "Emails", icon: Mail, href: "/communications/emails" }],
+    group: 'Communications',
+    items: [{ title: 'Emails', icon: Mail, href: '/communications/emails' }]
   },
   {
-    group: "Settings",
+    group: 'Settings',
     items: [
-      { title: "Profile", icon: User, href: "/settings/profile" },
-      { title: "Appearance", icon: Palette, href: "/settings/appearance" },
-    ],
-  },
-];
+      { title: 'Profile', icon: User, href: '/settings/profile' },
+      { title: 'Appearance', icon: Palette, href: '/settings/appearance' }
+    ]
+  }
+]
 
 export function AppSidebar() {
-  const router = useRouter();
+  const router = useRouter()
   return (
     <Sidebar className="px-0 h-full backdrop-blur-sm **:data-[slot=sidebar-inner]:h-full">
       {/* ---------------- Header ---------------- */}
@@ -87,9 +87,9 @@ export function AppSidebar() {
       </SidebarContent>
       <SidebarFooter>
         <Button
-          variant={"outline"}
+          variant={'outline'}
           onClick={() =>
-            signOut({ fetchOptions: { onSuccess: () => router.push("/auth/sign-in") } })
+            signOut({ fetchOptions: { onSuccess: () => router.push('/auth/sign-in') } })
           }
           className="flex items-center justify-center gap-2"
         >
@@ -98,5 +98,5 @@ export function AppSidebar() {
         </Button>
       </SidebarFooter>
     </Sidebar>
-  );
+  )
 }

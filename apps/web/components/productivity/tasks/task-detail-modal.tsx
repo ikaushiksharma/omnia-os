@@ -1,8 +1,8 @@
-"use client";
+'use client'
 
-import { useState, useEffect, useRef, useCallback } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { tasksApi, type Task, type Project } from "@repo/api-client";
+import { useState, useEffect, useRef, useCallback } from 'react'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { tasksApi, type Task, type Project } from '@repo/api-client'
 import {
   X,
   Flag,
@@ -15,39 +15,39 @@ import {
   Loader2,
   Sun,
   AlertCircle,
-  Star,
-} from "lucide-react";
-import { cn } from "@repo/ui/lib/utils";
-import { RecurrencePicker } from "@/components/productivity/todo/recurrence-picker";
+  Star
+} from 'lucide-react'
+import { cn } from '@repo/ui/lib/utils'
+import { RecurrencePicker } from '@/components/productivity/todo/recurrence-picker'
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
 const PRIORITY_OPTIONS = [
   {
-    value: "urgent",
-    label: "Urgent",
-    color: "text-red-500",
-    bg: "bg-red-500/10 border-red-500/30",
+    value: 'urgent',
+    label: 'Urgent',
+    color: 'text-red-500',
+    bg: 'bg-red-500/10 border-red-500/30'
   },
   {
-    value: "high",
-    label: "High",
-    color: "text-orange-500",
-    bg: "bg-orange-500/10 border-orange-500/30",
+    value: 'high',
+    label: 'High',
+    color: 'text-orange-500',
+    bg: 'bg-orange-500/10 border-orange-500/30'
   },
   {
-    value: "medium",
-    label: "Medium",
-    color: "text-yellow-500",
-    bg: "bg-yellow-500/10 border-yellow-500/30",
+    value: 'medium',
+    label: 'Medium',
+    color: 'text-yellow-500',
+    bg: 'bg-yellow-500/10 border-yellow-500/30'
   },
   {
-    value: "low",
-    label: "Low",
-    color: "text-green-500",
-    bg: "bg-green-500/10 border-green-500/30",
-  },
-] as const;
+    value: 'low',
+    label: 'Low',
+    color: 'text-green-500',
+    bg: 'bg-green-500/10 border-green-500/30'
+  }
+] as const
 
 // ─── Auto-save text field ─────────────────────────────────────────────────────
 
@@ -57,33 +57,33 @@ function AutoSaveTextarea({
   placeholder,
   rows,
   onSave,
-  icon: Icon,
+  icon: Icon
 }: {
-  label: string;
-  value: string;
-  placeholder: string;
-  rows?: number;
-  onSave: (v: string) => Promise<unknown>;
-  icon?: React.ElementType;
+  label: string
+  value: string
+  placeholder: string
+  rows?: number
+  onSave: (v: string) => Promise<unknown>
+  icon?: React.ElementType
 }) {
-  const [local, setLocal] = useState(value);
-  const [saving, setSaving] = useState(false);
-  const [saved, setSaved] = useState(false);
+  const [local, setLocal] = useState(value)
+  const [saving, setSaving] = useState(false)
+  const [saved, setSaved] = useState(false)
 
   // Keep in sync if parent updates (e.g. refetch)
   useEffect(() => {
-    setLocal(value);
-  }, [value]);
+    setLocal(value)
+  }, [value])
 
   async function handleBlur() {
-    if (local === value) return;
-    setSaving(true);
+    if (local === value) return
+    setSaving(true)
     try {
-      await onSave(local);
-      setSaved(true);
-      setTimeout(() => setSaved(false), 1500);
+      await onSave(local)
+      setSaved(true)
+      setTimeout(() => setSaved(false), 1500)
     } finally {
-      setSaving(false);
+      setSaving(false)
     }
   }
 
@@ -104,26 +104,26 @@ function AutoSaveTextarea({
         className="w-full resize-none rounded-lg border border-border/40 bg-muted/20 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50 placeholder:text-muted-foreground/50 transition-colors"
       />
     </div>
-  );
+  )
 }
 
 // ─── Label input ──────────────────────────────────────────────────────────────
 
 function LabelInput({
   labels,
-  onUpdate,
+  onUpdate
 }: {
-  labels: string[];
-  onUpdate: (labels: string[]) => void;
+  labels: string[]
+  onUpdate: (labels: string[]) => void
 }) {
-  const [input, setInput] = useState("");
+  const [input, setInput] = useState('')
 
   function add() {
-    const v = input.trim();
+    const v = input.trim()
     if (v && !labels.includes(v)) {
-      onUpdate([...labels, v]);
+      onUpdate([...labels, v])
     }
-    setInput("");
+    setInput('')
   }
 
   return (
@@ -152,18 +152,18 @@ function LabelInput({
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === ",") {
-              e.preventDefault();
-              add();
+            if (e.key === 'Enter' || e.key === ',') {
+              e.preventDefault()
+              add()
             }
           }}
           onBlur={add}
-          placeholder={labels.length ? "+ add label" : "Type label, press Enter"}
+          placeholder={labels.length ? '+ add label' : 'Type label, press Enter'}
           className="flex-1 min-w-[120px] bg-transparent text-[11px] placeholder:text-muted-foreground/50 focus:outline-none"
         />
       </div>
     </div>
-  );
+  )
 }
 
 // ─── TaskDetailModal ──────────────────────────────────────────────────────────
@@ -173,22 +173,22 @@ export function TaskDetailModal({
   project,
   onClose,
   onDeleted,
-  onUpdated,
+  onUpdated
 }: {
-  taskId: string;
-  project: Project;
-  onClose: () => void;
-  onDeleted: (taskId: string) => void;
-  onUpdated: (task: Task) => void;
+  taskId: string
+  project: Project
+  onClose: () => void
+  onDeleted: (taskId: string) => void
+  onUpdated: (task: Task) => void
 }) {
   // Find the task from the project's column data
-  const initial = project.columns.flatMap((c) => c.tasks ?? []).find((t) => t.id === taskId);
+  const initial = project.columns.flatMap((c) => c.tasks ?? []).find((t) => t.id === taskId)
 
-  const [task, setTask] = useState<Task | null>(initial ?? null);
+  const [task, setTask] = useState<Task | null>(initial ?? null)
 
   // If the task isn't in local state yet (shouldn't happen but defensive), bail
   if (!task) {
-    return null;
+    return null
   }
 
   return (
@@ -198,11 +198,11 @@ export function TaskDetailModal({
       onClose={onClose}
       onDeleted={onDeleted}
       onUpdated={(updated) => {
-        setTask(updated);
-        onUpdated(updated);
+        setTask(updated)
+        onUpdated(updated)
       }}
     />
-  );
+  )
 }
 
 function TaskDetailModalInner({
@@ -210,85 +210,85 @@ function TaskDetailModalInner({
   project,
   onClose,
   onDeleted,
-  onUpdated,
+  onUpdated
 }: {
-  task: Task;
-  project: Project;
-  onClose: () => void;
-  onDeleted: (taskId: string) => void;
-  onUpdated: (task: Task) => void;
+  task: Task
+  project: Project
+  onClose: () => void
+  onDeleted: (taskId: string) => void
+  onUpdated: (task: Task) => void
 }) {
-  const qc = useQueryClient();
-  const [editingTitle, setEditingTitle] = useState(false);
-  const [titleValue, setTitleValue] = useState(task.title);
-  const titleRef = useRef<HTMLInputElement>(null);
+  const qc = useQueryClient()
+  const [editingTitle, setEditingTitle] = useState(false)
+  const [titleValue, setTitleValue] = useState(task.title)
+  const titleRef = useRef<HTMLInputElement>(null)
 
   // Close on Escape
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
-      if (e.key === "Escape") onClose();
+      if (e.key === 'Escape') onClose()
     }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onClose])
 
   // Focus title input when editing
   useEffect(() => {
-    if (editingTitle) titleRef.current?.focus();
-  }, [editingTitle]);
+    if (editingTitle) titleRef.current?.focus()
+  }, [editingTitle])
 
   const updateMutation = useMutation({
     mutationFn: (data: Parameters<typeof tasksApi.updateTask>[2]) =>
       tasksApi.updateTask(project.id, task.id, data),
     onSuccess: (updated) => {
-      onUpdated(updated);
-      qc.invalidateQueries({ queryKey: ["project", project.id] });
-      qc.invalidateQueries({ queryKey: ["eisenhower"] });
-      qc.invalidateQueries({ queryKey: ["my-day"] });
-      qc.invalidateQueries({ queryKey: ["my-day-suggestions"] });
-      qc.invalidateQueries({ queryKey: ["inbox-tasks"] });
-    },
-  });
+      onUpdated(updated)
+      qc.invalidateQueries({ queryKey: ['project', project.id] })
+      qc.invalidateQueries({ queryKey: ['eisenhower'] })
+      qc.invalidateQueries({ queryKey: ['my-day'] })
+      qc.invalidateQueries({ queryKey: ['my-day-suggestions'] })
+      qc.invalidateQueries({ queryKey: ['inbox-tasks'] })
+    }
+  })
 
   const moveMutation = useMutation({
     mutationFn: (columnId: string) =>
       tasksApi.moveTask(project.id, task.id, { columnId, position: 9999 }),
     onSuccess: (updated) => {
-      onUpdated(updated as Task);
-      qc.invalidateQueries({ queryKey: ["project", project.id] });
-      qc.invalidateQueries({ queryKey: ["eisenhower"] });
-    },
-  });
+      onUpdated(updated as Task)
+      qc.invalidateQueries({ queryKey: ['project', project.id] })
+      qc.invalidateQueries({ queryKey: ['eisenhower'] })
+    }
+  })
 
   const deleteMutation = useMutation({
     mutationFn: () => tasksApi.deleteTask(project.id, task.id),
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["project", project.id] });
-      qc.invalidateQueries({ queryKey: ["eisenhower"] });
-      qc.invalidateQueries({ queryKey: ["my-day"] });
-      qc.invalidateQueries({ queryKey: ["my-day-suggestions"] });
-      qc.invalidateQueries({ queryKey: ["inbox-tasks"] });
-      onDeleted(task.id);
-      onClose();
-    },
-  });
+      qc.invalidateQueries({ queryKey: ['project', project.id] })
+      qc.invalidateQueries({ queryKey: ['eisenhower'] })
+      qc.invalidateQueries({ queryKey: ['my-day'] })
+      qc.invalidateQueries({ queryKey: ['my-day-suggestions'] })
+      qc.invalidateQueries({ queryKey: ['inbox-tasks'] })
+      onDeleted(task.id)
+      onClose()
+    }
+  })
 
   // Field updaters (immediate for dropdowns, on-blur for text)
   const update = useCallback(
     (data: Parameters<typeof tasksApi.updateTask>[2]) => updateMutation.mutateAsync(data),
-    [updateMutation],
-  );
+    [updateMutation]
+  )
 
   function saveTitle() {
-    const v = titleValue.trim();
+    const v = titleValue.trim()
     if (v && v !== task.title) {
-      update({ title: v });
+      update({ title: v })
     }
-    setEditingTitle(false);
+    setEditingTitle(false)
   }
 
-  const col = project.columns.find((c) => c.id === task.columnId);
-  const priority = PRIORITY_OPTIONS.find((p) => p.value === task.priority) ?? PRIORITY_OPTIONS[2];
+  const col = project.columns.find((c) => c.id === task.columnId)
+  const priority = PRIORITY_OPTIONS.find((p) => p.value === task.priority) ?? PRIORITY_OPTIONS[2]
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
@@ -320,10 +320,10 @@ function TaskDetailModalInner({
                 onChange={(e) => setTitleValue(e.target.value)}
                 onBlur={saveTitle}
                 onKeyDown={(e) => {
-                  if (e.key === "Enter") saveTitle();
-                  if (e.key === "Escape") {
-                    setEditingTitle(false);
-                    setTitleValue(task.title);
+                  if (e.key === 'Enter') saveTitle()
+                  if (e.key === 'Escape') {
+                    setEditingTitle(false)
+                    setTitleValue(task.title)
                   }
                 }}
                 className="w-full text-xl font-semibold bg-transparent border-b border-primary/40 focus:outline-none pb-0.5"
@@ -405,7 +405,7 @@ function TaskDetailModalInner({
               <input
                 id="task-due-date"
                 type="date"
-                value={task.dueDate ? task.dueDate.slice(0, 10) : ""}
+                value={task.dueDate ? task.dueDate.slice(0, 10) : ''}
                 onChange={(e) => update({ dueDate: e.target.value ? e.target.value : null })}
                 className="w-full rounded-lg border border-border/40 bg-muted/20 px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50"
               />
@@ -418,18 +418,18 @@ function TaskDetailModalInner({
                 <span
                   className="inline-flex items-center rounded-full px-3 py-1 text-xs font-medium"
                   style={{
-                    background: col?.color ? `${col.color}22` : "#94a3b822",
-                    color: col?.color ?? "#94a3b8",
-                    border: `1px solid ${col?.color ? `${col.color}44` : "#94a3b844"}`,
+                    background: col?.color ? `${col.color}22` : '#94a3b822',
+                    color: col?.color ?? '#94a3b8',
+                    border: `1px solid ${col?.color ? `${col.color}44` : '#94a3b844'}`
                   }}
                 >
-                  {col?.name ?? "Unknown"}
+                  {col?.name ?? 'Unknown'}
                 </span>
                 <span
                   className={cn(
-                    "ml-2 inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-medium border",
+                    'ml-2 inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-medium border',
                     priority.bg,
-                    priority.color,
+                    priority.color
                   )}
                 >
                   <Flag className="h-3 w-3" />
@@ -453,10 +453,10 @@ function TaskDetailModalInner({
                 type="button"
                 onClick={() => update({ isUrgent: !task.isUrgent })}
                 className={cn(
-                  "flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors",
+                  'flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors',
                   task.isUrgent
-                    ? "border-red-500/50 bg-red-500/10 text-red-500"
-                    : "border-border/40 text-muted-foreground hover:border-border/70",
+                    ? 'border-red-500/50 bg-red-500/10 text-red-500'
+                    : 'border-border/40 text-muted-foreground hover:border-border/70'
                 )}
               >
                 <AlertCircle className="h-3 w-3" />
@@ -466,10 +466,10 @@ function TaskDetailModalInner({
                 type="button"
                 onClick={() => update({ isImportant: !task.isImportant })}
                 className={cn(
-                  "flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors",
+                  'flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors',
                   task.isImportant
-                    ? "border-blue-500/50 bg-blue-500/10 text-blue-500"
-                    : "border-border/40 text-muted-foreground hover:border-border/70",
+                    ? 'border-blue-500/50 bg-blue-500/10 text-blue-500'
+                    : 'border-border/40 text-muted-foreground hover:border-border/70'
                 )}
               >
                 <Star className="h-3 w-3" />
@@ -479,14 +479,14 @@ function TaskDetailModalInner({
                 type="button"
                 onClick={() =>
                   update({
-                    myDayDate: task.myDayDate ? null : new Date().toISOString(),
+                    myDayDate: task.myDayDate ? null : new Date().toISOString()
                   })
                 }
                 className={cn(
-                  "flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors",
+                  'flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors',
                   task.myDayDate
-                    ? "border-amber-500/50 bg-amber-500/10 text-amber-500"
-                    : "border-border/40 text-muted-foreground hover:border-border/70",
+                    ? 'border-amber-500/50 bg-amber-500/10 text-amber-500'
+                    : 'border-border/40 text-muted-foreground hover:border-border/70'
                 )}
               >
                 <Sun className="h-3 w-3" />
@@ -503,7 +503,7 @@ function TaskDetailModalInner({
               onChange={(rule) =>
                 update({
                   recurrenceRule: rule,
-                  isRecurring: !!rule,
+                  isRecurring: !!rule
                 })
               }
             />
@@ -512,7 +512,7 @@ function TaskDetailModalInner({
           {/* Description */}
           <AutoSaveTextarea
             label="Description"
-            value={task.description ?? ""}
+            value={task.description ?? ''}
             placeholder="Add a short description…"
             rows={3}
             icon={AlignLeft}
@@ -522,7 +522,7 @@ function TaskDetailModalInner({
           {/* Notes */}
           <AutoSaveTextarea
             label="Notes"
-            value={task.notes ?? ""}
+            value={task.notes ?? ''}
             placeholder="Add detailed notes, implementation details, links, or any context…"
             rows={7}
             icon={FileText}
@@ -533,21 +533,21 @@ function TaskDetailModalInner({
           <div className="flex items-center justify-between pt-2 border-t border-border/20">
             <div className="text-[11px] text-muted-foreground/70 space-y-0.5">
               <p>
-                Created{" "}
+                Created{' '}
                 {new Date(task.createdAt).toLocaleDateString(undefined, {
-                  month: "short",
-                  day: "numeric",
-                  year: "numeric",
+                  month: 'short',
+                  day: 'numeric',
+                  year: 'numeric'
                 })}
               </p>
               <p>
-                Updated{" "}
+                Updated{' '}
                 {new Date(task.updatedAt).toLocaleDateString(undefined, {
-                  month: "short",
-                  day: "numeric",
-                  year: "numeric",
-                  hour: "2-digit",
-                  minute: "2-digit",
+                  month: 'short',
+                  day: 'numeric',
+                  year: 'numeric',
+                  hour: '2-digit',
+                  minute: '2-digit'
                 })}
               </p>
             </div>
@@ -569,5 +569,5 @@ function TaskDetailModalInner({
         </div>
       </div>
     </div>
-  );
+  )
 }

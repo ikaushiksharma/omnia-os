@@ -6,59 +6,59 @@ import {
   IsNotEmpty,
   IsNumber,
   IsOptional,
-  IsString,
-} from "class-validator";
-import { Transform } from "class-transformer";
-import { MediaType } from "./search-watchlist.dto";
+  IsString
+} from 'class-validator'
+import { Transform } from 'class-transformer'
+import { MediaType } from './search-watchlist.dto'
 
 export class AddToWatchlistDto {
   @IsInt()
-  declare tmdbId: number;
+  declare tmdbId: number
 
   @IsEnum(MediaType)
-  declare mediaType: MediaType;
+  declare mediaType: MediaType
 
   @IsString()
   @IsNotEmpty()
-  declare title: string;
+  declare title: string
 
   @IsString()
-  declare overview: string;
-
-  @IsOptional()
-  @IsString()
-  posterUrl?: string | null;
+  declare overview: string
 
   @IsOptional()
   @IsString()
-  backdropUrl?: string | null;
+  posterUrl?: string | null
+
+  @IsOptional()
+  @IsString()
+  backdropUrl?: string | null
 
   @IsNumber()
-  declare voteAverage: number;
+  declare voteAverage: number
 
   @IsInt()
-  declare voteCount: number;
+  declare voteCount: number
 
   @IsNumber()
-  declare popularity: number;
+  declare popularity: number
 
   @IsOptional()
   @IsString()
-  releaseDate?: string | null;
+  releaseDate?: string | null
 
   @IsString()
-  declare originalLanguage: string;
+  declare originalLanguage: string
 
   @IsBoolean()
-  declare adult: boolean;
+  declare adult: boolean
 
   @IsArray()
   @IsInt({ each: true })
-  declare genreIds: number[];
+  declare genreIds: number[]
 
   @IsOptional()
   @IsArray()
   @IsString({ each: true })
   @Transform(({ value }) => (Array.isArray(value) ? value : []))
-  watchlistIds?: string[];
+  watchlistIds?: string[]
 }

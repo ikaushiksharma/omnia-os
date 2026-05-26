@@ -1,18 +1,12 @@
-"use client";
+'use client'
 
-import { useQuery } from "@tanstack/react-query";
-import { useSession } from "@/lib/auth-client";
-import { dashboardApi, notesApi } from "@repo/api-client";
-import Link from "next/link";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-} from "@repo/ui/components/card";
-import { Skeleton } from "@repo/ui/components/skeleton";
-import { cn } from "@repo/ui/lib/utils";
+import { useQuery } from '@tanstack/react-query'
+import { useSession } from '@/lib/auth-client'
+import { dashboardApi, notesApi } from '@repo/api-client'
+import Link from 'next/link'
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@repo/ui/components/card'
+import { Skeleton } from '@repo/ui/components/skeleton'
+import { cn } from '@repo/ui/lib/utils'
 import {
   Notebook,
   Bookmark,
@@ -23,25 +17,25 @@ import {
   Clock,
   FileText,
   TrendingUp,
-  ArrowRight,
-} from "lucide-react";
-import { Button } from "@repo/ui/components/button";
-import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@repo/ui/components/chart";
-import { PieChart, Pie, Cell, Label, BarChart, Bar, XAxis, YAxis, CartesianGrid } from "recharts";
+  ArrowRight
+} from 'lucide-react'
+import { Button } from '@repo/ui/components/button'
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@repo/ui/components/chart'
+import { PieChart, Pie, Cell, Label, BarChart, Bar, XAxis, YAxis, CartesianGrid } from 'recharts'
 
 function getGreeting() {
-  const h = new Date().getHours();
-  if (h < 12) return "Good morning";
-  if (h < 18) return "Good afternoon";
-  return "Good evening";
+  const h = new Date().getHours()
+  if (h < 12) return 'Good morning'
+  if (h < 18) return 'Good afternoon'
+  return 'Good evening'
 }
 
 const PRIORITY_CONFIG: Record<string, { label: string; color: string; bg: string }> = {
-  urgent: { label: "Urgent", color: "hsl(var(--destructive))", bg: "bg-destructive/10" },
-  high: { label: "High", color: "hsl(var(--orange-500, 24.6 95% 53.1%))", bg: "bg-orange-500/10" },
-  medium: { label: "Medium", color: "hsl(var(--warning))", bg: "bg-warning/10" },
-  low: { label: "Low", color: "hsl(var(--blue-500, 221.2 83.2% 53.3%))", bg: "bg-blue-400/10" },
-};
+  urgent: { label: 'Urgent', color: 'hsl(var(--destructive))', bg: 'bg-destructive/10' },
+  high: { label: 'High', color: 'hsl(var(--orange-500, 24.6 95% 53.1%))', bg: 'bg-orange-500/10' },
+  medium: { label: 'Medium', color: 'hsl(var(--warning))', bg: 'bg-warning/10' },
+  low: { label: 'Low', color: 'hsl(var(--blue-500, 221.2 83.2% 53.3%))', bg: 'bg-blue-400/10' }
+}
 
 function StatCard({
   title,
@@ -50,15 +44,15 @@ function StatCard({
   href,
   loading,
   description,
-  accent,
+  accent
 }: {
-  title: string;
-  value: number | string;
-  icon: React.ElementType;
-  href: string;
-  loading: boolean;
-  description?: string;
-  accent: string;
+  title: string
+  value: number | string
+  icon: React.ElementType
+  href: string
+  loading: boolean
+  description?: string
+  accent: string
 }) {
   return (
     <Link href={href}>
@@ -76,57 +70,57 @@ function StatCard({
               )}
               {description && <p className="text-xs text-muted-foreground">{description}</p>}
             </div>
-            <div className={cn("p-2.5 rounded-xl", accent)}>
+            <div className={cn('p-2.5 rounded-xl', accent)}>
               <Icon className="size-5" />
             </div>
           </div>
         </CardContent>
       </Card>
     </Link>
-  );
+  )
 }
 
 export default function DashboardPage() {
-  const { data: session } = useSession();
-  const firstName = session?.user?.name?.split(" ")[0] ?? "there";
+  const { data: session } = useSession()
+  const firstName = session?.user?.name?.split(' ')[0] ?? 'there'
 
   const { data: dashboardData, isLoading: dashboardLoading } = useQuery({
-    queryKey: ["dashboard"],
-    queryFn: dashboardApi.getDashboardData,
-  });
+    queryKey: ['dashboard'],
+    queryFn: dashboardApi.getDashboardData
+  })
 
   const { data: notes = [], isLoading: notesLoading } = useQuery({
-    queryKey: ["notes"],
-    queryFn: notesApi.getAll,
-  });
+    queryKey: ['notes'],
+    queryFn: notesApi.getAll
+  })
 
   const recentNotes = [...notes]
     .sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime())
-    .slice(0, 4);
+    .slice(0, 4)
 
   const today = new Date().toLocaleDateString(undefined, {
-    weekday: "long",
-    month: "long",
-    day: "numeric",
-  });
+    weekday: 'long',
+    month: 'long',
+    day: 'numeric'
+  })
 
-  const stats = dashboardData?.stats;
-  const taskStats = dashboardData?.tasks;
-  const projects = dashboardData?.projects ?? [];
+  const stats = dashboardData?.stats
+  const taskStats = dashboardData?.tasks
+  const projects = dashboardData?.projects ?? []
 
   // Data for the Donut Chart
   const taskStatusData = [
-    { name: "Completed", value: taskStats?.completed || 0, fill: "hsl(var(--primary))" },
-    { name: "Open", value: taskStats?.open || 0, fill: "hsl(var(--muted-foreground)/0.3)" },
-  ];
+    { name: 'Completed', value: taskStats?.completed || 0, fill: 'hsl(var(--primary))' },
+    { name: 'Open', value: taskStats?.open || 0, fill: 'hsl(var(--muted-foreground)/0.3)' }
+  ]
 
   // Data for the Bar Chart
   const priorityChartData =
     taskStats?.priorityBreakdown.map((p) => ({
       name: PRIORITY_CONFIG[p.priority]?.label || p.priority,
       value: p.count,
-      fill: PRIORITY_CONFIG[p.priority]?.color,
-    })) || [];
+      fill: PRIORITY_CONFIG[p.priority]?.color
+    })) || []
 
   return (
     <div className="space-y-8 p-4 sm:p-6 lg:p-8">
@@ -193,7 +187,7 @@ export default function DashboardPage() {
           <CardContent className="flex-1 pb-0">
             {dashboardLoading ? (
               <div className="space-y-3 mt-4">
-                {["a", "b", "c", "d"].map((k) => (
+                {['a', 'b', 'c', 'd'].map((k) => (
                   <Skeleton key={k} className="h-7 w-full" />
                 ))}
               </div>
@@ -201,7 +195,7 @@ export default function DashboardPage() {
               <div className="h-[200px] w-full mt-4">
                 <ChartContainer
                   config={{
-                    value: { label: "Tasks" },
+                    value: { label: 'Tasks' }
                   }}
                   className="h-full w-full"
                 >
@@ -229,7 +223,7 @@ export default function DashboardPage() {
                       className="text-xs text-muted-foreground"
                     />
                     <ChartTooltip
-                      cursor={{ fill: "var(--accent)", opacity: 0.2 }}
+                      cursor={{ fill: 'var(--accent)', opacity: 0.2 }}
                       content={<ChartTooltipContent hideLabel />}
                     />
                     <Bar dataKey="value" radius={[4, 4, 0, 0]} maxBarSize={40}>
@@ -265,8 +259,8 @@ export default function DashboardPage() {
                 <div className="h-[160px] w-[160px]">
                   <ChartContainer
                     config={{
-                      Completed: { label: "Completed", color: "hsl(var(--primary))" },
-                      Open: { label: "Open", color: "hsl(var(--muted))" },
+                      Completed: { label: 'Completed', color: 'hsl(var(--primary))' },
+                      Open: { label: 'Open', color: 'hsl(var(--muted))' }
                     }}
                     className="h-full w-full mx-auto"
                   >
@@ -284,11 +278,11 @@ export default function DashboardPage() {
                       >
                         <Label
                           content={({ viewBox }) => {
-                            if (viewBox && "cx" in viewBox && "cy" in viewBox) {
+                            if (viewBox && 'cx' in viewBox && 'cy' in viewBox) {
                               const pct =
                                 taskStats && taskStats.total > 0
                                   ? Math.round((taskStats.completed / taskStats.total) * 100)
-                                  : 0;
+                                  : 0
                               return (
                                 <text
                                   x={viewBox.cx}
@@ -311,7 +305,7 @@ export default function DashboardPage() {
                                     Done
                                   </tspan>
                                 </text>
-                              );
+                              )
                             }
                           }}
                         />
@@ -364,7 +358,7 @@ export default function DashboardPage() {
         <CardContent>
           {notesLoading ? (
             <div className="space-y-2">
-              {["a", "b", "c"].map((k) => (
+              {['a', 'b', 'c'].map((k) => (
                 <Skeleton key={k} className="h-14 w-full" />
               ))}
             </div>
@@ -385,13 +379,13 @@ export default function DashboardPage() {
                   className="group flex flex-col gap-1 rounded-lg border px-4 py-3 hover:bg-accent/30 transition-colors"
                 >
                   <p className="text-sm font-medium leading-none truncate group-hover:text-primary transition-colors">
-                    {note.title || "Untitled"}
+                    {note.title || 'Untitled'}
                   </p>
                   <p className="text-xs text-muted-foreground">
                     {new Date(note.updatedAt).toLocaleDateString(undefined, {
-                      month: "short",
-                      day: "numeric",
-                      year: "numeric",
+                      month: 'short',
+                      day: 'numeric',
+                      year: 'numeric'
                     })}
                   </p>
                   {note.tags.length > 0 && (
@@ -439,14 +433,14 @@ export default function DashboardPage() {
                 >
                   <span
                     className="h-3 w-3 rounded-full shrink-0"
-                    style={{ backgroundColor: p.color || "hsl(var(--primary))" }}
+                    style={{ backgroundColor: p.color || 'hsl(var(--primary))' }}
                   />
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium truncate group-hover:text-primary transition-colors">
                       {p.name}
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      {p.tasksCount} task{p.tasksCount !== 1 ? "s" : ""}
+                      {p.tasksCount} task{p.tasksCount !== 1 ? 's' : ''}
                     </p>
                   </div>
                 </Link>
@@ -456,5 +450,5 @@ export default function DashboardPage() {
         </Card>
       )}
     </div>
-  );
+  )
 }

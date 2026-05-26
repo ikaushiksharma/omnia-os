@@ -1,21 +1,15 @@
-"use client";
+'use client'
 
-import { useThemeStore, themePresets } from "@/lib/theme-store";
-import { useTheme } from "next-themes";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@repo/ui/components/card";
-import { Button } from "@repo/ui/components/button";
-import { Check, Moon, Palette, RotateCcw, Sun, Monitor } from "lucide-react";
-import { cn } from "@repo/ui/lib/utils";
+import { useThemeStore, themePresets } from '@/lib/theme-store'
+import { useTheme } from 'next-themes'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@repo/ui/components/card'
+import { Button } from '@repo/ui/components/button'
+import { Check, Moon, Palette, RotateCcw, Sun, Monitor } from 'lucide-react'
+import { cn } from '@repo/ui/lib/utils'
 
 export default function AppearancePage() {
-  const { config, setPreset, reset } = useThemeStore();
-  const { theme, setTheme } = useTheme();
+  const { config, setPreset, reset } = useThemeStore()
+  const { theme, setTheme } = useTheme()
 
   return (
     <div className="mx-auto max-w-7xl px-2 py-6 space-y-4 sm:px-4 md:px-8">
@@ -37,24 +31,24 @@ export default function AppearancePage() {
         </CardHeader>
         <CardContent className="flex gap-2">
           <Button
-            variant={theme === "light" ? "default" : "outline"}
-            onClick={() => setTheme("light")}
+            variant={theme === 'light' ? 'default' : 'outline'}
+            onClick={() => setTheme('light')}
             className="flex-1"
           >
             <Sun className="size-4 mr-1" />
             Light
           </Button>
           <Button
-            variant={theme === "dark" ? "default" : "outline"}
-            onClick={() => setTheme("dark")}
+            variant={theme === 'dark' ? 'default' : 'outline'}
+            onClick={() => setTheme('dark')}
             className="flex-1"
           >
             <Moon className="size-4 mr-1" />
             Dark
           </Button>
           <Button
-            variant={theme === "system" ? "default" : "outline"}
-            onClick={() => setTheme("system")}
+            variant={theme === 'system' ? 'default' : 'outline'}
+            onClick={() => setTheme('system')}
             className="flex-1"
           >
             <Monitor className="size-4 mr-1" />
@@ -79,18 +73,18 @@ export default function AppearancePage() {
               type="button"
               onClick={() => setPreset(preset.id)}
               className={cn(
-                "relative group rounded-xl p-3 transition-all duration-200",
-                "border hover:scale-[1.02] active:scale-[0.98]",
+                'relative group rounded-xl p-3 transition-all duration-200',
+                'border hover:scale-[1.02] active:scale-[0.98]',
                 config.presetId === preset.id
-                  ? "border-primary ring-2 ring-primary/20"
-                  : "border-glass-border hover:border-primary/50",
+                  ? 'border-primary ring-2 ring-primary/20'
+                  : 'border-glass-border hover:border-primary/50'
               )}
             >
               {/* Preview gradient */}
               <div
                 className="h-16 rounded-lg mb-2 relative overflow-hidden"
                 style={{
-                  background: `linear-gradient(135deg, ${preset.gradientFrom}, ${preset.gradientVia}, ${preset.gradientTo})`,
+                  background: `linear-gradient(135deg, ${preset.gradientFrom}, ${preset.gradientVia}, ${preset.gradientTo})`
                 }}
               >
                 {/* Preview color dots */}
@@ -125,5 +119,5 @@ export default function AppearancePage() {
         </Button>
       </div>
     </div>
-  );
+  )
 }

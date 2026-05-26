@@ -1,32 +1,32 @@
-import React from "react";
-import Image from "next/image";
-import { Plus, X } from "lucide-react";
-import { Button } from "@repo/ui/components/button";
-import { Card } from "@repo/ui/components/card";
-import { Skeleton } from "@repo/ui/components/skeleton";
+import React from 'react'
+import Image from 'next/image'
+import { Plus, X } from 'lucide-react'
+import { Button } from '@repo/ui/components/button'
+import { Card } from '@repo/ui/components/card'
+import { Skeleton } from '@repo/ui/components/skeleton'
 
 export function StarRating({ value, className }: { value: number; className?: string }) {
-  const pct = Math.round((value / 10) * 100);
+  const pct = Math.round((value / 10) * 100)
   return (
-    <span className={`text-xs tabular-nums ${className || "text-muted-foreground"}`}>
+    <span className={`text-xs tabular-nums ${className || 'text-muted-foreground'}`}>
       ★ {value?.toFixed(1) || 0}
       <span className="ml-1 opacity-50">({pct}%)</span>
     </span>
-  );
+  )
 }
 
 export function MediaBadge({ type }: { type: string }) {
   return (
     <span
       className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide shadow-sm backdrop-blur-md ${
-        type === "movie"
-          ? "bg-blue-500/80 text-white border border-blue-400/30"
-          : "bg-purple-500/80 text-white border border-purple-400/30"
+        type === 'movie'
+          ? 'bg-blue-500/80 text-white border border-blue-400/30'
+          : 'bg-purple-500/80 text-white border border-purple-400/30'
       }`}
     >
-      {type === "movie" ? "Movie" : "TV"}
+      {type === 'movie' ? 'Movie' : 'TV'}
     </span>
-  );
+  )
 }
 
 export function Poster({ url, title }: { url: string | null; title: string }) {
@@ -42,7 +42,7 @@ export function Poster({ url, title }: { url: string | null; title: string }) {
     <div className="flex h-full w-full items-center justify-center text-2xl text-muted-foreground bg-muted transition-transform duration-500 group-hover:scale-105">
       🎬
     </div>
-  );
+  )
 }
 
 export function MediaCard({
@@ -50,21 +50,21 @@ export function MediaCard({
   inWatchlist,
   onAdd,
   onRemove,
-  isPending,
+  isPending
 }: {
   item: {
-    id: number;
-    mediaType: string;
-    title: string;
-    overview?: string | null;
-    posterUrl?: string | null;
-    releaseDate?: string | null;
-    voteAverage: number;
-  };
-  inWatchlist: boolean;
-  onAdd?: () => void;
-  onRemove: () => void;
-  isPending: boolean;
+    id: number
+    mediaType: string
+    title: string
+    overview?: string | null
+    posterUrl?: string | null
+    releaseDate?: string | null
+    voteAverage: number
+  }
+  inWatchlist: boolean
+  onAdd?: () => void
+  onRemove: () => void
+  isPending: boolean
 }) {
   return (
     <Card className="group relative h-full py-0 flex flex-col gap-0 rounded-lg overflow-hidden transition-all hover:shadow-xl hover:-translate-y-1 aspect-9/16">
@@ -76,16 +76,16 @@ export function MediaCard({
         <div className="absolute top-2 right-2 z-30">
           <Button
             size="icon"
-            variant={inWatchlist ? "secondary" : "default"}
+            variant={inWatchlist ? 'secondary' : 'default'}
             disabled={isPending}
             className="h-8 w-8 rounded-full shadow-md transition-opacity duration-300 sm:opacity-0 sm:group-hover:opacity-100 opacity-100"
             onClick={(e) => {
-              e.preventDefault();
-              inWatchlist ? onRemove() : onAdd?.();
+              e.preventDefault()
+              inWatchlist ? onRemove() : onAdd?.()
             }}
           >
             {inWatchlist ? <X className="h-4 w-4 text-white" /> : <Plus className="h-4 w-4" />}
-            <span className="sr-only">{inWatchlist ? "Remove" : "Add to Watchlist"}</span>
+            <span className="sr-only">{inWatchlist ? 'Remove' : 'Add to Watchlist'}</span>
           </Button>
         </div>
         <div className="absolute inset-0 bg-black/60 opacity-0 transition-opacity duration-300 group-hover:opacity-100 flex flex-col justify-end p-3 z-20 pointer-events-none">
@@ -110,11 +110,11 @@ export function MediaCard({
         </div>
       </div>
     </Card>
-  );
+  )
 }
 
 export function CardSkeletons() {
-  const ids = Array.from({ length: 10 }, (_, i) => i);
+  const ids = Array.from({ length: 10 }, (_, i) => i)
   return (
     <div className="grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5">
       {ids.map((id) => (
@@ -136,5 +136,5 @@ export function CardSkeletons() {
         </Card>
       ))}
     </div>
-  );
+  )
 }

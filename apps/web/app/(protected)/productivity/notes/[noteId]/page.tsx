@@ -1,26 +1,26 @@
-"use client";
+'use client'
 
-import React, { useEffect, useState } from "react";
-import { useParams, useRouter } from "next/navigation";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
-import { Button } from "@repo/ui/components/button";
-import { Input } from "@repo/ui/components/input";
-import { Skeleton } from "@repo/ui/components/skeleton";
-import { notesApi, ApiError } from "@repo/api-client";
-import type { Note } from "@repo/api-client";
-import NotesContentDisplay from "@/components/productivity/notes/content-display";
+import React, { useEffect, useState } from 'react'
+import { useParams, useRouter } from 'next/navigation'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { toast } from 'sonner'
+import { Button } from '@repo/ui/components/button'
+import { Input } from '@repo/ui/components/input'
+import { Skeleton } from '@repo/ui/components/skeleton'
+import { notesApi, ApiError } from '@repo/api-client'
+import type { Note } from '@repo/api-client'
+import NotesContentDisplay from '@/components/productivity/notes/content-display'
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 function formatDate(iso: string) {
   return new Date(iso).toLocaleString(undefined, {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit'
+  })
 }
 
 function TagPill({ tag, onRemove }: { tag: string; onRemove?: () => void }) {
@@ -38,7 +38,7 @@ function TagPill({ tag, onRemove }: { tag: string; onRemove?: () => void }) {
         </button>
       )}
     </span>
-  );
+  )
 }
 
 // ─── Skeleton ─────────────────────────────────────────────────────────────────
@@ -54,42 +54,42 @@ function NoteDetailSkeleton() {
       </div>
       <Skeleton className="h-48 w-full rounded-xl" />
     </div>
-  );
+  )
 }
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 export default function NoteDetailPage() {
-  const { noteId } = useParams<{ noteId: string }>();
-  const id = Number(noteId);
-  const router = useRouter();
-  const queryClient = useQueryClient();
+  const { noteId } = useParams<{ noteId: string }>()
+  const id = Number(noteId)
+  const router = useRouter()
+  const queryClient = useQueryClient()
 
   // ── Fetch ───────────────────────────────────────────────────────────────
   const {
     data: note,
     isLoading,
-    isError,
+    isError
   } = useQuery({
-    queryKey: ["notes", id],
+    queryKey: ['notes', id],
     queryFn: () => notesApi.getOne(id),
     // seed from the list cache if available
-    initialData: () => queryClient.getQueryData<Note[]>(["notes"])?.find((n) => n.id === id),
-  });
+    initialData: () => queryClient.getQueryData<Note[]>(['notes'])?.find((n) => n.id === id)
+  })
 
   // ── Local editing state ─────────────────────────────────────────────────
-  const [title, setTitle] = useState("");
-  const [tagInput, setTagInput] = useState("");
-  const [tags, setTags] = useState<string[]>([]);
-  const [dirty, setDirty] = useState(false);
+  const [title, setTitle] = useState('')
+  const [tagInput, setTagInput] = useState('')
+  const [tags, setTags] = useState<string[]>([])
+  const [dirty, setDirty] = useState(false)
 
   useEffect(() => {
     if (note) {
-      setTitle(note.title);
-      setTags(note.tags);
-      setDirty(false);
+      setTitle(note.title)
+      setTags(note.tags)
+      setDirty(false)
     }
-  }, [note]);
+  }, [note])
 
   // ── Save mutation ───────────────────────────────────────────────────────
   const { mutate: save, isPending: isSaving } = useMutation({
@@ -97,48 +97,48 @@ export default function NoteDetailPage() {
       notesApi.update(id, dto),
     onSuccess: (updated) => {
       // update both the detail cache and the list cache
-      queryClient.setQueryData(["notes", id], updated);
-      queryClient.setQueryData<Note[]>(["notes"], (prev = []) =>
-        prev.map((n) => (n.id === updated.id ? updated : n)),
-      );
-      setDirty(false);
-      toast.success("Note saved");
+      queryClient.setQueryData(['notes', id], updated)
+      queryClient.setQueryData<Note[]>(['notes'], (prev = []) =>
+        prev.map((n) => (n.id === updated.id ? updated : n))
+      )
+      setDirty(false)
+      toast.success('Note saved')
     },
     onError: (err) => {
-      toast.error(err instanceof ApiError ? err.message : "Failed to save note");
-    },
-  });
+      toast.error(err instanceof ApiError ? err.message : 'Failed to save note')
+    }
+  })
 
   // ── Delete mutation ─────────────────────────────────────────────────────
   const { mutate: remove, isPending: isDeleting } = useMutation({
     mutationFn: () => notesApi.remove(id),
     onSuccess: () => {
-      queryClient.setQueryData<Note[]>(["notes"], (prev = []) => prev.filter((n) => n.id !== id));
-      toast.success("Note deleted");
-      router.push("/productivity/notes");
+      queryClient.setQueryData<Note[]>(['notes'], (prev = []) => prev.filter((n) => n.id !== id))
+      toast.success('Note deleted')
+      router.push('/productivity/notes')
     },
     onError: (err) => {
-      toast.error(err instanceof ApiError ? err.message : "Failed to delete note");
-    },
-  });
+      toast.error(err instanceof ApiError ? err.message : 'Failed to delete note')
+    }
+  })
 
   // ── Tag helpers ─────────────────────────────────────────────────────────
   const addTag = () => {
-    const t = tagInput.trim();
+    const t = tagInput.trim()
     if (!t || tags.includes(t)) {
-      setTagInput("");
-      return;
+      setTagInput('')
+      return
     }
-    const next = [...tags, t];
-    setTags(next);
-    setTagInput("");
-    setDirty(true);
-  };
+    const next = [...tags, t]
+    setTags(next)
+    setTagInput('')
+    setDirty(true)
+  }
 
   const removeTag = (tag: string) => {
-    setTags((prev) => prev.filter((t) => t !== tag));
-    setDirty(true);
-  };
+    setTags((prev) => prev.filter((t) => t !== tag))
+    setDirty(true)
+  }
 
   // ── Render ──────────────────────────────────────────────────────────────
 
@@ -147,7 +147,7 @@ export default function NoteDetailPage() {
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-8">
         <NoteDetailSkeleton />
       </div>
-    );
+    )
   }
 
   if (isError || !note) {
@@ -158,7 +158,7 @@ export default function NoteDetailPage() {
           ← Back
         </Button>
       </div>
-    );
+    )
   }
 
   return (
@@ -170,7 +170,7 @@ export default function NoteDetailPage() {
           variant="ghost"
           size="sm"
           className="text-muted-foreground"
-          onClick={() => router.push("/productivity/notes")}
+          onClick={() => router.push('/productivity/notes')}
         >
           ← Notes
         </Button>
@@ -183,10 +183,10 @@ export default function NoteDetailPage() {
             disabled={isDeleting || isSaving}
             className="text-destructive hover:text-destructive"
             onClick={() => {
-              if (confirm(`Delete "${note.title}"?`)) remove();
+              if (confirm(`Delete "${note.title}"?`)) remove()
             }}
           >
-            {isDeleting ? "Deleting…" : "Delete"}
+            {isDeleting ? 'Deleting…' : 'Delete'}
           </Button>
           <Button
             id="save-note-btn"
@@ -194,7 +194,7 @@ export default function NoteDetailPage() {
             disabled={!dirty || isSaving}
             onClick={() => save({ title, tags })}
           >
-            {isSaving ? "Saving…" : "Save"}
+            {isSaving ? 'Saving…' : 'Save'}
           </Button>
         </div>
       </div>
@@ -204,8 +204,8 @@ export default function NoteDetailPage() {
         id="note-title-input"
         value={title}
         onChange={(e) => {
-          setTitle(e.target.value);
-          setDirty(true);
+          setTitle(e.target.value)
+          setDirty(true)
         }}
         className="mb-2 border-0 bg-transparent px-3 text-2xl font-bold shadow-none ring-0 focus-visible:ring-0"
         placeholder="Untitled"
@@ -224,8 +224,8 @@ export default function NoteDetailPage() {
         <form
           className="flex items-center gap-1"
           onSubmit={(e) => {
-            e.preventDefault();
-            addTag();
+            e.preventDefault()
+            addTag()
           }}
         >
           <Input
@@ -245,10 +245,10 @@ export default function NoteDetailPage() {
           content={note.content}
           onUpdate={(data) => {
             // Fires only after 5 s of inactivity (debounced inside the editor)
-            save({ content: data.content });
+            save({ content: data.content })
           }}
         />
       </div>
     </div>
-  );
+  )
 }

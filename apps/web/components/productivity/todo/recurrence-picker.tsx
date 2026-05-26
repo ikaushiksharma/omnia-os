@@ -1,56 +1,56 @@
-"use client";
+'use client'
 
-import { useState } from "react";
-import type { RecurrenceRule } from "@repo/api-client";
-import { RotateCcw, X } from "lucide-react";
-import { cn } from "@repo/ui/lib/utils";
+import { useState } from 'react'
+import type { RecurrenceRule } from '@repo/api-client'
+import { RotateCcw, X } from 'lucide-react'
+import { cn } from '@repo/ui/lib/utils'
 
-const DAYS = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
+const DAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa']
 const PRESET_LABELS: Record<string, string> = {
-  none: "Does not repeat",
-  daily: "Daily",
-  weekly: "Weekly",
-  monthly: "Monthly",
-};
+  none: 'Does not repeat',
+  daily: 'Daily',
+  weekly: 'Weekly',
+  monthly: 'Monthly'
+}
 
 interface RecurrencePickerProps {
-  value: RecurrenceRule | null;
-  onChange: (rule: RecurrenceRule | null) => void;
+  value: RecurrenceRule | null
+  onChange: (rule: RecurrenceRule | null) => void
 }
 
 export function RecurrencePicker({ value, onChange }: RecurrencePickerProps) {
-  const [open, setOpen] = useState(false);
-  const [type, setType] = useState<RecurrenceRule["type"]>(value?.type ?? "daily");
-  const [interval, setInterval] = useState(value?.interval ?? 1);
-  const [daysOfWeek, setDaysOfWeek] = useState<number[]>(value?.daysOfWeek ?? []);
-  const [dayOfMonth, setDayOfMonth] = useState(value?.dayOfMonth ?? 1);
+  const [open, setOpen] = useState(false)
+  const [type, setType] = useState<RecurrenceRule['type']>(value?.type ?? 'daily')
+  const [interval, setInterval] = useState(value?.interval ?? 1)
+  const [daysOfWeek, setDaysOfWeek] = useState<number[]>(value?.daysOfWeek ?? [])
+  const [dayOfMonth, setDayOfMonth] = useState(value?.dayOfMonth ?? 1)
 
   function buildRule(): RecurrenceRule {
     return {
       type,
       interval,
-      ...(type === "weekly" && daysOfWeek.length > 0 && { daysOfWeek }),
-      ...(type === "monthly" && { dayOfMonth }),
-    };
+      ...(type === 'weekly' && daysOfWeek.length > 0 && { daysOfWeek }),
+      ...(type === 'monthly' && { dayOfMonth })
+    }
   }
 
   function handleSave() {
-    onChange(buildRule());
-    setOpen(false);
+    onChange(buildRule())
+    setOpen(false)
   }
 
   function handleClear() {
-    onChange(null);
-    setOpen(false);
+    onChange(null)
+    setOpen(false)
   }
 
   function toggleDay(day: number) {
     setDaysOfWeek((prev) =>
-      prev.includes(day) ? prev.filter((d) => d !== day) : [...prev, day].sort(),
-    );
+      prev.includes(day) ? prev.filter((d) => d !== day) : [...prev, day].sort()
+    )
   }
 
-  const label = value ? describeRule(value) : PRESET_LABELS.none;
+  const label = value ? describeRule(value) : PRESET_LABELS.none
 
   return (
     <div className="relative">
@@ -58,10 +58,10 @@ export function RecurrencePicker({ value, onChange }: RecurrencePickerProps) {
         type="button"
         onClick={() => setOpen((o) => !o)}
         className={cn(
-          "flex items-center gap-1.5 text-xs rounded-md border px-2 py-1 transition-colors",
+          'flex items-center gap-1.5 text-xs rounded-md border px-2 py-1 transition-colors',
           value
-            ? "border-primary/40 bg-primary/10 text-primary"
-            : "border-border/40 bg-transparent text-muted-foreground hover:text-foreground hover:border-border/70",
+            ? 'border-primary/40 bg-primary/10 text-primary'
+            : 'border-border/40 bg-transparent text-muted-foreground hover:text-foreground hover:border-border/70'
         )}
       >
         <RotateCcw className="h-3 w-3" />
@@ -70,8 +70,8 @@ export function RecurrencePicker({ value, onChange }: RecurrencePickerProps) {
           <X
             className="h-2.5 w-2.5 ml-0.5 hover:text-destructive"
             onClick={(e) => {
-              e.stopPropagation();
-              handleClear();
+              e.stopPropagation()
+              handleClear()
             }}
           />
         )}
@@ -85,16 +85,16 @@ export function RecurrencePicker({ value, onChange }: RecurrencePickerProps) {
             <div className="space-y-1">
               <p className="text-[11px] font-medium text-muted-foreground">Repeat</p>
               <div className="grid grid-cols-3 gap-1">
-                {(["daily", "weekly", "monthly"] as const).map((t) => (
+                {(['daily', 'weekly', 'monthly'] as const).map((t) => (
                   <button
                     key={t}
                     type="button"
                     onClick={() => setType(t)}
                     className={cn(
-                      "rounded-md py-1 text-xs font-medium border transition-colors capitalize",
+                      'rounded-md py-1 text-xs font-medium border transition-colors capitalize',
                       type === t
-                        ? "border-primary/50 bg-primary/10 text-primary"
-                        : "border-border/40 text-muted-foreground hover:border-border/70",
+                        ? 'border-primary/50 bg-primary/10 text-primary'
+                        : 'border-border/40 text-muted-foreground hover:border-border/70'
                     )}
                   >
                     {t}
@@ -115,12 +115,12 @@ export function RecurrencePicker({ value, onChange }: RecurrencePickerProps) {
                 className="w-14 rounded-md border border-border/50 bg-muted/30 px-2 py-1 text-xs text-center focus:outline-none focus:ring-1 focus:ring-primary/50"
               />
               <p className="text-[11px] text-muted-foreground">
-                {type === "daily" ? "day(s)" : type === "weekly" ? "week(s)" : "month(s)"}
+                {type === 'daily' ? 'day(s)' : type === 'weekly' ? 'week(s)' : 'month(s)'}
               </p>
             </div>
 
             {/* Weekly day picker */}
-            {type === "weekly" && (
+            {type === 'weekly' && (
               <div className="space-y-1">
                 <p className="text-[11px] font-medium text-muted-foreground">On days</p>
                 <div className="flex gap-1">
@@ -130,10 +130,10 @@ export function RecurrencePicker({ value, onChange }: RecurrencePickerProps) {
                       type="button"
                       onClick={() => toggleDay(i)}
                       className={cn(
-                        "h-7 w-7 rounded-full text-[11px] font-medium border transition-colors",
+                        'h-7 w-7 rounded-full text-[11px] font-medium border transition-colors',
                         daysOfWeek.includes(i)
-                          ? "border-primary bg-primary text-primary-foreground"
-                          : "border-border/40 text-muted-foreground hover:border-border/70",
+                          ? 'border-primary bg-primary text-primary-foreground'
+                          : 'border-border/40 text-muted-foreground hover:border-border/70'
                       )}
                     >
                       {d}
@@ -144,7 +144,7 @@ export function RecurrencePicker({ value, onChange }: RecurrencePickerProps) {
             )}
 
             {/* Monthly day picker */}
-            {type === "monthly" && (
+            {type === 'monthly' && (
               <div className="flex items-center gap-2">
                 <p className="text-[11px] font-medium text-muted-foreground shrink-0">On the</p>
                 <input
@@ -182,30 +182,30 @@ export function RecurrencePicker({ value, onChange }: RecurrencePickerProps) {
         </>
       )}
     </div>
-  );
+  )
 }
 
 function describeRule(rule: RecurrenceRule): string {
-  const { type, interval, daysOfWeek } = rule;
-  const every = interval === 1 ? "" : `every ${interval} `;
-  if (type === "daily") return interval === 1 ? "Daily" : `Every ${interval} days`;
-  if (type === "weekly") {
-    if (!daysOfWeek?.length) return interval === 1 ? "Weekly" : `Every ${interval} weeks`;
-    const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-    const days = daysOfWeek.map((d: number) => dayNames[d]).join(", ");
-    return `${every}week on ${days}`;
+  const { type, interval, daysOfWeek } = rule
+  const every = interval === 1 ? '' : `every ${interval} `
+  if (type === 'daily') return interval === 1 ? 'Daily' : `Every ${interval} days`
+  if (type === 'weekly') {
+    if (!daysOfWeek?.length) return interval === 1 ? 'Weekly' : `Every ${interval} weeks`
+    const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+    const days = daysOfWeek.map((d: number) => dayNames[d]).join(', ')
+    return `${every}week on ${days}`
   }
-  if (type === "monthly") {
-    const day = rule.dayOfMonth;
-    return `${every}month${day ? ` on the ${day}${ordinal(day)}` : "ly"}`;
+  if (type === 'monthly') {
+    const day = rule.dayOfMonth
+    return `${every}month${day ? ` on the ${day}${ordinal(day)}` : 'ly'}`
   }
-  return "Recurring";
+  return 'Recurring'
 }
 
 function ordinal(n: number): string {
-  const s = ["th", "st", "nd", "rd"] as const;
-  const v = n % 100;
-  const byTens = s[(((v - 20) % 10) + 4) % 4];
-  const byOnes = s[v];
-  return byTens ?? byOnes ?? "th";
+  const s = ['th', 'st', 'nd', 'rd'] as const
+  const v = n % 100
+  const byTens = s[(((v - 20) % 10) + 4) % 4]
+  const byOnes = s[v]
+  return byTens ?? byOnes ?? 'th'
 }

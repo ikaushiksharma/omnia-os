@@ -1,6 +1,6 @@
-import { IsEmail } from "class-validator";
+import { IsEmail } from 'class-validator'
 
 export class ShareWatchlistDto {
   @IsEmail()
-  declare email: string;
+  declare email: string
 }

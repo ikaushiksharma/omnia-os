@@ -1,102 +1,102 @@
-import { Expose, Type } from "class-transformer";
-import { WatchlistItemResponseDto } from "./watchlist-item-response.dto";
-import { WatchlistOwnerDto } from "./watchlist-response.dto";
+import { Expose, Type } from 'class-transformer'
+import { WatchlistItemResponseDto } from './watchlist-item-response.dto'
+import { WatchlistOwnerDto } from './watchlist-response.dto'
 
 export class WatchlistListItemResponseDto {
   @Expose()
-  declare id: string;
+  declare id: string
 
   @Expose()
-  declare name: string;
+  declare name: string
 
   @Expose()
-  declare userId: string;
+  declare userId: string
 
   @Expose()
-  declare createdAt: Date;
+  declare createdAt: Date
 
   @Expose()
-  declare updatedAt: Date;
+  declare updatedAt: Date
 
   @Expose()
-  declare totalItems: number;
+  declare totalItems: number
 }
 
 export class PaginatedWatchlistItemsResponseDto {
   @Expose()
   @Type(() => WatchlistItemResponseDto)
-  declare items: WatchlistItemResponseDto[];
+  declare items: WatchlistItemResponseDto[]
 
   @Expose()
-  declare total: number;
+  declare total: number
 
   @Expose()
-  declare page: number;
+  declare page: number
 
   @Expose()
-  declare limit: number;
+  declare limit: number
 
   @Expose()
-  declare hasNextPage: boolean;
+  declare hasNextPage: boolean
 }
 
 export class PaginatedWatchlistDetailResponseDto {
   @Expose()
-  declare id: string;
+  declare id: string
 
   @Expose()
-  declare name: string;
+  declare name: string
 
   @Expose()
-  declare userId: string;
+  declare userId: string
 
   @Expose()
-  declare createdAt: Date;
+  declare createdAt: Date
 
   @Expose()
-  declare updatedAt: Date;
+  declare updatedAt: Date
 
   @Expose()
   @Type(() => WatchlistOwnerDto)
-  declare user: WatchlistOwnerDto;
+  declare user: WatchlistOwnerDto
 
   @Expose()
   @Type(() => WatchlistItemResponseDto)
-  declare items: WatchlistItemResponseDto[];
+  declare items: WatchlistItemResponseDto[]
 
   @Expose()
-  declare total: number;
+  declare total: number
 
   @Expose()
-  declare page: number;
+  declare page: number
 
   @Expose()
-  declare limit: number;
+  declare limit: number
 
   @Expose()
-  declare hasNextPage: boolean;
+  declare hasNextPage: boolean
 }
 
 export class SharedWatchlistMetaResponseDto {
   @Expose()
-  declare id: string;
+  declare id: string
 
   @Expose()
-  declare name: string;
+  declare name: string
 
   @Expose()
-  declare userId: string;
+  declare userId: string
 
   @Expose()
-  declare createdAt: Date;
+  declare createdAt: Date
 
   @Expose()
-  declare updatedAt: Date;
+  declare updatedAt: Date
 
   @Expose()
   @Type(() => WatchlistOwnerDto)
-  declare user: WatchlistOwnerDto;
+  declare user: WatchlistOwnerDto
 
   @Expose()
-  declare totalItems: number;
+  declare totalItems: number
 }

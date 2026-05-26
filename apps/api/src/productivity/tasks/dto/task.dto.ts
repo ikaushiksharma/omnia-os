@@ -8,173 +8,173 @@ import {
   IsObject,
   IsOptional,
   IsString,
-  ValidateNested,
-} from "class-validator";
-import { Type } from "class-transformer";
+  ValidateNested
+} from 'class-validator'
+import { Type } from 'class-transformer'
 
 export class RecurrenceRuleDto {
-  @IsIn(["daily", "weekly", "monthly"])
-  type: "daily" | "weekly" | "monthly";
+  @IsIn(['daily', 'weekly', 'monthly'])
+  type: 'daily' | 'weekly' | 'monthly'
 
   @IsInt()
-  interval: number;
+  interval: number
 
   @IsArray()
   @IsInt({ each: true })
   @IsOptional()
-  daysOfWeek?: number[];
+  daysOfWeek?: number[]
 
   @IsInt()
   @IsOptional()
-  dayOfMonth?: number;
+  dayOfMonth?: number
 }
 
 export class CreateQuickTaskDto {
   @IsString()
-  title: string;
+  title: string
 
   @IsDateString()
   @IsOptional()
-  dueDate?: string;
+  dueDate?: string
 
   @IsBoolean()
   @IsOptional()
-  isUrgent?: boolean;
+  isUrgent?: boolean
 
   @IsBoolean()
   @IsOptional()
-  isImportant?: boolean;
+  isImportant?: boolean
 }
 
 export class CreateColumnDto {
   @IsString()
-  name: string;
+  name: string
 
   @IsString()
   @IsOptional()
-  color?: string;
+  color?: string
 }
 
 export class UpdateColumnDto {
   @IsString()
   @IsOptional()
-  name?: string;
+  name?: string
 
   @IsString()
   @IsOptional()
-  color?: string;
+  color?: string
 }
 
 export class ReorderColumnsDto {
   @IsArray()
   @IsString({ each: true })
-  columnIds: string[];
+  columnIds: string[]
 }
 
 export class CreateTaskDto {
   @IsString()
-  columnId: string;
+  columnId: string
 
   @IsString()
-  title: string;
-
-  @IsString()
-  @IsOptional()
-  description?: string;
+  title: string
 
   @IsString()
   @IsOptional()
-  priority?: string;
+  description?: string
+
+  @IsString()
+  @IsOptional()
+  priority?: string
 
   @IsDateString()
   @IsOptional()
-  dueDate?: string;
+  dueDate?: string
 
   @IsArray()
   @IsString({ each: true })
   @IsOptional()
-  labels?: string[];
+  labels?: string[]
 
   @IsString()
   @IsOptional()
-  notes?: string;
+  notes?: string
 
   @IsBoolean()
   @IsOptional()
-  isUrgent?: boolean;
+  isUrgent?: boolean
 
   @IsBoolean()
   @IsOptional()
-  isImportant?: boolean;
+  isImportant?: boolean
 
   @IsBoolean()
   @IsOptional()
-  isRecurring?: boolean;
+  isRecurring?: boolean
 
   @ValidateNested()
   @Type(() => RecurrenceRuleDto)
   @IsOptional()
-  recurrenceRule?: RecurrenceRuleDto;
+  recurrenceRule?: RecurrenceRuleDto
 }
 
 export class UpdateTaskDto {
   @IsString()
   @IsOptional()
-  title?: string;
+  title?: string
 
   @IsString()
   @IsOptional()
-  description?: string;
+  description?: string
 
   @IsString()
   @IsOptional()
-  priority?: string;
+  priority?: string
 
   @IsDateString()
   @IsOptional()
-  dueDate?: string | null;
+  dueDate?: string | null
 
   @IsArray()
   @IsString({ each: true })
   @IsOptional()
-  labels?: string[];
+  labels?: string[]
 
   @IsString()
   @IsOptional()
-  notes?: string | null;
+  notes?: string | null
 
   @IsBoolean()
   @IsOptional()
-  isUrgent?: boolean;
+  isUrgent?: boolean
 
   @IsBoolean()
   @IsOptional()
-  isImportant?: boolean;
+  isImportant?: boolean
 
   // Set to ISO string to commit task to My Day for today; null to remove
   @IsDateString()
   @IsOptional()
-  myDayDate?: string | null;
+  myDayDate?: string | null
 
   // Set to ISO string when task is completed
   @IsDateString()
   @IsOptional()
-  completedAt?: string | null;
+  completedAt?: string | null
 
   @IsBoolean()
   @IsOptional()
-  isRecurring?: boolean;
+  isRecurring?: boolean
 
   @ValidateNested()
   @Type(() => RecurrenceRuleDto)
   @IsOptional()
-  recurrenceRule?: RecurrenceRuleDto | null;
+  recurrenceRule?: RecurrenceRuleDto | null
 }
 
 export class MoveTaskDto {
   @IsString()
-  columnId: string;
+  columnId: string
 
   @IsNumber()
-  position: number;
+  position: number
 }

@@ -1,8 +1,8 @@
-"use client";
+'use client'
 
-import { useEffect, useState } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { tasksApi, type Task, type TaskWithProject } from "@repo/api-client";
+import { useEffect, useState } from 'react'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { tasksApi, type Task, type TaskWithProject } from '@repo/api-client'
 import {
   Sun,
   Plus,
@@ -16,42 +16,42 @@ import {
   Inbox,
   Pencil,
   ChevronDown,
-  ChevronRight,
-} from "lucide-react";
-import { cn } from "@repo/ui/lib/utils";
-import { AddFromBacklogSheet } from "./add-from-backlog-sheet";
-import { QuickAddBar } from "./quick-add-bar";
-import { TaskEditSheet } from "./task-edit-sheet";
+  ChevronRight
+} from 'lucide-react'
+import { cn } from '@repo/ui/lib/utils'
+import { AddFromBacklogSheet } from './add-from-backlog-sheet'
+import { QuickAddBar } from './quick-add-bar'
+import { TaskEditSheet } from './task-edit-sheet'
 
 // ── Midnight invalidation hook ────────────────────────────────────────────────
 
 function useMyDayMidnightReset() {
-  const queryClient = useQueryClient();
+  const queryClient = useQueryClient()
   useEffect(() => {
-    const now = new Date();
-    const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
-    const ms = midnight.getTime() - now.getTime();
+    const now = new Date()
+    const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1)
+    const ms = midnight.getTime() - now.getTime()
     const timer = setTimeout(() => {
-      queryClient.invalidateQueries({ queryKey: ["my-day"] });
-      queryClient.invalidateQueries({ queryKey: ["my-day-suggestions"] });
-    }, ms);
-    return () => clearTimeout(timer);
-  }, [queryClient]);
+      queryClient.invalidateQueries({ queryKey: ['my-day'] })
+      queryClient.invalidateQueries({ queryKey: ['my-day-suggestions'] })
+    }, ms)
+    return () => clearTimeout(timer)
+  }, [queryClient])
 }
 
 // ── Suggestion chip ───────────────────────────────────────────────────────────
 
 function SuggestionChip({ task }: { task: Task }) {
-  const qc = useQueryClient();
+  const qc = useQueryClient()
   const commit = useMutation({
     mutationFn: () =>
       tasksApi.updateTask(task.projectId, task.id, { myDayDate: new Date().toISOString() }),
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["my-day"] });
-      qc.invalidateQueries({ queryKey: ["my-day-suggestions"] });
-      qc.invalidateQueries({ queryKey: ["eisenhower"] });
-    },
-  });
+      qc.invalidateQueries({ queryKey: ['my-day'] })
+      qc.invalidateQueries({ queryKey: ['my-day-suggestions'] })
+      qc.invalidateQueries({ queryKey: ['eisenhower'] })
+    }
+  })
 
   return (
     <button
@@ -63,56 +63,56 @@ function SuggestionChip({ task }: { task: Task }) {
       <Plus className="h-3 w-3" />
       {task.title}
     </button>
-  );
+  )
 }
 
 // ── Task row ──────────────────────────────────────────────────────────────────
 
 function MyDayTaskRow({
   task,
-  onCompleted,
+  onCompleted
 }: {
-  task: Task;
-  onCompleted: (taskId: string) => void;
+  task: Task
+  onCompleted: (taskId: string) => void
 }) {
-  const qc = useQueryClient();
-  const [editOpen, setEditOpen] = useState(false);
+  const qc = useQueryClient()
+  const [editOpen, setEditOpen] = useState(false)
 
   const complete = useMutation({
     mutationFn: () =>
       tasksApi.updateTask(task.projectId, task.id, { completedAt: new Date().toISOString() }),
     onSuccess: () => {
-      onCompleted(task.id);
-      qc.invalidateQueries({ queryKey: ["my-day"] });
-      qc.invalidateQueries({ queryKey: ["eisenhower"] });
-      qc.invalidateQueries({ queryKey: ["inbox-tasks"] });
-      qc.invalidateQueries({ queryKey: ["project", task.projectId] });
-      qc.invalidateQueries({ queryKey: ["completed-tasks"] });
-    },
-  });
+      onCompleted(task.id)
+      qc.invalidateQueries({ queryKey: ['my-day'] })
+      qc.invalidateQueries({ queryKey: ['eisenhower'] })
+      qc.invalidateQueries({ queryKey: ['inbox-tasks'] })
+      qc.invalidateQueries({ queryKey: ['project', task.projectId] })
+      qc.invalidateQueries({ queryKey: ['completed-tasks'] })
+    }
+  })
 
   const remove = useMutation({
     mutationFn: () => tasksApi.updateTask(task.projectId, task.id, { myDayDate: null }),
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["my-day"] });
-      qc.invalidateQueries({ queryKey: ["my-day-suggestions"] });
-      qc.invalidateQueries({ queryKey: ["eisenhower"] });
-    },
-  });
+      qc.invalidateQueries({ queryKey: ['my-day'] })
+      qc.invalidateQueries({ queryKey: ['my-day-suggestions'] })
+      qc.invalidateQueries({ queryKey: ['eisenhower'] })
+    }
+  })
 
   const dueTime = task.dueDate
-    ? new Date(task.dueDate).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-    : null;
+    ? new Date(task.dueDate).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    : null
   const hasExactTime = task.dueDate
     ? new Date(task.dueDate).getHours() !== 0 || new Date(task.dueDate).getMinutes() !== 0
-    : false;
+    : false
 
   const PRIORITY_COLORS: Record<string, string> = {
-    urgent: "text-red-500",
-    high: "text-orange-400",
-    medium: "text-yellow-400",
-    low: "text-green-400",
-  };
+    urgent: 'text-red-500',
+    high: 'text-orange-400',
+    medium: 'text-yellow-400',
+    low: 'text-green-400'
+  }
 
   return (
     <>
@@ -122,9 +122,9 @@ function MyDayTaskRow({
           onClick={() => complete.mutate()}
           disabled={complete.isPending}
           className={cn(
-            "shrink-0 transition-colors",
-            PRIORITY_COLORS[task.priority] ?? "text-muted-foreground",
-            "hover:text-primary",
+            'shrink-0 transition-colors',
+            PRIORITY_COLORS[task.priority] ?? 'text-muted-foreground',
+            'hover:text-primary'
           )}
         >
           {complete.isPending ? (
@@ -188,43 +188,43 @@ function MyDayTaskRow({
 
       {editOpen && <TaskEditSheet task={task} onClose={() => setEditOpen(false)} />}
     </>
-  );
+  )
 }
 
 // ── Inbox task row ────────────────────────────────────────────────────────────
 
 function InboxTaskRow({
   task,
-  onCompleted,
+  onCompleted
 }: {
-  task: TaskWithProject;
-  onCompleted: (taskId: string) => void;
+  task: TaskWithProject
+  onCompleted: (taskId: string) => void
 }) {
-  const qc = useQueryClient();
-  const [editOpen, setEditOpen] = useState(false);
+  const qc = useQueryClient()
+  const [editOpen, setEditOpen] = useState(false)
 
   const complete = useMutation({
     mutationFn: () =>
       tasksApi.updateTask(task.projectId, task.id, { completedAt: new Date().toISOString() }),
     onSuccess: () => {
-      onCompleted(task.id);
-      qc.invalidateQueries({ queryKey: ["inbox-tasks"] });
-      qc.invalidateQueries({ queryKey: ["eisenhower"] });
-      qc.invalidateQueries({ queryKey: ["my-day"] });
-      qc.invalidateQueries({ queryKey: ["project", task.projectId] });
-      qc.invalidateQueries({ queryKey: ["completed-tasks"] });
-    },
-  });
+      onCompleted(task.id)
+      qc.invalidateQueries({ queryKey: ['inbox-tasks'] })
+      qc.invalidateQueries({ queryKey: ['eisenhower'] })
+      qc.invalidateQueries({ queryKey: ['my-day'] })
+      qc.invalidateQueries({ queryKey: ['project', task.projectId] })
+      qc.invalidateQueries({ queryKey: ['completed-tasks'] })
+    }
+  })
 
   const commitToMyDay = useMutation({
     mutationFn: () =>
       tasksApi.updateTask(task.projectId, task.id, { myDayDate: new Date().toISOString() }),
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["inbox-tasks"] });
-      qc.invalidateQueries({ queryKey: ["my-day"] });
-      qc.invalidateQueries({ queryKey: ["my-day-suggestions"] });
-    },
-  });
+      qc.invalidateQueries({ queryKey: ['inbox-tasks'] })
+      qc.invalidateQueries({ queryKey: ['my-day'] })
+      qc.invalidateQueries({ queryKey: ['my-day-suggestions'] })
+    }
+  })
 
   return (
     <>
@@ -247,7 +247,7 @@ function InboxTaskRow({
           <div className="flex items-center gap-2 mt-0.5">
             {task.dueDate && (
               <span className="text-[11px] text-muted-foreground">
-                {new Date(task.dueDate).toLocaleDateString([], { month: "short", day: "numeric" })}
+                {new Date(task.dueDate).toLocaleDateString([], { month: 'short', day: 'numeric' })}
               </span>
             )}
             {task.description && (
@@ -283,28 +283,28 @@ function InboxTaskRow({
 
       {editOpen && <TaskEditSheet task={task} onClose={() => setEditOpen(false)} />}
     </>
-  );
+  )
 }
 
 // ── Completed task row ────────────────────────────────────────────────────────
 
 function CompletedTaskRow({ task }: { task: TaskWithProject }) {
-  const qc = useQueryClient();
+  const qc = useQueryClient()
 
   const reopen = useMutation({
     mutationFn: () => tasksApi.updateTask(task.projectId, task.id, { completedAt: null }),
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["completed-tasks"] });
-      qc.invalidateQueries({ queryKey: ["inbox-tasks"] });
-      qc.invalidateQueries({ queryKey: ["my-day"] });
-      qc.invalidateQueries({ queryKey: ["eisenhower"] });
-      qc.invalidateQueries({ queryKey: ["project", task.projectId] });
-    },
-  });
+      qc.invalidateQueries({ queryKey: ['completed-tasks'] })
+      qc.invalidateQueries({ queryKey: ['inbox-tasks'] })
+      qc.invalidateQueries({ queryKey: ['my-day'] })
+      qc.invalidateQueries({ queryKey: ['eisenhower'] })
+      qc.invalidateQueries({ queryKey: ['project', task.projectId] })
+    }
+  })
 
   const completedTime = task.completedAt
-    ? new Date(task.completedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-    : null;
+    ? new Date(task.completedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    : null
 
   return (
     <div className="group flex items-center gap-3 rounded-xl border border-border/20 bg-muted/10 px-4 py-3 hover:bg-card/40 transition-all">
@@ -344,53 +344,53 @@ function CompletedTaskRow({ task }: { task: TaskWithProject }) {
         Reopen
       </button>
     </div>
-  );
+  )
 }
 
 // ── Main view ─────────────────────────────────────────────────────────────────
 
 export function MyDayView() {
-  useMyDayMidnightReset();
-  const [addOpen, setAddOpen] = useState(false);
-  const [justCompleted, setJustCompleted] = useState<Set<string>>(new Set());
-  const [completedExpanded, setCompletedExpanded] = useState(false);
+  useMyDayMidnightReset()
+  const [addOpen, setAddOpen] = useState(false)
+  const [justCompleted, setJustCompleted] = useState<Set<string>>(new Set())
+  const [completedExpanded, setCompletedExpanded] = useState(false)
 
   const { data: tasks = [], isLoading } = useQuery({
-    queryKey: ["my-day"],
-    queryFn: tasksApi.getMyDay,
-  });
+    queryKey: ['my-day'],
+    queryFn: tasksApi.getMyDay
+  })
 
   const { data: suggestions = [] } = useQuery({
-    queryKey: ["my-day-suggestions"],
-    queryFn: tasksApi.getMyDaySuggestions,
-  });
+    queryKey: ['my-day-suggestions'],
+    queryFn: tasksApi.getMyDaySuggestions
+  })
 
   const { data: inboxTasks = [] } = useQuery({
-    queryKey: ["inbox-tasks"],
-    queryFn: tasksApi.getInboxTasks,
-  });
+    queryKey: ['inbox-tasks'],
+    queryFn: tasksApi.getInboxTasks
+  })
 
   const { data: completedTasks = [] } = useQuery({
-    queryKey: ["completed-tasks"],
-    queryFn: tasksApi.getCompletedTasks,
-  });
+    queryKey: ['completed-tasks'],
+    queryFn: tasksApi.getCompletedTasks
+  })
 
-  const visibleTasks = tasks.filter((t) => !justCompleted.has(t.id));
+  const visibleTasks = tasks.filter((t) => !justCompleted.has(t.id))
   // Inbox tasks not already showing in My Day (i.e. myDayDate is null or past)
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
   const visibleInbox = inboxTasks.filter(
     (t) =>
       !justCompleted.has(t.id) &&
       !visibleTasks.some((mt) => mt.id === t.id) &&
-      (!t.myDayDate || new Date(t.myDayDate) < today),
-  );
+      (!t.myDayDate || new Date(t.myDayDate) < today)
+  )
 
-  const dateLabel = new Date().toLocaleDateString("en-US", {
-    weekday: "long",
-    month: "long",
-    day: "numeric",
-  });
+  const dateLabel = new Date().toLocaleDateString('en-US', {
+    weekday: 'long',
+    month: 'long',
+    day: 'numeric'
+  })
 
   return (
     <div className="flex flex-col h-full max-w-2xl mx-auto py-8 px-4 gap-6">
@@ -484,7 +484,7 @@ export function MyDayView() {
       {visibleTasks.length + visibleInbox.length > 0 && (
         <p className="text-xs text-muted-foreground text-center">
           {visibleTasks.length + visibleInbox.length} task
-          {visibleTasks.length + visibleInbox.length !== 1 ? "s" : ""} today
+          {visibleTasks.length + visibleInbox.length !== 1 ? 's' : ''} today
         </p>
       )}
 
@@ -517,5 +517,5 @@ export function MyDayView() {
 
       {addOpen && <AddFromBacklogSheet onClose={() => setAddOpen(false)} />}
     </div>
-  );
+  )
 }

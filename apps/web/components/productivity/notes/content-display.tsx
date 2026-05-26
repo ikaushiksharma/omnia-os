@@ -1,32 +1,32 @@
-"use client";
-import React, { useRef, useCallback, useState, useEffect } from "react";
-import { useEditor, EditorContent, useEditorState, type JSONContent, Editor } from "@tiptap/react";
-import { get, set, del } from "idb-keyval";
-import StarterKit from "@tiptap/starter-kit";
-import Highlight from "@tiptap/extension-highlight";
-import Link from "@tiptap/extension-link";
-import Underline from "@tiptap/extension-underline";
-import TextAlign from "@tiptap/extension-text-align";
-import { Table } from "@tiptap/extension-table";
-import { TableRow } from "@tiptap/extension-table";
-import { TableHeader } from "@tiptap/extension-table";
-import { TableCell } from "@tiptap/extension-table";
-import TaskList from "@tiptap/extension-task-list";
-import TaskItem from "@tiptap/extension-task-item";
-import CodeBlockLowlight from "@tiptap/extension-code-block-lowlight";
-import Color from "@tiptap/extension-color";
-import { TextStyleKit } from "@tiptap/extension-text-style";
-import Superscript from "@tiptap/extension-superscript";
-import Subscript from "@tiptap/extension-subscript";
-import Placeholder from "@tiptap/extension-placeholder";
-import { all, createLowlight } from "lowlight";
-import { Button } from "@repo/ui/components/button";
+'use client'
+import React, { useRef, useCallback, useState, useEffect } from 'react'
+import { useEditor, EditorContent, useEditorState, type JSONContent, Editor } from '@tiptap/react'
+import { get, set, del } from 'idb-keyval'
+import StarterKit from '@tiptap/starter-kit'
+import Highlight from '@tiptap/extension-highlight'
+import Link from '@tiptap/extension-link'
+import Underline from '@tiptap/extension-underline'
+import TextAlign from '@tiptap/extension-text-align'
+import { Table } from '@tiptap/extension-table'
+import { TableRow } from '@tiptap/extension-table'
+import { TableHeader } from '@tiptap/extension-table'
+import { TableCell } from '@tiptap/extension-table'
+import TaskList from '@tiptap/extension-task-list'
+import TaskItem from '@tiptap/extension-task-item'
+import CodeBlockLowlight from '@tiptap/extension-code-block-lowlight'
+import Color from '@tiptap/extension-color'
+import { TextStyleKit } from '@tiptap/extension-text-style'
+import Superscript from '@tiptap/extension-superscript'
+import Subscript from '@tiptap/extension-subscript'
+import Placeholder from '@tiptap/extension-placeholder'
+import { all, createLowlight } from 'lowlight'
+import { Button } from '@repo/ui/components/button'
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@repo/ui/components/dropdown-menu";
+  DropdownMenuTrigger
+} from '@repo/ui/components/dropdown-menu'
 import {
   Undo,
   Redo,
@@ -54,69 +54,69 @@ import {
   Minus,
   Indent,
   Outdent,
-  Pilcrow,
-} from "lucide-react";
+  Pilcrow
+} from 'lucide-react'
 
-const DEBOUNCE_MS = 5_000;
-const lowlight = createLowlight(all);
+const DEBOUNCE_MS = 5_000
+const lowlight = createLowlight(all)
 
 interface RichTextEditorProps {
-  noteId: number;
-  content?: JSONContent;
-  onUpdate: ({ content }: { content: JSONContent }) => void;
+  noteId: number
+  content?: JSONContent
+  onUpdate: ({ content }: { content: JSONContent }) => void
 }
 
-type SyncStatus = "idle" | "draft" | "syncing" | "synced";
+type SyncStatus = 'idle' | 'draft' | 'syncing' | 'synced'
 
 // ── Search bar component ─────────────────────────────────────────────────────
 function SearchBar({ editor }: { editor: ReturnType<typeof useEditor> }) {
-  const [find, setFind] = useState("");
-  const [replace, setReplace] = useState("");
-  if (!editor) return null;
+  const [find, setFind] = useState('')
+  const [replace, setReplace] = useState('')
+  if (!editor) return null
 
   const doFind = () => {
-    const text = editor.getText();
-    const idx = text.indexOf(find);
-    if (idx === -1 || !find) return;
+    const text = editor.getText()
+    const idx = text.indexOf(find)
+    if (idx === -1 || !find) return
     // Simple highlight — just select first match via setTextSelection
-    const { doc } = editor.state;
-    let pos = 0;
-    let found = -1;
+    const { doc } = editor.state
+    let pos = 0
+    let found = -1
     doc.descendants((node, nodePos) => {
-      if (found !== -1) return false;
+      if (found !== -1) return false
       if (node.isText && node.text) {
-        const i = node.text.indexOf(find);
+        const i = node.text.indexOf(find)
         if (i !== -1) {
-          found = nodePos + i;
-          return false;
+          found = nodePos + i
+          return false
         }
-        pos += node.nodeSize;
+        pos += node.nodeSize
       }
-    });
+    })
     if (found !== -1) {
       editor
         .chain()
         .focus()
         .setTextSelection({ from: found + 1, to: found + 1 + find.length })
-        .run();
+        .run()
     }
-  };
+  }
 
   const doReplace = () => {
-    if (!find) return;
-    const { state, dispatch } = editor.view;
-    const { doc, tr } = state;
-    let replaced = false;
+    if (!find) return
+    const { state, dispatch } = editor.view
+    const { doc, tr } = state
+    let replaced = false
     doc.descendants((node, pos) => {
-      if (replaced || !node.isText || !node.text) return;
-      const idx = node.text.indexOf(find);
+      if (replaced || !node.isText || !node.text) return
+      const idx = node.text.indexOf(find)
       if (idx !== -1) {
-        tr.insertText(replace, pos + idx + 1, pos + idx + 1 + find.length);
-        replaced = true;
+        tr.insertText(replace, pos + idx + 1, pos + idx + 1 + find.length)
+        replaced = true
       }
-    });
-    if (replaced) dispatch(tr);
-  };
+    })
+    if (replaced) dispatch(tr)
+  }
 
   return (
     <div className="flex items-center gap-1 px-2 py-1 bg-muted/30 border-b text-xs flex-wrap">
@@ -125,7 +125,7 @@ function SearchBar({ editor }: { editor: ReturnType<typeof useEditor> }) {
         placeholder="Find…"
         value={find}
         onChange={(e) => setFind(e.target.value)}
-        onKeyDown={(e) => e.key === "Enter" && doFind()}
+        onKeyDown={(e) => e.key === 'Enter' && doFind()}
       />
       <input
         className="h-6 px-2 rounded border bg-background text-foreground text-xs outline-none focus:ring-1 focus:ring-ring"
@@ -148,7 +148,7 @@ function SearchBar({ editor }: { editor: ReturnType<typeof useEditor> }) {
         Replace
       </button>
     </div>
-  );
+  )
 }
 
 // ── Toolbar button helper ─────────────────────────────────────────────────────
@@ -157,13 +157,13 @@ function TB({
   active,
   disabled,
   title,
-  children,
+  children
 }: {
-  onClick?: () => void;
-  active?: boolean;
-  disabled?: boolean;
-  title: string;
-  children: React.ReactNode;
+  onClick?: () => void
+  active?: boolean
+  disabled?: boolean
+  title: string
+  children: React.ReactNode
 }) {
   return (
     <Button
@@ -173,61 +173,61 @@ function TB({
       disabled={disabled}
       title={title}
       className={`size-7 p-0 hover:bg-accent ${
-        active ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:text-foreground"
+        active ? 'bg-accent text-accent-foreground' : 'text-muted-foreground hover:text-foreground'
       }`}
     >
       {children}
     </Button>
-  );
+  )
 }
 
 // ── Separator ─────────────────────────────────────────────────────────────────
 function Sep() {
-  return <div className="w-px h-5 bg-border mx-0.5 shrink-0" />;
+  return <div className="w-px h-5 bg-border mx-0.5 shrink-0" />
 }
 
 // ── Main component ─────────────────────────────────────────────────────────────
 const RichTextEditor = ({ noteId, content, onUpdate }: RichTextEditorProps) => {
-  const idbKey = `note-draft-${noteId}`;
-  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const [syncStatus, setSyncStatus] = useState<SyncStatus>("idle");
-  const [showSearch, setShowSearch] = useState(false);
-  const [codeViewMode, setCodeViewMode] = useState(false);
-  const [rawHtml, setRawHtml] = useState("");
-  const [linkPopoverOpen, setLinkPopoverOpen] = useState(false);
-  const [linkUrl, setLinkUrl] = useState("");
-  const linkInputRef = useRef<HTMLInputElement>(null);
-  const onUpdateRef = useRef(onUpdate);
+  const idbKey = `note-draft-${noteId}`
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const [syncStatus, setSyncStatus] = useState<SyncStatus>('idle')
+  const [showSearch, setShowSearch] = useState(false)
+  const [codeViewMode, setCodeViewMode] = useState(false)
+  const [rawHtml, setRawHtml] = useState('')
+  const [linkPopoverOpen, setLinkPopoverOpen] = useState(false)
+  const [linkUrl, setLinkUrl] = useState('')
+  const linkInputRef = useRef<HTMLInputElement>(null)
+  const onUpdateRef = useRef(onUpdate)
   useEffect(() => {
-    onUpdateRef.current = onUpdate;
-  }, [onUpdate]);
+    onUpdateRef.current = onUpdate
+  }, [onUpdate])
 
   const handleEditorUpdate = useCallback(
     async (json: JSONContent) => {
-      await set(idbKey, json);
-      setSyncStatus("draft");
-      if (debounceRef.current) clearTimeout(debounceRef.current);
+      await set(idbKey, json)
+      setSyncStatus('draft')
+      if (debounceRef.current) clearTimeout(debounceRef.current)
       debounceRef.current = setTimeout(async () => {
-        setSyncStatus("syncing");
-        onUpdateRef.current({ content: json });
-        await del(idbKey);
-        setSyncStatus("synced");
-        setTimeout(() => setSyncStatus("idle"), 2000);
-      }, DEBOUNCE_MS);
+        setSyncStatus('syncing')
+        onUpdateRef.current({ content: json })
+        await del(idbKey)
+        setSyncStatus('synced')
+        setTimeout(() => setSyncStatus('idle'), 2000)
+      }, DEBOUNCE_MS)
     },
-    [idbKey],
-  );
+    [idbKey]
+  )
 
   const editor = useEditor({
     extensions: [
       StarterKit.configure({
         // Disable StarterKit's basic codeBlock so CodeBlockLowlight takes over
-        codeBlock: false,
+        codeBlock: false
       }),
       Highlight.configure({ multicolor: true }),
       Link.configure({ openOnClick: false, autolink: true }),
       Underline,
-      TextAlign.configure({ types: ["heading", "paragraph"] }),
+      TextAlign.configure({ types: ['heading', 'paragraph'] }),
       Table.configure({ resizable: false }),
       TableRow,
       TableHeader,
@@ -239,121 +239,121 @@ const RichTextEditor = ({ noteId, content, onUpdate }: RichTextEditorProps) => {
       Color,
       Superscript,
       Subscript,
-      Placeholder.configure({ placeholder: "Start writing…" }),
+      Placeholder.configure({ placeholder: 'Start writing…' })
     ],
     immediatelyRender: false,
     autofocus: true,
     editable: true,
     injectCSS: false,
     onUpdate: ({ editor }) => {
-      void handleEditorUpdate(editor.getJSON());
+      void handleEditorUpdate(editor.getJSON())
     },
     content: content ?? {
-      type: "doc",
-      content: [{ type: "paragraph" }],
-    },
-  });
+      type: 'doc',
+      content: [{ type: 'paragraph' }]
+    }
+  })
 
   // Restore IDB draft on mount
   useEffect(() => {
     get<JSONContent>(idbKey).then((draft) => {
       if (draft && editor) {
-        editor.commands.setContent(draft, { emitUpdate: false });
-        setSyncStatus("draft");
+        editor.commands.setContent(draft, { emitUpdate: false })
+        setSyncStatus('draft')
       }
-    });
+    })
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [editor]);
+  }, [editor])
 
   useEffect(() => {
     return () => {
-      if (debounceRef.current) clearTimeout(debounceRef.current);
-    };
-  }, []);
+      if (debounceRef.current) clearTimeout(debounceRef.current)
+    }
+  }, [])
 
   const s = useEditorState({
     editor,
     selector: (ctx) => {
-      if (!ctx.editor) return {} as Record<string, boolean>;
-      const e = ctx.editor;
+      if (!ctx.editor) return {} as Record<string, boolean>
+      const e = ctx.editor
       return {
-        isBold: e.isActive("bold"),
-        isItalic: e.isActive("italic"),
-        isUnderline: e.isActive("underline"),
-        isStrike: e.isActive("strike"),
-        isCode: e.isActive("code"),
-        isHighlight: e.isActive("highlight"),
-        isLink: e.isActive("link"),
-        isBullet: e.isActive("bulletList"),
-        isOrdered: e.isActive("orderedList"),
-        isTask: e.isActive("taskList"),
-        isBlockquote: e.isActive("blockquote"),
-        isCodeBlock: e.isActive("codeBlock"),
-        isH1: e.isActive("heading", { level: 1 }),
-        isH2: e.isActive("heading", { level: 2 }),
-        isH3: e.isActive("heading", { level: 3 }),
-        isH4: e.isActive("heading", { level: 4 }),
-        isAlignLeft: e.isActive({ textAlign: "left" }),
-        isAlignCenter: e.isActive({ textAlign: "center" }),
-        isAlignRight: e.isActive({ textAlign: "right" }),
-        isAlignJustify: e.isActive({ textAlign: "justify" }),
+        isBold: e.isActive('bold'),
+        isItalic: e.isActive('italic'),
+        isUnderline: e.isActive('underline'),
+        isStrike: e.isActive('strike'),
+        isCode: e.isActive('code'),
+        isHighlight: e.isActive('highlight'),
+        isLink: e.isActive('link'),
+        isBullet: e.isActive('bulletList'),
+        isOrdered: e.isActive('orderedList'),
+        isTask: e.isActive('taskList'),
+        isBlockquote: e.isActive('blockquote'),
+        isCodeBlock: e.isActive('codeBlock'),
+        isH1: e.isActive('heading', { level: 1 }),
+        isH2: e.isActive('heading', { level: 2 }),
+        isH3: e.isActive('heading', { level: 3 }),
+        isH4: e.isActive('heading', { level: 4 }),
+        isAlignLeft: e.isActive({ textAlign: 'left' }),
+        isAlignCenter: e.isActive({ textAlign: 'center' }),
+        isAlignRight: e.isActive({ textAlign: 'right' }),
+        isAlignJustify: e.isActive({ textAlign: 'justify' }),
         canUndo: e.can().undo(),
-        canRedo: e.can().redo(),
-      };
-    },
-  }) as Record<string, boolean>;
+        canRedo: e.can().redo()
+      }
+    }
+  }) as Record<string, boolean>
 
   const getBlockLabel = () => {
-    if (s?.isH1) return "H1";
-    if (s?.isH2) return "H2";
-    if (s?.isH3) return "H3";
-    if (s?.isH4) return "H4";
-    return "¶";
-  };
+    if (s?.isH1) return 'H1'
+    if (s?.isH2) return 'H2'
+    if (s?.isH3) return 'H3'
+    if (s?.isH4) return 'H4'
+    return '¶'
+  }
 
   const openLinkPopover = () => {
     if (s?.isLink) {
       // If cursor is on a link, pre-fill its href
-      const href = editor?.getAttributes("link").href ?? "";
-      setLinkUrl(href);
+      const href = editor?.getAttributes('link').href ?? ''
+      setLinkUrl(href)
     } else {
-      setLinkUrl("");
+      setLinkUrl('')
     }
-    setLinkPopoverOpen(true);
+    setLinkPopoverOpen(true)
     // Focus the input after render
-    setTimeout(() => linkInputRef.current?.focus(), 0);
-  };
+    setTimeout(() => linkInputRef.current?.focus(), 0)
+  }
 
   const applyLink = () => {
-    const url = linkUrl.trim();
+    const url = linkUrl.trim()
     if (!url) {
-      editor?.chain().focus().unsetLink().run();
+      editor?.chain().focus().unsetLink().run()
     } else {
-      const href = url.startsWith("http") ? url : `https://${url}`;
-      editor?.chain().focus().setLink({ href }).run();
+      const href = url.startsWith('http') ? url : `https://${url}`
+      editor?.chain().focus().setLink({ href }).run()
     }
-    setLinkPopoverOpen(false);
-  };
+    setLinkPopoverOpen(false)
+  }
 
   const closeLinkPopover = () => {
-    setLinkPopoverOpen(false);
-    editor?.commands.focus();
-  };
+    setLinkPopoverOpen(false)
+    editor?.commands.focus()
+  }
 
   const insertTable = () => {
-    editor?.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run();
-  };
+    editor?.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()
+  }
 
   const toggleCodeView = () => {
-    if (!editor) return;
+    if (!editor) return
     if (!codeViewMode) {
-      setRawHtml(editor.getHTML());
-      setCodeViewMode(true);
+      setRawHtml(editor.getHTML())
+      setCodeViewMode(true)
     } else {
-      editor.commands.setContent(rawHtml, { emitUpdate: true });
-      setCodeViewMode(false);
+      editor.commands.setContent(rawHtml, { emitUpdate: true })
+      setCodeViewMode(false)
     }
-  };
+  }
 
   return (
     <div className="w-full max-w-7xl bg-card text-card-foreground rounded-lg overflow-hidden border">
@@ -493,11 +493,11 @@ const RichTextEditor = ({ noteId, content, onUpdate }: RichTextEditorProps) => {
                   value={linkUrl}
                   onChange={(e) => setLinkUrl(e.target.value)}
                   onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                      e.preventDefault();
-                      applyLink();
+                    if (e.key === 'Enter') {
+                      e.preventDefault()
+                      applyLink()
                     }
-                    if (e.key === "Escape") closeLinkPopover();
+                    if (e.key === 'Escape') closeLinkPopover()
                   }}
                   className="h-7 w-52 rounded border bg-background/30 px-2 text-xs text-foreground outline-none focus:ring-1 focus:ring-ring"
                 />
@@ -507,8 +507,8 @@ const RichTextEditor = ({ noteId, content, onUpdate }: RichTextEditorProps) => {
                     size="sm"
                     className="h-7 px-2 text-xs text-destructive hover:text-destructive"
                     onClick={() => {
-                      editor?.chain().focus().unsetLink().run();
-                      setLinkPopoverOpen(false);
+                      editor?.chain().focus().unsetLink().run()
+                      setLinkPopoverOpen(false)
                     }}
                   >
                     Remove
@@ -550,10 +550,10 @@ const RichTextEditor = ({ noteId, content, onUpdate }: RichTextEditorProps) => {
         <Sep />
 
         {/* Indent */}
-        <TB title="Indent" onClick={() => editor?.chain().focus().sinkListItem("listItem").run()}>
+        <TB title="Indent" onClick={() => editor?.chain().focus().sinkListItem('listItem').run()}>
           <Indent className="h-3.5 w-3.5" />
         </TB>
-        <TB title="Outdent" onClick={() => editor?.chain().focus().liftListItem("listItem").run()}>
+        <TB title="Outdent" onClick={() => editor?.chain().focus().liftListItem('listItem').run()}>
           <Outdent className="h-3.5 w-3.5" />
         </TB>
 
@@ -563,28 +563,28 @@ const RichTextEditor = ({ noteId, content, onUpdate }: RichTextEditorProps) => {
         <TB
           title="Align left"
           active={s?.isAlignLeft}
-          onClick={() => editor?.chain().focus().setTextAlign("left").run()}
+          onClick={() => editor?.chain().focus().setTextAlign('left').run()}
         >
           <AlignLeft className="h-3.5 w-3.5" />
         </TB>
         <TB
           title="Align center"
           active={s?.isAlignCenter}
-          onClick={() => editor?.chain().focus().setTextAlign("center").run()}
+          onClick={() => editor?.chain().focus().setTextAlign('center').run()}
         >
           <AlignCenter className="h-3.5 w-3.5" />
         </TB>
         <TB
           title="Align right"
           active={s?.isAlignRight}
-          onClick={() => editor?.chain().focus().setTextAlign("right").run()}
+          onClick={() => editor?.chain().focus().setTextAlign('right').run()}
         >
           <AlignRight className="h-3.5 w-3.5" />
         </TB>
         <TB
           title="Justify"
           active={s?.isAlignJustify}
-          onClick={() => editor?.chain().focus().setTextAlign("justify").run()}
+          onClick={() => editor?.chain().focus().setTextAlign('justify').run()}
         >
           <AlignJustify className="h-3.5 w-3.5" />
         </TB>
@@ -651,19 +651,19 @@ const RichTextEditor = ({ noteId, content, onUpdate }: RichTextEditorProps) => {
         <div className="flex-1" />
 
         {/* Sync status */}
-        {syncStatus !== "idle" && (
+        {syncStatus !== 'idle' && (
           <span
             className={`mr-1 text-[10px] font-medium ${
-              syncStatus === "draft"
-                ? "text-amber-500"
-                : syncStatus === "syncing"
-                  ? "text-blue-500"
-                  : "text-green-500"
+              syncStatus === 'draft'
+                ? 'text-amber-500'
+                : syncStatus === 'syncing'
+                  ? 'text-blue-500'
+                  : 'text-green-500'
             }`}
           >
-            {syncStatus === "draft" && "Drafting…"}
-            {syncStatus === "syncing" && "Syncing…"}
-            {syncStatus === "synced" && "✓ Saved"}
+            {syncStatus === 'draft' && 'Drafting…'}
+            {syncStatus === 'syncing' && 'Syncing…'}
+            {syncStatus === 'synced' && '✓ Saved'}
           </span>
         )}
 
@@ -696,7 +696,7 @@ const RichTextEditor = ({ noteId, content, onUpdate }: RichTextEditorProps) => {
         </div>
       )}
     </div>
-  );
-};
+  )
+}
 
-export default RichTextEditor;
+export default RichTextEditor

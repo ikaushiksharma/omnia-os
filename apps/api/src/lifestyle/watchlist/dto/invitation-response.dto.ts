@@ -1,54 +1,54 @@
-import { Expose, Type } from "class-transformer";
+import { Expose, Type } from 'class-transformer'
 
 export class InvitationSenderDto {
   @Expose()
-  declare id: string;
+  declare id: string
 
   @Expose()
-  declare name: string;
+  declare name: string
 
   @Expose()
-  declare email: string;
+  declare email: string
 
   @Expose()
-  declare image: string | null;
+  declare image: string | null
 }
 
 export class InvitationWatchlistDto {
   @Expose()
-  declare id: string;
+  declare id: string
 
   @Expose()
-  declare name: string;
+  declare name: string
 }
 
 export class InvitationResponseDto {
   @Expose()
-  declare id: string;
+  declare id: string
 
   @Expose()
-  declare watchlistId: string;
+  declare watchlistId: string
 
   @Expose()
-  declare senderId: string;
+  declare senderId: string
 
   @Expose()
-  declare receiverId: string;
+  declare receiverId: string
 
   @Expose()
-  declare status: string;
+  declare status: string
 
   @Expose()
-  declare createdAt: Date;
+  declare createdAt: Date
 
   @Expose()
-  declare updatedAt: Date;
+  declare updatedAt: Date
 
   @Expose()
   @Type(() => InvitationSenderDto)
-  declare sender: InvitationSenderDto;
+  declare sender: InvitationSenderDto
 
   @Expose()
   @Type(() => InvitationWatchlistDto)
-  declare watchlist: InvitationWatchlistDto;
+  declare watchlist: InvitationWatchlistDto
 }

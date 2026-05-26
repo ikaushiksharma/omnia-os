@@ -1,6 +1,6 @@
-"use client";
+'use client'
 
-import { useState, useCallback } from "react";
+import { useState, useCallback } from 'react'
 import {
   DndContext,
   DragOverlay,
@@ -10,30 +10,30 @@ import {
   closestCorners,
   type DragStartEvent,
   type DragOverEvent,
-  type DragEndEvent,
-} from "@dnd-kit/core";
+  type DragEndEvent
+} from '@dnd-kit/core'
 import {
   SortableContext,
   arrayMove,
   horizontalListSortingStrategy,
   verticalListSortingStrategy,
-  useSortable,
-} from "@dnd-kit/sortable";
-import { CSS } from "@dnd-kit/utilities";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { tasksApi, type Column, type Task, type Project } from "@repo/api-client";
-import { GripVertical, Plus, X, MoreHorizontal, Trash2, Flag } from "lucide-react";
-import { cn } from "@repo/ui/lib/utils";
-import { TaskDetailModal } from "./task-detail-modal";
+  useSortable
+} from '@dnd-kit/sortable'
+import { CSS } from '@dnd-kit/utilities'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { tasksApi, type Column, type Task, type Project } from '@repo/api-client'
+import { GripVertical, Plus, X, MoreHorizontal, Trash2, Flag } from 'lucide-react'
+import { cn } from '@repo/ui/lib/utils'
+import { TaskDetailModal } from './task-detail-modal'
 
 // ─── Priority config ──────────────────────────────────────────────────────────
 
 const PRIORITY = {
-  urgent: { label: "Urgent", color: "text-red-500", bg: "bg-red-500/10" },
-  high: { label: "High", color: "text-orange-500", bg: "bg-orange-500/10" },
-  medium: { label: "Medium", color: "text-yellow-500", bg: "bg-yellow-500/10" },
-  low: { label: "Low", color: "text-green-500", bg: "bg-green-500/10" },
-} as const;
+  urgent: { label: 'Urgent', color: 'text-red-500', bg: 'bg-red-500/10' },
+  high: { label: 'High', color: 'text-orange-500', bg: 'bg-orange-500/10' },
+  medium: { label: 'Medium', color: 'text-yellow-500', bg: 'bg-yellow-500/10' },
+  low: { label: 'Low', color: 'text-green-500', bg: 'bg-green-500/10' }
+} as const
 
 // ─── Task Card ────────────────────────────────────────────────────────────────
 
@@ -41,36 +41,36 @@ export function TaskCard({
   task,
   overlay = false,
   onDelete,
-  onOpen,
+  onOpen
 }: {
-  task: Task;
-  projectId?: string;
-  overlay?: boolean;
-  onDelete?: (taskId: string) => void;
-  onOpen?: () => void;
+  task: Task
+  projectId?: string
+  overlay?: boolean
+  onDelete?: (taskId: string) => void
+  onOpen?: () => void
 }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: task.id,
-    data: { type: "task", task },
-  });
+    data: { type: 'task', task }
+  })
 
   const style = {
     transform: CSS.Transform.toString(transform),
-    transition,
-  };
+    transition
+  }
 
-  const p = PRIORITY[task.priority as keyof typeof PRIORITY] ?? PRIORITY.medium;
-  const isOverdue = task.dueDate && new Date(task.dueDate) < new Date();
+  const p = PRIORITY[task.priority as keyof typeof PRIORITY] ?? PRIORITY.medium
+  const isOverdue = task.dueDate && new Date(task.dueDate) < new Date()
 
   return (
     <div
       ref={setNodeRef}
       style={style}
       className={cn(
-        "group relative rounded-xl border border-border/40 bg-card/80 p-3 shadow-sm select-none",
-        onOpen && "hover:border-border/70 hover:shadow-md",
-        isDragging && !overlay && "opacity-40",
-        overlay && "rotate-1 shadow-xl opacity-95",
+        'group relative rounded-xl border border-border/40 bg-card/80 p-3 shadow-sm select-none',
+        onOpen && 'hover:border-border/70 hover:shadow-md',
+        isDragging && !overlay && 'opacity-40',
+        overlay && 'rotate-1 shadow-xl opacity-95'
       )}
     >
       {/* drag handle */}
@@ -97,9 +97,9 @@ export function TaskCard({
           <div className="flex items-center gap-1.5 flex-wrap">
             <span
               className={cn(
-                "inline-flex items-center gap-0.5 text-[10px] font-medium rounded px-1 py-0.5",
+                'inline-flex items-center gap-0.5 text-[10px] font-medium rounded px-1 py-0.5',
                 p.bg,
-                p.color,
+                p.color
               )}
             >
               <Flag className="h-2.5 w-2.5" />
@@ -108,13 +108,13 @@ export function TaskCard({
             {task.dueDate && (
               <span
                 className={cn(
-                  "text-[10px] rounded px-1 py-0.5",
-                  isOverdue ? "bg-red-500/10 text-red-500" : "bg-muted/50 text-muted-foreground",
+                  'text-[10px] rounded px-1 py-0.5',
+                  isOverdue ? 'bg-red-500/10 text-red-500' : 'bg-muted/50 text-muted-foreground'
                 )}
               >
                 {new Date(task.dueDate).toLocaleDateString(undefined, {
-                  month: "short",
-                  day: "numeric",
+                  month: 'short',
+                  day: 'numeric'
                 })}
               </span>
             )}
@@ -137,9 +137,9 @@ export function TaskCard({
           <div className="flex items-center gap-1.5 flex-wrap">
             <span
               className={cn(
-                "inline-flex items-center gap-0.5 text-[10px] font-medium rounded px-1 py-0.5",
+                'inline-flex items-center gap-0.5 text-[10px] font-medium rounded px-1 py-0.5',
                 p.bg,
-                p.color,
+                p.color
               )}
             >
               <Flag className="h-2.5 w-2.5" />
@@ -148,13 +148,13 @@ export function TaskCard({
             {task.dueDate && (
               <span
                 className={cn(
-                  "text-[10px] rounded px-1 py-0.5",
-                  isOverdue ? "bg-red-500/10 text-red-500" : "bg-muted/50 text-muted-foreground",
+                  'text-[10px] rounded px-1 py-0.5',
+                  isOverdue ? 'bg-red-500/10 text-red-500' : 'bg-muted/50 text-muted-foreground'
                 )}
               >
                 {new Date(task.dueDate).toLocaleDateString(undefined, {
-                  month: "short",
-                  day: "numeric",
+                  month: 'short',
+                  day: 'numeric'
                 })}
               </span>
             )}
@@ -174,8 +174,8 @@ export function TaskCard({
         <button
           type="button"
           onClick={(e) => {
-            e.stopPropagation();
-            onDelete(task.id);
+            e.stopPropagation()
+            onDelete(task.id)
           }}
           className="absolute right-1.5 top-1.5 opacity-0 group-hover:opacity-60 hover:opacity-100! p-0.5 rounded text-muted-foreground hover:text-destructive transition-all"
         >
@@ -183,7 +183,7 @@ export function TaskCard({
         </button>
       )}
     </div>
-  );
+  )
 }
 
 // ─── Add Task Inline ──────────────────────────────────────────────────────────
@@ -191,24 +191,24 @@ export function TaskCard({
 function AddTaskInline({
   columnId,
   projectId,
-  onAdded,
+  onAdded
 }: {
-  columnId: string;
-  projectId: string;
-  onAdded: (task: Task) => void;
+  columnId: string
+  projectId: string
+  onAdded: (task: Task) => void
 }) {
-  const [open, setOpen] = useState(false);
-  const [title, setTitle] = useState("");
-  const [priority, setPriority] = useState("medium");
+  const [open, setOpen] = useState(false)
+  const [title, setTitle] = useState('')
+  const [priority, setPriority] = useState('medium')
 
   const mutation = useMutation({
     mutationFn: () => tasksApi.createTask(projectId, { columnId, title, priority }),
     onSuccess: (task) => {
-      onAdded(task);
-      setTitle("");
-      setOpen(false);
-    },
-  });
+      onAdded(task)
+      setTitle('')
+      setOpen(false)
+    }
+  })
 
   if (!open) {
     return (
@@ -219,7 +219,7 @@ function AddTaskInline({
       >
         <Plus className="h-3.5 w-3.5" /> Add task
       </button>
-    );
+    )
   }
 
   return (
@@ -229,11 +229,11 @@ function AddTaskInline({
         value={title}
         onChange={(e) => setTitle(e.target.value)}
         onKeyDown={(e) => {
-          if (e.key === "Enter" && !e.shiftKey && title.trim()) {
-            e.preventDefault();
-            mutation.mutate();
+          if (e.key === 'Enter' && !e.shiftKey && title.trim()) {
+            e.preventDefault()
+            mutation.mutate()
           }
-          if (e.key === "Escape") setOpen(false);
+          if (e.key === 'Escape') setOpen(false)
         }}
         placeholder="Task title…"
         rows={2}
@@ -270,7 +270,7 @@ function AddTaskInline({
         </div>
       </div>
     </div>
-  );
+  )
 }
 
 // ─── Kanban Column ────────────────────────────────────────────────────────────
@@ -281,53 +281,53 @@ function KanbanColumn({
   tasks,
   onTaskAdded,
   onTaskDeleted,
-  onOpenTask,
+  onOpenTask
 }: {
-  column: Column;
-  projectId: string;
-  tasks: Task[];
-  onTaskAdded: (colId: string, task: Task) => void;
-  onTaskDeleted: (colId: string, taskId: string) => void;
-  onOpenTask: (taskId: string) => void;
+  column: Column
+  projectId: string
+  tasks: Task[]
+  onTaskAdded: (colId: string, task: Task) => void
+  onTaskDeleted: (colId: string, taskId: string) => void
+  onOpenTask: (taskId: string) => void
 }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: column.id,
-    data: { type: "column", column },
-  });
+    data: { type: 'column', column }
+  })
 
   const style = {
     transform: CSS.Transform.toString(transform),
-    transition,
-  };
+    transition
+  }
 
-  const [menuOpen, setMenuOpen] = useState(false);
-  const qc = useQueryClient();
+  const [menuOpen, setMenuOpen] = useState(false)
+  const qc = useQueryClient()
 
   const deleteColumnMutation = useMutation({
     mutationFn: () => tasksApi.deleteColumn(projectId, column.id),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["project", projectId] }),
-  });
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['project', projectId] })
+  })
 
   const deleteTaskMutation = useMutation({
     mutationFn: (taskId: string) => tasksApi.deleteTask(projectId, taskId),
     onSuccess: (_, taskId) => {
-      onTaskDeleted(column.id, taskId);
-      qc.invalidateQueries({ queryKey: ["my-day"] });
-      qc.invalidateQueries({ queryKey: ["my-day-suggestions"] });
-      qc.invalidateQueries({ queryKey: ["eisenhower"] });
-      qc.invalidateQueries({ queryKey: ["inbox-tasks"] });
-    },
-  });
+      onTaskDeleted(column.id, taskId)
+      qc.invalidateQueries({ queryKey: ['my-day'] })
+      qc.invalidateQueries({ queryKey: ['my-day-suggestions'] })
+      qc.invalidateQueries({ queryKey: ['eisenhower'] })
+      qc.invalidateQueries({ queryKey: ['inbox-tasks'] })
+    }
+  })
 
-  const taskIds = tasks.map((t) => t.id);
+  const taskIds = tasks.map((t) => t.id)
 
   return (
     <div
       ref={setNodeRef}
       style={style}
       className={cn(
-        "flex flex-col w-72 shrink-0 rounded-2xl border border-border/40 bg-muted/20 backdrop-blur-sm",
-        isDragging && "opacity-50",
+        'flex flex-col w-72 shrink-0 rounded-2xl border border-border/40 bg-muted/20 backdrop-blur-sm',
+        isDragging && 'opacity-50'
       )}
     >
       {/* Column header */}
@@ -343,7 +343,7 @@ function KanbanColumn({
 
         <div
           className="h-2 w-2 rounded-full shrink-0"
-          style={{ background: column.color ?? "#94a3b8" }}
+          style={{ background: column.color ?? '#94a3b8' }}
         />
         <span className="flex-1 text-sm font-semibold truncate">{column.name}</span>
         <span className="text-xs text-muted-foreground font-medium tabular-nums">
@@ -363,8 +363,8 @@ function KanbanColumn({
               <button
                 type="button"
                 onClick={() => {
-                  setMenuOpen(false);
-                  deleteColumnMutation.mutate();
+                  setMenuOpen(false)
+                  deleteColumnMutation.mutate()
                 }}
                 className="flex w-full items-center gap-2 px-3 py-2 text-xs text-destructive hover:bg-destructive/10 transition-colors"
               >
@@ -399,23 +399,23 @@ function KanbanColumn({
         />
       </div>
     </div>
-  );
+  )
 }
 
 // ─── Add Column Button ────────────────────────────────────────────────────────
 
 function AddColumn({ projectId, onAdded }: { projectId: string; onAdded: (col: Column) => void }) {
-  const [open, setOpen] = useState(false);
-  const [name, setName] = useState("");
+  const [open, setOpen] = useState(false)
+  const [name, setName] = useState('')
 
   const mutation = useMutation({
     mutationFn: () => tasksApi.createColumn(projectId, { name }),
     onSuccess: (col) => {
-      onAdded(col);
-      setName("");
-      setOpen(false);
-    },
-  });
+      onAdded(col)
+      setName('')
+      setOpen(false)
+    }
+  })
 
   if (!open) {
     return (
@@ -426,7 +426,7 @@ function AddColumn({ projectId, onAdded }: { projectId: string; onAdded: (col: C
       >
         <Plus className="h-3.5 w-3.5" /> Add column
       </button>
-    );
+    )
   }
 
   return (
@@ -437,8 +437,8 @@ function AddColumn({ projectId, onAdded }: { projectId: string; onAdded: (col: C
         value={name}
         onChange={(e) => setName(e.target.value)}
         onKeyDown={(e) => {
-          if (e.key === "Enter" && name.trim()) mutation.mutate();
-          if (e.key === "Escape") setOpen(false);
+          if (e.key === 'Enter' && name.trim()) mutation.mutate()
+          if (e.key === 'Escape') setOpen(false)
         }}
         className="w-full bg-transparent text-sm focus:outline-none placeholder:text-muted-foreground border border-border/40 rounded-lg px-2 py-1.5"
       />
@@ -460,182 +460,182 @@ function AddColumn({ projectId, onAdded }: { projectId: string; onAdded: (col: C
         </button>
       </div>
     </div>
-  );
+  )
 }
 
 // ─── Board State helpers ───────────────────────────────────────────────────────
 
-export type BoardState = { [columnId: string]: Task[] };
+export type BoardState = { [columnId: string]: Task[] }
 
 function buildBoardState(columns: Column[]): BoardState {
-  const state: BoardState = {};
+  const state: BoardState = {}
   for (const col of columns) {
-    state[col.id] = [...(col.tasks ?? [])].sort((a, b) => a.position - b.position);
+    state[col.id] = [...(col.tasks ?? [])].sort((a, b) => a.position - b.position)
   }
-  return state;
+  return state
 }
 
 // ─── Kanban Board (main) ──────────────────────────────────────────────────────
 
 export function KanbanBoard({ project }: { project: Project }) {
-  const qc = useQueryClient();
+  const qc = useQueryClient()
   const [columns, setColumns] = useState<Column[]>(
-    [...project.columns].sort((a, b) => a.position - b.position),
-  );
-  const [boardState, setBoardState] = useState<BoardState>(() => buildBoardState(project.columns));
-  const [openTaskId, setOpenTaskId] = useState<string | null>(null);
+    [...project.columns].sort((a, b) => a.position - b.position)
+  )
+  const [boardState, setBoardState] = useState<BoardState>(() => buildBoardState(project.columns))
+  const [openTaskId, setOpenTaskId] = useState<string | null>(null)
 
-  const [activeId, setActiveId] = useState<string | null>(null);
-  const [activeType, setActiveType] = useState<"task" | "column" | null>(null);
-  const [activeTask, setActiveTask] = useState<Task | null>(null);
+  const [activeId, setActiveId] = useState<string | null>(null)
+  const [activeType, setActiveType] = useState<'task' | 'column' | null>(null)
+  const [activeTask, setActiveTask] = useState<Task | null>(null)
 
-  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
+  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }))
 
   const moveTaskMutation = useMutation({
     mutationFn: ({
       taskId,
       columnId,
-      position,
+      position
     }: {
-      taskId: string;
-      columnId: string;
-      position: number;
-    }) => tasksApi.moveTask(project.id, taskId, { columnId, position }),
-  });
+      taskId: string
+      columnId: string
+      position: number
+    }) => tasksApi.moveTask(project.id, taskId, { columnId, position })
+  })
 
   const reorderColumnsMutation = useMutation({
-    mutationFn: (columnIds: string[]) => tasksApi.reorderColumns(project.id, columnIds),
-  });
+    mutationFn: (columnIds: string[]) => tasksApi.reorderColumns(project.id, columnIds)
+  })
 
   const findColumnOfTask = useCallback(
     (taskId: string) =>
       Object.entries(boardState).find(([, tasks]) => tasks.some((t) => t.id === taskId))?.[0],
-    [boardState],
-  );
+    [boardState]
+  )
 
   const onDragStart = useCallback(({ active }: DragStartEvent) => {
-    const data = active.data.current;
-    setActiveId(active.id as string);
-    if (data?.type === "column") {
-      setActiveType("column");
-    } else if (data?.type === "task") {
-      setActiveType("task");
-      setActiveTask(data.task as Task);
+    const data = active.data.current
+    setActiveId(active.id as string)
+    if (data?.type === 'column') {
+      setActiveType('column')
+    } else if (data?.type === 'task') {
+      setActiveType('task')
+      setActiveTask(data.task as Task)
     }
-  }, []);
+  }, [])
 
   const onDragOver = useCallback(
     ({ active, over }: DragOverEvent) => {
-      if (!over || activeType !== "task") return;
+      if (!over || activeType !== 'task') return
 
-      const activeColId = findColumnOfTask(active.id as string);
-      const overData = over.data.current;
+      const activeColId = findColumnOfTask(active.id as string)
+      const overData = over.data.current
 
-      let overColId: string;
-      if (overData?.type === "column") {
-        overColId = over.id as string;
-      } else if (overData?.type === "task") {
-        overColId = findColumnOfTask(over.id as string) ?? "";
+      let overColId: string
+      if (overData?.type === 'column') {
+        overColId = over.id as string
+      } else if (overData?.type === 'task') {
+        overColId = findColumnOfTask(over.id as string) ?? ''
       } else {
-        return;
+        return
       }
 
-      if (!activeColId || !overColId || activeColId === overColId) return;
+      if (!activeColId || !overColId || activeColId === overColId) return
 
       // Move task from activeCol to overCol at end
       setBoardState((prev) => {
-        const activeTasks = prev[activeColId] ?? [];
-        const overTasks = prev[overColId] ?? [];
-        const task = activeTasks.find((t) => t.id === active.id);
-        if (!task) return prev;
+        const activeTasks = prev[activeColId] ?? []
+        const overTasks = prev[overColId] ?? []
+        const task = activeTasks.find((t) => t.id === active.id)
+        if (!task) return prev
         return {
           ...prev,
           [activeColId]: activeTasks.filter((t) => t.id !== active.id),
-          [overColId]: [...overTasks, { ...task, columnId: overColId }],
-        };
-      });
+          [overColId]: [...overTasks, { ...task, columnId: overColId }]
+        }
+      })
     },
-    [activeType, findColumnOfTask],
-  );
+    [activeType, findColumnOfTask]
+  )
 
   const onDragEnd = useCallback(
     ({ active, over }: DragEndEvent) => {
-      setActiveId(null);
-      setActiveType(null);
-      setActiveTask(null);
+      setActiveId(null)
+      setActiveType(null)
+      setActiveTask(null)
 
-      if (!over) return;
+      if (!over) return
 
-      if (activeType === "column") {
-        const oldIdx = columns.findIndex((c) => c.id === active.id);
-        const newIdx = columns.findIndex((c) => c.id === over.id);
+      if (activeType === 'column') {
+        const oldIdx = columns.findIndex((c) => c.id === active.id)
+        const newIdx = columns.findIndex((c) => c.id === over.id)
         if (oldIdx !== newIdx && oldIdx !== -1 && newIdx !== -1) {
-          const reordered = arrayMove(columns, oldIdx, newIdx);
-          setColumns(reordered);
-          reorderColumnsMutation.mutate(reordered.map((c) => c.id));
+          const reordered = arrayMove(columns, oldIdx, newIdx)
+          setColumns(reordered)
+          reorderColumnsMutation.mutate(reordered.map((c) => c.id))
         }
-        return;
+        return
       }
 
-      if (activeType === "task") {
-        const targetColId = findColumnOfTask(active.id as string);
-        if (!targetColId) return;
+      if (activeType === 'task') {
+        const targetColId = findColumnOfTask(active.id as string)
+        if (!targetColId) return
 
-        const colTasks = boardState[targetColId] ?? [];
-        const overData = over.data.current;
+        const colTasks = boardState[targetColId] ?? []
+        const overData = over.data.current
 
-        if (overData?.type === "task") {
-          const oldIdx = colTasks.findIndex((t) => t.id === active.id);
-          const newIdx = colTasks.findIndex((t) => t.id === over.id);
+        if (overData?.type === 'task') {
+          const oldIdx = colTasks.findIndex((t) => t.id === active.id)
+          const newIdx = colTasks.findIndex((t) => t.id === over.id)
           if (oldIdx !== -1 && newIdx !== -1 && oldIdx !== newIdx) {
-            const reordered = arrayMove(colTasks, oldIdx, newIdx);
-            setBoardState((prev) => ({ ...prev, [targetColId]: reordered }));
+            const reordered = arrayMove(colTasks, oldIdx, newIdx)
+            setBoardState((prev) => ({ ...prev, [targetColId]: reordered }))
             moveTaskMutation.mutate({
               taskId: active.id as string,
               columnId: targetColId,
-              position: newIdx,
-            });
+              position: newIdx
+            })
           }
         } else {
           // Dropped onto column header or empty space — persist current position
-          const idx = colTasks.findIndex((t) => t.id === active.id);
+          const idx = colTasks.findIndex((t) => t.id === active.id)
           moveTaskMutation.mutate({
             taskId: active.id as string,
             columnId: targetColId,
-            position: idx >= 0 ? idx : colTasks.length,
-          });
+            position: idx >= 0 ? idx : colTasks.length
+          })
         }
       }
     },
-    [activeType, columns, boardState, findColumnOfTask, moveTaskMutation, reorderColumnsMutation],
-  );
+    [activeType, columns, boardState, findColumnOfTask, moveTaskMutation, reorderColumnsMutation]
+  )
 
   const handleTaskAdded = useCallback(
     (colId: string, task: Task) => {
-      setBoardState((prev) => ({ ...prev, [colId]: [...(prev[colId] ?? []), task] }));
+      setBoardState((prev) => ({ ...prev, [colId]: [...(prev[colId] ?? []), task] }))
       // Also refresh for accurate positions
-      qc.invalidateQueries({ queryKey: ["project", project.id] });
+      qc.invalidateQueries({ queryKey: ['project', project.id] })
     },
-    [project.id, qc],
-  );
+    [project.id, qc]
+  )
 
   const handleTaskDeleted = useCallback(
     (colId: string, taskId: string) => {
       setBoardState((prev) => ({
         ...prev,
-        [colId]: (prev[colId] ?? []).filter((t) => t.id !== taskId),
-      }));
-      if (openTaskId === taskId) setOpenTaskId(null);
+        [colId]: (prev[colId] ?? []).filter((t) => t.id !== taskId)
+      }))
+      if (openTaskId === taskId) setOpenTaskId(null)
     },
-    [openTaskId],
-  );
+    [openTaskId]
+  )
 
   const handleColumnAdded = useCallback((col: Column) => {
-    setColumns((prev) => [...prev, col]);
-    setBoardState((prev) => ({ ...prev, [col.id]: [] }));
-  }, []);
+    setColumns((prev) => [...prev, col])
+    setBoardState((prev) => ({ ...prev, [col.id]: [] }))
+  }, [])
 
-  const columnIds = columns.map((c) => c.id);
+  const columnIds = columns.map((c) => c.id)
 
   return (
     <>
@@ -665,9 +665,9 @@ export function KanbanBoard({ project }: { project: Project }) {
         </div>
 
         <DragOverlay>
-          {activeType === "task" && activeTask ? (
+          {activeType === 'task' && activeTask ? (
             <TaskCard task={activeTask} projectId={project.id} overlay />
-          ) : activeType === "column" && activeId ? (
+          ) : activeType === 'column' && activeId ? (
             <div className="w-72 rounded-2xl border border-border/60 bg-muted/40 opacity-90 h-16 flex items-center px-4">
               <span className="text-sm font-semibold text-muted-foreground">
                 {columns.find((c) => c.id === activeId)?.name}
@@ -685,34 +685,34 @@ export function KanbanBoard({ project }: { project: Project }) {
           onDeleted={(taskId) => {
             // find which column the task was in
             const colId = Object.entries(boardState).find(([, tasks]) =>
-              tasks.some((t) => t.id === taskId),
-            )?.[0];
-            if (colId) handleTaskDeleted(colId, taskId);
+              tasks.some((t) => t.id === taskId)
+            )?.[0]
+            if (colId) handleTaskDeleted(colId, taskId)
           }}
           onUpdated={(updated) => {
             // update boardState to reflect changes (priority, description, notes, etc.)
             setBoardState((prev) => {
-              const newState = { ...prev };
+              const newState = { ...prev }
               const currentColId = Object.entries(prev).find(([, tasks]) =>
-                tasks.some((t) => t.id === updated.id),
-              )?.[0];
+                tasks.some((t) => t.id === updated.id)
+              )?.[0]
               for (const colId of Object.keys(newState)) {
                 newState[colId] = (newState[colId] ?? []).map((t) =>
-                  t.id === updated.id ? { ...t, ...updated } : t,
-                );
+                  t.id === updated.id ? { ...t, ...updated } : t
+                )
               }
               // If column changed, move task
               if (currentColId && updated.columnId !== currentColId) {
                 for (const colId of Object.keys(newState)) {
-                  newState[colId] = (newState[colId] ?? []).filter((t) => t.id !== updated.id);
+                  newState[colId] = (newState[colId] ?? []).filter((t) => t.id !== updated.id)
                 }
-                newState[updated.columnId] = [...(newState[updated.columnId] ?? []), updated];
+                newState[updated.columnId] = [...(newState[updated.columnId] ?? []), updated]
               }
-              return newState;
-            });
+              return newState
+            })
           }}
         />
       )}
     </>
-  );
+  )
 }

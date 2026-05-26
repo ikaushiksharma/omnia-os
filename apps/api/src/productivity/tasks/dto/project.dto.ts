@@ -1,28 +1,28 @@
-import { IsOptional, IsString } from "class-validator";
+import { IsOptional, IsString } from 'class-validator'
 
 export class CreateProjectDto {
   @IsString()
-  name: string;
+  name: string
 
   @IsString()
   @IsOptional()
-  description?: string;
+  description?: string
 
   @IsString()
   @IsOptional()
-  color?: string;
+  color?: string
 }
 
 export class UpdateProjectDto {
   @IsString()
   @IsOptional()
-  name?: string;
+  name?: string
 
   @IsString()
   @IsOptional()
-  description?: string;
+  description?: string
 
   @IsString()
   @IsOptional()
-  color?: string;
+  color?: string
 }

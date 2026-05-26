@@ -1,35 +1,35 @@
-"use client";
+'use client'
 
-import { useState, use } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { tasksApi, type Project } from "@repo/api-client";
-import { KanbanBoard } from "@/components/productivity/tasks/kanban-board";
-import { TaskListView } from "@/components/productivity/tasks/task-list-view";
-import { LayoutDashboard, List, Folder, ArrowLeft, Pencil, Check, X } from "lucide-react";
-import Link from "next/link";
-import { cn } from "@repo/ui/lib/utils";
-import { useMutation } from "@tanstack/react-query";
+import { useState, use } from 'react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { tasksApi, type Project } from '@repo/api-client'
+import { KanbanBoard } from '@/components/productivity/tasks/kanban-board'
+import { TaskListView } from '@/components/productivity/tasks/task-list-view'
+import { LayoutDashboard, List, Folder, ArrowLeft, Pencil, Check, X } from 'lucide-react'
+import Link from 'next/link'
+import { cn } from '@repo/ui/lib/utils'
+import { useMutation } from '@tanstack/react-query'
 
-type View = "kanban" | "list";
+type View = 'kanban' | 'list'
 
 const VIEWS: { id: View; label: string; Icon: React.ElementType }[] = [
-  { id: "kanban", label: "Kanban", Icon: LayoutDashboard },
-  { id: "list", label: "List", Icon: List },
-];
+  { id: 'kanban', label: 'Kanban', Icon: LayoutDashboard },
+  { id: 'list', label: 'List', Icon: List }
+]
 
 function EditableTitle({ project }: { project: Project }) {
-  const qc = useQueryClient();
-  const [editing, setEditing] = useState(false);
-  const [value, setValue] = useState(project.name);
+  const qc = useQueryClient()
+  const [editing, setEditing] = useState(false)
+  const [value, setValue] = useState(project.name)
 
   const mutation = useMutation({
     mutationFn: () => tasksApi.updateProject(project.id, { name: value }),
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["project", project.id] });
-      qc.invalidateQueries({ queryKey: ["projects"] });
-      setEditing(false);
-    },
-  });
+      qc.invalidateQueries({ queryKey: ['project', project.id] })
+      qc.invalidateQueries({ queryKey: ['projects'] })
+      setEditing(false)
+    }
+  })
 
   if (editing) {
     return (
@@ -39,10 +39,10 @@ function EditableTitle({ project }: { project: Project }) {
           value={value}
           onChange={(e) => setValue(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === "Enter") mutation.mutate();
-            if (e.key === "Escape") {
-              setEditing(false);
-              setValue(project.name);
+            if (e.key === 'Enter') mutation.mutate()
+            if (e.key === 'Escape') {
+              setEditing(false)
+              setValue(project.name)
             }
           }}
           className="text-lg font-semibold bg-transparent border-b border-primary/50 focus:outline-none w-56"
@@ -57,15 +57,15 @@ function EditableTitle({ project }: { project: Project }) {
         <button
           type="button"
           onClick={() => {
-            setEditing(false);
-            setValue(project.name);
+            setEditing(false)
+            setValue(project.name)
           }}
           className="p-1 hover:text-destructive transition-colors"
         >
           <X className="h-4 w-4" />
         </button>
       </div>
-    );
+    )
   }
 
   return (
@@ -79,17 +79,17 @@ function EditableTitle({ project }: { project: Project }) {
         <Pencil className="h-3.5 w-3.5" />
       </button>
     </div>
-  );
+  )
 }
 
 function ProjectDetailInner({ project }: { project: Project }) {
-  const qc = useQueryClient();
-  const [view, setView] = useState<View>("kanban");
-  const allTasks = project.columns.flatMap((c) => c.tasks ?? []);
+  const qc = useQueryClient()
+  const [view, setView] = useState<View>('kanban')
+  const allTasks = project.columns.flatMap((c) => c.tasks ?? [])
 
   // Sync project state when tasks are deleted from list view
   function handleTaskDeleted(_taskId: string) {
-    qc.invalidateQueries({ queryKey: ["project", project.id] });
+    qc.invalidateQueries({ queryKey: ['project', project.id] })
   }
 
   return (
@@ -120,7 +120,7 @@ function ProjectDetailInner({ project }: { project: Project }) {
 
         <div className="ml-auto flex items-center gap-1 text-xs text-muted-foreground">
           <span>
-            {allTasks.length} task{allTasks.length !== 1 ? "s" : ""}
+            {allTasks.length} task{allTasks.length !== 1 ? 's' : ''}
           </span>
         </div>
 
@@ -132,10 +132,10 @@ function ProjectDetailInner({ project }: { project: Project }) {
               type="button"
               onClick={() => setView(id)}
               className={cn(
-                "flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors",
+                'flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors',
                 view === id
-                  ? "bg-background shadow-sm text-foreground"
-                  : "text-muted-foreground hover:text-foreground",
+                  ? 'bg-background shadow-sm text-foreground'
+                  : 'text-muted-foreground hover:text-foreground'
               )}
             >
               <Icon className="h-3.5 w-3.5" />
@@ -147,25 +147,25 @@ function ProjectDetailInner({ project }: { project: Project }) {
 
       {/* View content */}
       <div className="flex-1 overflow-hidden">
-        {view === "kanban" && <KanbanBoard project={project} />}
-        {view === "list" && <TaskListView project={project} onTaskDeleted={handleTaskDeleted} />}
+        {view === 'kanban' && <KanbanBoard project={project} />}
+        {view === 'list' && <TaskListView project={project} onTaskDeleted={handleTaskDeleted} />}
       </div>
     </div>
-  );
+  )
 }
 
 export default function ProjectPage({ params }: { params: Promise<{ projectId: string }> }) {
-  const { projectId } = use(params);
+  const { projectId } = use(params)
 
   const {
     data: project,
     isLoading,
-    error,
+    error
   } = useQuery({
-    queryKey: ["project", projectId],
+    queryKey: ['project', projectId],
     queryFn: () => tasksApi.getProject(projectId),
-    staleTime: 30_000,
-  });
+    staleTime: 30_000
+  })
 
   if (isLoading) {
     return (
@@ -175,7 +175,7 @@ export default function ProjectPage({ params }: { params: Promise<{ projectId: s
           <p className="text-sm">Loading project…</p>
         </div>
       </div>
-    );
+    )
   }
 
   if (error || !project) {
@@ -191,8 +191,8 @@ export default function ProjectPage({ params }: { params: Promise<{ projectId: s
           </Link>
         </div>
       </div>
-    );
+    )
   }
 
-  return <ProjectDetailInner project={project} />;
+  return <ProjectDetailInner project={project} />
 }

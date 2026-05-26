@@ -1,62 +1,62 @@
-"use client";
+'use client'
 
-import { useState } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { tasksApi, type ProjectSummary, type Task } from "@repo/api-client";
-import { X, Search, CheckCircle2, Sun } from "lucide-react";
-import { cn } from "@repo/ui/lib/utils";
+import { useState } from 'react'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { tasksApi, type ProjectSummary, type Task } from '@repo/api-client'
+import { X, Search, CheckCircle2, Sun } from 'lucide-react'
+import { cn } from '@repo/ui/lib/utils'
 
 export function AddFromBacklogSheet({ onClose }: { onClose: () => void }) {
-  const qc = useQueryClient();
-  const [search, setSearch] = useState("");
-  const [committedIds, setCommittedIds] = useState<Set<string>>(new Set());
+  const qc = useQueryClient()
+  const [search, setSearch] = useState('')
+  const [committedIds, setCommittedIds] = useState<Set<string>>(new Set())
 
   const { data: projects = [] } = useQuery({
-    queryKey: ["projects"],
-    queryFn: tasksApi.listProjects,
-  });
+    queryKey: ['projects'],
+    queryFn: tasksApi.listProjects
+  })
 
   const { data: myDayTasks = [] } = useQuery({
-    queryKey: ["my-day"],
-    queryFn: tasksApi.getMyDay,
-  });
+    queryKey: ['my-day'],
+    queryFn: tasksApi.getMyDay
+  })
 
-  const myDayIds = new Set(myDayTasks.map((t) => t.id));
+  const myDayIds = new Set(myDayTasks.map((t) => t.id))
 
   // Fetch all projects with full task data
-  const projectQueries = projects.map((p) => p.id);
+  const projectQueries = projects.map((p) => p.id)
   const { data: allTasks = [] } = useQuery({
-    queryKey: ["backlog-tasks", projectQueries],
+    queryKey: ['backlog-tasks', projectQueries],
     queryFn: async () => {
-      const results = await Promise.all(projects.map((p) => tasksApi.getProject(p.id)));
+      const results = await Promise.all(projects.map((p) => tasksApi.getProject(p.id)))
       return results.flatMap((proj) =>
-        proj.columns.flatMap((col) => (col.tasks ?? []).filter((t) => !t.completedAt)),
-      );
+        proj.columns.flatMap((col) => (col.tasks ?? []).filter((t) => !t.completedAt))
+      )
     },
-    enabled: projects.length > 0,
-  });
+    enabled: projects.length > 0
+  })
 
   const commit = useMutation({
     mutationFn: (task: Task) =>
       tasksApi.updateTask(task.projectId, task.id, {
-        myDayDate: new Date().toISOString(),
+        myDayDate: new Date().toISOString()
       }),
     onSuccess: (_, task) => {
-      setCommittedIds((s) => new Set([...s, task.id]));
-      qc.invalidateQueries({ queryKey: ["my-day"] });
-      qc.invalidateQueries({ queryKey: ["my-day-suggestions"] });
-      qc.invalidateQueries({ queryKey: ["eisenhower"] });
-    },
-  });
+      setCommittedIds((s) => new Set([...s, task.id]))
+      qc.invalidateQueries({ queryKey: ['my-day'] })
+      qc.invalidateQueries({ queryKey: ['my-day-suggestions'] })
+      qc.invalidateQueries({ queryKey: ['eisenhower'] })
+    }
+  })
 
   const filtered = allTasks.filter(
     (t) =>
       !myDayIds.has(t.id) &&
       !committedIds.has(t.id) &&
-      t.title.toLowerCase().includes(search.toLowerCase()),
-  );
+      t.title.toLowerCase().includes(search.toLowerCase())
+  )
 
-  const projectMap = new Map(projects.map((p) => [p.id, p]));
+  const projectMap = new Map(projects.map((p) => [p.id, p]))
 
   return (
     <>
@@ -98,13 +98,13 @@ export function AddFromBacklogSheet({ onClose }: { onClose: () => void }) {
         <div className="flex-1 overflow-y-auto py-2">
           {filtered.length === 0 ? (
             <p className="text-center text-xs text-muted-foreground py-8">
-              {search ? "No tasks match your search" : "All tasks are already in My Day"}
+              {search ? 'No tasks match your search' : 'All tasks are already in My Day'}
             </p>
           ) : (
             <div className="flex flex-col">
               {filtered.map((task) => {
-                const project = projectMap.get(task.projectId);
-                const isAdded = committedIds.has(task.id);
+                const project = projectMap.get(task.projectId)
+                const isAdded = committedIds.has(task.id)
                 return (
                   <button
                     key={task.id}
@@ -112,14 +112,14 @@ export function AddFromBacklogSheet({ onClose }: { onClose: () => void }) {
                     onClick={() => commit.mutate(task)}
                     disabled={isAdded || commit.isPending}
                     className={cn(
-                      "flex items-center gap-3 px-4 py-3 text-left hover:bg-muted/40 transition-colors",
-                      isAdded && "opacity-50",
+                      'flex items-center gap-3 px-4 py-3 text-left hover:bg-muted/40 transition-colors',
+                      isAdded && 'opacity-50'
                     )}
                   >
                     <CheckCircle2
                       className={cn(
-                        "h-4 w-4 shrink-0 transition-colors",
-                        isAdded ? "text-green-500" : "text-muted-foreground/40",
+                        'h-4 w-4 shrink-0 transition-colors',
+                        isAdded ? 'text-green-500' : 'text-muted-foreground/40'
                       )}
                     />
                     <div className="flex-1 min-w-0">
@@ -135,12 +135,12 @@ export function AddFromBacklogSheet({ onClose }: { onClose: () => void }) {
                       )}
                     </div>
                   </button>
-                );
+                )
               })}
             </div>
           )}
         </div>
       </div>
     </>
-  );
+  )
 }

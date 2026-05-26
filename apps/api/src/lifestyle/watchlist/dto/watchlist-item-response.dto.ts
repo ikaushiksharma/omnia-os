@@ -1,52 +1,52 @@
-import { Expose } from "class-transformer";
-import { MediaType } from "./search-watchlist.dto";
+import { Expose } from 'class-transformer'
+import { MediaType } from './search-watchlist.dto'
 
 export class WatchlistItemResponseDto {
   @Expose()
-  declare id: number;
+  declare id: number
 
   @Expose()
-  declare watchlistId: string;
+  declare watchlistId: string
 
   @Expose()
-  declare tmdbId: number;
+  declare tmdbId: number
 
   @Expose()
-  declare mediaType: MediaType;
+  declare mediaType: MediaType
 
   @Expose()
-  declare title: string;
+  declare title: string
 
   @Expose()
-  declare overview: string;
+  declare overview: string
 
   @Expose()
-  declare posterUrl: string | null;
+  declare posterUrl: string | null
 
   @Expose()
-  declare backdropUrl: string | null;
+  declare backdropUrl: string | null
 
   @Expose()
-  declare voteAverage: number;
+  declare voteAverage: number
 
   @Expose()
-  declare voteCount: number;
+  declare voteCount: number
 
   @Expose()
-  declare popularity: number;
+  declare popularity: number
 
   @Expose()
-  declare releaseDate: string | null;
+  declare releaseDate: string | null
 
   @Expose()
-  declare originalLanguage: string;
+  declare originalLanguage: string
 
   @Expose()
-  declare adult: boolean;
+  declare adult: boolean
 
   @Expose()
-  declare genreIds: number[];
+  declare genreIds: number[]
 
   @Expose()
-  declare createdAt: Date;
+  declare createdAt: Date
 }

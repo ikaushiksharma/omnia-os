@@ -1,57 +1,57 @@
-import { Expose, Type } from "class-transformer";
+import { Expose, Type } from 'class-transformer'
 
 export class MediaItemResponseDto {
   @Expose()
-  declare id: number;
+  declare id: number
 
   @Expose()
-  declare title: string;
+  declare title: string
 
   @Expose()
-  declare overview: string;
+  declare overview: string
 
   @Expose()
-  declare mediaType: string;
+  declare mediaType: string
 
   @Expose()
-  declare adult: boolean;
+  declare adult: boolean
 
   @Expose()
-  declare originalLanguage: string;
+  declare originalLanguage: string
 
   @Expose()
-  declare genreIds: number[];
+  declare genreIds: number[]
 
   @Expose()
-  declare popularity: number;
+  declare popularity: number
 
   @Expose()
-  declare releaseDate: string | null;
+  declare releaseDate: string | null
 
   @Expose()
-  declare voteAverage: number;
+  declare voteAverage: number
 
   @Expose()
-  declare voteCount: number;
+  declare voteCount: number
 
   @Expose()
-  declare posterUrl: string | null;
+  declare posterUrl: string | null
 
   @Expose()
-  declare backdropUrl: string | null;
+  declare backdropUrl: string | null
 }
 
 export class PaginatedMediaItemsResponseDto {
   @Expose()
-  declare page: number;
+  declare page: number
 
   @Expose()
-  declare total_pages: number;
+  declare total_pages: number
 
   @Expose()
-  declare total_results: number;
+  declare total_results: number
 
   @Expose()
   @Type(() => MediaItemResponseDto)
-  declare results: MediaItemResponseDto[];
+  declare results: MediaItemResponseDto[]
 }

@@ -1,46 +1,47 @@
-"use client";
+'use client'
 
-import { useState, useEffect, Suspense } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
-import Link from "next/link";
-import { authClient } from "@/lib/auth-client";
+import { useState, useEffect, Suspense } from 'react'
+import { useRouter, useSearchParams } from 'next/navigation'
+import Link from 'next/link'
+import { authClient } from '@/lib/auth-client'
 
 function VerifyEmailContent() {
-  const router = useRouter();
-  const searchParams = useSearchParams();
-  const [error, setError] = useState("");
-  const [info, setInfo] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [email, setEmail] = useState("");
+  const router = useRouter()
+  const searchParams = useSearchParams()
+  const [error, setError] = useState('')
+  const [info, setInfo] = useState('')
+  const [loading, setLoading] = useState(false)
+  const [email, setEmail] = useState('')
 
   useEffect(() => {
-    const token = searchParams.get("token");
+    const token = searchParams.get('token')
     if (token) {
-      setLoading(true);
-      authClient.verifyEmail({ query: { token } })
+      setLoading(true)
+      authClient
+        .verifyEmail({ query: { token } })
         .then(({ error }) => {
-          if (error) setError(error.message ?? "Verification failed");
+          if (error) setError(error.message ?? 'Verification failed')
           else {
-            setInfo("Email verified! You can now sign in.");
-            setTimeout(() => router.push("/auth/sign-in"), 2000);
+            setInfo('Email verified! You can now sign in.')
+            setTimeout(() => router.push('/auth/sign-in'), 2000)
           }
         })
-        .finally(() => setLoading(false));
+        .finally(() => setLoading(false))
     }
-  }, [searchParams, router]);
+  }, [searchParams, router])
 
   async function handleResend(e: React.FormEvent) {
-    e.preventDefault();
-    setLoading(true);
-    setError("");
-    setInfo("");
-    const { error } = await authClient.sendVerificationEmail({ email, callbackURL: "/" });
-    if (error) setError(error.message ?? "Failed to resend verification email");
-    else setInfo("Verification email sent! Check your inbox.");
-    setLoading(false);
+    e.preventDefault()
+    setLoading(true)
+    setError('')
+    setInfo('')
+    const { error } = await authClient.sendVerificationEmail({ email, callbackURL: '/' })
+    if (error) setError(error.message ?? 'Failed to resend verification email')
+    else setInfo('Verification email sent! Check your inbox.')
+    setLoading(false)
   }
 
-  const token = searchParams.get("token");
+  const token = searchParams.get('token')
 
   if (token) {
     return (
@@ -49,7 +50,7 @@ function VerifyEmailContent() {
         {error && <p className="text-sm text-destructive">{error}</p>}
         {info && <p className="text-sm text-green-500">{info}</p>}
       </div>
-    );
+    )
   }
 
   return (
@@ -59,7 +60,9 @@ function VerifyEmailContent() {
       </p>
       <form onSubmit={handleResend} className="space-y-4">
         <div className="space-y-2">
-          <label className="text-sm font-medium" htmlFor="email">Email</label>
+          <label className="text-sm font-medium" htmlFor="email">
+            Email
+          </label>
           <input
             id="email"
             type="email"
@@ -77,11 +80,11 @@ function VerifyEmailContent() {
           disabled={loading}
           className="w-full rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50 transition-colors"
         >
-          {loading ? "Sending…" : "Resend verification email"}
+          {loading ? 'Sending…' : 'Resend verification email'}
         </button>
       </form>
     </>
-  );
+  )
 }
 
 export default function VerifyEmailPage() {
@@ -102,5 +105,5 @@ export default function VerifyEmailPage() {
         </p>
       </div>
     </div>
-  );
+  )
 }

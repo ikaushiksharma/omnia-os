@@ -1,26 +1,26 @@
-"use client";
+'use client'
 
-import { useRef, useState, useEffect, useLayoutEffect, useCallback } from "react";
-import { useVirtualizer } from "@tanstack/react-virtual";
-import { Loader2 } from "lucide-react";
-import type { WatchlistItem } from "@repo/api-client";
-import { MediaCard } from "./media-card";
+import { useRef, useState, useEffect, useLayoutEffect, useCallback } from 'react'
+import { useVirtualizer } from '@tanstack/react-virtual'
+import { Loader2 } from 'lucide-react'
+import type { WatchlistItem } from '@repo/api-client'
+import { MediaCard } from './media-card'
 
 /** Columns by container width — mirrors the CSS grid breakpoints */
 function getColCount(width: number): number {
-  if (width >= 1280) return 5;
-  if (width >= 768) return 4;
-  if (width >= 640) return 3;
-  return 2;
+  if (width >= 1280) return 5
+  if (width >= 768) return 4
+  if (width >= 640) return 3
+  return 2
 }
 
 interface Props {
-  items: WatchlistItem[];
-  hasNextPage: boolean;
-  isFetchingNextPage: boolean;
-  onFetchNextPage: () => void;
-  onRemove: (tmdbId: number, mediaType: string) => void;
-  isMutatingKey: (key: string) => boolean | undefined;
+  items: WatchlistItem[]
+  hasNextPage: boolean
+  isFetchingNextPage: boolean
+  onFetchNextPage: () => void
+  onRemove: (tmdbId: number, mediaType: string) => void
+  isMutatingKey: (key: string) => boolean | undefined
 }
 
 export function VirtualizedWatchlistGrid({
@@ -29,66 +29,66 @@ export function VirtualizedWatchlistGrid({
   isFetchingNextPage,
   onFetchNextPage,
   onRemove,
-  isMutatingKey,
+  isMutatingKey
 }: Props) {
-  const containerRef = useRef<HTMLDivElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null)
   // Use state so that finding the scroll container triggers a re-render and
   // the virtualizer picks up its scroll events from the start.
-  const [scrollEl, setScrollEl] = useState<HTMLElement | null>(null);
-  const [cols, setCols] = useState(2);
-  const [scrollMargin, setScrollMargin] = useState(0);
+  const [scrollEl, setScrollEl] = useState<HTMLElement | null>(null)
+  const [cols, setCols] = useState(2)
+  const [scrollMargin, setScrollMargin] = useState(0)
 
   // Walk up the DOM once to find the layout's overflow-auto scroll container.
   useLayoutEffect(() => {
-    let el: Element | null = containerRef.current?.parentElement ?? null;
+    let el: Element | null = containerRef.current?.parentElement ?? null
     while (el) {
-      const oy = window.getComputedStyle(el).overflowY;
-      if (oy === "auto" || oy === "scroll") {
-        setScrollEl(el as HTMLElement);
-        break;
+      const oy = window.getComputedStyle(el).overflowY
+      if (oy === 'auto' || oy === 'scroll') {
+        setScrollEl(el as HTMLElement)
+        break
       }
-      el = el.parentElement;
+      el = el.parentElement
     }
-  }, []);
+  }, [])
 
   // Compute scrollMargin = how far the grid container is from the scroll
   // container's top edge (accounting for current scroll position). This lets
   // the virtualizer know which rows are actually in the viewport.
   const computeScrollMargin = useCallback(() => {
-    if (!containerRef.current || !scrollEl) return;
-    const cr = containerRef.current.getBoundingClientRect();
-    const sr = scrollEl.getBoundingClientRect();
-    const margin = Math.round(cr.top - sr.top + scrollEl.scrollTop);
-    setScrollMargin((prev) => (prev !== margin ? margin : prev));
-  }, [scrollEl]);
+    if (!containerRef.current || !scrollEl) return
+    const cr = containerRef.current.getBoundingClientRect()
+    const sr = scrollEl.getBoundingClientRect()
+    const margin = Math.round(cr.top - sr.top + scrollEl.scrollTop)
+    setScrollMargin((prev) => (prev !== margin ? margin : prev))
+  }, [scrollEl])
 
   useLayoutEffect(() => {
-    computeScrollMargin();
-  }, [computeScrollMargin, items.length]); // Recalculate when filter bar appears
+    computeScrollMargin()
+  }, [computeScrollMargin, items.length]) // Recalculate when filter bar appears
 
   useEffect(() => {
-    if (!scrollEl) return;
-    const obs = new ResizeObserver(computeScrollMargin);
-    obs.observe(scrollEl);
-    obs.observe(document.documentElement);
-    return () => obs.disconnect();
-  }, [scrollEl, computeScrollMargin]);
+    if (!scrollEl) return
+    const obs = new ResizeObserver(computeScrollMargin)
+    obs.observe(scrollEl)
+    obs.observe(document.documentElement)
+    return () => obs.disconnect()
+  }, [scrollEl, computeScrollMargin])
 
   // Responsive column count via ResizeObserver on the grid container.
   useEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
+    const el = containerRef.current
+    if (!el) return
     const obs = new ResizeObserver(([entry]) => {
-      if (entry) setCols(getColCount(entry.contentRect.width));
-    });
-    obs.observe(el);
-    setCols(getColCount(el.getBoundingClientRect().width));
-    return () => obs.disconnect();
-  }, []);
+      if (entry) setCols(getColCount(entry.contentRect.width))
+    })
+    obs.observe(el)
+    setCols(getColCount(el.getBoundingClientRect().width))
+    return () => obs.disconnect()
+  }, [])
 
-  const rowCount = Math.ceil(items.length / cols);
+  const rowCount = Math.ceil(items.length / cols)
   // Add a virtual loading row when there is a next page to fetch.
-  const virtualRowCount = hasNextPage ? rowCount + 1 : rowCount;
+  const virtualRowCount = hasNextPage ? rowCount + 1 : rowCount
 
   const rowVirtualizer = useVirtualizer({
     count: virtualRowCount,
@@ -96,15 +96,15 @@ export function VirtualizedWatchlistGrid({
     estimateSize: () => 324, // ~320px card + 4px gap; corrected by measureElement
     scrollMargin,
     overscan: 2,
-    useFlushSync: false, // avoid flushSync warnings in React 19
-  });
+    useFlushSync: false // avoid flushSync warnings in React 19
+  })
 
   // Trigger the next page fetch when the loading-row sentinel becomes visible.
   useEffect(() => {
-    const virtualItems = rowVirtualizer.getVirtualItems();
-    const last = virtualItems.at(-1);
+    const virtualItems = rowVirtualizer.getVirtualItems()
+    const last = virtualItems.at(-1)
     if (last && last.index >= rowCount && hasNextPage && !isFetchingNextPage) {
-      onFetchNextPage();
+      onFetchNextPage()
     }
   }, [
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -112,17 +112,17 @@ export function VirtualizedWatchlistGrid({
     rowCount,
     hasNextPage,
     isFetchingNextPage,
-    onFetchNextPage,
-  ]);
+    onFetchNextPage
+  ])
 
   return (
     <div
       ref={containerRef}
-      style={{ height: `${rowVirtualizer.getTotalSize()}px`, position: "relative" }}
+      style={{ height: `${rowVirtualizer.getTotalSize()}px`, position: 'relative' }}
     >
       {rowVirtualizer.getVirtualItems().map((virtualRow) => {
-        const isLoadingRow = virtualRow.index >= rowCount;
-        const rowItems = items.slice(virtualRow.index * cols, (virtualRow.index + 1) * cols);
+        const isLoadingRow = virtualRow.index >= rowCount
+        const rowItems = items.slice(virtualRow.index * cols, (virtualRow.index + 1) * cols)
 
         return (
           <div
@@ -130,11 +130,11 @@ export function VirtualizedWatchlistGrid({
             data-index={virtualRow.index}
             ref={rowVirtualizer.measureElement}
             style={{
-              position: "absolute",
+              position: 'absolute',
               top: 0,
               left: 0,
               right: 0,
-              transform: `translateY(${virtualRow.start - scrollMargin}px)`,
+              transform: `translateY(${virtualRow.start - scrollMargin}px)`
             }}
           >
             {isLoadingRow ? (
@@ -156,7 +156,7 @@ export function VirtualizedWatchlistGrid({
                       overview: item.overview,
                       posterUrl: item.posterUrl,
                       releaseDate: item.releaseDate,
-                      voteAverage: item.voteAverage,
+                      voteAverage: item.voteAverage
                     }}
                     inWatchlist={true}
                     onRemove={() => onRemove(item.tmdbId, item.mediaType)}
@@ -166,8 +166,8 @@ export function VirtualizedWatchlistGrid({
               </div>
             )}
           </div>
-        );
+        )
       })}
     </div>
-  );
+  )
 }

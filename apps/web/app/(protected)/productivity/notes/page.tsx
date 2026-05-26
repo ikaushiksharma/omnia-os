@@ -1,24 +1,24 @@
-"use client";
+'use client'
 
-import React, { useState } from "react";
-import { useRouter } from "next/navigation";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
-import { Button } from "@repo/ui/components/button";
-import { Input } from "@repo/ui/components/input";
-import { Card } from "@repo/ui/components/card";
-import { Skeleton } from "@repo/ui/components/skeleton";
-import { notesApi, ApiError } from "@repo/api-client";
-import type { Note } from "@repo/api-client";
+import React, { useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { toast } from 'sonner'
+import { Button } from '@repo/ui/components/button'
+import { Input } from '@repo/ui/components/input'
+import { Card } from '@repo/ui/components/card'
+import { Skeleton } from '@repo/ui/components/skeleton'
+import { notesApi, ApiError } from '@repo/api-client'
+import type { Note } from '@repo/api-client'
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 function formatDate(iso: string) {
   return new Date(iso).toLocaleDateString(undefined, {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric'
+  })
 }
 
 function TagPill({ tag }: { tag: string }) {
@@ -26,7 +26,7 @@ function TagPill({ tag }: { tag: string }) {
     <span className="inline-flex items-center rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">
       {tag}
     </span>
-  );
+  )
 }
 
 // ─── Skeletons ────────────────────────────────────────────────────────────────
@@ -34,7 +34,7 @@ function TagPill({ tag }: { tag: string }) {
 function NoteSkeletons() {
   return (
     <div className="grid gap-3 sm:grid-cols-2">
-      {["a", "b", "c", "d"].map((k) => (
+      {['a', 'b', 'c', 'd'].map((k) => (
         <div key={k} className="flex flex-col gap-2 rounded-xl border p-4">
           <Skeleton className="h-4 w-2/3" />
           <Skeleton className="h-3 w-1/3" />
@@ -42,7 +42,7 @@ function NoteSkeletons() {
         </div>
       ))}
     </div>
-  );
+  )
 }
 
 // ─── Note card ────────────────────────────────────────────────────────────────
@@ -51,12 +51,12 @@ function NoteCard({
   note,
   onOpen,
   onDelete,
-  isDeleting,
+  isDeleting
 }: {
-  note: Note;
-  onOpen: (id: number) => void;
-  onDelete: (id: number) => void;
-  isDeleting: boolean;
+  note: Note
+  onOpen: (id: number) => void
+  onDelete: (id: number) => void
+  isDeleting: boolean
 }) {
   return (
     <Card
@@ -71,8 +71,8 @@ function NoteCard({
           disabled={isDeleting}
           className="h-7 shrink-0 px-2 text-xs text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 hover:text-destructive"
           onClick={(e) => {
-            e.stopPropagation();
-            onDelete(note.id);
+            e.stopPropagation()
+            onDelete(note.id)
           }}
         >
           Delete
@@ -89,55 +89,55 @@ function NoteCard({
 
       <p className="text-xs text-muted-foreground">Updated {formatDate(note.updatedAt)}</p>
     </Card>
-  );
+  )
 }
 
 // ─── Create note dialog (inline) ─────────────────────────────────────────────
 
 function CreateNoteForm({ onCreated }: { onCreated: (id: number) => void }) {
-  const queryClient = useQueryClient();
-  const [title, setTitle] = useState("");
-  const [tags, setTags] = useState("");
-  const [open, setOpen] = useState(false);
+  const queryClient = useQueryClient()
+  const [title, setTitle] = useState('')
+  const [tags, setTags] = useState('')
+  const [open, setOpen] = useState(false)
 
   const { mutate, isPending } = useMutation({
     mutationFn: notesApi.create,
     onSuccess: (note) => {
-      queryClient.setQueryData<Note[]>(["notes"], (prev = []) => [note, ...prev]);
-      toast.success(`"${note.title}" created`);
-      setTitle("");
-      setTags("");
-      setOpen(false);
-      onCreated(note.id);
+      queryClient.setQueryData<Note[]>(['notes'], (prev = []) => [note, ...prev])
+      toast.success(`"${note.title}" created`)
+      setTitle('')
+      setTags('')
+      setOpen(false)
+      onCreated(note.id)
     },
     onError: (err) => {
-      toast.error(err instanceof ApiError ? err.message : "Failed to create note");
-    },
-  });
+      toast.error(err instanceof ApiError ? err.message : 'Failed to create note')
+    }
+  })
 
   if (!open) {
     return (
       <Button id="new-note-btn" onClick={() => setOpen(true)}>
         + New Note
       </Button>
-    );
+    )
   }
 
   return (
     <form
       className="flex flex-col gap-3 rounded-xl border bg-card p-4 shadow-sm"
       onSubmit={(e) => {
-        e.preventDefault();
-        const trimmed = title.trim();
-        if (!trimmed) return;
+        e.preventDefault()
+        const trimmed = title.trim()
+        if (!trimmed) return
         mutate({
           title: trimmed,
           content: {},
           tags: tags
-            .split(",")
+            .split(',')
             .map((t) => t.trim())
-            .filter(Boolean),
-        });
+            .filter(Boolean)
+        })
       }}
     >
       <Input
@@ -164,45 +164,45 @@ function CreateNoteForm({ onCreated }: { onCreated: (id: number) => void }) {
           Cancel
         </Button>
         <Button type="submit" size="sm" disabled={isPending || !title.trim()}>
-          {isPending ? "Creating…" : "Create"}
+          {isPending ? 'Creating…' : 'Create'}
         </Button>
       </div>
     </form>
-  );
+  )
 }
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 export default function NotesPage() {
-  const router = useRouter();
-  const queryClient = useQueryClient();
-  const [search, setSearch] = useState("");
+  const router = useRouter()
+  const queryClient = useQueryClient()
+  const [search, setSearch] = useState('')
 
   const { data: notes = [], isLoading } = useQuery({
-    queryKey: ["notes"],
-    queryFn: notesApi.getAll,
-  });
+    queryKey: ['notes'],
+    queryFn: notesApi.getAll
+  })
 
   const deleteMutation = useMutation({
     mutationFn: notesApi.remove,
     onSuccess: (deleted) => {
-      queryClient.setQueryData<Note[]>(["notes"], (prev = []) =>
-        prev.filter((n) => n.id !== deleted.id),
-      );
-      toast.success(`"${deleted.title}" deleted`);
+      queryClient.setQueryData<Note[]>(['notes'], (prev = []) =>
+        prev.filter((n) => n.id !== deleted.id)
+      )
+      toast.success(`"${deleted.title}" deleted`)
     },
     onError: (err) => {
-      toast.error(err instanceof ApiError ? err.message : "Failed to delete note");
-    },
-  });
+      toast.error(err instanceof ApiError ? err.message : 'Failed to delete note')
+    }
+  })
 
   const filtered = search.trim()
     ? notes.filter(
         (n) =>
           n.title.toLowerCase().includes(search.toLowerCase()) ||
-          n.tags.some((t) => t.toLowerCase().includes(search.toLowerCase())),
+          n.tags.some((t) => t.toLowerCase().includes(search.toLowerCase()))
       )
-    : notes;
+    : notes
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-8">
@@ -233,7 +233,7 @@ export default function NotesPage() {
         <NoteSkeletons />
       ) : filtered.length === 0 ? (
         <p className="py-12 text-center text-sm text-muted-foreground">
-          {search ? "No notes match your search." : "No notes yet. Create your first one above."}
+          {search ? 'No notes match your search.' : 'No notes yet. Create your first one above.'}
         </p>
       ) : (
         <div className="grid gap-3 sm:grid-cols-2">
@@ -249,5 +249,5 @@ export default function NotesPage() {
         </div>
       )}
     </div>
-  );
+  )
 }

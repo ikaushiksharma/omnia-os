@@ -1,56 +1,56 @@
-"use client";
+'use client'
 
-import { useState, useRef } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { tasksApi } from "@repo/api-client";
-import { Plus, Loader2 } from "lucide-react";
-import { cn } from "@repo/ui/lib/utils";
+import { useState, useRef } from 'react'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { tasksApi } from '@repo/api-client'
+import { Plus, Loader2 } from 'lucide-react'
+import { cn } from '@repo/ui/lib/utils'
 
 interface QuickAddBarProps {
   /** When true, the created task is also committed to My Day (default: true) */
-  commitToMyDay?: boolean;
-  placeholder?: string;
-  onCreated?: () => void;
-  className?: string;
+  commitToMyDay?: boolean
+  placeholder?: string
+  onCreated?: () => void
+  className?: string
 }
 
 export function QuickAddBar({
   commitToMyDay = true,
-  placeholder = "Add a task…",
+  placeholder = 'Add a task…',
   onCreated,
-  className,
+  className
 }: QuickAddBarProps) {
-  const qc = useQueryClient();
-  const [value, setValue] = useState("");
-  const [focused, setFocused] = useState(false);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const qc = useQueryClient()
+  const [value, setValue] = useState('')
+  const [focused, setFocused] = useState(false)
+  const inputRef = useRef<HTMLInputElement>(null)
 
   const create = useMutation({
     mutationFn: (title: string) => tasksApi.createQuickTask({ title }),
     onSuccess: () => {
-      setValue("");
+      setValue('')
       // Refresh My Day and Inbox lists
-      qc.invalidateQueries({ queryKey: ["my-day"] });
-      qc.invalidateQueries({ queryKey: ["inbox-tasks"] });
-      qc.invalidateQueries({ queryKey: ["eisenhower"] });
-      onCreated?.();
-    },
-  });
+      qc.invalidateQueries({ queryKey: ['my-day'] })
+      qc.invalidateQueries({ queryKey: ['inbox-tasks'] })
+      qc.invalidateQueries({ queryKey: ['eisenhower'] })
+      onCreated?.()
+    }
+  })
 
   function submit() {
-    const title = value.trim();
-    if (!title || create.isPending) return;
-    create.mutate(title);
+    const title = value.trim()
+    if (!title || create.isPending) return
+    create.mutate(title)
   }
 
   return (
     <div
       className={cn(
-        "flex items-center gap-2 rounded-xl border bg-card/60 px-3 py-2.5 transition-all",
+        'flex items-center gap-2 rounded-xl border bg-card/60 px-3 py-2.5 transition-all',
         focused
-          ? "border-primary/40 shadow-sm shadow-primary/10"
-          : "border-border/40 hover:border-border/70",
-        className,
+          ? 'border-primary/40 shadow-sm shadow-primary/10'
+          : 'border-border/40 hover:border-border/70',
+        className
       )}
     >
       {create.isPending ? (
@@ -58,8 +58,8 @@ export function QuickAddBar({
       ) : (
         <Plus
           className={cn(
-            "h-4 w-4 shrink-0 transition-colors",
-            focused ? "text-primary" : "text-muted-foreground",
+            'h-4 w-4 shrink-0 transition-colors',
+            focused ? 'text-primary' : 'text-muted-foreground'
           )}
         />
       )}
@@ -70,10 +70,10 @@ export function QuickAddBar({
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
         onKeyDown={(e) => {
-          if (e.key === "Enter") submit();
-          if (e.key === "Escape") {
-            setValue("");
-            inputRef.current?.blur();
+          if (e.key === 'Enter') submit()
+          if (e.key === 'Escape') {
+            setValue('')
+            inputRef.current?.blur()
           }
         }}
         placeholder={placeholder}
@@ -86,5 +86,5 @@ export function QuickAddBar({
         </kbd>
       )}
     </div>
-  );
+  )
 }

@@ -1,39 +1,39 @@
-"use client";
+'use client'
 
-import { useState } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { tasksApi, type ProjectSummary } from "@repo/api-client";
-import { Plus, Folder, Trash2, MoreHorizontal, CheckSquare } from "lucide-react";
-import Link from "next/link";
-import { cn } from "@repo/ui/lib/utils";
+import { useState } from 'react'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { tasksApi, type ProjectSummary } from '@repo/api-client'
+import { Plus, Folder, Trash2, MoreHorizontal, CheckSquare } from 'lucide-react'
+import Link from 'next/link'
+import { cn } from '@repo/ui/lib/utils'
 
 const PRESET_COLORS = [
-  "#6366f1",
-  "#ec4899",
-  "#f59e0b",
-  "#10b981",
-  "#3b82f6",
-  "#8b5cf6",
-  "#ef4444",
-  "#06b6d4",
-];
+  '#6366f1',
+  '#ec4899',
+  '#f59e0b',
+  '#10b981',
+  '#3b82f6',
+  '#8b5cf6',
+  '#ef4444',
+  '#06b6d4'
+]
 
 function NewProjectModal({ onClose }: { onClose: () => void }) {
-  const qc = useQueryClient();
-  const [name, setName] = useState("");
-  const [description, setDescription] = useState("");
-  const [color, setColor] = useState(PRESET_COLORS[0]);
-  const [error, setError] = useState("");
+  const qc = useQueryClient()
+  const [name, setName] = useState('')
+  const [description, setDescription] = useState('')
+  const [color, setColor] = useState(PRESET_COLORS[0])
+  const [error, setError] = useState('')
 
   const mutation = useMutation({
     mutationFn: () =>
       tasksApi.createProject({ name, description: description || undefined, color }),
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["projects"] });
-      onClose();
+      qc.invalidateQueries({ queryKey: ['projects'] })
+      onClose()
     },
-    onError: (e: Error) => setError(e.message),
-  });
+    onError: (e: Error) => setError(e.message)
+  })
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
@@ -63,8 +63,8 @@ function NewProjectModal({ onClose }: { onClose: () => void }) {
                   type="button"
                   onClick={() => setColor(c)}
                   className={cn(
-                    "h-6 w-6 rounded-full transition-transform hover:scale-110",
-                    color === c && "ring-2 ring-offset-2 ring-foreground/50 scale-110",
+                    'h-6 w-6 rounded-full transition-transform hover:scale-110',
+                    color === c && 'ring-2 ring-offset-2 ring-foreground/50 scale-110'
                   )}
                   style={{ background: c }}
                 />
@@ -89,22 +89,22 @@ function NewProjectModal({ onClose }: { onClose: () => void }) {
             onClick={() => mutation.mutate()}
             className="rounded-lg bg-primary px-4 py-1.5 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50 transition-colors"
           >
-            {mutation.isPending ? "Creating…" : "Create"}
+            {mutation.isPending ? 'Creating…' : 'Create'}
           </button>
         </div>
       </div>
     </div>
-  );
+  )
 }
 
 function ProjectCard({ project }: { project: ProjectSummary }) {
-  const qc = useQueryClient();
+  const qc = useQueryClient()
   const deleteMutation = useMutation({
     mutationFn: () => tasksApi.deleteProject(project.id),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["projects"] }),
-  });
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['projects'] })
+  })
 
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false)
 
   return (
     <div className="group relative rounded-2xl border border-border/50 bg-card/60 backdrop-blur-sm hover:bg-card/80 transition-all hover:shadow-md overflow-hidden">
@@ -143,8 +143,8 @@ function ProjectCard({ project }: { project: ProjectSummary }) {
                 <button
                   type="button"
                   onClick={() => {
-                    setMenuOpen(false);
-                    deleteMutation.mutate();
+                    setMenuOpen(false)
+                    deleteMutation.mutate()
                   }}
                   className="flex w-full items-center gap-2 px-3 py-2 text-xs text-destructive hover:bg-destructive/10 transition-colors"
                 >
@@ -159,7 +159,7 @@ function ProjectCard({ project }: { project: ProjectSummary }) {
         <div className="mt-4 flex items-center gap-3 text-xs text-muted-foreground">
           <span className="flex items-center gap-1">
             <CheckSquare className="h-3 w-3" />
-            {project._count.tasks} task{project._count.tasks !== 1 ? "s" : ""}
+            {project._count.tasks} task{project._count.tasks !== 1 ? 's' : ''}
           </span>
           <span className="flex items-center gap-1.5">
             {project.columns.map((col) => (
@@ -167,8 +167,8 @@ function ProjectCard({ project }: { project: ProjectSummary }) {
                 key={col.id}
                 className="rounded-full px-1.5 py-0.5 text-[10px]"
                 style={{
-                  background: col.color ? `${col.color}22` : "#94a3b822",
-                  color: col.color ?? "#94a3b8",
+                  background: col.color ? `${col.color}22` : '#94a3b822',
+                  color: col.color ?? '#94a3b8'
                 }}
               >
                 {col.name}
@@ -178,17 +178,17 @@ function ProjectCard({ project }: { project: ProjectSummary }) {
         </div>
       </div>
     </div>
-  );
+  )
 }
 
 export default function ProjectsPage() {
-  const [showModal, setShowModal] = useState(false);
+  const [showModal, setShowModal] = useState(false)
 
   const { data: projects, isLoading } = useQuery({
-    queryKey: ["projects"],
+    queryKey: ['projects'],
     queryFn: () => tasksApi.listProjects(),
-    staleTime: 30_000,
-  });
+    staleTime: 30_000
+  })
 
   return (
     <div className="flex h-full flex-col">
@@ -249,5 +249,5 @@ export default function ProjectsPage() {
 
       {showModal && <NewProjectModal onClose={() => setShowModal(false)} />}
     </div>
-  );
+  )
 }

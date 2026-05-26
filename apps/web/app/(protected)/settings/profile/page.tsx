@@ -1,104 +1,98 @@
-"use client";
+'use client'
 
-import { useState } from "react";
-import { useSession, authClient } from "@/lib/auth-client";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@repo/ui/components/card";
-import { Avatar, AvatarFallback, AvatarImage } from "@repo/ui/components/avatar";
-import { Button } from "@repo/ui/components/button";
-import { Input } from "@repo/ui/components/input";
-import { Label } from "@repo/ui/components/label";
-import { Pencil, X, Check, Dices } from "lucide-react";
+import { useState } from 'react'
+import { useSession, authClient } from '@/lib/auth-client'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@repo/ui/components/card'
+import { Avatar, AvatarFallback, AvatarImage } from '@repo/ui/components/avatar'
+import { Button } from '@repo/ui/components/button'
+import { Input } from '@repo/ui/components/input'
+import { Label } from '@repo/ui/components/label'
+import { Pencil, X, Check, Dices } from 'lucide-react'
 
 const AVATAR_STYLES = [
-  "adventurer",
-  "avataaars",
-  "bottts",
-  "fun-emoji",
-  "identicon",
-  "lorelei",
-  "notionists",
-  "pixel-art",
-];
+  'adventurer',
+  'avataaars',
+  'bottts',
+  'fun-emoji',
+  'identicon',
+  'lorelei',
+  'notionists',
+  'pixel-art'
+]
 
 export default function ProfilePage() {
-  const { data: session, isPending } = useSession();
-  const [editing, setEditing] = useState(false);
-  const [name, setName] = useState("");
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const { data: session, isPending } = useSession()
+  const [editing, setEditing] = useState(false)
+  const [name, setName] = useState('')
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
   // Avatar state
-  const [editingAvatar, setEditingAvatar] = useState(false);
-  const [avatarStyle, setAvatarStyle] = useState(AVATAR_STYLES[0]);
-  const [avatarSeed, setAvatarSeed] = useState("");
+  const [editingAvatar, setEditingAvatar] = useState(false)
+  const [avatarStyle, setAvatarStyle] = useState(AVATAR_STYLES[0])
+  const [avatarSeed, setAvatarSeed] = useState('')
 
   if (isPending) {
-    return <div>Loading...</div>;
+    return <div>Loading...</div>
   }
 
-  const user = session?.user;
+  const user = session?.user
 
   function startEditing() {
-    setName(user?.name ?? "");
-    setError(null);
-    setEditing(true);
+    setName(user?.name ?? '')
+    setError(null)
+    setEditing(true)
   }
 
   async function saveChanges() {
     if (!name.trim()) {
-      setError("Name cannot be empty.");
-      return;
+      setError('Name cannot be empty.')
+      return
     }
-    setSaving(true);
-    setError(null);
-    const { error: err } = await authClient.updateUser({ name: name.trim() });
-    setSaving(false);
+    setSaving(true)
+    setError(null)
+    const { error: err } = await authClient.updateUser({ name: name.trim() })
+    setSaving(false)
     if (err) {
-      setError(err.message ?? "Failed to update profile.");
+      setError(err.message ?? 'Failed to update profile.')
     } else {
-      setEditing(false);
+      setEditing(false)
     }
   }
 
   function parseDiceBearUrl(url: string | null | undefined) {
-    if (!url) return null;
-    const match = url.match(/dicebear\.com\/[^/]+\/([^/]+)\/svg[^?]*\?.*seed=([^&]+)/);
-    if (!match) return null;
-    return { style: match[1]!, seed: decodeURIComponent(match[2]!) };
+    if (!url) return null
+    const match = url.match(/dicebear\.com\/[^/]+\/([^/]+)\/svg[^?]*\?.*seed=([^&]+)/)
+    if (!match) return null
+    return { style: match[1]!, seed: decodeURIComponent(match[2]!) }
   }
 
   function startEditingAvatar() {
-    const parsed = parseDiceBearUrl(user?.image);
-    setAvatarStyle(parsed?.style ?? AVATAR_STYLES[0]);
-    setAvatarSeed(parsed?.seed ?? Math.random().toString(36).substring(2, 10));
-    setError(null);
-    setEditingAvatar(true);
+    const parsed = parseDiceBearUrl(user?.image)
+    setAvatarStyle(parsed?.style ?? AVATAR_STYLES[0])
+    setAvatarSeed(parsed?.seed ?? Math.random().toString(36).substring(2, 10))
+    setError(null)
+    setEditingAvatar(true)
   }
 
   function generateRandomSeed() {
-    setAvatarSeed(Math.random().toString(36).substring(2, 10));
+    setAvatarSeed(Math.random().toString(36).substring(2, 10))
   }
 
   async function saveAvatar() {
-    setSaving(true);
-    setError(null);
-    const newImageUrl = `https://api.dicebear.com/9.x/${avatarStyle}/svg?seed=${avatarSeed}`;
-    const { error: err } = await authClient.updateUser({ image: newImageUrl });
-    setSaving(false);
+    setSaving(true)
+    setError(null)
+    const newImageUrl = `https://api.dicebear.com/9.x/${avatarStyle}/svg?seed=${avatarSeed}`
+    const { error: err } = await authClient.updateUser({ image: newImageUrl })
+    setSaving(false)
     if (err) {
-      setError(err.message ?? "Failed to update avatar.");
+      setError(err.message ?? 'Failed to update avatar.')
     } else {
-      setEditingAvatar(false);
+      setEditingAvatar(false)
     }
   }
 
-  const previewAvatarUrl = `https://api.dicebear.com/9.x/${avatarStyle}/svg?seed=${avatarSeed}`;
+  const previewAvatarUrl = `https://api.dicebear.com/9.x/${avatarStyle}/svg?seed=${avatarSeed}`
 
   return (
     <div className="mx-auto max-w-7xl px-2 py-6 space-y-4 sm:px-4 md:px-8">
@@ -117,9 +111,9 @@ export default function ProfilePage() {
             {!editingAvatar ? (
               <div className="flex items-center gap-4">
                 <Avatar className="h-20 w-20">
-                  <AvatarImage src={user?.image || ""} alt={user?.name || "Avatar"} />
+                  <AvatarImage src={user?.image || ''} alt={user?.name || 'Avatar'} />
                   <AvatarFallback className="text-2xl">
-                    {user?.name?.charAt(0) || "U"}
+                    {user?.name?.charAt(0) || 'U'}
                   </AvatarFallback>
                 </Avatar>
                 <Button variant="outline" size="sm" onClick={startEditingAvatar}>
@@ -180,7 +174,7 @@ export default function ProfilePage() {
                     Cancel
                   </Button>
                   <Button onClick={saveAvatar} disabled={saving}>
-                    {saving ? "Saving..." : "Save Avatar"}
+                    {saving ? 'Saving...' : 'Save Avatar'}
                   </Button>
                 </div>
               </div>
@@ -213,7 +207,7 @@ export default function ProfilePage() {
                 </div>
               ) : (
                 <div className="flex items-center gap-2">
-                  <p className="text-sm">{user?.name || "No name provided"}</p>
+                  <p className="text-sm">{user?.name || 'No name provided'}</p>
                   <Button size="icon" variant="ghost" onClick={startEditing} className="h-6 w-6">
                     <Pencil className="size-3" />
                   </Button>
@@ -230,7 +224,7 @@ export default function ProfilePage() {
               <div className="space-y-1.5">
                 <Label>Status</Label>
                 <p className="text-sm capitalize">
-                  {user?.emailVerified ? "Verified" : "Unverified"}
+                  {user?.emailVerified ? 'Verified' : 'Unverified'}
                 </p>
               </div>
             </div>
@@ -238,5 +232,5 @@ export default function ProfilePage() {
         </CardContent>
       </Card>
     </div>
-  );
+  )
 }

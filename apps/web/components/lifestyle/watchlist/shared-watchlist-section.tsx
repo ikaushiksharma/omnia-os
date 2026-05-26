@@ -1,19 +1,19 @@
-"use client";
+'use client'
 
-import { useRef, useEffect } from "react";
-import { useInfiniteQuery } from "@tanstack/react-query";
-import { watchlistApi } from "@repo/api-client";
-import type { SharedWatchlistMeta, AddToWatchlistInput } from "@repo/api-client";
-import { MediaCard, CardSkeletons } from "@/components/lifestyle/watchlist/media-card";
-import type { WatchlistFilters } from "./watchlist-filters";
+import { useRef, useEffect } from 'react'
+import { useInfiniteQuery } from '@tanstack/react-query'
+import { watchlistApi } from '@repo/api-client'
+import type { SharedWatchlistMeta, AddToWatchlistInput } from '@repo/api-client'
+import { MediaCard, CardSkeletons } from '@/components/lifestyle/watchlist/media-card'
+import type { WatchlistFilters } from './watchlist-filters'
 
 interface Props {
-  watchlist: SharedWatchlistMeta;
-  filters: WatchlistFilters;
-  watchlistSet: Set<string>;
-  onAdd: (dto: AddToWatchlistInput) => void;
-  onRemove: (tmdbId: number, mediaType: string) => void;
-  isMutatingKey: (key: string) => boolean;
+  watchlist: SharedWatchlistMeta
+  filters: WatchlistFilters
+  watchlistSet: Set<string>
+  onAdd: (dto: AddToWatchlistInput) => void
+  onRemove: (tmdbId: number, mediaType: string) => void
+  isMutatingKey: (key: string) => boolean
 }
 
 export function SharedWatchlistSection({
@@ -22,12 +22,12 @@ export function SharedWatchlistSection({
   watchlistSet,
   onAdd,
   onRemove,
-  isMutatingKey,
+  isMutatingKey
 }: Props) {
-  const sentinelRef = useRef<HTMLDivElement>(null);
+  const sentinelRef = useRef<HTMLDivElement>(null)
 
   const { data, isLoading, isFetchingNextPage, fetchNextPage, hasNextPage } = useInfiniteQuery({
-    queryKey: ["watchlist", "shared", watchlist.id, filters],
+    queryKey: ['watchlist', 'shared', watchlist.id, filters],
     queryFn: ({ pageParam }) =>
       watchlistApi.getById(watchlist.id, {
         page: pageParam as number,
@@ -35,29 +35,29 @@ export function SharedWatchlistSection({
         sortBy: filters.sortBy,
         order: filters.order,
         genres: filters.genres.length ? filters.genres : undefined,
-        mediaType: filters.mediaType,
+        mediaType: filters.mediaType
       }),
     initialPageParam: 1,
-    getNextPageParam: (lastPage) => (lastPage.hasNextPage ? lastPage.page + 1 : undefined),
-  });
+    getNextPageParam: (lastPage) => (lastPage.hasNextPage ? lastPage.page + 1 : undefined)
+  })
 
-  const items = data?.pages.flatMap((p) => p.items) ?? [];
-  const total = data?.pages[0]?.total ?? watchlist.totalItems;
+  const items = data?.pages.flatMap((p) => p.items) ?? []
+  const total = data?.pages[0]?.total ?? watchlist.totalItems
 
   useEffect(() => {
-    const el = sentinelRef.current;
-    if (!el || !hasNextPage) return;
+    const el = sentinelRef.current
+    if (!el || !hasNextPage) return
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries[0]?.isIntersecting && !isFetchingNextPage) {
-          fetchNextPage();
+          fetchNextPage()
         }
       },
-      { threshold: 0.1 },
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
+      { threshold: 0.1 }
+    )
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage])
 
   return (
     <div>
@@ -65,7 +65,7 @@ export function SharedWatchlistSection({
         <h3 className="text-base font-semibold">{watchlist.name}</h3>
         <span className="text-xs text-muted-foreground">shared by {watchlist.user.name}</span>
         <span className="ml-auto text-xs text-muted-foreground shrink-0">
-          {total.toLocaleString()} item{total !== 1 ? "s" : ""}
+          {total.toLocaleString()} item{total !== 1 ? 's' : ''}
         </span>
       </div>
 
@@ -86,7 +86,7 @@ export function SharedWatchlistSection({
                   overview: item.overview,
                   posterUrl: item.posterUrl,
                   releaseDate: item.releaseDate,
-                  voteAverage: item.voteAverage,
+                  voteAverage: item.voteAverage
                 }}
                 inWatchlist={watchlistSet.has(`${item.tmdbId}-${item.mediaType}`)}
                 onAdd={() =>
@@ -103,7 +103,7 @@ export function SharedWatchlistSection({
                     releaseDate: item.releaseDate ?? null,
                     originalLanguage: item.originalLanguage,
                     adult: item.adult,
-                    genreIds: item.genreIds,
+                    genreIds: item.genreIds
                   })
                 }
                 onRemove={() => onRemove(item.tmdbId, item.mediaType)}
@@ -120,5 +120,5 @@ export function SharedWatchlistSection({
         </>
       )}
     </div>
-  );
+  )
 }

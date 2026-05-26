@@ -1,68 +1,68 @@
-"use client";
+'use client'
 
-import { useState, useMemo } from "react";
-import { type Project, type Task } from "@repo/api-client";
-import { ChevronLeft, ChevronRight, Flag, CalendarDays } from "lucide-react";
-import { cn } from "@repo/ui/lib/utils";
-import Link from "next/link";
+import { useState, useMemo } from 'react'
+import { type Project, type Task } from '@repo/api-client'
+import { ChevronLeft, ChevronRight, Flag, CalendarDays } from 'lucide-react'
+import { cn } from '@repo/ui/lib/utils'
+import Link from 'next/link'
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
 interface TaskWithMeta extends Task {
-  projectId: string;
-  projectName: string;
-  projectColor: string;
-  columnName: string;
+  projectId: string
+  projectName: string
+  projectColor: string
+  columnName: string
 }
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
 const PRIORITY_LABEL: Record<string, string> = {
-  urgent: "Urgent",
-  high: "High",
-  medium: "Medium",
-  low: "Low",
-};
+  urgent: 'Urgent',
+  high: 'High',
+  medium: 'Medium',
+  low: 'Low'
+}
 
 const PRIORITY_COLOR: Record<string, string> = {
-  urgent: "bg-red-500/15 text-red-600 border-red-500/30",
-  high: "bg-orange-500/15 text-orange-600 border-orange-500/30",
-  medium: "bg-yellow-500/15 text-yellow-600 border-yellow-500/30",
-  low: "bg-green-500/15 text-green-600 border-green-500/30",
-};
+  urgent: 'bg-red-500/15 text-red-600 border-red-500/30',
+  high: 'bg-orange-500/15 text-orange-600 border-orange-500/30',
+  medium: 'bg-yellow-500/15 text-yellow-600 border-yellow-500/30',
+  low: 'bg-green-500/15 text-green-600 border-green-500/30'
+}
 
 const MONTH_NAMES = [
-  "January",
-  "February",
-  "March",
-  "April",
-  "May",
-  "June",
-  "July",
-  "August",
-  "September",
-  "October",
-  "November",
-  "December",
-];
-const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December'
+]
+const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
 function isSameDay(a: Date, b: Date) {
   return (
     a.getFullYear() === b.getFullYear() &&
     a.getMonth() === b.getMonth() &&
     a.getDate() === b.getDate()
-  );
+  )
 }
 
 // ── Main Component ────────────────────────────────────────────────────────────
 
 export function ProductivityCalendar({ projects }: { projects: Project[] }) {
-  const today = new Date();
-  const [year, setYear] = useState(today.getFullYear());
-  const [month, setMonth] = useState(today.getMonth());
-  const [selected, setSelected] = useState<Date | null>(null);
-  const [filterProjectId, setFilterProjectId] = useState<string>("all");
+  const today = new Date()
+  const [year, setYear] = useState(today.getFullYear())
+  const [month, setMonth] = useState(today.getMonth())
+  const [selected, setSelected] = useState<Date | null>(null)
+  const [filterProjectId, setFilterProjectId] = useState<string>('all')
 
   // Flatten all tasks with project/column metadata
   const allTasks = useMemo<TaskWithMeta[]>(() => {
@@ -73,49 +73,49 @@ export function ProductivityCalendar({ projects }: { projects: Project[] }) {
           projectId: project.id,
           projectName: project.name,
           projectColor: project.color,
-          columnName: col.name,
-        })),
-      ),
-    );
-  }, [projects]);
+          columnName: col.name
+        }))
+      )
+    )
+  }, [projects])
 
   const filteredTasks = useMemo(() => {
-    if (filterProjectId === "all") return allTasks;
-    return allTasks.filter((t) => t.projectId === filterProjectId);
-  }, [allTasks, filterProjectId]);
+    if (filterProjectId === 'all') return allTasks
+    return allTasks.filter((t) => t.projectId === filterProjectId)
+  }, [allTasks, filterProjectId])
 
-  const tasksWithDue = filteredTasks.filter((t) => t.dueDate);
+  const tasksWithDue = filteredTasks.filter((t) => t.dueDate)
 
   function tasksOnDay(day: number): TaskWithMeta[] {
-    const date = new Date(year, month, day);
-    return tasksWithDue.filter((t) => isSameDay(new Date(t.dueDate!), date));
+    const date = new Date(year, month, day)
+    return tasksWithDue.filter((t) => isSameDay(new Date(t.dueDate!), date))
   }
 
   function prevMonth() {
     if (month === 0) {
-      setYear((y) => y - 1);
-      setMonth(11);
-    } else setMonth((m) => m - 1);
+      setYear((y) => y - 1)
+      setMonth(11)
+    } else setMonth((m) => m - 1)
   }
 
   function nextMonth() {
     if (month === 11) {
-      setYear((y) => y + 1);
-      setMonth(0);
-    } else setMonth((m) => m + 1);
+      setYear((y) => y + 1)
+      setMonth(0)
+    } else setMonth((m) => m + 1)
   }
 
-  const daysInMonth = new Date(year, month + 1, 0).getDate();
-  const firstDay = new Date(year, month, 1).getDay();
-  const totalCells = Math.ceil((firstDay + daysInMonth) / 7) * 7;
+  const daysInMonth = new Date(year, month + 1, 0).getDate()
+  const firstDay = new Date(year, month, 1).getDay()
+  const totalCells = Math.ceil((firstDay + daysInMonth) / 7) * 7
 
   const selectedTasks = selected
     ? tasksWithDue.filter((t) => isSameDay(new Date(t.dueDate!), selected))
-    : [];
+    : []
 
   const overdueCount = tasksWithDue.filter(
-    (t) => new Date(t.dueDate!) < today && !isSameDay(new Date(t.dueDate!), today),
-  ).length;
+    (t) => new Date(t.dueDate!) < today && !isSameDay(new Date(t.dueDate!), today)
+  ).length
 
   return (
     <div className="flex h-full flex-col overflow-hidden">
@@ -143,8 +143,8 @@ export function ProductivityCalendar({ projects }: { projects: Project[] }) {
           <button
             type="button"
             onClick={() => {
-              setYear(today.getFullYear());
-              setMonth(today.getMonth());
+              setYear(today.getFullYear())
+              setMonth(today.getMonth())
             }}
             className="text-xs text-muted-foreground hover:text-foreground rounded px-2 py-0.5 hover:bg-muted/40 transition-colors"
           >
@@ -194,13 +194,13 @@ export function ProductivityCalendar({ projects }: { projects: Project[] }) {
           {/* Cells */}
           <div className="grid grid-cols-7 gap-px flex-1 overflow-hidden">
             {Array.from({ length: totalCells }).map((_cell, i) => {
-              const dayNum = i - firstDay + 1;
-              const isValid = dayNum >= 1 && dayNum <= daysInMonth;
-              const date = isValid ? new Date(year, month, dayNum) : null;
-              const isToday = date ? isSameDay(date, today) : false;
-              const isSelected = date && selected ? isSameDay(date, selected) : false;
-              const dayTasks = isValid ? tasksOnDay(dayNum) : [];
-              const isPast = date ? date < today && !isSameDay(date, today) : false;
+              const dayNum = i - firstDay + 1
+              const isValid = dayNum >= 1 && dayNum <= daysInMonth
+              const date = isValid ? new Date(year, month, dayNum) : null
+              const isToday = date ? isSameDay(date, today) : false
+              const isSelected = date && selected ? isSameDay(date, selected) : false
+              const dayTasks = isValid ? tasksOnDay(dayNum) : []
+              const isPast = date ? date < today && !isSameDay(date, today) : false
 
               return (
                 <button
@@ -208,29 +208,29 @@ export function ProductivityCalendar({ projects }: { projects: Project[] }) {
                   type="button"
                   disabled={!isValid}
                   onClick={() => {
-                    if (date) setSelected(isSelected ? null : date);
+                    if (date) setSelected(isSelected ? null : date)
                   }}
                   className={cn(
-                    "relative flex flex-col min-h-[70px] p-1 rounded-lg border text-left transition-colors",
-                    !isValid && "opacity-0 pointer-events-none",
+                    'relative flex flex-col min-h-[70px] p-1 rounded-lg border text-left transition-colors',
+                    !isValid && 'opacity-0 pointer-events-none',
                     isSelected
-                      ? "border-primary/60 bg-primary/5"
+                      ? 'border-primary/60 bg-primary/5'
                       : isToday
-                        ? "border-primary/30 bg-primary/5"
+                        ? 'border-primary/30 bg-primary/5'
                         : isPast && dayTasks.length > 0
-                          ? "border-red-500/20 hover:bg-muted/30"
-                          : "border-border/20 hover:bg-muted/30",
+                          ? 'border-red-500/20 hover:bg-muted/30'
+                          : 'border-border/20 hover:bg-muted/30'
                   )}
                 >
                   <span
                     className={cn(
-                      "text-[11px] font-medium self-start mb-0.5 h-5 w-5 flex items-center justify-center rounded-full",
-                      isToday && "bg-primary text-primary-foreground",
-                      !isToday && isPast && "text-muted-foreground/50",
-                      !isToday && !isPast && "text-muted-foreground",
+                      'text-[11px] font-medium self-start mb-0.5 h-5 w-5 flex items-center justify-center rounded-full',
+                      isToday && 'bg-primary text-primary-foreground',
+                      !isToday && isPast && 'text-muted-foreground/50',
+                      !isToday && !isPast && 'text-muted-foreground'
                     )}
                   >
-                    {isValid ? dayNum : ""}
+                    {isValid ? dayNum : ''}
                   </span>
 
                   <div className="flex flex-col gap-0.5 overflow-hidden w-full">
@@ -241,7 +241,7 @@ export function ProductivityCalendar({ projects }: { projects: Project[] }) {
                         style={{
                           background: `${t.projectColor}18`,
                           borderColor: `${t.projectColor}40`,
-                          color: t.projectColor,
+                          color: t.projectColor
                         }}
                       >
                         <span
@@ -258,7 +258,7 @@ export function ProductivityCalendar({ projects }: { projects: Project[] }) {
                     )}
                   </div>
                 </button>
-              );
+              )
             })}
           </div>
         </div>
@@ -269,13 +269,13 @@ export function ProductivityCalendar({ projects }: { projects: Project[] }) {
             <div className="px-4 py-3 border-b border-border/30 shrink-0">
               <p className="text-sm font-semibold">
                 {selected.toLocaleDateString(undefined, {
-                  weekday: "long",
-                  month: "long",
-                  day: "numeric",
+                  weekday: 'long',
+                  month: 'long',
+                  day: 'numeric'
                 })}
               </p>
               <p className="text-xs text-muted-foreground mt-0.5">
-                {selectedTasks.length} task{selectedTasks.length !== 1 ? "s" : ""} due
+                {selectedTasks.length} task{selectedTasks.length !== 1 ? 's' : ''} due
               </p>
             </div>
 
@@ -311,8 +311,8 @@ export function ProductivityCalendar({ projects }: { projects: Project[] }) {
                     <div className="flex items-center gap-1.5">
                       <span
                         className={cn(
-                          "inline-flex items-center gap-0.5 text-[10px] font-medium rounded px-1 py-0.5 border",
-                          PRIORITY_COLOR[task.priority] ?? PRIORITY_COLOR.medium,
+                          'inline-flex items-center gap-0.5 text-[10px] font-medium rounded px-1 py-0.5 border',
+                          PRIORITY_COLOR[task.priority] ?? PRIORITY_COLOR.medium
                         )}
                       >
                         <Flag className="h-2.5 w-2.5" />
@@ -322,7 +322,7 @@ export function ProductivityCalendar({ projects }: { projects: Project[] }) {
                         className="text-[10px] rounded-full px-1.5 py-0.5"
                         style={{
                           background: `${task.projectColor}22`,
-                          color: task.projectColor,
+                          color: task.projectColor
                         }}
                       >
                         {task.columnName}
@@ -342,5 +342,5 @@ export function ProductivityCalendar({ projects }: { projects: Project[] }) {
         )}
       </div>
     </div>
-  );
+  )
 }

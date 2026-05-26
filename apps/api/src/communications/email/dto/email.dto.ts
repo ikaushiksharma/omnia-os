@@ -1,30 +1,30 @@
-import { IsString, IsEmail, IsOptional, IsBoolean } from "class-validator";
+import { IsString, IsEmail, IsOptional, IsBoolean } from 'class-validator'
 
 export class SendEmailDto {
   @IsEmail()
-  to: string;
+  to: string
 
   @IsString()
-  subject: string;
+  subject: string
 
   @IsString()
-  body: string;
-
-  @IsOptional()
-  @IsString()
-  threadId?: string;
+  body: string
 
   @IsOptional()
   @IsString()
-  inReplyTo?: string;
+  threadId?: string
+
+  @IsOptional()
+  @IsString()
+  inReplyTo?: string
 }
 
 export class MarkReadDto {
   @IsBoolean()
-  isRead: boolean;
+  isRead: boolean
 }
 
 export class ToggleStarDto {
   @IsBoolean()
-  starred: boolean;
+  starred: boolean
 }

@@ -1,6 +1,6 @@
-import { Controller, Get } from "@nestjs/common";
-import { AllowAnonymous } from "@thallesp/nestjs-better-auth";
-import { AppService } from "./app.service";
+import { Controller, Get } from '@nestjs/common'
+import { AllowAnonymous } from '@thallesp/nestjs-better-auth'
+import { AppService } from './app.service'
 
 @AllowAnonymous()
 @Controller()
@@ -9,6 +9,6 @@ export class AppController {
 
   @Get()
   getHello(): string {
-    return this.appService.getHello();
+    return this.appService.getHello()
   }
 }

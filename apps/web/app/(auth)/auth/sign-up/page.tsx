@@ -1,41 +1,41 @@
-"use client";
+'use client'
 
-import { useState } from "react";
-import Link from "next/link";
-import { signUp, signIn } from "@/lib/auth-client";
+import { useState } from 'react'
+import Link from 'next/link'
+import { signUp, signIn } from '@/lib/auth-client'
 
 export default function SignUpPage() {
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
-  const [info, setInfo] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [name, setName] = useState('')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [error, setError] = useState('')
+  const [info, setInfo] = useState('')
+  const [loading, setLoading] = useState(false)
 
   async function handleSignUp(e: React.FormEvent) {
-    e.preventDefault();
-    setLoading(true);
-    setError("");
-    setInfo("");
+    e.preventDefault()
+    setLoading(true)
+    setError('')
+    setInfo('')
     const { error } = await signUp.email({
       name,
       email,
       password,
-      callbackURL: "/",
-    });
+      callbackURL: '/'
+    })
     if (error) {
-      setError(error.message ?? "Sign up failed");
+      setError(error.message ?? 'Sign up failed')
     } else {
-      setInfo("Account created! Check your email to verify your address before signing in.");
+      setInfo('Account created! Check your email to verify your address before signing in.')
     }
-    setLoading(false);
+    setLoading(false)
   }
 
-  async function handleSocial(provider: "google" | "github") {
-    setLoading(true);
-    setError("");
-    await signIn.social({ provider, callbackURL: "/" });
-    setLoading(false);
+  async function handleSocial(provider: 'google' | 'github') {
+    setLoading(true)
+    setError('')
+    await signIn.social({ provider, callbackURL: '/' })
+    setLoading(false)
   }
 
   return (
@@ -108,7 +108,7 @@ export default function SignUpPage() {
                 disabled={loading}
                 className="w-full rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50 transition-colors"
               >
-                {loading ? "Creating account…" : "Create account"}
+                {loading ? 'Creating account…' : 'Create account'}
               </button>
             </form>
 
@@ -126,7 +126,7 @@ export default function SignUpPage() {
             <div className="grid grid-cols-2 gap-3">
               <button
                 type="button"
-                onClick={() => handleSocial("google")}
+                onClick={() => handleSocial('google')}
                 disabled={loading}
                 className="flex items-center justify-center gap-2 rounded-lg border border-border/60 bg-background/50 px-4 py-2 text-sm font-medium hover:bg-muted/50 disabled:opacity-50 transition-colors"
               >
@@ -152,7 +152,7 @@ export default function SignUpPage() {
               </button>
               <button
                 type="button"
-                onClick={() => handleSocial("github")}
+                onClick={() => handleSocial('github')}
                 disabled={loading}
                 className="flex items-center justify-center gap-2 rounded-lg border border-border/60 bg-background/50 px-4 py-2 text-sm font-medium hover:bg-muted/50 disabled:opacity-50 transition-colors"
               >
@@ -168,7 +168,7 @@ export default function SignUpPage() {
         {/* Footer */}
         {!info && (
           <p className="text-center text-sm text-muted-foreground">
-            Already have an account?{" "}
+            Already have an account?{' '}
             <Link href="/auth/sign-in" className="text-primary hover:underline font-medium">
               Sign in
             </Link>
@@ -176,5 +176,5 @@ export default function SignUpPage() {
         )}
       </div>
     </div>
-  );
+  )
 }

@@ -1,16 +1,16 @@
-import { Injectable, NotFoundException, ForbiddenException } from "@nestjs/common";
-import { PrismaService } from "../../common/prisma/prisma.service";
-import { CreateProjectDto, UpdateProjectDto } from "./dto/project.dto";
+import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common'
+import { PrismaService } from '../../common/prisma/prisma.service'
+import { CreateProjectDto, UpdateProjectDto } from './dto/project.dto'
 import {
   CreateColumnDto,
   UpdateColumnDto,
   ReorderColumnsDto,
   CreateTaskDto,
   UpdateTaskDto,
-  MoveTaskDto,
-} from "./dto/task.dto";
-import { calculateNextOccurrence, type RecurrenceRule } from "../../common/utils/recurrence";
-import { Prisma } from "../../generated/prisma/client";
+  MoveTaskDto
+} from './dto/task.dto'
+import { calculateNextOccurrence, type RecurrenceRule } from '../../common/utils/recurrence'
+import { Prisma } from '../../generated/prisma/client'
 
 @Injectable()
 export class ProjectsService {
@@ -21,12 +21,12 @@ export class ProjectsService {
   async findAllProjects(userId: string) {
     return this.prisma.project.findMany({
       where: { userId },
-      orderBy: { updatedAt: "desc" },
+      orderBy: { updatedAt: 'desc' },
       include: {
         _count: { select: { tasks: true } },
-        columns: { orderBy: { position: "asc" }, select: { id: true, name: true, color: true } },
-      },
-    });
+        columns: { orderBy: { position: 'asc' }, select: { id: true, name: true, color: true } }
+      }
+    })
   }
 
   async findProject(userId: string, projectId: string) {
@@ -34,15 +34,15 @@ export class ProjectsService {
       where: { id: projectId, userId },
       include: {
         columns: {
-          orderBy: { position: "asc" },
+          orderBy: { position: 'asc' },
           include: {
-            tasks: { orderBy: { position: "asc" } },
-          },
-        },
-      },
-    });
-    if (!project) throw new NotFoundException(`Project ${projectId} not found`);
-    return project;
+            tasks: { orderBy: { position: 'asc' } }
+          }
+        }
+      }
+    })
+    if (!project) throw new NotFoundException(`Project ${projectId} not found`)
+    return project
   }
 
   async createProject(userId: string, dto: CreateProjectDto) {
@@ -51,96 +51,96 @@ export class ProjectsService {
         userId,
         name: dto.name,
         description: dto.description,
-        color: dto.color ?? "#6366f1",
-      },
-    });
+        color: dto.color ?? '#6366f1'
+      }
+    })
 
     // Create default columns
     await this.prisma.column.createMany({
       data: [
-        { projectId: project.id, name: "To Do", color: "#94a3b8", position: 0 },
-        { projectId: project.id, name: "In Progress", color: "#f59e0b", position: 1 },
-        { projectId: project.id, name: "Done", color: "#22c55e", position: 2 },
-      ],
-    });
+        { projectId: project.id, name: 'To Do', color: '#94a3b8', position: 0 },
+        { projectId: project.id, name: 'In Progress', color: '#f59e0b', position: 1 },
+        { projectId: project.id, name: 'Done', color: '#22c55e', position: 2 }
+      ]
+    })
 
-    return this.findProject(userId, project.id);
+    return this.findProject(userId, project.id)
   }
 
   async updateProject(userId: string, projectId: string, dto: UpdateProjectDto) {
-    await this.assertProjectOwner(userId, projectId);
+    await this.assertProjectOwner(userId, projectId)
     return this.prisma.project.update({
       where: { id: projectId },
       data: {
         ...(dto.name !== undefined && { name: dto.name }),
         ...(dto.description !== undefined && { description: dto.description }),
-        ...(dto.color !== undefined && { color: dto.color }),
-      },
-    });
+        ...(dto.color !== undefined && { color: dto.color })
+      }
+    })
   }
 
   async removeProject(userId: string, projectId: string) {
-    await this.assertProjectOwner(userId, projectId);
-    return this.prisma.project.delete({ where: { id: projectId } });
+    await this.assertProjectOwner(userId, projectId)
+    return this.prisma.project.delete({ where: { id: projectId } })
   }
 
   // ── Columns ─────────────────────────────────────────────────────────────────
 
   async createColumn(userId: string, projectId: string, dto: CreateColumnDto) {
-    await this.assertProjectOwner(userId, projectId);
+    await this.assertProjectOwner(userId, projectId)
     const last = await this.prisma.column.findFirst({
       where: { projectId },
-      orderBy: { position: "desc" },
-      select: { position: true },
-    });
+      orderBy: { position: 'desc' },
+      select: { position: true }
+    })
     return this.prisma.column.create({
       data: {
         projectId,
         name: dto.name,
         color: dto.color,
-        position: (last?.position ?? -1) + 1,
-      },
-    });
+        position: (last?.position ?? -1) + 1
+      }
+    })
   }
 
   async updateColumn(userId: string, projectId: string, columnId: string, dto: UpdateColumnDto) {
-    await this.assertColumnOwner(userId, projectId, columnId);
+    await this.assertColumnOwner(userId, projectId, columnId)
     return this.prisma.column.update({
       where: { id: columnId },
       data: {
         ...(dto.name !== undefined && { name: dto.name }),
-        ...(dto.color !== undefined && { color: dto.color }),
-      },
-    });
+        ...(dto.color !== undefined && { color: dto.color })
+      }
+    })
   }
 
   async reorderColumns(userId: string, projectId: string, dto: ReorderColumnsDto) {
-    await this.assertProjectOwner(userId, projectId);
+    await this.assertProjectOwner(userId, projectId)
     await Promise.all(
       dto.columnIds.map((id, index) =>
         this.prisma.column.updateMany({
           where: { id, projectId },
-          data: { position: index },
-        }),
-      ),
-    );
-    return { reordered: true };
+          data: { position: index }
+        })
+      )
+    )
+    return { reordered: true }
   }
 
   async removeColumn(userId: string, projectId: string, columnId: string) {
-    await this.assertColumnOwner(userId, projectId, columnId);
-    return this.prisma.column.delete({ where: { id: columnId } });
+    await this.assertColumnOwner(userId, projectId, columnId)
+    return this.prisma.column.delete({ where: { id: columnId } })
   }
 
   // ── Tasks ────────────────────────────────────────────────────────────────────
 
   async createTask(userId: string, projectId: string, dto: CreateTaskDto) {
-    await this.assertProjectOwner(userId, projectId);
+    await this.assertProjectOwner(userId, projectId)
     const last = await this.prisma.task.findFirst({
       where: { columnId: dto.columnId },
-      orderBy: { position: "desc" },
-      select: { position: true },
-    });
+      orderBy: { position: 'desc' },
+      select: { position: true }
+    })
     return this.prisma.task.create({
       data: {
         projectId,
@@ -149,7 +149,7 @@ export class ProjectsService {
         title: dto.title,
         description: dto.description,
         notes: dto.notes,
-        priority: dto.priority ?? "medium",
+        priority: dto.priority ?? 'medium',
         dueDate: dto.dueDate ? new Date(dto.dueDate) : undefined,
         labels: dto.labels ?? [],
         position: (last?.position ?? -1) + 1,
@@ -158,13 +158,13 @@ export class ProjectsService {
         isRecurring: dto.isRecurring ?? false,
         recurrenceRule: dto.recurrenceRule
           ? (dto.recurrenceRule as unknown as Prisma.InputJsonValue)
-          : undefined,
-      },
-    });
+          : undefined
+      }
+    })
   }
 
   async updateTask(userId: string, projectId: string, taskId: string, dto: UpdateTaskDto) {
-    await this.assertTaskOwner(userId, projectId, taskId);
+    await this.assertTaskOwner(userId, projectId, taskId)
 
     const task = await this.prisma.task.update({
       where: { id: taskId },
@@ -178,31 +178,31 @@ export class ProjectsService {
         ...(dto.isUrgent !== undefined && { isUrgent: dto.isUrgent }),
         ...(dto.isImportant !== undefined && { isImportant: dto.isImportant }),
         ...(dto.myDayDate !== undefined && {
-          myDayDate: dto.myDayDate ? new Date(dto.myDayDate) : null,
+          myDayDate: dto.myDayDate ? new Date(dto.myDayDate) : null
         }),
         ...(dto.completedAt !== undefined && {
-          completedAt: dto.completedAt ? new Date(dto.completedAt) : null,
+          completedAt: dto.completedAt ? new Date(dto.completedAt) : null
         }),
         ...(dto.isRecurring !== undefined && { isRecurring: dto.isRecurring }),
         ...(dto.recurrenceRule !== undefined && {
           recurrenceRule: dto.recurrenceRule
             ? (dto.recurrenceRule as unknown as Prisma.InputJsonValue)
-            : Prisma.JsonNull,
-        }),
-      },
-    });
+            : Prisma.JsonNull
+        })
+      }
+    })
 
     // When a recurring template is marked complete, spawn the next instance
     if (dto.completedAt && task.isRecurring && !task.recurrenceParentId && task.recurrenceRule) {
-      const rule = task.recurrenceRule as unknown as RecurrenceRule;
-      const completedDate = new Date(dto.completedAt);
-      const nextDue = calculateNextOccurrence(task.dueDate ?? completedDate, rule);
+      const rule = task.recurrenceRule as unknown as RecurrenceRule
+      const completedDate = new Date(dto.completedAt)
+      const nextDue = calculateNextOccurrence(task.dueDate ?? completedDate, rule)
 
       const last = await this.prisma.task.findFirst({
         where: { columnId: task.columnId },
-        orderBy: { position: "desc" },
-        select: { position: true },
-      });
+        orderBy: { position: 'desc' },
+        select: { position: true }
+      })
 
       await this.prisma.task.create({
         data: {
@@ -220,32 +220,32 @@ export class ProjectsService {
           isImportant: task.isImportant,
           isRecurring: true,
           recurrenceRule: task.recurrenceRule ?? undefined,
-          recurrenceParentId: task.id,
-        },
-      });
+          recurrenceParentId: task.id
+        }
+      })
     }
 
-    return task;
+    return task
   }
 
   async moveTask(userId: string, projectId: string, taskId: string, dto: MoveTaskDto) {
-    await this.assertTaskOwner(userId, projectId, taskId);
+    await this.assertTaskOwner(userId, projectId, taskId)
 
     // Shift tasks in the target column to make room
     await this.prisma.task.updateMany({
       where: { columnId: dto.columnId, position: { gte: dto.position }, id: { not: taskId } },
-      data: { position: { increment: 1 } },
-    });
+      data: { position: { increment: 1 } }
+    })
 
     return this.prisma.task.update({
       where: { id: taskId },
-      data: { columnId: dto.columnId, position: dto.position },
-    });
+      data: { columnId: dto.columnId, position: dto.position }
+    })
   }
 
   async removeTask(userId: string, projectId: string, taskId: string) {
-    await this.assertTaskOwner(userId, projectId, taskId);
-    return this.prisma.task.delete({ where: { id: taskId } });
+    await this.assertTaskOwner(userId, projectId, taskId)
+    return this.prisma.task.delete({ where: { id: taskId } })
   }
 
   // ── Inbox (personal tasks not tied to a user-visible project) ────────────────
@@ -253,36 +253,36 @@ export class ProjectsService {
   /** Finds the hidden Inbox project for a user, creating it if it doesn't exist. */
   private async getOrCreateInbox(userId: string) {
     const existing = await this.prisma.project.findFirst({
-      where: { userId, name: "__inbox__" },
-      include: { columns: { orderBy: { position: "asc" }, take: 1 } },
-    });
-    if (existing) return existing;
+      where: { userId, name: '__inbox__' },
+      include: { columns: { orderBy: { position: 'asc' }, take: 1 } }
+    })
+    if (existing) return existing
 
     const project = await this.prisma.project.create({
-      data: { userId, name: "__inbox__", color: "#6366f1" },
-    });
+      data: { userId, name: '__inbox__', color: '#6366f1' }
+    })
     const column = await this.prisma.column.create({
-      data: { projectId: project.id, name: "Tasks", position: 0 },
-    });
-    return { ...project, columns: [{ ...column, tasks: [] }] };
+      data: { projectId: project.id, name: 'Tasks', position: 0 }
+    })
+    return { ...project, columns: [{ ...column, tasks: [] }] }
   }
 
   async createQuickTask(
     userId: string,
-    dto: { title: string; dueDate?: string; isUrgent?: boolean; isImportant?: boolean },
+    dto: { title: string; dueDate?: string; isUrgent?: boolean; isImportant?: boolean }
   ) {
-    const inbox = await this.getOrCreateInbox(userId);
-    const column = inbox.columns[0];
-    if (!column) throw new Error("Inbox has no column");
+    const inbox = await this.getOrCreateInbox(userId)
+    const column = inbox.columns[0]
+    if (!column) throw new Error('Inbox has no column')
 
     const last = await this.prisma.task.findFirst({
       where: { columnId: column.id },
-      orderBy: { position: "desc" },
-      select: { position: true },
-    });
+      orderBy: { position: 'desc' },
+      select: { position: true }
+    })
 
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
+    const today = new Date()
+    today.setHours(0, 0, 0, 0)
 
     return this.prisma.task.create({
       data: {
@@ -290,70 +290,70 @@ export class ProjectsService {
         columnId: column.id,
         userId,
         title: dto.title,
-        priority: "medium",
+        priority: 'medium',
         labels: [],
         position: (last?.position ?? -1) + 1,
         // Automatically commit to My Day
         myDayDate: today,
         dueDate: dto.dueDate ? new Date(dto.dueDate) : undefined,
         isUrgent: dto.isUrgent ?? false,
-        isImportant: dto.isImportant ?? false,
+        isImportant: dto.isImportant ?? false
       },
       include: {
-        project: { select: { id: true, name: true, color: true } },
-      },
-    });
+        project: { select: { id: true, name: true, color: true } }
+      }
+    })
   }
 
   async getInboxTasks(userId: string) {
     const inbox = await this.prisma.project.findFirst({
-      where: { userId, name: "__inbox__" },
-      select: { id: true },
-    });
-    if (!inbox) return [];
+      where: { userId, name: '__inbox__' },
+      select: { id: true }
+    })
+    if (!inbox) return []
 
     return this.prisma.task.findMany({
       where: { projectId: inbox.id, completedAt: null },
-      orderBy: { createdAt: "desc" },
+      orderBy: { createdAt: 'desc' },
       include: {
-        project: { select: { id: true, name: true, color: true } },
-      },
-    });
+        project: { select: { id: true, name: true, color: true } }
+      }
+    })
   }
 
   // ── My Day ───────────────────────────────────────────────────────────────────
 
   async getMyDayTasks(userId: string) {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const tomorrow = new Date(today);
-    tomorrow.setDate(today.getDate() + 1);
+    const today = new Date()
+    today.setHours(0, 0, 0, 0)
+    const tomorrow = new Date(today)
+    tomorrow.setDate(today.getDate() + 1)
 
     return this.prisma.task.findMany({
       where: {
         userId,
         myDayDate: { gte: today, lt: tomorrow },
-        completedAt: null,
+        completedAt: null
       },
-      orderBy: { myDayDate: "asc" },
-    });
+      orderBy: { myDayDate: 'asc' }
+    })
   }
 
   async getMyDaySuggestions(userId: string) {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const tomorrow = new Date(today);
-    tomorrow.setDate(today.getDate() + 1);
+    const today = new Date()
+    today.setHours(0, 0, 0, 0)
+    const tomorrow = new Date(today)
+    tomorrow.setDate(today.getDate() + 1)
 
     return this.prisma.task.findMany({
       where: {
         userId,
         completedAt: null,
         myDayDate: null,
-        dueDate: { gte: today, lt: tomorrow },
+        dueDate: { gte: today, lt: tomorrow }
       },
-      orderBy: { dueDate: "asc" },
-    });
+      orderBy: { dueDate: 'asc' }
+    })
   }
 
   // ── Eisenhower ───────────────────────────────────────────────────────────────
@@ -362,30 +362,30 @@ export class ProjectsService {
     return this.prisma.task.findMany({
       where: {
         userId,
-        completedAt: null,
+        completedAt: null
       },
-      orderBy: { updatedAt: "desc" },
+      orderBy: { updatedAt: 'desc' },
       include: {
-        project: { select: { id: true, name: true, color: true } },
-      },
-    });
+        project: { select: { id: true, name: true, color: true } }
+      }
+    })
   }
 
   async getRecentlyCompletedTasks(userId: string) {
-    const sevenDaysAgo = new Date();
-    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+    const sevenDaysAgo = new Date()
+    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7)
 
     return this.prisma.task.findMany({
       where: {
         userId,
-        completedAt: { not: null, gte: sevenDaysAgo },
+        completedAt: { not: null, gte: sevenDaysAgo }
       },
-      orderBy: { completedAt: "desc" },
+      orderBy: { completedAt: 'desc' },
       take: 50,
       include: {
-        project: { select: { id: true, name: true, color: true } },
-      },
-    });
+        project: { select: { id: true, name: true, color: true } }
+      }
+    })
   }
 
   // ── Helpers ──────────────────────────────────────────────────────────────────
@@ -393,27 +393,27 @@ export class ProjectsService {
   private async assertProjectOwner(userId: string, projectId: string) {
     const project = await this.prisma.project.findFirst({
       where: { id: projectId },
-      select: { userId: true },
-    });
-    if (!project) throw new NotFoundException(`Project ${projectId} not found`);
-    if (project.userId !== userId) throw new ForbiddenException();
+      select: { userId: true }
+    })
+    if (!project) throw new NotFoundException(`Project ${projectId} not found`)
+    if (project.userId !== userId) throw new ForbiddenException()
   }
 
   private async assertColumnOwner(userId: string, projectId: string, columnId: string) {
-    await this.assertProjectOwner(userId, projectId);
+    await this.assertProjectOwner(userId, projectId)
     const col = await this.prisma.column.findFirst({
       where: { id: columnId, projectId },
-      select: { id: true },
-    });
-    if (!col) throw new NotFoundException(`Column ${columnId} not found`);
+      select: { id: true }
+    })
+    if (!col) throw new NotFoundException(`Column ${columnId} not found`)
   }
 
   private async assertTaskOwner(userId: string, projectId: string, taskId: string) {
     const task = await this.prisma.task.findFirst({
       where: { id: taskId, projectId },
-      select: { userId: true },
-    });
-    if (!task) throw new NotFoundException(`Task ${taskId} not found`);
-    if (task.userId !== userId) throw new ForbiddenException();
+      select: { userId: true }
+    })
+    if (!task) throw new NotFoundException(`Task ${taskId} not found`)
+    if (task.userId !== userId) throw new ForbiddenException()
   }
 }

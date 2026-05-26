@@ -1,56 +1,56 @@
-"use client";
+'use client'
 
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
-import { Bell, Check, X } from "lucide-react";
-import { Button } from "@repo/ui/components/button";
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { toast } from 'sonner'
+import { Bell, Check, X } from 'lucide-react'
+import { Button } from '@repo/ui/components/button'
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuTrigger,
-} from "@repo/ui/components/dropdown-menu";
-import { invitationsApi, ApiError } from "@repo/api-client";
-import type { InvitationResponse } from "@repo/api-client";
+  DropdownMenuTrigger
+} from '@repo/ui/components/dropdown-menu'
+import { invitationsApi, ApiError } from '@repo/api-client'
+import type { InvitationResponse } from '@repo/api-client'
 
 export function InvitationsInbox() {
-  const queryClient = useQueryClient();
+  const queryClient = useQueryClient()
 
   const { data: invitations = [] } = useQuery({
-    queryKey: ["invitations", "pending"],
+    queryKey: ['invitations', 'pending'],
     queryFn: invitationsApi.getPending,
     staleTime: 30_000,
-    refetchInterval: 60_000,
-  });
+    refetchInterval: 60_000
+  })
 
   const acceptMutation = useMutation({
     mutationFn: (id: string) => invitationsApi.accept(id),
     onSuccess: (_, id) => {
-      queryClient.setQueryData<InvitationResponse[]>(["invitations", "pending"], (prev = []) =>
-        prev.filter((inv) => inv.id !== id),
-      );
-      queryClient.invalidateQueries({ queryKey: ["watchlist", "shared"] });
-      toast.success("Invitation accepted!");
+      queryClient.setQueryData<InvitationResponse[]>(['invitations', 'pending'], (prev = []) =>
+        prev.filter((inv) => inv.id !== id)
+      )
+      queryClient.invalidateQueries({ queryKey: ['watchlist', 'shared'] })
+      toast.success('Invitation accepted!')
     },
     onError: (err) => {
-      toast.error(err instanceof ApiError ? err.message : "Failed to accept invitation");
-    },
-  });
+      toast.error(err instanceof ApiError ? err.message : 'Failed to accept invitation')
+    }
+  })
 
   const rejectMutation = useMutation({
     mutationFn: (id: string) => invitationsApi.reject(id),
     onSuccess: (_, id) => {
-      queryClient.setQueryData<InvitationResponse[]>(["invitations", "pending"], (prev = []) =>
-        prev.filter((inv) => inv.id !== id),
-      );
-      toast.success("Invitation declined.");
+      queryClient.setQueryData<InvitationResponse[]>(['invitations', 'pending'], (prev = []) =>
+        prev.filter((inv) => inv.id !== id)
+      )
+      toast.success('Invitation declined.')
     },
     onError: (err) => {
-      toast.error(err instanceof ApiError ? err.message : "Failed to decline invitation");
-    },
-  });
+      toast.error(err instanceof ApiError ? err.message : 'Failed to decline invitation')
+    }
+  })
 
-  const pendingCount = invitations.length;
-  const isBusy = acceptMutation.isPending || rejectMutation.isPending;
+  const pendingCount = invitations.length
+  const isBusy = acceptMutation.isPending || rejectMutation.isPending
 
   return (
     <DropdownMenu>
@@ -59,7 +59,7 @@ export function InvitationsInbox() {
           <Bell className="h-4 w-4" />
           {pendingCount > 0 && (
             <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-destructive text-[10px] font-bold text-destructive-foreground">
-              {pendingCount > 9 ? "9+" : pendingCount}
+              {pendingCount > 9 ? '9+' : pendingCount}
             </span>
           )}
         </Button>
@@ -87,7 +87,7 @@ export function InvitationsInbox() {
               <div key={inv.id} className="flex flex-col gap-1.5 px-3 py-3">
                 <p className="text-sm leading-snug">
                   <span className="font-medium">{inv.sender.name}</span>
-                  {" invited you to view "}
+                  {' invited you to view '}
                   <span className="font-medium">&ldquo;{inv.watchlist.name}&rdquo;</span>
                 </p>
                 <p className="text-xs text-muted-foreground">{inv.sender.email}</p>
@@ -118,5 +118,5 @@ export function InvitationsInbox() {
         )}
       </DropdownMenuContent>
     </DropdownMenu>
-  );
+  )
 }
