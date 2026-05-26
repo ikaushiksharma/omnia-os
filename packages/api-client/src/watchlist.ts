@@ -45,6 +45,15 @@ export interface WatchlistInfo {
   name: string;
 }
 
+export interface WatchlistListItem {
+  id: string;
+  name: string;
+  userId: string;
+  createdAt: string;
+  updatedAt: string;
+  totalItems: number;
+}
+
 export interface WatchlistOwner {
   id: string;
   name: string;
@@ -131,6 +140,7 @@ export interface AddToWatchlistInput {
   originalLanguage: string;
   adult: boolean;
   genreIds: number[];
+  watchlistIds?: string[];
 }
 
 export interface ImportWatchlistResult {
@@ -161,7 +171,6 @@ function buildWatchlistParams(params?: WatchlistQueryParams): string {
   return str ? `?${str}` : "";
 }
 
-
 export const watchlistApi = {
   getWatchlist: (params?: WatchlistQueryParams) =>
     apiFetch<PaginatedWatchlistItems>(`/lifestyle/watchlist${buildWatchlistParams(params)}`),
@@ -190,7 +199,7 @@ export const watchlistApi = {
     }),
 
   add: (dto: AddToWatchlistInput) =>
-    apiFetch<WatchlistItem>("/lifestyle/watchlist", {
+    apiFetch<WatchlistItem[]>("/lifestyle/watchlist", {
       method: "POST",
       body: JSON.stringify(dto),
     }),
@@ -201,8 +210,27 @@ export const watchlistApi = {
       body: JSON.stringify({ titles }),
     }),
 
-  remove: (tmdbId: number, mediaType: string) =>
-    apiFetch<void>(`/lifestyle/watchlist/${tmdbId}/${mediaType}`, {
+  remove: (tmdbId: number, mediaType: string, watchlistId?: string) => {
+    const params = watchlistId ? `?watchlistId=${encodeURIComponent(watchlistId)}` : "";
+    return apiFetch<void>(`/lifestyle/watchlist/${tmdbId}/${mediaType}${params}`, {
       method: "DELETE",
+    });
+  },
+
+  getLists: () => apiFetch<WatchlistListItem[]>("/lifestyle/watchlist/lists"),
+
+  createList: (name: string) =>
+    apiFetch<WatchlistListItem>("/lifestyle/watchlist/lists", {
+      method: "POST",
+      body: JSON.stringify({ name }),
     }),
+
+  renameList: (id: string, name: string) =>
+    apiFetch<WatchlistListItem>(`/lifestyle/watchlist/lists/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify({ name }),
+    }),
+
+  deleteList: (id: string) =>
+    apiFetch<void>(`/lifestyle/watchlist/lists/${id}`, { method: "DELETE" }),
 };

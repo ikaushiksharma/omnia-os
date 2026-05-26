@@ -5,147 +5,149 @@ import {
   Injectable,
   InternalServerErrorException,
   Logger,
-  NotFoundException,
-} from "@nestjs/common";
-import { ConfigService } from "@nestjs/config";
-import axios, { AxiosError } from "axios";
-import { PrismaService } from "../../common/prisma/prisma.service";
-import { InvitationStatus, Watchlist, WatchlistItem } from "../../generated/prisma/client";
-import type { AddToWatchlistDto } from "./dto/add-to-watchlist.dto";
-import type { ShareWatchlistDto } from "./dto/share-watchlist.dto";
-import type { SearchWatchlistDto } from "./dto/search-watchlist.dto";
-import type { GetWatchlistQueryDto } from "./dto/get-watchlist-query.dto";
-import { MediaType } from "./dto/search-watchlist.dto";
+  NotFoundException
+} from '@nestjs/common'
+import { ConfigService } from '@nestjs/config'
+import axios, { AxiosError } from 'axios'
+import { PrismaService } from '../../common/prisma/prisma.service'
+import { InvitationStatus, Watchlist, WatchlistItem } from '../../generated/prisma/client'
+import type { AddToWatchlistDto } from './dto/add-to-watchlist.dto'
+import type { CreateWatchlistDto } from './dto/create-watchlist.dto'
+import type { GetWatchlistQueryDto } from './dto/get-watchlist-query.dto'
+import type { RenameWatchlistDto } from './dto/rename-watchlist.dto'
+import type { SearchWatchlistDto } from './dto/search-watchlist.dto'
+import { MediaType } from './dto/search-watchlist.dto'
+import type { ShareWatchlistDto } from './dto/share-watchlist.dto'
 import type {
   PaginatedMediaItems,
   TmdbMediaItem,
   TmdbPaginatedResponse,
-  TrendingItem,
-} from "./interfaces/watchlist.interface";
+  TrendingItem
+} from './interfaces/watchlist.interface'
 
 @Injectable()
 export class WatchlistService {
-  private readonly tmdbBaseUrl = "https://api.themoviedb.org/3";
-  private readonly tmdbImageBase = "https://image.tmdb.org/t/p/w400";
-  private readonly logger = new Logger(WatchlistService.name);
+  private readonly tmdbBaseUrl = 'https://api.themoviedb.org/3'
+  private readonly tmdbImageBase = 'https://image.tmdb.org/t/p/w400'
+  private readonly logger = new Logger(WatchlistService.name)
 
   constructor(
     private readonly configService: ConfigService,
-    private readonly prisma: PrismaService,
+    private readonly prisma: PrismaService
   ) {}
 
   async getTrending(): Promise<TrendingItem[]> {
-    const token = this.configService.getOrThrow<string>("TMDB_API_TOKEN");
+    const token = this.configService.getOrThrow<string>('TMDB_API_TOKEN')
 
-    this.logger.log("Fetching trending items from TMDB");
+    this.logger.log('Fetching trending items from TMDB')
 
     try {
       const response = await axios.get<{ results: TmdbMediaItem[] }>(
         `${this.tmdbBaseUrl}/trending/all/week`,
         {
-          params: { language: "en-US" },
-          headers: this.buildHeaders(token),
-        },
-      );
+          params: { language: 'en-US' },
+          headers: this.buildHeaders(token)
+        }
+      )
 
-      const items = response.data.results.map((item) => this.mapMediaItem(item));
-      this.logger.log(`Fetched ${items.length} trending items`);
-      return items;
+      const items = response.data.results.map((item) => this.mapMediaItem(item))
+      this.logger.log(`Fetched ${items.length} trending items`)
+      return items
     } catch (err) {
-      this.handleTmdbError(err, "trending");
+      this.handleTmdbError(err, 'trending')
     }
   }
 
   async search(dto: SearchWatchlistDto): Promise<PaginatedMediaItems> {
-    const token = this.configService.getOrThrow<string>("TMDB_API_TOKEN");
+    const token = this.configService.getOrThrow<string>('TMDB_API_TOKEN')
 
-    this.logger.log(`Searching TMDB for "${dto.query}" (media_type: ${dto.media_type ?? "all"})`);
+    this.logger.log(`Searching TMDB for "${dto.query}" (media_type: ${dto.media_type ?? 'all'})`)
 
     try {
       const response = await axios.get<TmdbPaginatedResponse>(`${this.tmdbBaseUrl}/search/multi`, {
         params: {
           query: dto.query,
           include_adult: false,
-          language: "en-US",
-          page: dto.page,
+          language: 'en-US',
+          page: dto.page
         },
-        headers: this.buildHeaders(token),
-      });
+        headers: this.buildHeaders(token)
+      })
 
-      let results = response.data.results;
+      let results = response.data.results
 
       if (dto.media_type) {
-        results = results.filter((item) => item.media_type === dto.media_type);
+        results = results.filter((item) => item.media_type === dto.media_type)
       } else {
-        results = results.filter((item) => item.media_type !== "person");
+        results = results.filter((item) => item.media_type !== 'person')
       }
 
-      const mappedResults = results.map((item) => this.mapMediaItem(item));
-      this.logger.log(`Search returned ${mappedResults.length} results`);
+      const mappedResults = results.map((item) => this.mapMediaItem(item))
+      this.logger.log(`Search returned ${mappedResults.length} results`)
 
       return {
         page: response.data.page,
         total_pages: response.data.total_pages,
         total_results: response.data.total_results,
-        results: mappedResults,
-      };
+        results: mappedResults
+      }
     } catch (err) {
-      this.handleTmdbError(err, "search");
+      this.handleTmdbError(err, 'search')
     }
   }
 
   async getWatchlist(userId: string, query: GetWatchlistQueryDto) {
-    this.logger.log(`Fetching paginated watchlist for user ${userId}`);
-    const page = Math.max(1, parseInt(query.page ?? "1", 10));
-    const limit = Math.min(100, Math.max(1, parseInt(query.limit ?? "20", 10)));
-    const sortBy = query.sortBy ?? "createdAt";
-    const order = (query.order ?? "desc") as "asc" | "desc";
+    this.logger.log(`Fetching paginated watchlist for user ${userId}`)
+    const page = Math.max(1, parseInt(query.page ?? '1', 10))
+    const limit = Math.min(100, Math.max(1, parseInt(query.limit ?? '20', 10)))
+    const sortBy = query.sortBy ?? 'createdAt'
+    const order = (query.order ?? 'desc') as 'asc' | 'desc'
     const genres = query.genres
       ? query.genres
-          .split(",")
+          .split(',')
           .map(Number)
           .filter((n) => !isNaN(n) && n > 0)
-      : [];
+      : []
 
     const where = {
       userId,
       ...(genres.length ? { genreIds: { hasSome: genres } } : {}),
-      ...(query.mediaType ? { mediaType: query.mediaType } : {}),
-    };
+      ...(query.mediaType ? { mediaType: query.mediaType } : {})
+    }
 
     const [items, total] = await this.prisma.$transaction([
       this.prisma.watchlistItem.findMany({
         where,
         orderBy: { [sortBy]: order },
         skip: (page - 1) * limit,
-        take: limit,
+        take: limit
       }),
-      this.prisma.watchlistItem.count({ where }),
-    ]);
+      this.prisma.watchlistItem.count({ where })
+    ])
 
-    return { items, total, page, limit, hasNextPage: page * limit < total };
+    return { items, total, page, limit, hasNextPage: page * limit < total }
   }
 
   async getWatchlistKeys(userId: string): Promise<{ tmdbId: number; mediaType: string }[]> {
     return this.prisma.watchlistItem.findMany({
       where: { userId },
-      select: { tmdbId: true, mediaType: true },
-    });
+      select: { tmdbId: true, mediaType: true }
+    })
   }
 
   async getWatchlistById(
     watchlistId: string,
     requestingUserId: string,
-    query: GetWatchlistQueryDto,
+    query: GetWatchlistQueryDto
   ) {
-    this.logger.log(`Fetching watchlist ${watchlistId} for user ${requestingUserId}`);
+    this.logger.log(`Fetching watchlist ${watchlistId} for user ${requestingUserId}`)
     const watchlist = await this.prisma.watchlist.findUnique({
       where: { id: watchlistId },
-      include: { user: true },
-    });
+      include: { user: true }
+    })
 
     if (!watchlist) {
-      throw new NotFoundException("Watchlist not found");
+      throw new NotFoundException('Watchlist not found')
     }
 
     if (watchlist.userId !== requestingUserId) {
@@ -153,40 +155,40 @@ export class WatchlistService {
         where: {
           watchlistId,
           receiverId: requestingUserId,
-          status: InvitationStatus.ACCEPTED,
-        },
-      });
+          status: InvitationStatus.ACCEPTED
+        }
+      })
       if (!accepted) {
-        throw new ForbiddenException("You do not have access to this watchlist");
+        throw new ForbiddenException('You do not have access to this watchlist')
       }
     }
 
-    const page = Math.max(1, parseInt(query.page ?? "1", 10));
-    const limit = Math.min(100, Math.max(1, parseInt(query.limit ?? "20", 10)));
-    const sortBy = query.sortBy ?? "createdAt";
-    const order = (query.order ?? "desc") as "asc" | "desc";
+    const page = Math.max(1, parseInt(query.page ?? '1', 10))
+    const limit = Math.min(100, Math.max(1, parseInt(query.limit ?? '20', 10)))
+    const sortBy = query.sortBy ?? 'createdAt'
+    const order = (query.order ?? 'desc') as 'asc' | 'desc'
     const genres = query.genres
       ? query.genres
-          .split(",")
+          .split(',')
           .map(Number)
           .filter((n) => !isNaN(n) && n > 0)
-      : [];
+      : []
 
     const itemWhere = {
       watchlistId,
       ...(genres.length ? { genreIds: { hasSome: genres } } : {}),
-      ...(query.mediaType ? { mediaType: query.mediaType } : {}),
-    };
+      ...(query.mediaType ? { mediaType: query.mediaType } : {})
+    }
 
     const [items, total] = await this.prisma.$transaction([
       this.prisma.watchlistItem.findMany({
         where: itemWhere,
         orderBy: { [sortBy]: order },
         skip: (page - 1) * limit,
-        take: limit,
+        take: limit
       }),
-      this.prisma.watchlistItem.count({ where: itemWhere }),
-    ]);
+      this.prisma.watchlistItem.count({ where: itemWhere })
+    ])
 
     return {
       id: watchlist.id,
@@ -199,23 +201,23 @@ export class WatchlistService {
       total,
       page,
       limit,
-      hasNextPage: page * limit < total,
-    };
+      hasNextPage: page * limit < total
+    }
   }
 
   async getSharedWatchlists(userId: string) {
-    this.logger.log(`Fetching shared watchlist metadata for user ${userId}`);
+    this.logger.log(`Fetching shared watchlist metadata for user ${userId}`)
     const invitations = await this.prisma.watchlistInvitation.findMany({
       where: { receiverId: userId, status: InvitationStatus.ACCEPTED },
       include: {
         watchlist: {
           include: {
             user: { select: { id: true, name: true, email: true, image: true } },
-            _count: { select: { items: true } },
-          },
-        },
-      },
-    });
+            _count: { select: { items: true } }
+          }
+        }
+      }
+    })
     return invitations.map((inv) => ({
       id: inv.watchlist.id,
       name: inv.watchlist.name,
@@ -223,137 +225,199 @@ export class WatchlistService {
       createdAt: inv.watchlist.createdAt,
       updatedAt: inv.watchlist.updatedAt,
       user: inv.watchlist.user,
-      totalItems: inv.watchlist._count.items,
-    }));
+      totalItems: inv.watchlist._count.items
+    }))
   }
 
   async shareWatchlist(watchlistId: string, senderId: string, dto: ShareWatchlistDto) {
-    this.logger.log(`User ${senderId} sharing watchlist ${watchlistId} with ${dto.email}`);
+    this.logger.log(`User ${senderId} sharing watchlist ${watchlistId} with ${dto.email}`)
 
-    const watchlist = await this.prisma.watchlist.findUnique({ where: { id: watchlistId } });
+    const watchlist = await this.prisma.watchlist.findUnique({ where: { id: watchlistId } })
     if (!watchlist) {
-      throw new NotFoundException("Watchlist not found");
+      throw new NotFoundException('Watchlist not found')
     }
     if (watchlist.userId !== senderId) {
-      throw new ForbiddenException("You do not own this watchlist");
+      throw new ForbiddenException('You do not own this watchlist')
     }
 
-    const receiver = await this.prisma.user.findUnique({ where: { email: dto.email } });
+    const receiver = await this.prisma.user.findUnique({ where: { email: dto.email } })
     if (!receiver) {
-      throw new NotFoundException("No user found with that email address");
+      throw new NotFoundException('No user found with that email address')
     }
     if (receiver.id === senderId) {
-      throw new BadRequestException("You cannot share a watchlist with yourself");
+      throw new BadRequestException('You cannot share a watchlist with yourself')
     }
 
     const existing = await this.prisma.watchlistInvitation.findUnique({
-      where: { watchlistId_receiverId: { watchlistId, receiverId: receiver.id } },
-    });
+      where: { watchlistId_receiverId: { watchlistId, receiverId: receiver.id } }
+    })
     if (existing) {
-      throw new ConflictException("An invitation has already been sent to this user");
+      throw new ConflictException('An invitation has already been sent to this user')
     }
 
     return this.prisma.watchlistInvitation.create({
-      data: { watchlistId, senderId, receiverId: receiver.id, status: InvitationStatus.PENDING },
-    });
+      data: { watchlistId, senderId, receiverId: receiver.id, status: InvitationStatus.PENDING }
+    })
   }
 
   async getMyWatchlistInfo(userId: string): Promise<{ id: string; name: string }> {
-    const watchlist = await this.getOrCreateDefaultWatchlist(userId);
-    return { id: watchlist.id, name: watchlist.name };
+    const watchlist = await this.getOrCreateDefaultWatchlist(userId)
+    return { id: watchlist.id, name: watchlist.name }
+  }
+
+  async getUserWatchlists(userId: string) {
+    this.logger.log(`Fetching all watchlists for user ${userId}`)
+    const watchlists = await this.prisma.watchlist.findMany({
+      where: { userId },
+      orderBy: { createdAt: 'asc' },
+      include: { _count: { select: { items: true } } }
+    })
+    return watchlists.map((w) => ({
+      id: w.id,
+      name: w.name,
+      userId: w.userId,
+      createdAt: w.createdAt,
+      updatedAt: w.updatedAt,
+      totalItems: w._count.items
+    }))
+  }
+
+  async createWatchlist(userId: string, dto: CreateWatchlistDto) {
+    this.logger.log(`Creating watchlist "${dto.name}" for user ${userId}`)
+    return this.prisma.watchlist.create({ data: { userId, name: dto.name } })
+  }
+
+  async renameWatchlist(watchlistId: string, userId: string, dto: RenameWatchlistDto) {
+    this.logger.log(`Renaming watchlist ${watchlistId} to "${dto.name}"`)
+    const watchlist = await this.prisma.watchlist.findUnique({ where: { id: watchlistId } })
+    if (!watchlist) throw new NotFoundException('Watchlist not found')
+    if (watchlist.userId !== userId) throw new ForbiddenException('You do not own this watchlist')
+    return this.prisma.watchlist.update({ where: { id: watchlistId }, data: { name: dto.name } })
+  }
+
+  async deleteWatchlist(watchlistId: string, userId: string) {
+    this.logger.log(`Deleting watchlist ${watchlistId} for user ${userId}`)
+    const watchlist = await this.prisma.watchlist.findUnique({ where: { id: watchlistId } })
+    if (!watchlist) throw new NotFoundException('Watchlist not found')
+    if (watchlist.userId !== userId) throw new ForbiddenException('You do not own this watchlist')
+    await this.prisma.watchlist.delete({ where: { id: watchlistId } })
   }
 
   private async getOrCreateDefaultWatchlist(userId: string): Promise<Watchlist> {
     const existing = await this.prisma.watchlist.findFirst({
       where: { userId },
-      orderBy: { createdAt: "asc" },
-    });
-    if (existing) return existing;
-    return this.prisma.watchlist.create({ data: { userId, name: "My Watchlist" } });
+      orderBy: { createdAt: 'asc' }
+    })
+    if (existing) return existing
+    return this.prisma.watchlist.create({ data: { userId, name: 'My Watchlist' } })
   }
 
-  async addToWatchlist(userId: string, dto: AddToWatchlistDto): Promise<WatchlistItem> {
+  async addToWatchlist(userId: string, dto: AddToWatchlistDto): Promise<WatchlistItem[]> {
     this.logger.log(
-      `Adding tmdbId=${dto.tmdbId} (${dto.mediaType}) to watchlist for user ${userId}`,
-    );
+      `Adding tmdbId=${dto.tmdbId} (${dto.mediaType}) to watchlist(s) for user ${userId}`
+    )
 
-    const watchlist = await this.getOrCreateDefaultWatchlist(userId);
+    let targetWatchlistIds: string[]
 
-    const existing = await this.prisma.watchlistItem.findUnique({
-      where: {
-        watchlistId_tmdbId_mediaType: {
-          watchlistId: watchlist.id,
+    if (dto.watchlistIds && dto.watchlistIds.length > 0) {
+      const owned = await this.prisma.watchlist.findMany({
+        where: { id: { in: dto.watchlistIds }, userId },
+        select: { id: true }
+      })
+      if (owned.length !== dto.watchlistIds.length) {
+        throw new ForbiddenException('One or more watchlists not found or not owned by you')
+      }
+      targetWatchlistIds = owned.map((w) => w.id)
+    } else {
+      const defaultWatchlist = await this.getOrCreateDefaultWatchlist(userId)
+      targetWatchlistIds = [defaultWatchlist.id]
+    }
+
+    const results: WatchlistItem[] = []
+
+    for (const watchlistId of targetWatchlistIds) {
+      const existing = await this.prisma.watchlistItem.findUnique({
+        where: {
+          watchlistId_tmdbId_mediaType: {
+            watchlistId,
+            tmdbId: dto.tmdbId,
+            mediaType: dto.mediaType
+          }
+        }
+      })
+      if (existing) {
+        results.push(existing)
+        continue
+      }
+      const item = await this.prisma.watchlistItem.create({
+        data: {
+          watchlistId,
+          userId,
           tmdbId: dto.tmdbId,
           mediaType: dto.mediaType,
-        },
-      },
-    });
-
-    if (existing) {
-      throw new ConflictException(`"${dto.title}" is already in your watchlist`);
+          title: dto.title,
+          overview: dto.overview,
+          posterUrl: dto.posterUrl ?? null,
+          backdropUrl: dto.backdropUrl ?? null,
+          voteAverage: dto.voteAverage,
+          voteCount: dto.voteCount,
+          popularity: dto.popularity,
+          releaseDate: dto.releaseDate ?? null,
+          originalLanguage: dto.originalLanguage,
+          adult: dto.adult,
+          genreIds: dto.genreIds
+        }
+      })
+      results.push(item)
     }
 
-    return this.prisma.watchlistItem.create({
-      data: {
-        watchlistId: watchlist.id,
-        userId,
-        tmdbId: dto.tmdbId,
-        mediaType: dto.mediaType,
-        title: dto.title,
-        overview: dto.overview,
-        posterUrl: dto.posterUrl ?? null,
-        backdropUrl: dto.backdropUrl ?? null,
-        voteAverage: dto.voteAverage,
-        voteCount: dto.voteCount,
-        popularity: dto.popularity,
-        releaseDate: dto.releaseDate ?? null,
-        originalLanguage: dto.originalLanguage,
-        adult: dto.adult,
-        genreIds: dto.genreIds,
-      },
-    });
+    return results
   }
 
-  async removeFromWatchlist(userId: string, tmdbId: number, mediaType: string): Promise<void> {
-    this.logger.log(`Removing tmdbId=${tmdbId} (${mediaType}) from watchlist for user ${userId}`);
+  async removeFromWatchlist(
+    userId: string,
+    tmdbId: number,
+    mediaType: string,
+    watchlistId?: string
+  ): Promise<void> {
+    this.logger.log(`Removing tmdbId=${tmdbId} (${mediaType}) from watchlist(s) for user ${userId}`)
 
-    const watchlist = await this.getOrCreateDefaultWatchlist(userId);
-
-    const existing = await this.prisma.watchlistItem.findUnique({
-      where: {
-        watchlistId_tmdbId_mediaType: { watchlistId: watchlist.id, tmdbId, mediaType },
-      },
-    });
-
-    if (!existing) {
-      throw new NotFoundException("Item not found in watchlist");
+    if (watchlistId) {
+      const watchlist = await this.prisma.watchlist.findUnique({ where: { id: watchlistId } })
+      if (!watchlist || watchlist.userId !== userId) {
+        throw new ForbiddenException('Watchlist not found or not owned by you')
+      }
+      await this.prisma.watchlistItem.deleteMany({ where: { watchlistId, tmdbId, mediaType } })
+    } else {
+      const userWatchlists = await this.prisma.watchlist.findMany({
+        where: { userId },
+        select: { id: true }
+      })
+      const ids = userWatchlists.map((w) => w.id)
+      await this.prisma.watchlistItem.deleteMany({
+        where: { watchlistId: { in: ids }, tmdbId, mediaType }
+      })
     }
-
-    await this.prisma.watchlistItem.delete({
-      where: {
-        watchlistId_tmdbId_mediaType: { watchlistId: watchlist.id, tmdbId, mediaType },
-      },
-    });
   }
 
   async importWatchlist(
     userId: string,
-    titles: string[],
+    titles: string[]
   ): Promise<{ imported: number; failed: string[]; alreadyExists: string[] }> {
-    this.logger.log(`Importing ${titles.length} items to watchlist for user ${userId}`);
+    this.logger.log(`Importing ${titles.length} items to watchlist for user ${userId}`)
 
     const result = {
       imported: 0,
       failed: [] as string[],
-      alreadyExists: [] as string[],
-    };
+      alreadyExists: [] as string[]
+    }
 
     for (const title of titles) {
       try {
-        const searchResult = await this.search({ query: title, page: "1" });
+        const searchResult = await this.search({ query: title, page: '1' })
 
         if (searchResult.results && searchResult.results.length > 0) {
-          const item = searchResult.results[0];
+          const item = searchResult.results[0]
 
           await this.addToWatchlist(userId, {
             tmdbId: item.id,
@@ -368,47 +432,47 @@ export class WatchlistService {
             releaseDate: item.releaseDate ?? undefined,
             originalLanguage: item.originalLanguage,
             adult: item.adult,
-            genreIds: item.genreIds,
-          });
+            genreIds: item.genreIds
+          })
 
-          result.imported++;
+          result.imported++
         } else {
-          result.failed.push(title);
+          result.failed.push(title)
         }
       } catch (error) {
         if (error instanceof ConflictException) {
-          result.alreadyExists.push(title);
+          result.alreadyExists.push(title)
         } else {
-          this.logger.error(`Failed to import "${title}"`, error);
-          result.failed.push(title);
+          this.logger.error(`Failed to import "${title}"`, error)
+          result.failed.push(title)
         }
       }
 
       // 250ms delay to avoid TMDB rate limits
-      await new Promise((resolve) => setTimeout(resolve, 250));
+      await new Promise((resolve) => setTimeout(resolve, 250))
     }
 
     this.logger.log(
-      `Import complete: ${result.imported} added, ${result.alreadyExists.length} already exist, ${result.failed.length} failed`,
-    );
-    return result;
+      `Import complete: ${result.imported} added, ${result.alreadyExists.length} already exist, ${result.failed.length} failed`
+    )
+    return result
   }
 
   private buildHeaders(token: string): Record<string, string> {
     return {
-      accept: "application/json",
-      Authorization: `Bearer ${token}`,
-    };
+      accept: 'application/json',
+      Authorization: `Bearer ${token}`
+    }
   }
 
   private buildImageUrl(path: string | null): string | null {
-    return path ? `${this.tmdbImageBase}${path}` : null;
+    return path ? `${this.tmdbImageBase}${path}` : null
   }
 
   private mapMediaItem(item: TmdbMediaItem): TrendingItem {
     return {
       id: item.id,
-      title: item.title ?? item.name ?? "",
+      title: item.title ?? item.name ?? '',
       overview: item.overview,
       mediaType: item.media_type,
       adult: item.adult,
@@ -419,17 +483,17 @@ export class WatchlistService {
       voteAverage: item.vote_average,
       voteCount: item.vote_count,
       posterUrl: this.buildImageUrl(item.poster_path),
-      backdropUrl: this.buildImageUrl(item.backdrop_path),
-    };
+      backdropUrl: this.buildImageUrl(item.backdrop_path)
+    }
   }
 
   private handleTmdbError(err: unknown, context: string): never {
-    const axiosErr = err as AxiosError;
-    const status = axiosErr.response?.status;
+    const axiosErr = err as AxiosError
+    const status = axiosErr.response?.status
     this.logger.error(
-      `TMDB ${context} request failed${status ? ` with status ${status}` : ""}`,
-      axiosErr.stack,
-    );
-    throw new InternalServerErrorException(`Failed to fetch ${context} content from TMDB`);
+      `TMDB ${context} request failed${status ? ` with status ${status}` : ''}`,
+      axiosErr.stack
+    )
+    throw new InternalServerErrorException(`Failed to fetch ${context} content from TMDB`)
   }
 }

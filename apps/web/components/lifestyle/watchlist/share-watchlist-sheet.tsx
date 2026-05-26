@@ -1,54 +1,66 @@
-"use client";
+'use client'
 
-import React, { useState } from "react";
-import { useMutation } from "@tanstack/react-query";
-import { toast } from "sonner";
-import { Share2 } from "lucide-react";
-import { Button } from "@repo/ui/components/button";
-import { Input } from "@repo/ui/components/input";
+import { ApiError, watchlistApi } from '@repo/api-client'
+import { Button } from '@repo/ui/components/button'
+import { Input } from '@repo/ui/components/input'
 import {
   Sheet,
   SheetContent,
-  SheetHeader,
-  SheetTitle,
   SheetFooter,
-} from "@repo/ui/components/sheet";
-import { watchlistApi, ApiError } from "@repo/api-client";
+  SheetHeader,
+  SheetTitle
+} from '@repo/ui/components/sheet'
+import { useMutation } from '@tanstack/react-query'
+import { Share2 } from 'lucide-react'
+import React, { useState } from 'react'
+import { toast } from 'sonner'
 
 interface Props {
-  watchlistId: string;
-  watchlistName: string;
+  watchlistId: string
+  watchlistName: string
+  iconOnly?: boolean
 }
 
-export function ShareWatchlistButton({ watchlistId, watchlistName }: Props) {
-  const [open, setOpen] = useState(false);
-  const [email, setEmail] = useState("");
+export function ShareWatchlistButton({ watchlistId, watchlistName, iconOnly }: Props) {
+  const [open, setOpen] = useState(false)
+  const [email, setEmail] = useState('')
 
   const shareMutation = useMutation({
     mutationFn: (value: string) => watchlistApi.shareWatchlist(watchlistId, value),
     onSuccess: () => {
-      toast.success("Invitation sent!");
-      setEmail("");
-      setOpen(false);
+      toast.success('Invitation sent!')
+      setEmail('')
+      setOpen(false)
     },
     onError: (err) => {
-      toast.error(err instanceof ApiError ? err.message : "Failed to send invitation");
-    },
-  });
+      toast.error(err instanceof ApiError ? err.message : 'Failed to send invitation')
+    }
+  })
 
   const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const trimmed = email.trim();
-    if (!trimmed) return;
-    shareMutation.mutate(trimmed);
-  };
+    e.preventDefault()
+    const trimmed = email.trim()
+    if (!trimmed) return
+    shareMutation.mutate(trimmed)
+  }
 
   return (
     <>
-      <Button variant="outline" size="sm" onClick={() => setOpen(true)} className="gap-1.5">
-        <Share2 className="h-3.5 w-3.5" />
-        Share
-      </Button>
+      {iconOnly ? (
+        <Button
+          size="icon"
+          variant="ghost"
+          className="h-7 w-7 shrink-0"
+          onClick={() => setOpen(true)}
+        >
+          <Share2 className="h-3.5 w-3.5" />
+        </Button>
+      ) : (
+        <Button variant="outline" size="sm" onClick={() => setOpen(true)} className="gap-1.5">
+          <Share2 className="h-3.5 w-3.5" />
+          Share
+        </Button>
+      )}
 
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent>
@@ -75,12 +87,12 @@ export function ShareWatchlistButton({ watchlistId, watchlistName }: Props) {
                 disabled={!email.trim() || shareMutation.isPending}
                 className="w-full"
               >
-                {shareMutation.isPending ? "Sending…" : "Send Invitation"}
+                {shareMutation.isPending ? 'Sending…' : 'Send Invitation'}
               </Button>
             </SheetFooter>
           </form>
         </SheetContent>
       </Sheet>
     </>
-  );
+  )
 }

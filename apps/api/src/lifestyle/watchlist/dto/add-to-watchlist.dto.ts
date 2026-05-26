@@ -8,6 +8,7 @@ import {
   IsOptional,
   IsString,
 } from "class-validator";
+import { Transform } from "class-transformer";
 import { MediaType } from "./search-watchlist.dto";
 
 export class AddToWatchlistDto {
@@ -54,4 +55,10 @@ export class AddToWatchlistDto {
   @IsArray()
   @IsInt({ each: true })
   declare genreIds: number[];
+
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  @Transform(({ value }) => (Array.isArray(value) ? value : []))
+  watchlistIds?: string[];
 }

@@ -7,12 +7,15 @@ import {
   HttpStatus,
   Param,
   ParseIntPipe,
+  Patch,
   Post,
   Query,
 } from "@nestjs/common";
 import { Session, type UserSession } from "@thallesp/nestjs-better-auth";
 import { plainToInstance } from "class-transformer";
 import { AddToWatchlistDto } from "./dto/add-to-watchlist.dto";
+import { CreateWatchlistDto } from "./dto/create-watchlist.dto";
+import { RenameWatchlistDto } from "./dto/rename-watchlist.dto";
 import { GetWatchlistQueryDto } from "./dto/get-watchlist-query.dto";
 import { ImportWatchlistDto } from "./dto/import-watchlist.dto";
 import { InvitationResponseDto } from "./dto/invitation-response.dto";
@@ -24,6 +27,7 @@ import {
   PaginatedWatchlistDetailResponseDto,
   PaginatedWatchlistItemsResponseDto,
   SharedWatchlistMetaResponseDto,
+  WatchlistListItemResponseDto,
 } from "./dto/paginated-watchlist-response.dto";
 import { SearchWatchlistDto } from "./dto/search-watchlist.dto";
 import { ShareWatchlistDto } from "./dto/share-watchlist.dto";
@@ -49,9 +53,9 @@ export class WatchlistController {
   async addToWatchlist(
     @Session() session: UserSession,
     @Body() dto: AddToWatchlistDto,
-  ): Promise<WatchlistItemResponseDto> {
-    const item = await this.watchlistService.addToWatchlist(session.user.id, dto);
-    return plainToInstance(WatchlistItemResponseDto, item, { excludeExtraneousValues: true });
+  ): Promise<WatchlistItemResponseDto[]> {
+    const items = await this.watchlistService.addToWatchlist(session.user.id, dto);
+    return plainToInstance(WatchlistItemResponseDto, items, { excludeExtraneousValues: true });
   }
 
   @Post("import")
@@ -65,8 +69,14 @@ export class WatchlistController {
     @Session() session: UserSession,
     @Param("tmdbId", ParseIntPipe) tmdbId: number,
     @Param("mediaType") mediaType: string,
+    @Query("watchlistId") watchlistId?: string,
   ): Promise<void> {
-    return this.watchlistService.removeFromWatchlist(session.user.id, tmdbId, mediaType);
+    return this.watchlistService.removeFromWatchlist(
+      session.user.id,
+      tmdbId,
+      mediaType,
+      watchlistId,
+    );
   }
 
   @Get("trending")
@@ -87,6 +97,48 @@ export class WatchlistController {
   @Get("mine")
   async getMyWatchlistInfo(@Session() session: UserSession): Promise<{ id: string; name: string }> {
     return this.watchlistService.getMyWatchlistInfo(session.user.id);
+  }
+
+  @Get("lists")
+  async getUserWatchlists(
+    @Session() session: UserSession,
+  ): Promise<WatchlistListItemResponseDto[]> {
+    const lists = await this.watchlistService.getUserWatchlists(session.user.id);
+    return plainToInstance(WatchlistListItemResponseDto, lists, { excludeExtraneousValues: true });
+  }
+
+  @Post("lists")
+  @HttpCode(HttpStatus.CREATED)
+  async createWatchlist(
+    @Session() session: UserSession,
+    @Body() dto: CreateWatchlistDto,
+  ): Promise<WatchlistListItemResponseDto> {
+    const watchlist = await this.watchlistService.createWatchlist(session.user.id, dto);
+    return plainToInstance(
+      WatchlistListItemResponseDto,
+      { ...watchlist, totalItems: 0 },
+      { excludeExtraneousValues: true },
+    );
+  }
+
+  @Patch("lists/:id")
+  async renameWatchlist(
+    @Session() session: UserSession,
+    @Param("id") id: string,
+    @Body() dto: RenameWatchlistDto,
+  ): Promise<WatchlistListItemResponseDto> {
+    const watchlist = await this.watchlistService.renameWatchlist(id, session.user.id, dto);
+    return plainToInstance(
+      WatchlistListItemResponseDto,
+      { ...watchlist, totalItems: 0 },
+      { excludeExtraneousValues: true },
+    );
+  }
+
+  @Delete("lists/:id")
+  @HttpCode(HttpStatus.NO_CONTENT)
+  deleteWatchlist(@Session() session: UserSession, @Param("id") id: string): Promise<void> {
+    return this.watchlistService.deleteWatchlist(id, session.user.id);
   }
 
   @Get("keys")

@@ -5,6 +5,7 @@ export type {
   WatchlistItem,
   WatchlistKey,
   WatchlistInfo,
+  WatchlistListItem,
   WatchlistOwner,
   WatchlistResponse,
   WatchlistQueryParams,
