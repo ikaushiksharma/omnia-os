@@ -1,6 +1,6 @@
 'use client'
 
-import { createContext, useContext, useEffect, useState, useCallback, type ReactNode } from 'react'
+import { createContext, type ReactNode, useCallback, useContext, useEffect, useState } from 'react'
 
 export interface ThemePreset {
   id: string
@@ -104,7 +104,7 @@ const defaultConfig: ThemeConfig = {
   refractionIntensity: 1
 }
 
-const STORAGE_KEY = 'everything-os-theme'
+const STORAGE_KEY = 'omniaos-theme'
 
 const ThemeStoreContext = createContext<ThemeStore | null>(null)
 

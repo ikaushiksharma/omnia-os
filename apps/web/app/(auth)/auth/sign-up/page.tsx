@@ -44,7 +44,7 @@ export default function SignUpPage() {
         {/* Header */}
         <div className="text-center space-y-1">
           <h1 className="text-2xl font-semibold tracking-tight">Create an account</h1>
-          <p className="text-sm text-muted-foreground">Join Everything OS today</p>
+          <p className="text-sm text-muted-foreground">Join Omnia OS today</p>
         </div>
 
         {info ? (
@@ -195,7 +195,7 @@ export default function SignUpPage() {
             .
           </p>
           <p className="text-center text-[10px] text-muted-foreground/50">
-            © 2026 Everything OS. All rights reserved. &nbsp;·&nbsp;{' '}
+            © 2026 Omnia OS. All rights reserved. &nbsp;·&nbsp;{' '}
             <a
               href="https://github.com/ikaushiksharma"
               target="_blank"

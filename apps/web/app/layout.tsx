@@ -1,14 +1,14 @@
 import type { Metadata } from 'next'
 import './globals.css'
-import { ThemeProvider } from '@/components/theme-provider'
-import { Providers } from '@/components/providers'
+import { Inter } from 'next/font/google'
 import { Toaster } from 'sonner'
 import { LiquidBackground } from '@/components/liquid-background'
-import { Inter } from 'next/font/google'
+import { Providers } from '@/components/providers'
+import { ThemeProvider } from '@/components/theme-provider'
 export const metadata: Metadata = {
-  title: 'Everything OS',
+  title: 'Omnia OS',
   description:
-    'Everything OS: Your unified lifestyle dashboard. Track, search, and manage your digital life in one place.'
+    'Omnia OS: Your unified lifestyle dashboard. Track, search, and manage your digital life in one place.'
 }
 
 const font = Inter({

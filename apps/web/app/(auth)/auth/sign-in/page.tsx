@@ -79,7 +79,7 @@ function SignInForm() {
         {/* Header */}
         <div className="text-center space-y-1">
           <h1 className="text-2xl font-semibold tracking-tight">Welcome back</h1>
-          <p className="text-sm text-muted-foreground">Sign in to Everything OS</p>
+          <p className="text-sm text-muted-foreground">Sign in to Omnia OS</p>
         </div>
 
         {/* Tabs */}
@@ -282,7 +282,7 @@ function SignInForm() {
             .
           </p>
           <p className="text-center text-[10px] text-muted-foreground/50">
-            © 2026 Everything OS. All rights reserved. &nbsp;·&nbsp;{' '}
+            © 2026 Omnia OS. All rights reserved. &nbsp;·&nbsp;{' '}
             <a
               href="https://github.com/ikaushiksharma"
               target="_blank"

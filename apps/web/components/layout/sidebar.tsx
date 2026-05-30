@@ -72,7 +72,7 @@ export function AppSidebar() {
         <SidebarMenu>
           <Link href="/">
             <SidebarMenuItem className="flex items-center gap-2 text-lg p-4">
-              <Radar className="size-10" /> Everything OS
+              <Radar className="size-10" /> Omnia OS
             </SidebarMenuItem>
           </Link>
         </SidebarMenu>
@@ -120,7 +120,7 @@ export function AppSidebar() {
 
         {/* Copyright */}
         <p className="text-center text-[10px] text-muted-foreground/60 pb-1">
-          © 2026 Everything OS. All rights reserved.
+          © 2026 Omnia OS. All rights reserved.
         </p>
       </SidebarFooter>
     </Sidebar>

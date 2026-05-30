@@ -1,5 +1,5 @@
 {
-  "name": "everything-os",
+  "name": "omniaos",
   "private": true,
   "scripts": {
     "build": "turbo run build",

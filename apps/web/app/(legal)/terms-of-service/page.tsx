@@ -2,8 +2,8 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 
 export const metadata: Metadata = {
-  title: 'Terms of Service – Everything OS',
-  description: 'Read the Terms of Service governing your use of Everything OS.'
+  title: 'Terms of Service – Omnia OS',
+  description: 'Read the Terms of Service governing your use of Omnia OS.'
 }
 
 export default function TermsConditionsPage() {
@@ -15,20 +15,20 @@ export default function TermsConditionsPage() {
       <section className="space-y-4 mb-8">
         <h2 className="text-xl font-semibold">1. Acceptance of Terms</h2>
         <p className="text-muted-foreground leading-relaxed">
-          By accessing or using <strong>Everything OS</strong> ("the Platform"), you agree to be
-          bound by these Terms &amp; Conditions ("Terms"). If you do not agree with any part of
-          these Terms, you may not use the Platform. These Terms apply to all visitors, users, and
-          others who access or use the Platform.
+          By accessing or using <strong>Omnia OS</strong> ("the Platform"), you agree to be bound by
+          these Terms &amp; Conditions ("Terms"). If you do not agree with any part of these Terms,
+          you may not use the Platform. These Terms apply to all visitors, users, and others who
+          access or use the Platform.
         </p>
       </section>
 
       <section className="space-y-4 mb-8">
         <h2 className="text-xl font-semibold">2. Description of Service</h2>
         <p className="text-muted-foreground leading-relaxed">
-          Everything OS is a personal productivity and lifestyle management platform that provides
-          tools for note-taking, task management, watchlists, recipe management, email, calendar,
-          and more — all in one unified dashboard. The Platform is provided "as is" and we reserve
-          the right to modify, suspend, or discontinue any part of the service at any time.
+          Omnia OS is a personal productivity and lifestyle management platform that provides tools
+          for note-taking, task management, watchlists, recipe management, email, calendar, and more
+          — all in one unified dashboard. The Platform is provided "as is" and we reserve the right
+          to modify, suspend, or discontinue any part of the service at any time.
         </p>
       </section>
 
@@ -71,8 +71,8 @@ export default function TermsConditionsPage() {
       <section className="space-y-4 mb-8">
         <h2 className="text-xl font-semibold">5. Intellectual Property</h2>
         <p className="text-muted-foreground leading-relaxed">
-          The Platform and its original content, features, and functionality are owned by Everything
-          OS and are protected by applicable intellectual property laws. You retain ownership of any
+          The Platform and its original content, features, and functionality are owned by Omnia OS
+          and are protected by applicable intellectual property laws. You retain ownership of any
           content you create and store within the Platform. By using the Platform, you grant us a
           limited, non-exclusive licence to process your content solely to provide the services you
           request.
@@ -82,7 +82,7 @@ export default function TermsConditionsPage() {
       <section className="space-y-4 mb-8">
         <h2 className="text-xl font-semibold">6. Open Source</h2>
         <p className="text-muted-foreground leading-relaxed">
-          Everything OS is an open-source project maintained by{' '}
+          Omnia OS is an open-source project maintained by{' '}
           <a
             href="https://github.com/ikaushiksharma"
             target="_blank"
@@ -111,11 +111,11 @@ export default function TermsConditionsPage() {
       <section className="space-y-4 mb-8">
         <h2 className="text-xl font-semibold">8. Limitation of Liability</h2>
         <p className="text-muted-foreground leading-relaxed">
-          To the fullest extent permitted by law, Everything OS and its contributors shall not be
-          liable for any indirect, incidental, special, consequential, or punitive damages,
-          including but not limited to loss of data, loss of profits, or business interruption,
-          arising out of your use or inability to use the Platform, even if we have been advised of
-          the possibility of such damages.
+          To the fullest extent permitted by law, Omnia OS and its contributors shall not be liable
+          for any indirect, incidental, special, consequential, or punitive damages, including but
+          not limited to loss of data, loss of profits, or business interruption, arising out of
+          your use or inability to use the Platform, even if we have been advised of the possibility
+          of such damages.
         </p>
       </section>
 

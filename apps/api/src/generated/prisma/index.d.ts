@@ -1,8 +1,9 @@
+
 /**
  * Client
- **/
+**/
 
-import * as runtime from './runtime/client.js'
+import * as runtime from './runtime/client.js';
 import $Types = runtime.Types // general types
 import $Public = runtime.Types.Public
 import $Utils = runtime.Types.Utils
@@ -11,69 +12,70 @@ import $Result = runtime.Types.Result
 
 export type PrismaPromise<T> = $Public.PrismaPromise<T>
 
+
 /**
  * Model User
- *
+ * 
  */
 export type User = $Result.DefaultSelection<Prisma.$UserPayload>
 /**
  * Model Session
- *
+ * 
  */
 export type Session = $Result.DefaultSelection<Prisma.$SessionPayload>
 /**
  * Model Account
- *
+ * 
  */
 export type Account = $Result.DefaultSelection<Prisma.$AccountPayload>
 /**
  * Model Verification
- *
+ * 
  */
 export type Verification = $Result.DefaultSelection<Prisma.$VerificationPayload>
 /**
  * Model Passkey
- *
+ * 
  */
 export type Passkey = $Result.DefaultSelection<Prisma.$PasskeyPayload>
 /**
  * Model Watchlist
- *
+ * 
  */
 export type Watchlist = $Result.DefaultSelection<Prisma.$WatchlistPayload>
 /**
  * Model WatchlistItem
- *
+ * 
  */
 export type WatchlistItem = $Result.DefaultSelection<Prisma.$WatchlistItemPayload>
 /**
  * Model WatchlistInvitation
- *
+ * 
  */
 export type WatchlistInvitation = $Result.DefaultSelection<Prisma.$WatchlistInvitationPayload>
 /**
  * Model Note
- *
+ * 
  */
 export type Note = $Result.DefaultSelection<Prisma.$NotePayload>
 /**
  * Model EmailCache
- *
+ * 
  */
 export type EmailCache = $Result.DefaultSelection<Prisma.$EmailCachePayload>
 /**
  * Model Project
- *
+ * 
  */
 export type Project = $Result.DefaultSelection<Prisma.$ProjectPayload>
 /**
  * Model Column
- *
+ * 
  */
 export type Column = $Result.DefaultSelection<Prisma.$ColumnPayload>
 /**
  * Model Task
- *
+ * 
  */
 export type Task = $Result.DefaultSelection<Prisma.$TaskPayload>
 
@@ -82,12 +84,13 @@ export type Task = $Result.DefaultSelection<Prisma.$TaskPayload>
  */
 export namespace $Enums {
   export const InvitationStatus: {
-    PENDING: 'PENDING'
-    ACCEPTED: 'ACCEPTED'
-    REJECTED: 'REJECTED'
-  }
+  PENDING: 'PENDING',
+  ACCEPTED: 'ACCEPTED',
+  REJECTED: 'REJECTED'
+};
 
-  export type InvitationStatus = (typeof InvitationStatus)[keyof typeof InvitationStatus]
+export type InvitationStatus = (typeof InvitationStatus)[keyof typeof InvitationStatus]
+
 }
 
 export type InvitationStatus = $Enums.InvitationStatus
@@ -112,16 +115,12 @@ export const InvitationStatus: typeof $Enums.InvitationStatus
  */
 export class PrismaClient<
   ClientOptions extends Prisma.PrismaClientOptions = Prisma.PrismaClientOptions,
-  const U = 'log' extends keyof ClientOptions
-    ? ClientOptions['log'] extends Array<Prisma.LogLevel | Prisma.LogDefinition>
-      ? Prisma.GetEvents<ClientOptions['log']>
-      : never
-    : never,
+  const U = 'log' extends keyof ClientOptions ? ClientOptions['log'] extends Array<Prisma.LogLevel | Prisma.LogDefinition> ? Prisma.GetEvents<ClientOptions['log']> : never : never,
   ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
 > {
   [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['other'] }
 
-  /**
+    /**
    * ##  Prisma Client ʲˢ
    *
    * Type-safe database client for TypeScript & Node.js
@@ -138,23 +137,20 @@ export class PrismaClient<
    * Read more in our [docs](https://pris.ly/d/client).
    */
 
-  constructor(optionsArg?: Prisma.Subset<ClientOptions, Prisma.PrismaClientOptions>)
-  $on<V extends U>(
-    eventType: V,
-    callback: (event: V extends 'query' ? Prisma.QueryEvent : Prisma.LogEvent) => void
-  ): PrismaClient
+  constructor(optionsArg ?: Prisma.Subset<ClientOptions, Prisma.PrismaClientOptions>);
+  $on<V extends U>(eventType: V, callback: (event: V extends 'query' ? Prisma.QueryEvent : Prisma.LogEvent) => void): PrismaClient;
 
   /**
    * Connect with the database
    */
-  $connect(): $Utils.JsPromise<void>
+  $connect(): $Utils.JsPromise<void>;
 
   /**
    * Disconnect from the database
    */
-  $disconnect(): $Utils.JsPromise<void>
+  $disconnect(): $Utils.JsPromise<void>;
 
-  /**
+/**
    * Executes a prepared raw query and returns the number of affected rows.
    * @example
    * ```
@@ -163,10 +159,7 @@ export class PrismaClient<
    *
    * Read more in our [docs](https://pris.ly/d/raw-queries).
    */
-  $executeRaw<T = unknown>(
-    query: TemplateStringsArray | Prisma.Sql,
-    ...values: any[]
-  ): Prisma.PrismaPromise<number>
+  $executeRaw<T = unknown>(query: TemplateStringsArray | Prisma.Sql, ...values: any[]): Prisma.PrismaPromise<number>;
 
   /**
    * Executes a raw query and returns the number of affected rows.
@@ -178,7 +171,7 @@ export class PrismaClient<
    *
    * Read more in our [docs](https://pris.ly/d/raw-queries).
    */
-  $executeRawUnsafe<T = unknown>(query: string, ...values: any[]): Prisma.PrismaPromise<number>
+  $executeRawUnsafe<T = unknown>(query: string, ...values: any[]): Prisma.PrismaPromise<number>;
 
   /**
    * Performs a prepared raw query and returns the `SELECT` data.
@@ -189,10 +182,7 @@ export class PrismaClient<
    *
    * Read more in our [docs](https://pris.ly/d/raw-queries).
    */
-  $queryRaw<T = unknown>(
-    query: TemplateStringsArray | Prisma.Sql,
-    ...values: any[]
-  ): Prisma.PrismaPromise<T>
+  $queryRaw<T = unknown>(query: TemplateStringsArray | Prisma.Sql, ...values: any[]): Prisma.PrismaPromise<T>;
 
   /**
    * Performs a raw query and returns the `SELECT` data.
@@ -204,7 +194,8 @@ export class PrismaClient<
    *
    * Read more in our [docs](https://pris.ly/d/raw-queries).
    */
-  $queryRawUnsafe<T = unknown>(query: string, ...values: any[]): Prisma.PrismaPromise<T>
+  $queryRawUnsafe<T = unknown>(query: string, ...values: any[]): Prisma.PrismaPromise<T>;
+
 
   /**
    * Allows the running of a sequence of read/write operations that are guaranteed to either succeed or fail as a whole.
@@ -216,168 +207,146 @@ export class PrismaClient<
    *   prisma.user.create({ data: { name: 'Alice' } }),
    * ])
    * ```
-   *
+   * 
    * Read more in our [docs](https://www.prisma.io/docs/orm/prisma-client/queries/transactions).
    */
-  $transaction<P extends Prisma.PrismaPromise<any>[]>(
-    arg: [...P],
-    options?: {
-      maxWait?: number
-      timeout?: number
-      isolationLevel?: Prisma.TransactionIsolationLevel
-    }
-  ): $Utils.JsPromise<runtime.Types.Utils.UnwrapTuple<P>>
+  $transaction<P extends Prisma.PrismaPromise<any>[]>(arg: [...P], options?: { maxWait?: number, timeout?: number, isolationLevel?: Prisma.TransactionIsolationLevel }): $Utils.JsPromise<runtime.Types.Utils.UnwrapTuple<P>>
 
-  $transaction<R>(
-    fn: (prisma: Omit<PrismaClient, runtime.ITXClientDenyList>) => $Utils.JsPromise<R>,
-    options?: {
-      maxWait?: number
-      timeout?: number
-      isolationLevel?: Prisma.TransactionIsolationLevel
-    }
-  ): $Utils.JsPromise<R>
+  $transaction<R>(fn: (prisma: Omit<PrismaClient, runtime.ITXClientDenyList>) => $Utils.JsPromise<R>, options?: { maxWait?: number, timeout?: number, isolationLevel?: Prisma.TransactionIsolationLevel }): $Utils.JsPromise<R>
 
-  $extends: $Extensions.ExtendsHook<
-    'extends',
-    Prisma.TypeMapCb<ClientOptions>,
-    ExtArgs,
-    $Utils.Call<
-      Prisma.TypeMapCb<ClientOptions>,
-      {
-        extArgs: ExtArgs
-      }
-    >
-  >
+  $extends: $Extensions.ExtendsHook<"extends", Prisma.TypeMapCb<ClientOptions>, ExtArgs, $Utils.Call<Prisma.TypeMapCb<ClientOptions>, {
+    extArgs: ExtArgs
+  }>>
 
-  /**
+      /**
    * `prisma.user`: Exposes CRUD operations for the **User** model.
-   * Example usage:
-   * ```ts
-   * // Fetch zero or more Users
-   * const users = await prisma.user.findMany()
-   * ```
-   */
-  get user(): Prisma.UserDelegate<ExtArgs, ClientOptions>
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more Users
+    * const users = await prisma.user.findMany()
+    * ```
+    */
+  get user(): Prisma.UserDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.session`: Exposes CRUD operations for the **Session** model.
-   * Example usage:
-   * ```ts
-   * // Fetch zero or more Sessions
-   * const sessions = await prisma.session.findMany()
-   * ```
-   */
-  get session(): Prisma.SessionDelegate<ExtArgs, ClientOptions>
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more Sessions
+    * const sessions = await prisma.session.findMany()
+    * ```
+    */
+  get session(): Prisma.SessionDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.account`: Exposes CRUD operations for the **Account** model.
-   * Example usage:
-   * ```ts
-   * // Fetch zero or more Accounts
-   * const accounts = await prisma.account.findMany()
-   * ```
-   */
-  get account(): Prisma.AccountDelegate<ExtArgs, ClientOptions>
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more Accounts
+    * const accounts = await prisma.account.findMany()
+    * ```
+    */
+  get account(): Prisma.AccountDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.verification`: Exposes CRUD operations for the **Verification** model.
-   * Example usage:
-   * ```ts
-   * // Fetch zero or more Verifications
-   * const verifications = await prisma.verification.findMany()
-   * ```
-   */
-  get verification(): Prisma.VerificationDelegate<ExtArgs, ClientOptions>
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more Verifications
+    * const verifications = await prisma.verification.findMany()
+    * ```
+    */
+  get verification(): Prisma.VerificationDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.passkey`: Exposes CRUD operations for the **Passkey** model.
-   * Example usage:
-   * ```ts
-   * // Fetch zero or more Passkeys
-   * const passkeys = await prisma.passkey.findMany()
-   * ```
-   */
-  get passkey(): Prisma.PasskeyDelegate<ExtArgs, ClientOptions>
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more Passkeys
+    * const passkeys = await prisma.passkey.findMany()
+    * ```
+    */
+  get passkey(): Prisma.PasskeyDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.watchlist`: Exposes CRUD operations for the **Watchlist** model.
-   * Example usage:
-   * ```ts
-   * // Fetch zero or more Watchlists
-   * const watchlists = await prisma.watchlist.findMany()
-   * ```
-   */
-  get watchlist(): Prisma.WatchlistDelegate<ExtArgs, ClientOptions>
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more Watchlists
+    * const watchlists = await prisma.watchlist.findMany()
+    * ```
+    */
+  get watchlist(): Prisma.WatchlistDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.watchlistItem`: Exposes CRUD operations for the **WatchlistItem** model.
-   * Example usage:
-   * ```ts
-   * // Fetch zero or more WatchlistItems
-   * const watchlistItems = await prisma.watchlistItem.findMany()
-   * ```
-   */
-  get watchlistItem(): Prisma.WatchlistItemDelegate<ExtArgs, ClientOptions>
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more WatchlistItems
+    * const watchlistItems = await prisma.watchlistItem.findMany()
+    * ```
+    */
+  get watchlistItem(): Prisma.WatchlistItemDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.watchlistInvitation`: Exposes CRUD operations for the **WatchlistInvitation** model.
-   * Example usage:
-   * ```ts
-   * // Fetch zero or more WatchlistInvitations
-   * const watchlistInvitations = await prisma.watchlistInvitation.findMany()
-   * ```
-   */
-  get watchlistInvitation(): Prisma.WatchlistInvitationDelegate<ExtArgs, ClientOptions>
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more WatchlistInvitations
+    * const watchlistInvitations = await prisma.watchlistInvitation.findMany()
+    * ```
+    */
+  get watchlistInvitation(): Prisma.WatchlistInvitationDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.note`: Exposes CRUD operations for the **Note** model.
-   * Example usage:
-   * ```ts
-   * // Fetch zero or more Notes
-   * const notes = await prisma.note.findMany()
-   * ```
-   */
-  get note(): Prisma.NoteDelegate<ExtArgs, ClientOptions>
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more Notes
+    * const notes = await prisma.note.findMany()
+    * ```
+    */
+  get note(): Prisma.NoteDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.emailCache`: Exposes CRUD operations for the **EmailCache** model.
-   * Example usage:
-   * ```ts
-   * // Fetch zero or more EmailCaches
-   * const emailCaches = await prisma.emailCache.findMany()
-   * ```
-   */
-  get emailCache(): Prisma.EmailCacheDelegate<ExtArgs, ClientOptions>
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more EmailCaches
+    * const emailCaches = await prisma.emailCache.findMany()
+    * ```
+    */
+  get emailCache(): Prisma.EmailCacheDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.project`: Exposes CRUD operations for the **Project** model.
-   * Example usage:
-   * ```ts
-   * // Fetch zero or more Projects
-   * const projects = await prisma.project.findMany()
-   * ```
-   */
-  get project(): Prisma.ProjectDelegate<ExtArgs, ClientOptions>
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more Projects
+    * const projects = await prisma.project.findMany()
+    * ```
+    */
+  get project(): Prisma.ProjectDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.column`: Exposes CRUD operations for the **Column** model.
-   * Example usage:
-   * ```ts
-   * // Fetch zero or more Columns
-   * const columns = await prisma.column.findMany()
-   * ```
-   */
-  get column(): Prisma.ColumnDelegate<ExtArgs, ClientOptions>
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more Columns
+    * const columns = await prisma.column.findMany()
+    * ```
+    */
+  get column(): Prisma.ColumnDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.task`: Exposes CRUD operations for the **Task** model.
-   * Example usage:
-   * ```ts
-   * // Fetch zero or more Tasks
-   * const tasks = await prisma.task.findMany()
-   * ```
-   */
-  get task(): Prisma.TaskDelegate<ExtArgs, ClientOptions>
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more Tasks
+    * const tasks = await prisma.task.findMany()
+    * ```
+    */
+  get task(): Prisma.TaskDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -408,6 +377,8 @@ export namespace Prisma {
   export import raw = runtime.raw
   export import Sql = runtime.Sql
 
+
+
   /**
    * Decimal.js
    */
@@ -416,8 +387,8 @@ export namespace Prisma {
   export type DecimalJsLike = runtime.DecimalJsLike
 
   /**
-   * Extensions
-   */
+  * Extensions
+  */
   export import Extension = $Extensions.UserArgs
   export import getExtensionContext = runtime.Extensions.getExtensionContext
   export import Args = $Public.Args
@@ -440,6 +411,7 @@ export namespace Prisma {
    * Utility Types
    */
 
+
   export import Bytes = runtime.Bytes
   export import JsonObject = runtime.JsonObject
   export import JsonArray = runtime.JsonArray
@@ -455,36 +427,36 @@ export namespace Prisma {
    */
   namespace NullTypes {
     /**
-     * Type of `Prisma.DbNull`.
-     *
-     * You cannot use other instances of this class. Please use the `Prisma.DbNull` value.
-     *
-     * @see https://www.prisma.io/docs/concepts/components/prisma-client/working-with-fields/working-with-json-fields#filtering-on-a-json-field
-     */
+    * Type of `Prisma.DbNull`.
+    *
+    * You cannot use other instances of this class. Please use the `Prisma.DbNull` value.
+    *
+    * @see https://www.prisma.io/docs/concepts/components/prisma-client/working-with-fields/working-with-json-fields#filtering-on-a-json-field
+    */
     class DbNull {
       private DbNull: never
       private constructor()
     }
 
     /**
-     * Type of `Prisma.JsonNull`.
-     *
-     * You cannot use other instances of this class. Please use the `Prisma.JsonNull` value.
-     *
-     * @see https://www.prisma.io/docs/concepts/components/prisma-client/working-with-fields/working-with-json-fields#filtering-on-a-json-field
-     */
+    * Type of `Prisma.JsonNull`.
+    *
+    * You cannot use other instances of this class. Please use the `Prisma.JsonNull` value.
+    *
+    * @see https://www.prisma.io/docs/concepts/components/prisma-client/working-with-fields/working-with-json-fields#filtering-on-a-json-field
+    */
     class JsonNull {
       private JsonNull: never
       private constructor()
     }
 
     /**
-     * Type of `Prisma.AnyNull`.
-     *
-     * You cannot use other instances of this class. Please use the `Prisma.AnyNull` value.
-     *
-     * @see https://www.prisma.io/docs/concepts/components/prisma-client/working-with-fields/working-with-json-fields#filtering-on-a-json-field
-     */
+    * Type of `Prisma.AnyNull`.
+    *
+    * You cannot use other instances of this class. Please use the `Prisma.AnyNull` value.
+    *
+    * @see https://www.prisma.io/docs/concepts/components/prisma-client/working-with-fields/working-with-json-fields#filtering-on-a-json-field
+    */
     class AnyNull {
       private AnyNull: never
       private constructor()
@@ -525,23 +497,22 @@ export namespace Prisma {
   /**
    * Get the type of the value, that the Promise holds.
    */
-  export type PromiseType<T extends PromiseLike<any>> = T extends PromiseLike<infer U> ? U : T
+  export type PromiseType<T extends PromiseLike<any>> = T extends PromiseLike<infer U> ? U : T;
 
   /**
    * Get the return type of a function which returns a Promise.
    */
-  export type PromiseReturnType<T extends (...args: any) => $Utils.JsPromise<any>> = PromiseType<
-    ReturnType<T>
-  >
+  export type PromiseReturnType<T extends (...args: any) => $Utils.JsPromise<any>> = PromiseType<ReturnType<T>>
 
   /**
    * From T, pick a set of properties whose keys are in the union K
    */
   type Prisma__Pick<T, K extends keyof T> = {
-    [P in K]: T[P]
-  }
+      [P in K]: T[P];
+  };
 
-  export type Enumerable<T> = T | Array<T>
+
+  export type Enumerable<T> = T | Array<T>;
 
   export type RequiredKeys<T> = {
     [K in keyof T]-?: {} extends Prisma__Pick<T, K> ? never : K
@@ -558,8 +529,8 @@ export namespace Prisma {
    * @desc From `T` pick properties that exist in `U`. Simple version of Intersection
    */
   export type Subset<T, U> = {
-    [key in keyof T]: key extends keyof U ? T[key] : never
-  }
+    [key in keyof T]: key extends keyof U ? T[key] : never;
+  };
 
   /**
    * SelectSubset
@@ -568,11 +539,12 @@ export namespace Prisma {
    */
   export type SelectSubset<T, U> = {
     [key in keyof T]: key extends keyof U ? T[key] : never
-  } & (T extends SelectAndInclude
-    ? 'Please either choose `select` or `include`.'
-    : T extends SelectAndOmit
-      ? 'Please either choose `select` or `omit`.'
-      : {})
+  } &
+    (T extends SelectAndInclude
+      ? 'Please either choose `select` or `include`.'
+      : T extends SelectAndOmit
+        ? 'Please either choose `select` or `omit`.'
+        : {})
 
   /**
    * Subset + Intersection
@@ -580,35 +552,37 @@ export namespace Prisma {
    */
   export type SubsetIntersection<T, U, K> = {
     [key in keyof T]: key extends keyof U ? T[key] : never
-  } & K
+  } &
+    K
 
-  type Without<T, U> = { [P in Exclude<keyof T, keyof U>]?: never }
+  type Without<T, U> = { [P in Exclude<keyof T, keyof U>]?: never };
 
   /**
    * XOR is needed to have a real mutually exclusive union type
    * https://stackoverflow.com/questions/42123407/does-typescript-support-mutually-exclusive-types
    */
-  type XOR<T, U> = T extends object
-    ? U extends object
-      ? (Without<T, U> & U) | (Without<U, T> & T)
-      : U
-    : T
+  type XOR<T, U> =
+    T extends object ?
+    U extends object ?
+      (Without<T, U> & U) | (Without<U, T> & T)
+    : U : T
+
 
   /**
    * Is T a Record?
    */
-  type IsObject<T extends any> =
-    T extends Array<any>
-      ? False
-      : T extends Date
-        ? False
-        : T extends Uint8Array
-          ? False
-          : T extends BigInt
-            ? False
-            : T extends object
-              ? True
-              : False
+  type IsObject<T extends any> = T extends Array<any>
+  ? False
+  : T extends Date
+  ? False
+  : T extends Uint8Array
+  ? False
+  : T extends BigInt
+  ? False
+  : T extends object
+  ? True
+  : False
+
 
   /**
    * If it's T[], return T
@@ -629,14 +603,20 @@ export namespace Prisma {
 
   type EitherLoose<O extends object, K extends Key> = ComputeRaw<__Either<O, K>>
 
-  type _Either<O extends object, K extends Key, strict extends Boolean> = {
+  type _Either<
+    O extends object,
+    K extends Key,
+    strict extends Boolean
+  > = {
     1: EitherStrict<O, K>
     0: EitherLoose<O, K>
   }[strict]
 
-  type Either<O extends object, K extends Key, strict extends Boolean = 1> = O extends unknown
-    ? _Either<O, K, strict>
-    : never
+  type Either<
+    O extends object,
+    K extends Key,
+    strict extends Boolean = 1
+  > = O extends unknown ? _Either<O, K, strict> : never
 
   export type Union = any
 
@@ -645,68 +625,57 @@ export namespace Prisma {
   } & {}
 
   /** Helper Types for "Merge" **/
-  export type IntersectOf<U extends Union> = (U extends unknown ? (k: U) => void : never) extends (
-    k: infer I
-  ) => void
+  export type IntersectOf<U extends Union> = (
+    U extends unknown ? (k: U) => void : never
+  ) extends (k: infer I) => void
     ? I
     : never
 
   export type Overwrite<O extends object, O1 extends object> = {
-    [K in keyof O]: K extends keyof O1 ? O1[K] : O[K]
-  } & {}
+      [K in keyof O]: K extends keyof O1 ? O1[K] : O[K];
+  } & {};
 
-  type _Merge<U extends object> = IntersectOf<
-    Overwrite<
-      U,
-      {
-        [K in keyof U]-?: At<U, K>
-      }
-    >
-  >
+  type _Merge<U extends object> = IntersectOf<Overwrite<U, {
+      [K in keyof U]-?: At<U, K>;
+  }>>;
 
-  type Key = string | number | symbol
-  type AtBasic<O extends object, K extends Key> = K extends keyof O ? O[K] : never
-  type AtStrict<O extends object, K extends Key> = O[K & keyof O]
-  type AtLoose<O extends object, K extends Key> = O extends unknown ? AtStrict<O, K> : never
+  type Key = string | number | symbol;
+  type AtBasic<O extends object, K extends Key> = K extends keyof O ? O[K] : never;
+  type AtStrict<O extends object, K extends Key> = O[K & keyof O];
+  type AtLoose<O extends object, K extends Key> = O extends unknown ? AtStrict<O, K> : never;
   export type At<O extends object, K extends Key, strict extends Boolean = 1> = {
-    1: AtStrict<O, K>
-    0: AtLoose<O, K>
-  }[strict]
+      1: AtStrict<O, K>;
+      0: AtLoose<O, K>;
+  }[strict];
 
-  export type ComputeRaw<A extends any> = A extends Function
-    ? A
-    : {
-        [K in keyof A]: A[K]
-      } & {}
+  export type ComputeRaw<A extends any> = A extends Function ? A : {
+    [K in keyof A]: A[K];
+  } & {};
 
   export type OptionalFlat<O> = {
-    [K in keyof O]?: O[K]
-  } & {}
+    [K in keyof O]?: O[K];
+  } & {};
 
   type _Record<K extends keyof any, T> = {
-    [P in K]: T
-  }
+    [P in K]: T;
+  };
 
   // cause typescript not to expand types and preserve names
-  type NoExpand<T> = T extends unknown ? T : never
+  type NoExpand<T> = T extends unknown ? T : never;
 
   // this type assumes the passed object is entirely optional
   type AtLeast<O extends object, K extends string> = NoExpand<
     O extends unknown
-      ?
-          | (K extends keyof O ? { [P in K]: O[P] } & O : O)
-          | ({ [P in keyof O as P extends K ? P : never]-?: O[P] } & O)
-      : never
-  >
+    ? | (K extends keyof O ? { [P in K]: O[P] } & O : O)
+      | {[P in keyof O as P extends K ? P : never]-?: O[P]} & O
+    : never>;
 
-  type _Strict<U, _U = U> = U extends unknown
-    ? U & OptionalFlat<_Record<Exclude<Keys<_U>, keyof U>, never>>
-    : never
+  type _Strict<U, _U = U> = U extends unknown ? U & OptionalFlat<_Record<Exclude<Keys<_U>, keyof U>, never>> : never;
 
-  export type Strict<U extends object> = ComputeRaw<_Strict<U>>
+  export type Strict<U extends object> = ComputeRaw<_Strict<U>>;
   /** End Helper Types for "Merge" **/
 
-  export type Merge<U extends object> = ComputeRaw<_Merge<Strict<U>>>
+  export type Merge<U extends object> = ComputeRaw<_Merge<Strict<U>>>;
 
   /**
   A [[Boolean]]
@@ -731,10 +700,12 @@ export namespace Prisma {
   export type Extends<A1 extends any, A2 extends any> = [A1] extends [never]
     ? 0 // anything `never` is false
     : A1 extends A2
-      ? 1
-      : 0
+    ? 1
+    : 0
 
-  export type Has<U extends Union, U1 extends Union> = Not<Extends<Exclude<U1, U>, U1>>
+  export type Has<U extends Union, U1 extends Union> = Not<
+    Extends<Exclude<U1, U>, U1>
+  >
 
   export type Or<B1 extends Boolean, B2 extends Boolean> = {
     0: {
@@ -749,25 +720,32 @@ export namespace Prisma {
 
   export type Keys<U extends Union> = U extends unknown ? keyof U : never
 
-  type Cast<A, B> = A extends B ? A : B
+  type Cast<A, B> = A extends B ? A : B;
 
-  export const type: unique symbol
+  export const type: unique symbol;
+
+
 
   /**
    * Used by group by
    */
 
-  export type GetScalarType<T, O> = O extends object
-    ? {
-        [P in keyof T]: P extends keyof O ? O[P] : never
-      }
-    : never
+  export type GetScalarType<T, O> = O extends object ? {
+    [P in keyof T]: P extends keyof O
+      ? O[P]
+      : never
+  } : never
 
-  type FieldPaths<T, U = Omit<T, '_avg' | '_sum' | '_count' | '_min' | '_max'>> =
-    IsObject<T> extends True ? U : T
+  type FieldPaths<
+    T,
+    U = Omit<T, '_avg' | '_sum' | '_count' | '_min' | '_max'>
+  > = IsObject<T> extends True ? U : T
 
   type GetHavingFields<T> = {
-    [K in keyof T]: Or<Or<Extends<'OR', K>, Extends<'AND', K>>, Extends<'NOT', K>> extends True
+    [K in keyof T]: Or<
+      Or<Extends<'OR', K>, Extends<'AND', K>>,
+      Extends<'NOT', K>
+    > extends True
       ? // infer is only needed to not hit TS limit
         // based on the brilliant idea of Pierre-Antoine Mills
         // https://github.com/microsoft/TypeScript/issues/30188#issuecomment-478938437
@@ -775,8 +753,8 @@ export namespace Prisma {
         ? GetHavingFields<UnEnumerate<TK> extends object ? Merge<UnEnumerate<TK>> : never>
         : never
       : {} extends FieldPaths<T[K]>
-        ? never
-        : K
+      ? never
+      : K
   }[keyof T]
 
   /**
@@ -789,70 +767,49 @@ export namespace Prisma {
   /**
    * Like `Pick`, but additionally can also accept an array of keys
    */
-  type PickEnumerable<T, K extends Enumerable<keyof T> | keyof T> = Prisma__Pick<
-    T,
-    MaybeTupleToUnion<K>
-  >
+  type PickEnumerable<T, K extends Enumerable<keyof T> | keyof T> = Prisma__Pick<T, MaybeTupleToUnion<K>>
 
   /**
    * Exclude all keys with underscores
    */
   type ExcludeUnderscoreKeys<T extends string> = T extends `_${string}` ? never : T
 
+
   export type FieldRef<Model, FieldType> = runtime.FieldRef<Model, FieldType>
 
-  type FieldRefInputType<Model, FieldType> = Model extends never
-    ? never
-    : FieldRef<Model, FieldType>
+  type FieldRefInputType<Model, FieldType> = Model extends never ? never : FieldRef<Model, FieldType>
+
 
   export const ModelName: {
-    User: 'User'
-    Session: 'Session'
-    Account: 'Account'
-    Verification: 'Verification'
-    Passkey: 'Passkey'
-    Watchlist: 'Watchlist'
-    WatchlistItem: 'WatchlistItem'
-    WatchlistInvitation: 'WatchlistInvitation'
-    Note: 'Note'
-    EmailCache: 'EmailCache'
-    Project: 'Project'
-    Column: 'Column'
+    User: 'User',
+    Session: 'Session',
+    Account: 'Account',
+    Verification: 'Verification',
+    Passkey: 'Passkey',
+    Watchlist: 'Watchlist',
+    WatchlistItem: 'WatchlistItem',
+    WatchlistInvitation: 'WatchlistInvitation',
+    Note: 'Note',
+    EmailCache: 'EmailCache',
+    Project: 'Project',
+    Column: 'Column',
     Task: 'Task'
-  }
+  };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
 
-  interface TypeMapCb<ClientOptions = {}>
-    extends $Utils.Fn<{ extArgs: $Extensions.InternalArgs }, $Utils.Record<string, any>> {
-    returns: Prisma.TypeMap<
-      this['params']['extArgs'],
-      ClientOptions extends { omit: infer OmitOptions } ? OmitOptions : {}
-    >
+
+
+  interface TypeMapCb<ClientOptions = {}> extends $Utils.Fn<{extArgs: $Extensions.InternalArgs }, $Utils.Record<string, any>> {
+    returns: Prisma.TypeMap<this['params']['extArgs'], ClientOptions extends { omit: infer OmitOptions } ? OmitOptions : {}>
   }
 
-  export type TypeMap<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs,
-    GlobalOmitOptions = {}
-  > = {
+  export type TypeMap<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> = {
     globalOmitOptions: {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps:
-        | 'user'
-        | 'session'
-        | 'account'
-        | 'verification'
-        | 'passkey'
-        | 'watchlist'
-        | 'watchlistItem'
-        | 'watchlistInvitation'
-        | 'note'
-        | 'emailCache'
-        | 'project'
-        | 'column'
-        | 'task'
+      modelProps: "user" | "session" | "account" | "verification" | "passkey" | "watchlist" | "watchlistItem" | "watchlistInvitation" | "note" | "emailCache" | "project" | "column" | "task"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -1824,29 +1781,25 @@ export namespace Prisma {
       payload: any
       operations: {
         $executeRaw: {
-          args: [query: TemplateStringsArray | Prisma.Sql, ...values: any[]]
+          args: [query: TemplateStringsArray | Prisma.Sql, ...values: any[]],
           result: any
         }
         $executeRawUnsafe: {
-          args: [query: string, ...values: any[]]
+          args: [query: string, ...values: any[]],
           result: any
         }
         $queryRaw: {
-          args: [query: TemplateStringsArray | Prisma.Sql, ...values: any[]]
+          args: [query: TemplateStringsArray | Prisma.Sql, ...values: any[]],
           result: any
         }
         $queryRawUnsafe: {
-          args: [query: string, ...values: any[]]
+          args: [query: string, ...values: any[]],
           result: any
         }
       }
     }
   }
-  export const defineExtension: $Extensions.ExtendsHook<
-    'define',
-    Prisma.TypeMapCb,
-    $Extensions.DefaultArgs
-  >
+  export const defineExtension: $Extensions.ExtendsHook<"define", Prisma.TypeMapCb, $Extensions.DefaultArgs>
   export type DefaultPrismaClient = PrismaClient
   export type ErrorFormat = 'pretty' | 'colorless' | 'minimal'
   export interface PrismaClientOptions {
@@ -1859,7 +1812,7 @@ export namespace Prisma {
      * ```
      * // Shorthand for `emit: 'stdout'`
      * log: ['query', 'info', 'warn', 'error']
-     *
+     * 
      * // Emit as events only
      * log: [
      *   { emit: 'event', level: 'query' },
@@ -1867,14 +1820,14 @@ export namespace Prisma {
      *   { emit: 'event', level: 'warn' }
      *   { emit: 'event', level: 'error' }
      * ]
-     *
+     * 
      * / Emit as events and log to stdout
      * og: [
      *  { emit: 'stdout', level: 'query' },
      *  { emit: 'stdout', level: 'info' },
      *  { emit: 'stdout', level: 'warn' }
      *  { emit: 'stdout', level: 'error' }
-     *
+     * 
      * ```
      * Read more in our [docs](https://pris.ly/d/logging).
      */
@@ -1899,7 +1852,7 @@ export namespace Prisma {
     accelerateUrl?: string
     /**
      * Global configuration for omitting model fields by default.
-     *
+     * 
      * @example
      * ```
      * const prisma = new PrismaClient({
@@ -1915,7 +1868,7 @@ export namespace Prisma {
     /**
      * SQL commenter plugins that add metadata to SQL queries as comments.
      * Comments follow the sqlcommenter format: https://google.github.io/sqlcommenter/
-     *
+     * 
      * @example
      * ```
      * const prisma = new PrismaClient({
@@ -1952,12 +1905,15 @@ export namespace Prisma {
     emit: 'stdout' | 'event'
   }
 
-  export type CheckIsLogLevel<T> = T extends LogLevel ? T : never
+  export type CheckIsLogLevel<T> = T extends LogLevel ? T : never;
 
-  export type GetLogType<T> = CheckIsLogLevel<T extends LogDefinition ? T['level'] : T>
+  export type GetLogType<T> = CheckIsLogLevel<
+    T extends LogDefinition ? T['level'] : T
+  >;
 
-  export type GetEvents<T extends any[]> =
-    T extends Array<LogLevel | LogDefinition> ? GetLogType<T[number]> : never
+  export type GetEvents<T extends any[]> = T extends Array<LogLevel | LogDefinition>
+    ? GetLogType<T[number]>
+    : never;
 
   export type QueryEvent = {
     timestamp: Date
@@ -1973,6 +1929,7 @@ export namespace Prisma {
     target: string
   }
   /* End Types for Logging */
+
 
   export type PrismaAction =
     | 'findUnique'
@@ -1998,7 +1955,7 @@ export namespace Prisma {
     | 'groupBy'
 
   // tested in getLogLevel.test.ts
-  export function getLogLevel(log: Array<LogLevel | LogDefinition>): LogLevel | undefined
+  export function getLogLevel(log: Array<LogLevel | LogDefinition>): LogLevel | undefined;
 
   /**
    * `PrismaClient` proxy available in interactive transactions.
@@ -2013,6 +1970,7 @@ export namespace Prisma {
    * Count Types
    */
 
+
   /**
    * Count Type UserCountOutputType
    */
@@ -2026,9 +1984,7 @@ export namespace Prisma {
     receivedInvitations: number
   }
 
-  export type UserCountOutputTypeSelect<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type UserCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     accounts?: boolean | UserCountOutputTypeCountAccountsArgs
     passkeys?: boolean | UserCountOutputTypeCountPasskeysArgs
     sessions?: boolean | UserCountOutputTypeCountSessionsArgs
@@ -2041,9 +1997,7 @@ export namespace Prisma {
   /**
    * UserCountOutputType without action
    */
-  export type UserCountOutputTypeDefaultArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type UserCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the UserCountOutputType
      */
@@ -2053,56 +2007,45 @@ export namespace Prisma {
   /**
    * UserCountOutputType without action
    */
-  export type UserCountOutputTypeCountAccountsArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type UserCountOutputTypeCountAccountsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: AccountWhereInput
   }
 
   /**
    * UserCountOutputType without action
    */
-  export type UserCountOutputTypeCountPasskeysArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type UserCountOutputTypeCountPasskeysArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: PasskeyWhereInput
   }
 
   /**
    * UserCountOutputType without action
    */
-  export type UserCountOutputTypeCountSessionsArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type UserCountOutputTypeCountSessionsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: SessionWhereInput
   }
 
   /**
    * UserCountOutputType without action
    */
-  export type UserCountOutputTypeCountWatchlistsArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type UserCountOutputTypeCountWatchlistsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: WatchlistWhereInput
   }
 
   /**
    * UserCountOutputType without action
    */
-  export type UserCountOutputTypeCountSentInvitationsArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type UserCountOutputTypeCountSentInvitationsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: WatchlistInvitationWhereInput
   }
 
   /**
    * UserCountOutputType without action
    */
-  export type UserCountOutputTypeCountReceivedInvitationsArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type UserCountOutputTypeCountReceivedInvitationsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: WatchlistInvitationWhereInput
   }
+
 
   /**
    * Count Type WatchlistCountOutputType
@@ -2113,9 +2056,7 @@ export namespace Prisma {
     invitations: number
   }
 
-  export type WatchlistCountOutputTypeSelect<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type WatchlistCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     items?: boolean | WatchlistCountOutputTypeCountItemsArgs
     invitations?: boolean | WatchlistCountOutputTypeCountInvitationsArgs
   }
@@ -2124,9 +2065,7 @@ export namespace Prisma {
   /**
    * WatchlistCountOutputType without action
    */
-  export type WatchlistCountOutputTypeDefaultArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type WatchlistCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the WatchlistCountOutputType
      */
@@ -2136,20 +2075,17 @@ export namespace Prisma {
   /**
    * WatchlistCountOutputType without action
    */
-  export type WatchlistCountOutputTypeCountItemsArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type WatchlistCountOutputTypeCountItemsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: WatchlistItemWhereInput
   }
 
   /**
    * WatchlistCountOutputType without action
    */
-  export type WatchlistCountOutputTypeCountInvitationsArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type WatchlistCountOutputTypeCountInvitationsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: WatchlistInvitationWhereInput
   }
+
 
   /**
    * Count Type ProjectCountOutputType
@@ -2160,9 +2096,7 @@ export namespace Prisma {
     tasks: number
   }
 
-  export type ProjectCountOutputTypeSelect<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type ProjectCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     columns?: boolean | ProjectCountOutputTypeCountColumnsArgs
     tasks?: boolean | ProjectCountOutputTypeCountTasksArgs
   }
@@ -2171,9 +2105,7 @@ export namespace Prisma {
   /**
    * ProjectCountOutputType without action
    */
-  export type ProjectCountOutputTypeDefaultArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type ProjectCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the ProjectCountOutputType
      */
@@ -2183,20 +2115,17 @@ export namespace Prisma {
   /**
    * ProjectCountOutputType without action
    */
-  export type ProjectCountOutputTypeCountColumnsArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type ProjectCountOutputTypeCountColumnsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: ColumnWhereInput
   }
 
   /**
    * ProjectCountOutputType without action
    */
-  export type ProjectCountOutputTypeCountTasksArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type ProjectCountOutputTypeCountTasksArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: TaskWhereInput
   }
+
 
   /**
    * Count Type ColumnCountOutputType
@@ -2206,9 +2135,7 @@ export namespace Prisma {
     tasks: number
   }
 
-  export type ColumnCountOutputTypeSelect<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type ColumnCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     tasks?: boolean | ColumnCountOutputTypeCountTasksArgs
   }
 
@@ -2216,9 +2143,7 @@ export namespace Prisma {
   /**
    * ColumnCountOutputType without action
    */
-  export type ColumnCountOutputTypeDefaultArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type ColumnCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the ColumnCountOutputType
      */
@@ -2228,11 +2153,10 @@ export namespace Prisma {
   /**
    * ColumnCountOutputType without action
    */
-  export type ColumnCountOutputTypeCountTasksArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type ColumnCountOutputTypeCountTasksArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: TaskWhereInput
   }
+
 
   /**
    * Count Type TaskCountOutputType
@@ -2242,9 +2166,7 @@ export namespace Prisma {
     recurrenceInstances: number
   }
 
-  export type TaskCountOutputTypeSelect<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type TaskCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     recurrenceInstances?: boolean | TaskCountOutputTypeCountRecurrenceInstancesArgs
   }
 
@@ -2252,9 +2174,7 @@ export namespace Prisma {
   /**
    * TaskCountOutputType without action
    */
-  export type TaskCountOutputTypeDefaultArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type TaskCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the TaskCountOutputType
      */
@@ -2264,11 +2184,10 @@ export namespace Prisma {
   /**
    * TaskCountOutputType without action
    */
-  export type TaskCountOutputTypeCountRecurrenceInstancesArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type TaskCountOutputTypeCountRecurrenceInstancesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: TaskWhereInput
   }
+
 
   /**
    * Models
@@ -2315,6 +2234,7 @@ export namespace Prisma {
     _all: number
   }
 
+
   export type UserMinAggregateInputType = {
     id?: true
     name?: true
@@ -2346,77 +2266,77 @@ export namespace Prisma {
     _all?: true
   }
 
-  export type UserAggregateArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type UserAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Filter which User to aggregate.
      */
     where?: UserWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     *
+     * 
      * Determine the order of Users to fetch.
      */
     orderBy?: UserOrderByWithRelationInput | UserOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     *
+     * 
      * Sets the start position
      */
     cursor?: UserWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Take `±n` Users from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Skip the first `n` Users.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     *
+     * 
      * Count returned Users
-     **/
+    **/
     _count?: true | UserCountAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     *
+     * 
      * Select which fields to find the minimum value
-     **/
+    **/
     _min?: UserMinAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     *
+     * 
      * Select which fields to find the maximum value
-     **/
+    **/
     _max?: UserMaxAggregateInputType
   }
 
   export type GetUserAggregateType<T extends UserAggregateArgs> = {
-    [P in keyof T & keyof AggregateUser]: P extends '_count' | 'count'
+        [P in keyof T & keyof AggregateUser]: P extends '_count' | 'count'
       ? T[P] extends true
         ? number
         : GetScalarType<T[P], AggregateUser[P]>
       : GetScalarType<T[P], AggregateUser[P]>
   }
 
-  export type UserGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
-    {
-      where?: UserWhereInput
-      orderBy?: UserOrderByWithAggregationInput | UserOrderByWithAggregationInput[]
-      by: UserScalarFieldEnum[] | UserScalarFieldEnum
-      having?: UserScalarWhereWithAggregatesInput
-      take?: number
-      skip?: number
-      _count?: UserCountAggregateInputType | true
-      _min?: UserMinAggregateInputType
-      _max?: UserMaxAggregateInputType
-    }
+
+
+
+  export type UserGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: UserWhereInput
+    orderBy?: UserOrderByWithAggregationInput | UserOrderByWithAggregationInput[]
+    by: UserScalarFieldEnum[] | UserScalarFieldEnum
+    having?: UserScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: UserCountAggregateInputType | true
+    _min?: UserMinAggregateInputType
+    _max?: UserMaxAggregateInputType
+  }
 
   export type UserGroupByOutputType = {
     id: string
@@ -2433,66 +2353,54 @@ export namespace Prisma {
 
   type GetUserGroupByPayload<T extends UserGroupByArgs> = Prisma.PrismaPromise<
     Array<
-      PickEnumerable<UserGroupByOutputType, T['by']> & {
-        [P in keyof T & keyof UserGroupByOutputType]: P extends '_count'
-          ? T[P] extends boolean
-            ? number
+      PickEnumerable<UserGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof UserGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], UserGroupByOutputType[P]>
             : GetScalarType<T[P], UserGroupByOutputType[P]>
-          : GetScalarType<T[P], UserGroupByOutputType[P]>
-      }
-    >
-  >
-
-  export type UserSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
-    $Extensions.GetSelect<
-      {
-        id?: boolean
-        name?: boolean
-        email?: boolean
-        emailVerified?: boolean
-        image?: boolean
-        createdAt?: boolean
-        updatedAt?: boolean
-        accounts?: boolean | User$accountsArgs<ExtArgs>
-        passkeys?: boolean | User$passkeysArgs<ExtArgs>
-        sessions?: boolean | User$sessionsArgs<ExtArgs>
-        watchlists?: boolean | User$watchlistsArgs<ExtArgs>
-        sentInvitations?: boolean | User$sentInvitationsArgs<ExtArgs>
-        receivedInvitations?: boolean | User$receivedInvitationsArgs<ExtArgs>
-        _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
-      },
-      ExtArgs['result']['user']
+        }
+      >
     >
 
-  export type UserSelectCreateManyAndReturn<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = $Extensions.GetSelect<
-    {
-      id?: boolean
-      name?: boolean
-      email?: boolean
-      emailVerified?: boolean
-      image?: boolean
-      createdAt?: boolean
-      updatedAt?: boolean
-    },
-    ExtArgs['result']['user']
-  >
 
-  export type UserSelectUpdateManyAndReturn<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = $Extensions.GetSelect<
-    {
-      id?: boolean
-      name?: boolean
-      email?: boolean
-      emailVerified?: boolean
-      image?: boolean
-      createdAt?: boolean
-      updatedAt?: boolean
-    },
-    ExtArgs['result']['user']
-  >
+  export type UserSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    name?: boolean
+    email?: boolean
+    emailVerified?: boolean
+    image?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    accounts?: boolean | User$accountsArgs<ExtArgs>
+    passkeys?: boolean | User$passkeysArgs<ExtArgs>
+    sessions?: boolean | User$sessionsArgs<ExtArgs>
+    watchlists?: boolean | User$watchlistsArgs<ExtArgs>
+    sentInvitations?: boolean | User$sentInvitationsArgs<ExtArgs>
+    receivedInvitations?: boolean | User$receivedInvitationsArgs<ExtArgs>
+    _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["user"]>
+
+  export type UserSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    name?: boolean
+    email?: boolean
+    emailVerified?: boolean
+    image?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["user"]>
+
+  export type UserSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    name?: boolean
+    email?: boolean
+    emailVerified?: boolean
+    image?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["user"]>
 
   export type UserSelectScalar = {
     id?: boolean
@@ -2504,11 +2412,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type UserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
-    $Extensions.GetOmit<
-      'id' | 'name' | 'email' | 'emailVerified' | 'image' | 'createdAt' | 'updatedAt',
-      ExtArgs['result']['user']
-    >
+  export type UserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "email" | "emailVerified" | "image" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
   export type UserInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     accounts?: boolean | User$accountsArgs<ExtArgs>
     passkeys?: boolean | User$passkeysArgs<ExtArgs>
@@ -2518,15 +2422,11 @@ export namespace Prisma {
     receivedInvitations?: boolean | User$receivedInvitationsArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }
-  export type UserIncludeCreateManyAndReturn<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {}
-  export type UserIncludeUpdateManyAndReturn<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {}
+  export type UserIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+  export type UserIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
 
   export type $UserPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    name: 'User'
+    name: "User"
     objects: {
       accounts: Prisma.$AccountPayload<ExtArgs>[]
       passkeys: Prisma.$PasskeyPayload<ExtArgs>[]
@@ -2535,38 +2435,27 @@ export namespace Prisma {
       sentInvitations: Prisma.$WatchlistInvitationPayload<ExtArgs>[]
       receivedInvitations: Prisma.$WatchlistInvitationPayload<ExtArgs>[]
     }
-    scalars: $Extensions.GetPayloadResult<
-      {
-        id: string
-        name: string
-        email: string
-        emailVerified: boolean
-        image: string | null
-        createdAt: Date
-        updatedAt: Date
-      },
-      ExtArgs['result']['user']
-    >
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      name: string
+      email: string
+      emailVerified: boolean
+      image: string | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["user"]>
     composites: {}
   }
 
-  type UserGetPayload<S extends boolean | null | undefined | UserDefaultArgs> = $Result.GetResult<
-    Prisma.$UserPayload,
-    S
-  >
+  type UserGetPayload<S extends boolean | null | undefined | UserDefaultArgs> = $Result.GetResult<Prisma.$UserPayload, S>
 
-  type UserCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = Omit<
-    UserFindManyArgs,
-    'select' | 'include' | 'distinct' | 'omit'
-  > & {
-    select?: UserCountAggregateInputType | true
-  }
+  type UserCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<UserFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: UserCountAggregateInputType | true
+    }
 
-  export interface UserDelegate<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs,
-    GlobalOmitOptions = {}
-  > {
-    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['User']; meta: { name: 'User' } }
+  export interface UserDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['User'], meta: { name: 'User' } }
     /**
      * Find zero or one User that matches the filter.
      * @param {UserFindUniqueArgs} args - Arguments to find a User
@@ -2578,14 +2467,7 @@ export namespace Prisma {
      *   }
      * })
      */
-    findUnique<T extends UserFindUniqueArgs>(
-      args: SelectSubset<T, UserFindUniqueArgs<ExtArgs>>
-    ): Prisma__UserClient<
-      $Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, 'findUnique', GlobalOmitOptions> | null,
-      null,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    findUnique<T extends UserFindUniqueArgs>(args: SelectSubset<T, UserFindUniqueArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
 
     /**
      * Find one User that matches the filter or throw an error with `error.code='P2025'`
@@ -2599,14 +2481,7 @@ export namespace Prisma {
      *   }
      * })
      */
-    findUniqueOrThrow<T extends UserFindUniqueOrThrowArgs>(
-      args: SelectSubset<T, UserFindUniqueOrThrowArgs<ExtArgs>>
-    ): Prisma__UserClient<
-      $Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, 'findUniqueOrThrow', GlobalOmitOptions>,
-      never,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    findUniqueOrThrow<T extends UserFindUniqueOrThrowArgs>(args: SelectSubset<T, UserFindUniqueOrThrowArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Find the first User that matches the filter.
@@ -2621,14 +2496,7 @@ export namespace Prisma {
      *   }
      * })
      */
-    findFirst<T extends UserFindFirstArgs>(
-      args?: SelectSubset<T, UserFindFirstArgs<ExtArgs>>
-    ): Prisma__UserClient<
-      $Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, 'findFirst', GlobalOmitOptions> | null,
-      null,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    findFirst<T extends UserFindFirstArgs>(args?: SelectSubset<T, UserFindFirstArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
 
     /**
      * Find the first User that matches the filter or
@@ -2644,14 +2512,7 @@ export namespace Prisma {
      *   }
      * })
      */
-    findFirstOrThrow<T extends UserFindFirstOrThrowArgs>(
-      args?: SelectSubset<T, UserFindFirstOrThrowArgs<ExtArgs>>
-    ): Prisma__UserClient<
-      $Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, 'findFirstOrThrow', GlobalOmitOptions>,
-      never,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    findFirstOrThrow<T extends UserFindFirstOrThrowArgs>(args?: SelectSubset<T, UserFindFirstOrThrowArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Find zero or more Users that matches the filter.
@@ -2661,19 +2522,15 @@ export namespace Prisma {
      * @example
      * // Get all Users
      * const users = await prisma.user.findMany()
-     *
+     * 
      * // Get first 10 Users
      * const users = await prisma.user.findMany({ take: 10 })
-     *
+     * 
      * // Only select the `id`
      * const userWithIdOnly = await prisma.user.findMany({ select: { id: true } })
-     *
+     * 
      */
-    findMany<T extends UserFindManyArgs>(
-      args?: SelectSubset<T, UserFindManyArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<
-      $Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, 'findMany', GlobalOmitOptions>
-    >
+    findMany<T extends UserFindManyArgs>(args?: SelectSubset<T, UserFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
 
     /**
      * Create a User.
@@ -2685,16 +2542,9 @@ export namespace Prisma {
      *     // ... data to create a User
      *   }
      * })
-     *
+     * 
      */
-    create<T extends UserCreateArgs>(
-      args: SelectSubset<T, UserCreateArgs<ExtArgs>>
-    ): Prisma__UserClient<
-      $Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, 'create', GlobalOmitOptions>,
-      never,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    create<T extends UserCreateArgs>(args: SelectSubset<T, UserCreateArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Create many Users.
@@ -2706,11 +2556,9 @@ export namespace Prisma {
      *     // ... provide data here
      *   ]
      * })
-     *
+     *     
      */
-    createMany<T extends UserCreateManyArgs>(
-      args?: SelectSubset<T, UserCreateManyArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<BatchPayload>
+    createMany<T extends UserCreateManyArgs>(args?: SelectSubset<T, UserCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
     /**
      * Create many Users and returns the data saved in the database.
@@ -2722,7 +2570,7 @@ export namespace Prisma {
      *     // ... provide data here
      *   ]
      * })
-     *
+     * 
      * // Create many Users and only return the `id`
      * const userWithIdOnly = await prisma.user.createManyAndReturn({
      *   select: { id: true },
@@ -2732,13 +2580,9 @@ export namespace Prisma {
      * })
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     *
+     * 
      */
-    createManyAndReturn<T extends UserCreateManyAndReturnArgs>(
-      args?: SelectSubset<T, UserCreateManyAndReturnArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<
-      $Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, 'createManyAndReturn', GlobalOmitOptions>
-    >
+    createManyAndReturn<T extends UserCreateManyAndReturnArgs>(args?: SelectSubset<T, UserCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
 
     /**
      * Delete a User.
@@ -2750,16 +2594,9 @@ export namespace Prisma {
      *     // ... filter to delete one User
      *   }
      * })
-     *
+     * 
      */
-    delete<T extends UserDeleteArgs>(
-      args: SelectSubset<T, UserDeleteArgs<ExtArgs>>
-    ): Prisma__UserClient<
-      $Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, 'delete', GlobalOmitOptions>,
-      never,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    delete<T extends UserDeleteArgs>(args: SelectSubset<T, UserDeleteArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Update one User.
@@ -2774,16 +2611,9 @@ export namespace Prisma {
      *     // ... provide data here
      *   }
      * })
-     *
+     * 
      */
-    update<T extends UserUpdateArgs>(
-      args: SelectSubset<T, UserUpdateArgs<ExtArgs>>
-    ): Prisma__UserClient<
-      $Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, 'update', GlobalOmitOptions>,
-      never,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    update<T extends UserUpdateArgs>(args: SelectSubset<T, UserUpdateArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Delete zero or more Users.
@@ -2795,11 +2625,9 @@ export namespace Prisma {
      *     // ... provide filter here
      *   }
      * })
-     *
+     * 
      */
-    deleteMany<T extends UserDeleteManyArgs>(
-      args?: SelectSubset<T, UserDeleteManyArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<BatchPayload>
+    deleteMany<T extends UserDeleteManyArgs>(args?: SelectSubset<T, UserDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
     /**
      * Update zero or more Users.
@@ -2816,11 +2644,9 @@ export namespace Prisma {
      *     // ... provide data here
      *   }
      * })
-     *
+     * 
      */
-    updateMany<T extends UserUpdateManyArgs>(
-      args: SelectSubset<T, UserUpdateManyArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<BatchPayload>
+    updateMany<T extends UserUpdateManyArgs>(args: SelectSubset<T, UserUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
     /**
      * Update zero or more Users and returns the data updated in the database.
@@ -2835,7 +2661,7 @@ export namespace Prisma {
      *     // ... provide data here
      *   ]
      * })
-     *
+     * 
      * // Update zero or more Users and only return the `id`
      * const userWithIdOnly = await prisma.user.updateManyAndReturn({
      *   select: { id: true },
@@ -2848,13 +2674,9 @@ export namespace Prisma {
      * })
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     *
+     * 
      */
-    updateManyAndReturn<T extends UserUpdateManyAndReturnArgs>(
-      args: SelectSubset<T, UserUpdateManyAndReturnArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<
-      $Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, 'updateManyAndReturn', GlobalOmitOptions>
-    >
+    updateManyAndReturn<T extends UserUpdateManyAndReturnArgs>(args: SelectSubset<T, UserUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
     /**
      * Create or update one User.
@@ -2873,14 +2695,8 @@ export namespace Prisma {
      *   }
      * })
      */
-    upsert<T extends UserUpsertArgs>(
-      args: SelectSubset<T, UserUpsertArgs<ExtArgs>>
-    ): Prisma__UserClient<
-      $Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, 'upsert', GlobalOmitOptions>,
-      never,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    upsert<T extends UserUpsertArgs>(args: SelectSubset<T, UserUpsertArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
 
     /**
      * Count the number of Users.
@@ -2894,9 +2710,9 @@ export namespace Prisma {
      *     // ... the filter for the Users we want to count
      *   }
      * })
-     **/
+    **/
     count<T extends UserCountArgs>(
-      args?: Subset<T, UserCountArgs>
+      args?: Subset<T, UserCountArgs>,
     ): Prisma.PrismaPromise<
       T extends $Utils.Record<'select', any>
         ? T['select'] extends true
@@ -2928,10 +2744,8 @@ export namespace Prisma {
      *   },
      *   take: 10,
      * })
-     **/
-    aggregate<T extends UserAggregateArgs>(
-      args: Subset<T, UserAggregateArgs>
-    ): Prisma.PrismaPromise<GetUserAggregateType<T>>
+    **/
+    aggregate<T extends UserAggregateArgs>(args: Subset<T, UserAggregateArgs>): Prisma.PrismaPromise<GetUserAggregateType<T>>
 
     /**
      * Group by User.
@@ -2949,11 +2763,14 @@ export namespace Prisma {
      *     _all: true
      *   },
      * })
-     *
-     **/
+     * 
+    **/
     groupBy<
       T extends UserGroupByArgs,
-      HasSelectOrTake extends Or<Extends<'skip', Keys<T>>, Extends<'take', Keys<T>>>,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
       OrderByArg extends True extends HasSelectOrTake
         ? { orderBy: UserGroupByArgs['orderBy'] }
         : { orderBy?: UserGroupByArgs['orderBy'] },
@@ -2964,49 +2781,52 @@ export namespace Prisma {
       HavingValid extends Has<ByFields, HavingFields>,
       ByEmpty extends T['by'] extends never[] ? True : False,
       InputErrors extends ByEmpty extends True
-        ? `Error: "by" must not be empty.`
-        : HavingValid extends False
-          ? {
-              [P in HavingFields]: P extends ByFields
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
                 ? never
-                : P extends string
-                  ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
-                  : [Error, 'Field ', P, ` in "having" needs to be provided in "by"`]
-            }[HavingFields]
-          : 'take' extends Keys<T>
-            ? 'orderBy' extends Keys<T>
-              ? ByValid extends True
-                ? {}
-                : {
-                    [P in OrderFields]: P extends ByFields
-                      ? never
-                      : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-                  }[OrderFields]
-              : 'Error: If you provide "take", you also need to provide "orderBy"'
-            : 'skip' extends Keys<T>
-              ? 'orderBy' extends Keys<T>
-                ? ByValid extends True
-                  ? {}
-                  : {
-                      [P in OrderFields]: P extends ByFields
-                        ? never
-                        : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-                    }[OrderFields]
-                : 'Error: If you provide "skip", you also need to provide "orderBy"'
-              : ByValid extends True
-                ? {}
-                : {
-                    [P in OrderFields]: P extends ByFields
-                      ? never
-                      : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-                  }[OrderFields]
-    >(
-      args: SubsetIntersection<T, UserGroupByArgs, OrderByArg> & InputErrors
-    ): {} extends InputErrors ? GetUserGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
-    /**
-     * Fields of the User model
-     */
-    readonly fields: UserFieldRefs
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, UserGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetUserGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the User model
+   */
+  readonly fields: UserFieldRefs;
   }
 
   /**
@@ -3015,73 +2835,27 @@ export namespace Prisma {
    * Because we want to prevent naming conflicts as mentioned in
    * https://github.com/prisma/prisma-client-js/issues/707
    */
-  export interface Prisma__UserClient<
-    T,
-    Null = never,
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs,
-    GlobalOmitOptions = {}
-  > extends Prisma.PrismaPromise<T> {
-    readonly [Symbol.toStringTag]: 'PrismaPromise'
-    accounts<T extends User$accountsArgs<ExtArgs> = {}>(
-      args?: Subset<T, User$accountsArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<
-      $Result.GetResult<Prisma.$AccountPayload<ExtArgs>, T, 'findMany', GlobalOmitOptions> | Null
-    >
-    passkeys<T extends User$passkeysArgs<ExtArgs> = {}>(
-      args?: Subset<T, User$passkeysArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<
-      $Result.GetResult<Prisma.$PasskeyPayload<ExtArgs>, T, 'findMany', GlobalOmitOptions> | Null
-    >
-    sessions<T extends User$sessionsArgs<ExtArgs> = {}>(
-      args?: Subset<T, User$sessionsArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<
-      $Result.GetResult<Prisma.$SessionPayload<ExtArgs>, T, 'findMany', GlobalOmitOptions> | Null
-    >
-    watchlists<T extends User$watchlistsArgs<ExtArgs> = {}>(
-      args?: Subset<T, User$watchlistsArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<
-      $Result.GetResult<Prisma.$WatchlistPayload<ExtArgs>, T, 'findMany', GlobalOmitOptions> | Null
-    >
-    sentInvitations<T extends User$sentInvitationsArgs<ExtArgs> = {}>(
-      args?: Subset<T, User$sentInvitationsArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<
-      | $Result.GetResult<
-          Prisma.$WatchlistInvitationPayload<ExtArgs>,
-          T,
-          'findMany',
-          GlobalOmitOptions
-        >
-      | Null
-    >
-    receivedInvitations<T extends User$receivedInvitationsArgs<ExtArgs> = {}>(
-      args?: Subset<T, User$receivedInvitationsArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<
-      | $Result.GetResult<
-          Prisma.$WatchlistInvitationPayload<ExtArgs>,
-          T,
-          'findMany',
-          GlobalOmitOptions
-        >
-      | Null
-    >
+  export interface Prisma__UserClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    accounts<T extends User$accountsArgs<ExtArgs> = {}>(args?: Subset<T, User$accountsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AccountPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    passkeys<T extends User$passkeysArgs<ExtArgs> = {}>(args?: Subset<T, User$passkeysArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PasskeyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    sessions<T extends User$sessionsArgs<ExtArgs> = {}>(args?: Subset<T, User$sessionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    watchlists<T extends User$watchlistsArgs<ExtArgs> = {}>(args?: Subset<T, User$watchlistsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WatchlistPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    sentInvitations<T extends User$sentInvitationsArgs<ExtArgs> = {}>(args?: Subset<T, User$sentInvitationsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WatchlistInvitationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    receivedInvitations<T extends User$receivedInvitationsArgs<ExtArgs> = {}>(args?: Subset<T, User$receivedInvitationsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WatchlistInvitationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
      * @param onrejected The callback to execute when the Promise is rejected.
      * @returns A Promise for the completion of which ever callback is executed.
      */
-    then<TResult1 = T, TResult2 = never>(
-      onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null,
-      onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null
-    ): $Utils.JsPromise<TResult1 | TResult2>
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
     /**
      * Attaches a callback for only the rejection of the Promise.
      * @param onrejected The callback to execute when the Promise is rejected.
      * @returns A Promise for the completion of the callback.
      */
-    catch<TResult = never>(
-      onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null
-    ): $Utils.JsPromise<T | TResult>
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
     /**
      * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
      * resolved value cannot be modified from the callback.
@@ -3091,26 +2865,28 @@ export namespace Prisma {
     finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
   }
 
+
+
+
   /**
    * Fields of the User model
    */
   interface UserFieldRefs {
-    readonly id: FieldRef<'User', 'String'>
-    readonly name: FieldRef<'User', 'String'>
-    readonly email: FieldRef<'User', 'String'>
-    readonly emailVerified: FieldRef<'User', 'Boolean'>
-    readonly image: FieldRef<'User', 'String'>
-    readonly createdAt: FieldRef<'User', 'DateTime'>
-    readonly updatedAt: FieldRef<'User', 'DateTime'>
+    readonly id: FieldRef<"User", 'String'>
+    readonly name: FieldRef<"User", 'String'>
+    readonly email: FieldRef<"User", 'String'>
+    readonly emailVerified: FieldRef<"User", 'Boolean'>
+    readonly image: FieldRef<"User", 'String'>
+    readonly createdAt: FieldRef<"User", 'DateTime'>
+    readonly updatedAt: FieldRef<"User", 'DateTime'>
   }
+    
 
   // Custom InputTypes
   /**
    * User findUnique
    */
-  export type UserFindUniqueArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type UserFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the User
      */
@@ -3132,9 +2908,7 @@ export namespace Prisma {
   /**
    * User findUniqueOrThrow
    */
-  export type UserFindUniqueOrThrowArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type UserFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the User
      */
@@ -3156,9 +2930,7 @@ export namespace Prisma {
   /**
    * User findFirst
    */
-  export type UserFindFirstArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type UserFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the User
      */
@@ -3177,31 +2949,31 @@ export namespace Prisma {
     where?: UserWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     *
+     * 
      * Determine the order of Users to fetch.
      */
     orderBy?: UserOrderByWithRelationInput | UserOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     *
+     * 
      * Sets the position for searching for Users.
      */
     cursor?: UserWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Take `±n` Users from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Skip the first `n` Users.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     *
+     * 
      * Filter by unique combinations of Users.
      */
     distinct?: UserScalarFieldEnum | UserScalarFieldEnum[]
@@ -3210,9 +2982,7 @@ export namespace Prisma {
   /**
    * User findFirstOrThrow
    */
-  export type UserFindFirstOrThrowArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type UserFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the User
      */
@@ -3231,31 +3001,31 @@ export namespace Prisma {
     where?: UserWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     *
+     * 
      * Determine the order of Users to fetch.
      */
     orderBy?: UserOrderByWithRelationInput | UserOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     *
+     * 
      * Sets the position for searching for Users.
      */
     cursor?: UserWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Take `±n` Users from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Skip the first `n` Users.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     *
+     * 
      * Filter by unique combinations of Users.
      */
     distinct?: UserScalarFieldEnum | UserScalarFieldEnum[]
@@ -3264,55 +3034,54 @@ export namespace Prisma {
   /**
    * User findMany
    */
-  export type UserFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
-    {
-      /**
-       * Select specific fields to fetch from the User
-       */
-      select?: UserSelect<ExtArgs> | null
-      /**
-       * Omit specific fields from the User
-       */
-      omit?: UserOmit<ExtArgs> | null
-      /**
-       * Choose, which related nodes to fetch as well
-       */
-      include?: UserInclude<ExtArgs> | null
-      /**
-       * Filter, which Users to fetch.
-       */
-      where?: UserWhereInput
-      /**
-       * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-       *
-       * Determine the order of Users to fetch.
-       */
-      orderBy?: UserOrderByWithRelationInput | UserOrderByWithRelationInput[]
-      /**
-       * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-       *
-       * Sets the position for listing Users.
-       */
-      cursor?: UserWhereUniqueInput
-      /**
-       * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-       *
-       * Take `±n` Users from the position of the cursor.
-       */
-      take?: number
-      /**
-       * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-       *
-       * Skip the first `n` Users.
-       */
-      skip?: number
-      /**
-       * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-       *
-       * Filter by unique combinations of Users.
-       */
-      distinct?: UserScalarFieldEnum | UserScalarFieldEnum[]
-    }
+  export type UserFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the User
+     */
+    select?: UserSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the User
+     */
+    omit?: UserOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserInclude<ExtArgs> | null
+    /**
+     * Filter, which Users to fetch.
+     */
+    where?: UserWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Users to fetch.
+     */
+    orderBy?: UserOrderByWithRelationInput | UserOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing Users.
+     */
+    cursor?: UserWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Users from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Users.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of Users.
+     */
+    distinct?: UserScalarFieldEnum | UserScalarFieldEnum[]
+  }
 
   /**
    * User create
@@ -3339,9 +3108,7 @@ export namespace Prisma {
   /**
    * User createMany
    */
-  export type UserCreateManyArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type UserCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * The data used to create many Users.
      */
@@ -3352,9 +3119,7 @@ export namespace Prisma {
   /**
    * User createManyAndReturn
    */
-  export type UserCreateManyAndReturnArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type UserCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the User
      */
@@ -3399,9 +3164,7 @@ export namespace Prisma {
   /**
    * User updateMany
    */
-  export type UserUpdateManyArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type UserUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * The data used to update Users.
      */
@@ -3419,9 +3182,7 @@ export namespace Prisma {
   /**
    * User updateManyAndReturn
    */
-  export type UserUpdateManyAndReturnArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type UserUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the User
      */
@@ -3499,9 +3260,7 @@ export namespace Prisma {
   /**
    * User deleteMany
    */
-  export type UserDeleteManyArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type UserDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Filter which Users to delete
      */
@@ -3515,9 +3274,7 @@ export namespace Prisma {
   /**
    * User.accounts
    */
-  export type User$accountsArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type User$accountsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Account
      */
@@ -3541,9 +3298,7 @@ export namespace Prisma {
   /**
    * User.passkeys
    */
-  export type User$passkeysArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type User$passkeysArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Passkey
      */
@@ -3567,9 +3322,7 @@ export namespace Prisma {
   /**
    * User.sessions
    */
-  export type User$sessionsArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type User$sessionsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Session
      */
@@ -3593,9 +3346,7 @@ export namespace Prisma {
   /**
    * User.watchlists
    */
-  export type User$watchlistsArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type User$watchlistsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Watchlist
      */
@@ -3619,9 +3370,7 @@ export namespace Prisma {
   /**
    * User.sentInvitations
    */
-  export type User$sentInvitationsArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type User$sentInvitationsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the WatchlistInvitation
      */
@@ -3635,9 +3384,7 @@ export namespace Prisma {
      */
     include?: WatchlistInvitationInclude<ExtArgs> | null
     where?: WatchlistInvitationWhereInput
-    orderBy?:
-      | WatchlistInvitationOrderByWithRelationInput
-      | WatchlistInvitationOrderByWithRelationInput[]
+    orderBy?: WatchlistInvitationOrderByWithRelationInput | WatchlistInvitationOrderByWithRelationInput[]
     cursor?: WatchlistInvitationWhereUniqueInput
     take?: number
     skip?: number
@@ -3647,9 +3394,7 @@ export namespace Prisma {
   /**
    * User.receivedInvitations
    */
-  export type User$receivedInvitationsArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type User$receivedInvitationsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the WatchlistInvitation
      */
@@ -3663,9 +3408,7 @@ export namespace Prisma {
      */
     include?: WatchlistInvitationInclude<ExtArgs> | null
     where?: WatchlistInvitationWhereInput
-    orderBy?:
-      | WatchlistInvitationOrderByWithRelationInput
-      | WatchlistInvitationOrderByWithRelationInput[]
+    orderBy?: WatchlistInvitationOrderByWithRelationInput | WatchlistInvitationOrderByWithRelationInput[]
     cursor?: WatchlistInvitationWhereUniqueInput
     take?: number
     skip?: number
@@ -3675,21 +3418,21 @@ export namespace Prisma {
   /**
    * User without action
    */
-  export type UserDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
-    {
-      /**
-       * Select specific fields to fetch from the User
-       */
-      select?: UserSelect<ExtArgs> | null
-      /**
-       * Omit specific fields from the User
-       */
-      omit?: UserOmit<ExtArgs> | null
-      /**
-       * Choose, which related nodes to fetch as well
-       */
-      include?: UserInclude<ExtArgs> | null
-    }
+  export type UserDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the User
+     */
+    select?: UserSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the User
+     */
+    omit?: UserOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserInclude<ExtArgs> | null
+  }
+
 
   /**
    * Model Session
@@ -3735,6 +3478,7 @@ export namespace Prisma {
     _all: number
   }
 
+
   export type SessionMinAggregateInputType = {
     id?: true
     expiresAt?: true
@@ -3769,68 +3513,67 @@ export namespace Prisma {
     _all?: true
   }
 
-  export type SessionAggregateArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type SessionAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Filter which Session to aggregate.
      */
     where?: SessionWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     *
+     * 
      * Determine the order of Sessions to fetch.
      */
     orderBy?: SessionOrderByWithRelationInput | SessionOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     *
+     * 
      * Sets the start position
      */
     cursor?: SessionWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Take `±n` Sessions from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Skip the first `n` Sessions.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     *
+     * 
      * Count returned Sessions
-     **/
+    **/
     _count?: true | SessionCountAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     *
+     * 
      * Select which fields to find the minimum value
-     **/
+    **/
     _min?: SessionMinAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     *
+     * 
      * Select which fields to find the maximum value
-     **/
+    **/
     _max?: SessionMaxAggregateInputType
   }
 
   export type GetSessionAggregateType<T extends SessionAggregateArgs> = {
-    [P in keyof T & keyof AggregateSession]: P extends '_count' | 'count'
+        [P in keyof T & keyof AggregateSession]: P extends '_count' | 'count'
       ? T[P] extends true
         ? number
         : GetScalarType<T[P], AggregateSession[P]>
       : GetScalarType<T[P], AggregateSession[P]>
   }
 
-  export type SessionGroupByArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+
+
+
+  export type SessionGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: SessionWhereInput
     orderBy?: SessionOrderByWithAggregationInput | SessionOrderByWithAggregationInput[]
     by: SessionScalarFieldEnum[] | SessionScalarFieldEnum
@@ -3858,65 +3601,53 @@ export namespace Prisma {
 
   type GetSessionGroupByPayload<T extends SessionGroupByArgs> = Prisma.PrismaPromise<
     Array<
-      PickEnumerable<SessionGroupByOutputType, T['by']> & {
-        [P in keyof T & keyof SessionGroupByOutputType]: P extends '_count'
-          ? T[P] extends boolean
-            ? number
+      PickEnumerable<SessionGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof SessionGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], SessionGroupByOutputType[P]>
             : GetScalarType<T[P], SessionGroupByOutputType[P]>
-          : GetScalarType<T[P], SessionGroupByOutputType[P]>
-      }
-    >
-  >
-
-  export type SessionSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
-    $Extensions.GetSelect<
-      {
-        id?: boolean
-        expiresAt?: boolean
-        token?: boolean
-        createdAt?: boolean
-        updatedAt?: boolean
-        ipAddress?: boolean
-        userAgent?: boolean
-        userId?: boolean
-        user?: boolean | UserDefaultArgs<ExtArgs>
-      },
-      ExtArgs['result']['session']
+        }
+      >
     >
 
-  export type SessionSelectCreateManyAndReturn<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = $Extensions.GetSelect<
-    {
-      id?: boolean
-      expiresAt?: boolean
-      token?: boolean
-      createdAt?: boolean
-      updatedAt?: boolean
-      ipAddress?: boolean
-      userAgent?: boolean
-      userId?: boolean
-      user?: boolean | UserDefaultArgs<ExtArgs>
-    },
-    ExtArgs['result']['session']
-  >
 
-  export type SessionSelectUpdateManyAndReturn<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = $Extensions.GetSelect<
-    {
-      id?: boolean
-      expiresAt?: boolean
-      token?: boolean
-      createdAt?: boolean
-      updatedAt?: boolean
-      ipAddress?: boolean
-      userAgent?: boolean
-      userId?: boolean
-      user?: boolean | UserDefaultArgs<ExtArgs>
-    },
-    ExtArgs['result']['session']
-  >
+  export type SessionSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    expiresAt?: boolean
+    token?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    ipAddress?: boolean
+    userAgent?: boolean
+    userId?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["session"]>
+
+  export type SessionSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    expiresAt?: boolean
+    token?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    ipAddress?: boolean
+    userAgent?: boolean
+    userId?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["session"]>
+
+  export type SessionSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    expiresAt?: boolean
+    token?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    ipAddress?: boolean
+    userAgent?: boolean
+    userId?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["session"]>
 
   export type SessionSelectScalar = {
     id?: boolean
@@ -3929,69 +3660,44 @@ export namespace Prisma {
     userId?: boolean
   }
 
-  export type SessionOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
-    $Extensions.GetOmit<
-      | 'id'
-      | 'expiresAt'
-      | 'token'
-      | 'createdAt'
-      | 'updatedAt'
-      | 'ipAddress'
-      | 'userAgent'
-      | 'userId',
-      ExtArgs['result']['session']
-    >
+  export type SessionOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "expiresAt" | "token" | "createdAt" | "updatedAt" | "ipAddress" | "userAgent" | "userId", ExtArgs["result"]["session"]>
   export type SessionInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     user?: boolean | UserDefaultArgs<ExtArgs>
   }
-  export type SessionIncludeCreateManyAndReturn<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type SessionIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     user?: boolean | UserDefaultArgs<ExtArgs>
   }
-  export type SessionIncludeUpdateManyAndReturn<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type SessionIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     user?: boolean | UserDefaultArgs<ExtArgs>
   }
 
-  export type $SessionPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
-    {
-      name: 'Session'
-      objects: {
-        user: Prisma.$UserPayload<ExtArgs>
-      }
-      scalars: $Extensions.GetPayloadResult<
-        {
-          id: string
-          expiresAt: Date
-          token: string
-          createdAt: Date
-          updatedAt: Date
-          ipAddress: string | null
-          userAgent: string | null
-          userId: string
-        },
-        ExtArgs['result']['session']
-      >
-      composites: {}
+  export type $SessionPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "Session"
+    objects: {
+      user: Prisma.$UserPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      expiresAt: Date
+      token: string
+      createdAt: Date
+      updatedAt: Date
+      ipAddress: string | null
+      userAgent: string | null
+      userId: string
+    }, ExtArgs["result"]["session"]>
+    composites: {}
+  }
+
+  type SessionGetPayload<S extends boolean | null | undefined | SessionDefaultArgs> = $Result.GetResult<Prisma.$SessionPayload, S>
+
+  type SessionCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<SessionFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: SessionCountAggregateInputType | true
     }
 
-  type SessionGetPayload<S extends boolean | null | undefined | SessionDefaultArgs> =
-    $Result.GetResult<Prisma.$SessionPayload, S>
-
-  type SessionCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = Omit<
-    SessionFindManyArgs,
-    'select' | 'include' | 'distinct' | 'omit'
-  > & {
-    select?: SessionCountAggregateInputType | true
-  }
-
-  export interface SessionDelegate<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs,
-    GlobalOmitOptions = {}
-  > {
-    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['Session']; meta: { name: 'Session' } }
+  export interface SessionDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['Session'], meta: { name: 'Session' } }
     /**
      * Find zero or one Session that matches the filter.
      * @param {SessionFindUniqueArgs} args - Arguments to find a Session
@@ -4003,14 +3709,7 @@ export namespace Prisma {
      *   }
      * })
      */
-    findUnique<T extends SessionFindUniqueArgs>(
-      args: SelectSubset<T, SessionFindUniqueArgs<ExtArgs>>
-    ): Prisma__SessionClient<
-      $Result.GetResult<Prisma.$SessionPayload<ExtArgs>, T, 'findUnique', GlobalOmitOptions> | null,
-      null,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    findUnique<T extends SessionFindUniqueArgs>(args: SelectSubset<T, SessionFindUniqueArgs<ExtArgs>>): Prisma__SessionClient<$Result.GetResult<Prisma.$SessionPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
 
     /**
      * Find one Session that matches the filter or throw an error with `error.code='P2025'`
@@ -4024,14 +3723,7 @@ export namespace Prisma {
      *   }
      * })
      */
-    findUniqueOrThrow<T extends SessionFindUniqueOrThrowArgs>(
-      args: SelectSubset<T, SessionFindUniqueOrThrowArgs<ExtArgs>>
-    ): Prisma__SessionClient<
-      $Result.GetResult<Prisma.$SessionPayload<ExtArgs>, T, 'findUniqueOrThrow', GlobalOmitOptions>,
-      never,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    findUniqueOrThrow<T extends SessionFindUniqueOrThrowArgs>(args: SelectSubset<T, SessionFindUniqueOrThrowArgs<ExtArgs>>): Prisma__SessionClient<$Result.GetResult<Prisma.$SessionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Find the first Session that matches the filter.
@@ -4046,14 +3738,7 @@ export namespace Prisma {
      *   }
      * })
      */
-    findFirst<T extends SessionFindFirstArgs>(
-      args?: SelectSubset<T, SessionFindFirstArgs<ExtArgs>>
-    ): Prisma__SessionClient<
-      $Result.GetResult<Prisma.$SessionPayload<ExtArgs>, T, 'findFirst', GlobalOmitOptions> | null,
-      null,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    findFirst<T extends SessionFindFirstArgs>(args?: SelectSubset<T, SessionFindFirstArgs<ExtArgs>>): Prisma__SessionClient<$Result.GetResult<Prisma.$SessionPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
 
     /**
      * Find the first Session that matches the filter or
@@ -4069,14 +3754,7 @@ export namespace Prisma {
      *   }
      * })
      */
-    findFirstOrThrow<T extends SessionFindFirstOrThrowArgs>(
-      args?: SelectSubset<T, SessionFindFirstOrThrowArgs<ExtArgs>>
-    ): Prisma__SessionClient<
-      $Result.GetResult<Prisma.$SessionPayload<ExtArgs>, T, 'findFirstOrThrow', GlobalOmitOptions>,
-      never,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    findFirstOrThrow<T extends SessionFindFirstOrThrowArgs>(args?: SelectSubset<T, SessionFindFirstOrThrowArgs<ExtArgs>>): Prisma__SessionClient<$Result.GetResult<Prisma.$SessionPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Find zero or more Sessions that matches the filter.
@@ -4086,19 +3764,15 @@ export namespace Prisma {
      * @example
      * // Get all Sessions
      * const sessions = await prisma.session.findMany()
-     *
+     * 
      * // Get first 10 Sessions
      * const sessions = await prisma.session.findMany({ take: 10 })
-     *
+     * 
      * // Only select the `id`
      * const sessionWithIdOnly = await prisma.session.findMany({ select: { id: true } })
-     *
+     * 
      */
-    findMany<T extends SessionFindManyArgs>(
-      args?: SelectSubset<T, SessionFindManyArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<
-      $Result.GetResult<Prisma.$SessionPayload<ExtArgs>, T, 'findMany', GlobalOmitOptions>
-    >
+    findMany<T extends SessionFindManyArgs>(args?: SelectSubset<T, SessionFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
 
     /**
      * Create a Session.
@@ -4110,16 +3784,9 @@ export namespace Prisma {
      *     // ... data to create a Session
      *   }
      * })
-     *
+     * 
      */
-    create<T extends SessionCreateArgs>(
-      args: SelectSubset<T, SessionCreateArgs<ExtArgs>>
-    ): Prisma__SessionClient<
-      $Result.GetResult<Prisma.$SessionPayload<ExtArgs>, T, 'create', GlobalOmitOptions>,
-      never,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    create<T extends SessionCreateArgs>(args: SelectSubset<T, SessionCreateArgs<ExtArgs>>): Prisma__SessionClient<$Result.GetResult<Prisma.$SessionPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Create many Sessions.
@@ -4131,11 +3798,9 @@ export namespace Prisma {
      *     // ... provide data here
      *   ]
      * })
-     *
+     *     
      */
-    createMany<T extends SessionCreateManyArgs>(
-      args?: SelectSubset<T, SessionCreateManyArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<BatchPayload>
+    createMany<T extends SessionCreateManyArgs>(args?: SelectSubset<T, SessionCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
     /**
      * Create many Sessions and returns the data saved in the database.
@@ -4147,7 +3812,7 @@ export namespace Prisma {
      *     // ... provide data here
      *   ]
      * })
-     *
+     * 
      * // Create many Sessions and only return the `id`
      * const sessionWithIdOnly = await prisma.session.createManyAndReturn({
      *   select: { id: true },
@@ -4157,18 +3822,9 @@ export namespace Prisma {
      * })
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     *
+     * 
      */
-    createManyAndReturn<T extends SessionCreateManyAndReturnArgs>(
-      args?: SelectSubset<T, SessionCreateManyAndReturnArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<
-      $Result.GetResult<
-        Prisma.$SessionPayload<ExtArgs>,
-        T,
-        'createManyAndReturn',
-        GlobalOmitOptions
-      >
-    >
+    createManyAndReturn<T extends SessionCreateManyAndReturnArgs>(args?: SelectSubset<T, SessionCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SessionPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
 
     /**
      * Delete a Session.
@@ -4180,16 +3836,9 @@ export namespace Prisma {
      *     // ... filter to delete one Session
      *   }
      * })
-     *
+     * 
      */
-    delete<T extends SessionDeleteArgs>(
-      args: SelectSubset<T, SessionDeleteArgs<ExtArgs>>
-    ): Prisma__SessionClient<
-      $Result.GetResult<Prisma.$SessionPayload<ExtArgs>, T, 'delete', GlobalOmitOptions>,
-      never,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    delete<T extends SessionDeleteArgs>(args: SelectSubset<T, SessionDeleteArgs<ExtArgs>>): Prisma__SessionClient<$Result.GetResult<Prisma.$SessionPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Update one Session.
@@ -4204,16 +3853,9 @@ export namespace Prisma {
      *     // ... provide data here
      *   }
      * })
-     *
+     * 
      */
-    update<T extends SessionUpdateArgs>(
-      args: SelectSubset<T, SessionUpdateArgs<ExtArgs>>
-    ): Prisma__SessionClient<
-      $Result.GetResult<Prisma.$SessionPayload<ExtArgs>, T, 'update', GlobalOmitOptions>,
-      never,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    update<T extends SessionUpdateArgs>(args: SelectSubset<T, SessionUpdateArgs<ExtArgs>>): Prisma__SessionClient<$Result.GetResult<Prisma.$SessionPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Delete zero or more Sessions.
@@ -4225,11 +3867,9 @@ export namespace Prisma {
      *     // ... provide filter here
      *   }
      * })
-     *
+     * 
      */
-    deleteMany<T extends SessionDeleteManyArgs>(
-      args?: SelectSubset<T, SessionDeleteManyArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<BatchPayload>
+    deleteMany<T extends SessionDeleteManyArgs>(args?: SelectSubset<T, SessionDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
     /**
      * Update zero or more Sessions.
@@ -4246,11 +3886,9 @@ export namespace Prisma {
      *     // ... provide data here
      *   }
      * })
-     *
+     * 
      */
-    updateMany<T extends SessionUpdateManyArgs>(
-      args: SelectSubset<T, SessionUpdateManyArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<BatchPayload>
+    updateMany<T extends SessionUpdateManyArgs>(args: SelectSubset<T, SessionUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
     /**
      * Update zero or more Sessions and returns the data updated in the database.
@@ -4265,7 +3903,7 @@ export namespace Prisma {
      *     // ... provide data here
      *   ]
      * })
-     *
+     * 
      * // Update zero or more Sessions and only return the `id`
      * const sessionWithIdOnly = await prisma.session.updateManyAndReturn({
      *   select: { id: true },
@@ -4278,18 +3916,9 @@ export namespace Prisma {
      * })
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     *
+     * 
      */
-    updateManyAndReturn<T extends SessionUpdateManyAndReturnArgs>(
-      args: SelectSubset<T, SessionUpdateManyAndReturnArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<
-      $Result.GetResult<
-        Prisma.$SessionPayload<ExtArgs>,
-        T,
-        'updateManyAndReturn',
-        GlobalOmitOptions
-      >
-    >
+    updateManyAndReturn<T extends SessionUpdateManyAndReturnArgs>(args: SelectSubset<T, SessionUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SessionPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
     /**
      * Create or update one Session.
@@ -4308,14 +3937,8 @@ export namespace Prisma {
      *   }
      * })
      */
-    upsert<T extends SessionUpsertArgs>(
-      args: SelectSubset<T, SessionUpsertArgs<ExtArgs>>
-    ): Prisma__SessionClient<
-      $Result.GetResult<Prisma.$SessionPayload<ExtArgs>, T, 'upsert', GlobalOmitOptions>,
-      never,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    upsert<T extends SessionUpsertArgs>(args: SelectSubset<T, SessionUpsertArgs<ExtArgs>>): Prisma__SessionClient<$Result.GetResult<Prisma.$SessionPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
 
     /**
      * Count the number of Sessions.
@@ -4329,9 +3952,9 @@ export namespace Prisma {
      *     // ... the filter for the Sessions we want to count
      *   }
      * })
-     **/
+    **/
     count<T extends SessionCountArgs>(
-      args?: Subset<T, SessionCountArgs>
+      args?: Subset<T, SessionCountArgs>,
     ): Prisma.PrismaPromise<
       T extends $Utils.Record<'select', any>
         ? T['select'] extends true
@@ -4363,10 +3986,8 @@ export namespace Prisma {
      *   },
      *   take: 10,
      * })
-     **/
-    aggregate<T extends SessionAggregateArgs>(
-      args: Subset<T, SessionAggregateArgs>
-    ): Prisma.PrismaPromise<GetSessionAggregateType<T>>
+    **/
+    aggregate<T extends SessionAggregateArgs>(args: Subset<T, SessionAggregateArgs>): Prisma.PrismaPromise<GetSessionAggregateType<T>>
 
     /**
      * Group by Session.
@@ -4384,11 +4005,14 @@ export namespace Prisma {
      *     _all: true
      *   },
      * })
-     *
-     **/
+     * 
+    **/
     groupBy<
       T extends SessionGroupByArgs,
-      HasSelectOrTake extends Or<Extends<'skip', Keys<T>>, Extends<'take', Keys<T>>>,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
       OrderByArg extends True extends HasSelectOrTake
         ? { orderBy: SessionGroupByArgs['orderBy'] }
         : { orderBy?: SessionGroupByArgs['orderBy'] },
@@ -4399,49 +4023,52 @@ export namespace Prisma {
       HavingValid extends Has<ByFields, HavingFields>,
       ByEmpty extends T['by'] extends never[] ? True : False,
       InputErrors extends ByEmpty extends True
-        ? `Error: "by" must not be empty.`
-        : HavingValid extends False
-          ? {
-              [P in HavingFields]: P extends ByFields
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
                 ? never
-                : P extends string
-                  ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
-                  : [Error, 'Field ', P, ` in "having" needs to be provided in "by"`]
-            }[HavingFields]
-          : 'take' extends Keys<T>
-            ? 'orderBy' extends Keys<T>
-              ? ByValid extends True
-                ? {}
-                : {
-                    [P in OrderFields]: P extends ByFields
-                      ? never
-                      : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-                  }[OrderFields]
-              : 'Error: If you provide "take", you also need to provide "orderBy"'
-            : 'skip' extends Keys<T>
-              ? 'orderBy' extends Keys<T>
-                ? ByValid extends True
-                  ? {}
-                  : {
-                      [P in OrderFields]: P extends ByFields
-                        ? never
-                        : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-                    }[OrderFields]
-                : 'Error: If you provide "skip", you also need to provide "orderBy"'
-              : ByValid extends True
-                ? {}
-                : {
-                    [P in OrderFields]: P extends ByFields
-                      ? never
-                      : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-                  }[OrderFields]
-    >(
-      args: SubsetIntersection<T, SessionGroupByArgs, OrderByArg> & InputErrors
-    ): {} extends InputErrors ? GetSessionGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
-    /**
-     * Fields of the Session model
-     */
-    readonly fields: SessionFieldRefs
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, SessionGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetSessionGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the Session model
+   */
+  readonly fields: SessionFieldRefs;
   }
 
   /**
@@ -4450,40 +4077,22 @@ export namespace Prisma {
    * Because we want to prevent naming conflicts as mentioned in
    * https://github.com/prisma/prisma-client-js/issues/707
    */
-  export interface Prisma__SessionClient<
-    T,
-    Null = never,
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs,
-    GlobalOmitOptions = {}
-  > extends Prisma.PrismaPromise<T> {
-    readonly [Symbol.toStringTag]: 'PrismaPromise'
-    user<T extends UserDefaultArgs<ExtArgs> = {}>(
-      args?: Subset<T, UserDefaultArgs<ExtArgs>>
-    ): Prisma__UserClient<
-      | $Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, 'findUniqueOrThrow', GlobalOmitOptions>
-      | Null,
-      Null,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+  export interface Prisma__SessionClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    user<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
      * @param onrejected The callback to execute when the Promise is rejected.
      * @returns A Promise for the completion of which ever callback is executed.
      */
-    then<TResult1 = T, TResult2 = never>(
-      onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null,
-      onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null
-    ): $Utils.JsPromise<TResult1 | TResult2>
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
     /**
      * Attaches a callback for only the rejection of the Promise.
      * @param onrejected The callback to execute when the Promise is rejected.
      * @returns A Promise for the completion of the callback.
      */
-    catch<TResult = never>(
-      onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null
-    ): $Utils.JsPromise<T | TResult>
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
     /**
      * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
      * resolved value cannot be modified from the callback.
@@ -4493,27 +4102,29 @@ export namespace Prisma {
     finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
   }
 
+
+
+
   /**
    * Fields of the Session model
    */
   interface SessionFieldRefs {
-    readonly id: FieldRef<'Session', 'String'>
-    readonly expiresAt: FieldRef<'Session', 'DateTime'>
-    readonly token: FieldRef<'Session', 'String'>
-    readonly createdAt: FieldRef<'Session', 'DateTime'>
-    readonly updatedAt: FieldRef<'Session', 'DateTime'>
-    readonly ipAddress: FieldRef<'Session', 'String'>
-    readonly userAgent: FieldRef<'Session', 'String'>
-    readonly userId: FieldRef<'Session', 'String'>
+    readonly id: FieldRef<"Session", 'String'>
+    readonly expiresAt: FieldRef<"Session", 'DateTime'>
+    readonly token: FieldRef<"Session", 'String'>
+    readonly createdAt: FieldRef<"Session", 'DateTime'>
+    readonly updatedAt: FieldRef<"Session", 'DateTime'>
+    readonly ipAddress: FieldRef<"Session", 'String'>
+    readonly userAgent: FieldRef<"Session", 'String'>
+    readonly userId: FieldRef<"Session", 'String'>
   }
+    
 
   // Custom InputTypes
   /**
    * Session findUnique
    */
-  export type SessionFindUniqueArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type SessionFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Session
      */
@@ -4535,9 +4146,7 @@ export namespace Prisma {
   /**
    * Session findUniqueOrThrow
    */
-  export type SessionFindUniqueOrThrowArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type SessionFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Session
      */
@@ -4559,9 +4168,7 @@ export namespace Prisma {
   /**
    * Session findFirst
    */
-  export type SessionFindFirstArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type SessionFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Session
      */
@@ -4580,31 +4187,31 @@ export namespace Prisma {
     where?: SessionWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     *
+     * 
      * Determine the order of Sessions to fetch.
      */
     orderBy?: SessionOrderByWithRelationInput | SessionOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     *
+     * 
      * Sets the position for searching for Sessions.
      */
     cursor?: SessionWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Take `±n` Sessions from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Skip the first `n` Sessions.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     *
+     * 
      * Filter by unique combinations of Sessions.
      */
     distinct?: SessionScalarFieldEnum | SessionScalarFieldEnum[]
@@ -4613,9 +4220,7 @@ export namespace Prisma {
   /**
    * Session findFirstOrThrow
    */
-  export type SessionFindFirstOrThrowArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type SessionFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Session
      */
@@ -4634,31 +4239,31 @@ export namespace Prisma {
     where?: SessionWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     *
+     * 
      * Determine the order of Sessions to fetch.
      */
     orderBy?: SessionOrderByWithRelationInput | SessionOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     *
+     * 
      * Sets the position for searching for Sessions.
      */
     cursor?: SessionWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Take `±n` Sessions from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Skip the first `n` Sessions.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     *
+     * 
      * Filter by unique combinations of Sessions.
      */
     distinct?: SessionScalarFieldEnum | SessionScalarFieldEnum[]
@@ -4667,9 +4272,7 @@ export namespace Prisma {
   /**
    * Session findMany
    */
-  export type SessionFindManyArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type SessionFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Session
      */
@@ -4688,31 +4291,31 @@ export namespace Prisma {
     where?: SessionWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     *
+     * 
      * Determine the order of Sessions to fetch.
      */
     orderBy?: SessionOrderByWithRelationInput | SessionOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     *
+     * 
      * Sets the position for listing Sessions.
      */
     cursor?: SessionWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Take `±n` Sessions from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Skip the first `n` Sessions.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     *
+     * 
      * Filter by unique combinations of Sessions.
      */
     distinct?: SessionScalarFieldEnum | SessionScalarFieldEnum[]
@@ -4721,9 +4324,7 @@ export namespace Prisma {
   /**
    * Session create
    */
-  export type SessionCreateArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type SessionCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Session
      */
@@ -4745,9 +4346,7 @@ export namespace Prisma {
   /**
    * Session createMany
    */
-  export type SessionCreateManyArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type SessionCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * The data used to create many Sessions.
      */
@@ -4758,9 +4357,7 @@ export namespace Prisma {
   /**
    * Session createManyAndReturn
    */
-  export type SessionCreateManyAndReturnArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type SessionCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Session
      */
@@ -4783,9 +4380,7 @@ export namespace Prisma {
   /**
    * Session update
    */
-  export type SessionUpdateArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type SessionUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Session
      */
@@ -4811,9 +4406,7 @@ export namespace Prisma {
   /**
    * Session updateMany
    */
-  export type SessionUpdateManyArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type SessionUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * The data used to update Sessions.
      */
@@ -4831,9 +4424,7 @@ export namespace Prisma {
   /**
    * Session updateManyAndReturn
    */
-  export type SessionUpdateManyAndReturnArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type SessionUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Session
      */
@@ -4863,9 +4454,7 @@ export namespace Prisma {
   /**
    * Session upsert
    */
-  export type SessionUpsertArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type SessionUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Session
      */
@@ -4895,9 +4484,7 @@ export namespace Prisma {
   /**
    * Session delete
    */
-  export type SessionDeleteArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type SessionDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Session
      */
@@ -4919,9 +4506,7 @@ export namespace Prisma {
   /**
    * Session deleteMany
    */
-  export type SessionDeleteManyArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type SessionDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Filter which Sessions to delete
      */
@@ -4935,9 +4520,7 @@ export namespace Prisma {
   /**
    * Session without action
    */
-  export type SessionDefaultArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type SessionDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Session
      */
@@ -4951,6 +4534,7 @@ export namespace Prisma {
      */
     include?: SessionInclude<ExtArgs> | null
   }
+
 
   /**
    * Model Account
@@ -5011,6 +4595,7 @@ export namespace Prisma {
     _all: number
   }
 
+
   export type AccountMinAggregateInputType = {
     id?: true
     accountId?: true
@@ -5060,68 +4645,67 @@ export namespace Prisma {
     _all?: true
   }
 
-  export type AccountAggregateArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type AccountAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Filter which Account to aggregate.
      */
     where?: AccountWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     *
+     * 
      * Determine the order of Accounts to fetch.
      */
     orderBy?: AccountOrderByWithRelationInput | AccountOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     *
+     * 
      * Sets the start position
      */
     cursor?: AccountWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Take `±n` Accounts from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Skip the first `n` Accounts.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     *
+     * 
      * Count returned Accounts
-     **/
+    **/
     _count?: true | AccountCountAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     *
+     * 
      * Select which fields to find the minimum value
-     **/
+    **/
     _min?: AccountMinAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     *
+     * 
      * Select which fields to find the maximum value
-     **/
+    **/
     _max?: AccountMaxAggregateInputType
   }
 
   export type GetAccountAggregateType<T extends AccountAggregateArgs> = {
-    [P in keyof T & keyof AggregateAccount]: P extends '_count' | 'count'
+        [P in keyof T & keyof AggregateAccount]: P extends '_count' | 'count'
       ? T[P] extends true
         ? number
         : GetScalarType<T[P], AggregateAccount[P]>
       : GetScalarType<T[P], AggregateAccount[P]>
   }
 
-  export type AccountGroupByArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+
+
+
+  export type AccountGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: AccountWhereInput
     orderBy?: AccountOrderByWithAggregationInput | AccountOrderByWithAggregationInput[]
     by: AccountScalarFieldEnum[] | AccountScalarFieldEnum
@@ -5154,80 +4738,68 @@ export namespace Prisma {
 
   type GetAccountGroupByPayload<T extends AccountGroupByArgs> = Prisma.PrismaPromise<
     Array<
-      PickEnumerable<AccountGroupByOutputType, T['by']> & {
-        [P in keyof T & keyof AccountGroupByOutputType]: P extends '_count'
-          ? T[P] extends boolean
-            ? number
+      PickEnumerable<AccountGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof AccountGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], AccountGroupByOutputType[P]>
             : GetScalarType<T[P], AccountGroupByOutputType[P]>
-          : GetScalarType<T[P], AccountGroupByOutputType[P]>
-      }
-    >
-  >
-
-  export type AccountSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
-    $Extensions.GetSelect<
-      {
-        id?: boolean
-        accountId?: boolean
-        providerId?: boolean
-        userId?: boolean
-        accessToken?: boolean
-        refreshToken?: boolean
-        idToken?: boolean
-        accessTokenExpiresAt?: boolean
-        refreshTokenExpiresAt?: boolean
-        scope?: boolean
-        password?: boolean
-        createdAt?: boolean
-        updatedAt?: boolean
-        user?: boolean | UserDefaultArgs<ExtArgs>
-      },
-      ExtArgs['result']['account']
+        }
+      >
     >
 
-  export type AccountSelectCreateManyAndReturn<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = $Extensions.GetSelect<
-    {
-      id?: boolean
-      accountId?: boolean
-      providerId?: boolean
-      userId?: boolean
-      accessToken?: boolean
-      refreshToken?: boolean
-      idToken?: boolean
-      accessTokenExpiresAt?: boolean
-      refreshTokenExpiresAt?: boolean
-      scope?: boolean
-      password?: boolean
-      createdAt?: boolean
-      updatedAt?: boolean
-      user?: boolean | UserDefaultArgs<ExtArgs>
-    },
-    ExtArgs['result']['account']
-  >
 
-  export type AccountSelectUpdateManyAndReturn<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = $Extensions.GetSelect<
-    {
-      id?: boolean
-      accountId?: boolean
-      providerId?: boolean
-      userId?: boolean
-      accessToken?: boolean
-      refreshToken?: boolean
-      idToken?: boolean
-      accessTokenExpiresAt?: boolean
-      refreshTokenExpiresAt?: boolean
-      scope?: boolean
-      password?: boolean
-      createdAt?: boolean
-      updatedAt?: boolean
-      user?: boolean | UserDefaultArgs<ExtArgs>
-    },
-    ExtArgs['result']['account']
-  >
+  export type AccountSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    accountId?: boolean
+    providerId?: boolean
+    userId?: boolean
+    accessToken?: boolean
+    refreshToken?: boolean
+    idToken?: boolean
+    accessTokenExpiresAt?: boolean
+    refreshTokenExpiresAt?: boolean
+    scope?: boolean
+    password?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["account"]>
+
+  export type AccountSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    accountId?: boolean
+    providerId?: boolean
+    userId?: boolean
+    accessToken?: boolean
+    refreshToken?: boolean
+    idToken?: boolean
+    accessTokenExpiresAt?: boolean
+    refreshTokenExpiresAt?: boolean
+    scope?: boolean
+    password?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["account"]>
+
+  export type AccountSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    accountId?: boolean
+    providerId?: boolean
+    userId?: boolean
+    accessToken?: boolean
+    refreshToken?: boolean
+    idToken?: boolean
+    accessTokenExpiresAt?: boolean
+    refreshTokenExpiresAt?: boolean
+    scope?: boolean
+    password?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["account"]>
 
   export type AccountSelectScalar = {
     id?: boolean
@@ -5245,79 +4817,49 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type AccountOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
-    $Extensions.GetOmit<
-      | 'id'
-      | 'accountId'
-      | 'providerId'
-      | 'userId'
-      | 'accessToken'
-      | 'refreshToken'
-      | 'idToken'
-      | 'accessTokenExpiresAt'
-      | 'refreshTokenExpiresAt'
-      | 'scope'
-      | 'password'
-      | 'createdAt'
-      | 'updatedAt',
-      ExtArgs['result']['account']
-    >
+  export type AccountOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "accountId" | "providerId" | "userId" | "accessToken" | "refreshToken" | "idToken" | "accessTokenExpiresAt" | "refreshTokenExpiresAt" | "scope" | "password" | "createdAt" | "updatedAt", ExtArgs["result"]["account"]>
   export type AccountInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     user?: boolean | UserDefaultArgs<ExtArgs>
   }
-  export type AccountIncludeCreateManyAndReturn<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type AccountIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     user?: boolean | UserDefaultArgs<ExtArgs>
   }
-  export type AccountIncludeUpdateManyAndReturn<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type AccountIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     user?: boolean | UserDefaultArgs<ExtArgs>
   }
 
-  export type $AccountPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
-    {
-      name: 'Account'
-      objects: {
-        user: Prisma.$UserPayload<ExtArgs>
-      }
-      scalars: $Extensions.GetPayloadResult<
-        {
-          id: string
-          accountId: string
-          providerId: string
-          userId: string
-          accessToken: string | null
-          refreshToken: string | null
-          idToken: string | null
-          accessTokenExpiresAt: Date | null
-          refreshTokenExpiresAt: Date | null
-          scope: string | null
-          password: string | null
-          createdAt: Date
-          updatedAt: Date
-        },
-        ExtArgs['result']['account']
-      >
-      composites: {}
+  export type $AccountPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "Account"
+    objects: {
+      user: Prisma.$UserPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      accountId: string
+      providerId: string
+      userId: string
+      accessToken: string | null
+      refreshToken: string | null
+      idToken: string | null
+      accessTokenExpiresAt: Date | null
+      refreshTokenExpiresAt: Date | null
+      scope: string | null
+      password: string | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["account"]>
+    composites: {}
+  }
+
+  type AccountGetPayload<S extends boolean | null | undefined | AccountDefaultArgs> = $Result.GetResult<Prisma.$AccountPayload, S>
+
+  type AccountCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<AccountFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: AccountCountAggregateInputType | true
     }
 
-  type AccountGetPayload<S extends boolean | null | undefined | AccountDefaultArgs> =
-    $Result.GetResult<Prisma.$AccountPayload, S>
-
-  type AccountCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = Omit<
-    AccountFindManyArgs,
-    'select' | 'include' | 'distinct' | 'omit'
-  > & {
-    select?: AccountCountAggregateInputType | true
-  }
-
-  export interface AccountDelegate<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs,
-    GlobalOmitOptions = {}
-  > {
-    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['Account']; meta: { name: 'Account' } }
+  export interface AccountDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['Account'], meta: { name: 'Account' } }
     /**
      * Find zero or one Account that matches the filter.
      * @param {AccountFindUniqueArgs} args - Arguments to find a Account
@@ -5329,14 +4871,7 @@ export namespace Prisma {
      *   }
      * })
      */
-    findUnique<T extends AccountFindUniqueArgs>(
-      args: SelectSubset<T, AccountFindUniqueArgs<ExtArgs>>
-    ): Prisma__AccountClient<
-      $Result.GetResult<Prisma.$AccountPayload<ExtArgs>, T, 'findUnique', GlobalOmitOptions> | null,
-      null,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    findUnique<T extends AccountFindUniqueArgs>(args: SelectSubset<T, AccountFindUniqueArgs<ExtArgs>>): Prisma__AccountClient<$Result.GetResult<Prisma.$AccountPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
 
     /**
      * Find one Account that matches the filter or throw an error with `error.code='P2025'`
@@ -5350,14 +4885,7 @@ export namespace Prisma {
      *   }
      * })
      */
-    findUniqueOrThrow<T extends AccountFindUniqueOrThrowArgs>(
-      args: SelectSubset<T, AccountFindUniqueOrThrowArgs<ExtArgs>>
-    ): Prisma__AccountClient<
-      $Result.GetResult<Prisma.$AccountPayload<ExtArgs>, T, 'findUniqueOrThrow', GlobalOmitOptions>,
-      never,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    findUniqueOrThrow<T extends AccountFindUniqueOrThrowArgs>(args: SelectSubset<T, AccountFindUniqueOrThrowArgs<ExtArgs>>): Prisma__AccountClient<$Result.GetResult<Prisma.$AccountPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Find the first Account that matches the filter.
@@ -5372,14 +4900,7 @@ export namespace Prisma {
      *   }
      * })
      */
-    findFirst<T extends AccountFindFirstArgs>(
-      args?: SelectSubset<T, AccountFindFirstArgs<ExtArgs>>
-    ): Prisma__AccountClient<
-      $Result.GetResult<Prisma.$AccountPayload<ExtArgs>, T, 'findFirst', GlobalOmitOptions> | null,
-      null,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    findFirst<T extends AccountFindFirstArgs>(args?: SelectSubset<T, AccountFindFirstArgs<ExtArgs>>): Prisma__AccountClient<$Result.GetResult<Prisma.$AccountPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
 
     /**
      * Find the first Account that matches the filter or
@@ -5395,14 +4916,7 @@ export namespace Prisma {
      *   }
      * })
      */
-    findFirstOrThrow<T extends AccountFindFirstOrThrowArgs>(
-      args?: SelectSubset<T, AccountFindFirstOrThrowArgs<ExtArgs>>
-    ): Prisma__AccountClient<
-      $Result.GetResult<Prisma.$AccountPayload<ExtArgs>, T, 'findFirstOrThrow', GlobalOmitOptions>,
-      never,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    findFirstOrThrow<T extends AccountFindFirstOrThrowArgs>(args?: SelectSubset<T, AccountFindFirstOrThrowArgs<ExtArgs>>): Prisma__AccountClient<$Result.GetResult<Prisma.$AccountPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Find zero or more Accounts that matches the filter.
@@ -5412,19 +4926,15 @@ export namespace Prisma {
      * @example
      * // Get all Accounts
      * const accounts = await prisma.account.findMany()
-     *
+     * 
      * // Get first 10 Accounts
      * const accounts = await prisma.account.findMany({ take: 10 })
-     *
+     * 
      * // Only select the `id`
      * const accountWithIdOnly = await prisma.account.findMany({ select: { id: true } })
-     *
+     * 
      */
-    findMany<T extends AccountFindManyArgs>(
-      args?: SelectSubset<T, AccountFindManyArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<
-      $Result.GetResult<Prisma.$AccountPayload<ExtArgs>, T, 'findMany', GlobalOmitOptions>
-    >
+    findMany<T extends AccountFindManyArgs>(args?: SelectSubset<T, AccountFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AccountPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
 
     /**
      * Create a Account.
@@ -5436,16 +4946,9 @@ export namespace Prisma {
      *     // ... data to create a Account
      *   }
      * })
-     *
+     * 
      */
-    create<T extends AccountCreateArgs>(
-      args: SelectSubset<T, AccountCreateArgs<ExtArgs>>
-    ): Prisma__AccountClient<
-      $Result.GetResult<Prisma.$AccountPayload<ExtArgs>, T, 'create', GlobalOmitOptions>,
-      never,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    create<T extends AccountCreateArgs>(args: SelectSubset<T, AccountCreateArgs<ExtArgs>>): Prisma__AccountClient<$Result.GetResult<Prisma.$AccountPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Create many Accounts.
@@ -5457,11 +4960,9 @@ export namespace Prisma {
      *     // ... provide data here
      *   ]
      * })
-     *
+     *     
      */
-    createMany<T extends AccountCreateManyArgs>(
-      args?: SelectSubset<T, AccountCreateManyArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<BatchPayload>
+    createMany<T extends AccountCreateManyArgs>(args?: SelectSubset<T, AccountCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
     /**
      * Create many Accounts and returns the data saved in the database.
@@ -5473,7 +4974,7 @@ export namespace Prisma {
      *     // ... provide data here
      *   ]
      * })
-     *
+     * 
      * // Create many Accounts and only return the `id`
      * const accountWithIdOnly = await prisma.account.createManyAndReturn({
      *   select: { id: true },
@@ -5483,18 +4984,9 @@ export namespace Prisma {
      * })
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     *
+     * 
      */
-    createManyAndReturn<T extends AccountCreateManyAndReturnArgs>(
-      args?: SelectSubset<T, AccountCreateManyAndReturnArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<
-      $Result.GetResult<
-        Prisma.$AccountPayload<ExtArgs>,
-        T,
-        'createManyAndReturn',
-        GlobalOmitOptions
-      >
-    >
+    createManyAndReturn<T extends AccountCreateManyAndReturnArgs>(args?: SelectSubset<T, AccountCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AccountPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
 
     /**
      * Delete a Account.
@@ -5506,16 +4998,9 @@ export namespace Prisma {
      *     // ... filter to delete one Account
      *   }
      * })
-     *
+     * 
      */
-    delete<T extends AccountDeleteArgs>(
-      args: SelectSubset<T, AccountDeleteArgs<ExtArgs>>
-    ): Prisma__AccountClient<
-      $Result.GetResult<Prisma.$AccountPayload<ExtArgs>, T, 'delete', GlobalOmitOptions>,
-      never,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    delete<T extends AccountDeleteArgs>(args: SelectSubset<T, AccountDeleteArgs<ExtArgs>>): Prisma__AccountClient<$Result.GetResult<Prisma.$AccountPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Update one Account.
@@ -5530,16 +5015,9 @@ export namespace Prisma {
      *     // ... provide data here
      *   }
      * })
-     *
+     * 
      */
-    update<T extends AccountUpdateArgs>(
-      args: SelectSubset<T, AccountUpdateArgs<ExtArgs>>
-    ): Prisma__AccountClient<
-      $Result.GetResult<Prisma.$AccountPayload<ExtArgs>, T, 'update', GlobalOmitOptions>,
-      never,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    update<T extends AccountUpdateArgs>(args: SelectSubset<T, AccountUpdateArgs<ExtArgs>>): Prisma__AccountClient<$Result.GetResult<Prisma.$AccountPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Delete zero or more Accounts.
@@ -5551,11 +5029,9 @@ export namespace Prisma {
      *     // ... provide filter here
      *   }
      * })
-     *
+     * 
      */
-    deleteMany<T extends AccountDeleteManyArgs>(
-      args?: SelectSubset<T, AccountDeleteManyArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<BatchPayload>
+    deleteMany<T extends AccountDeleteManyArgs>(args?: SelectSubset<T, AccountDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
     /**
      * Update zero or more Accounts.
@@ -5572,11 +5048,9 @@ export namespace Prisma {
      *     // ... provide data here
      *   }
      * })
-     *
+     * 
      */
-    updateMany<T extends AccountUpdateManyArgs>(
-      args: SelectSubset<T, AccountUpdateManyArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<BatchPayload>
+    updateMany<T extends AccountUpdateManyArgs>(args: SelectSubset<T, AccountUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
     /**
      * Update zero or more Accounts and returns the data updated in the database.
@@ -5591,7 +5065,7 @@ export namespace Prisma {
      *     // ... provide data here
      *   ]
      * })
-     *
+     * 
      * // Update zero or more Accounts and only return the `id`
      * const accountWithIdOnly = await prisma.account.updateManyAndReturn({
      *   select: { id: true },
@@ -5604,18 +5078,9 @@ export namespace Prisma {
      * })
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     *
+     * 
      */
-    updateManyAndReturn<T extends AccountUpdateManyAndReturnArgs>(
-      args: SelectSubset<T, AccountUpdateManyAndReturnArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<
-      $Result.GetResult<
-        Prisma.$AccountPayload<ExtArgs>,
-        T,
-        'updateManyAndReturn',
-        GlobalOmitOptions
-      >
-    >
+    updateManyAndReturn<T extends AccountUpdateManyAndReturnArgs>(args: SelectSubset<T, AccountUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AccountPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
     /**
      * Create or update one Account.
@@ -5634,14 +5099,8 @@ export namespace Prisma {
      *   }
      * })
      */
-    upsert<T extends AccountUpsertArgs>(
-      args: SelectSubset<T, AccountUpsertArgs<ExtArgs>>
-    ): Prisma__AccountClient<
-      $Result.GetResult<Prisma.$AccountPayload<ExtArgs>, T, 'upsert', GlobalOmitOptions>,
-      never,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    upsert<T extends AccountUpsertArgs>(args: SelectSubset<T, AccountUpsertArgs<ExtArgs>>): Prisma__AccountClient<$Result.GetResult<Prisma.$AccountPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
 
     /**
      * Count the number of Accounts.
@@ -5655,9 +5114,9 @@ export namespace Prisma {
      *     // ... the filter for the Accounts we want to count
      *   }
      * })
-     **/
+    **/
     count<T extends AccountCountArgs>(
-      args?: Subset<T, AccountCountArgs>
+      args?: Subset<T, AccountCountArgs>,
     ): Prisma.PrismaPromise<
       T extends $Utils.Record<'select', any>
         ? T['select'] extends true
@@ -5689,10 +5148,8 @@ export namespace Prisma {
      *   },
      *   take: 10,
      * })
-     **/
-    aggregate<T extends AccountAggregateArgs>(
-      args: Subset<T, AccountAggregateArgs>
-    ): Prisma.PrismaPromise<GetAccountAggregateType<T>>
+    **/
+    aggregate<T extends AccountAggregateArgs>(args: Subset<T, AccountAggregateArgs>): Prisma.PrismaPromise<GetAccountAggregateType<T>>
 
     /**
      * Group by Account.
@@ -5710,11 +5167,14 @@ export namespace Prisma {
      *     _all: true
      *   },
      * })
-     *
-     **/
+     * 
+    **/
     groupBy<
       T extends AccountGroupByArgs,
-      HasSelectOrTake extends Or<Extends<'skip', Keys<T>>, Extends<'take', Keys<T>>>,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
       OrderByArg extends True extends HasSelectOrTake
         ? { orderBy: AccountGroupByArgs['orderBy'] }
         : { orderBy?: AccountGroupByArgs['orderBy'] },
@@ -5725,49 +5185,52 @@ export namespace Prisma {
       HavingValid extends Has<ByFields, HavingFields>,
       ByEmpty extends T['by'] extends never[] ? True : False,
       InputErrors extends ByEmpty extends True
-        ? `Error: "by" must not be empty.`
-        : HavingValid extends False
-          ? {
-              [P in HavingFields]: P extends ByFields
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
                 ? never
-                : P extends string
-                  ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
-                  : [Error, 'Field ', P, ` in "having" needs to be provided in "by"`]
-            }[HavingFields]
-          : 'take' extends Keys<T>
-            ? 'orderBy' extends Keys<T>
-              ? ByValid extends True
-                ? {}
-                : {
-                    [P in OrderFields]: P extends ByFields
-                      ? never
-                      : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-                  }[OrderFields]
-              : 'Error: If you provide "take", you also need to provide "orderBy"'
-            : 'skip' extends Keys<T>
-              ? 'orderBy' extends Keys<T>
-                ? ByValid extends True
-                  ? {}
-                  : {
-                      [P in OrderFields]: P extends ByFields
-                        ? never
-                        : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-                    }[OrderFields]
-                : 'Error: If you provide "skip", you also need to provide "orderBy"'
-              : ByValid extends True
-                ? {}
-                : {
-                    [P in OrderFields]: P extends ByFields
-                      ? never
-                      : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-                  }[OrderFields]
-    >(
-      args: SubsetIntersection<T, AccountGroupByArgs, OrderByArg> & InputErrors
-    ): {} extends InputErrors ? GetAccountGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
-    /**
-     * Fields of the Account model
-     */
-    readonly fields: AccountFieldRefs
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, AccountGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetAccountGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the Account model
+   */
+  readonly fields: AccountFieldRefs;
   }
 
   /**
@@ -5776,40 +5239,22 @@ export namespace Prisma {
    * Because we want to prevent naming conflicts as mentioned in
    * https://github.com/prisma/prisma-client-js/issues/707
    */
-  export interface Prisma__AccountClient<
-    T,
-    Null = never,
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs,
-    GlobalOmitOptions = {}
-  > extends Prisma.PrismaPromise<T> {
-    readonly [Symbol.toStringTag]: 'PrismaPromise'
-    user<T extends UserDefaultArgs<ExtArgs> = {}>(
-      args?: Subset<T, UserDefaultArgs<ExtArgs>>
-    ): Prisma__UserClient<
-      | $Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, 'findUniqueOrThrow', GlobalOmitOptions>
-      | Null,
-      Null,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+  export interface Prisma__AccountClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    user<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
      * @param onrejected The callback to execute when the Promise is rejected.
      * @returns A Promise for the completion of which ever callback is executed.
      */
-    then<TResult1 = T, TResult2 = never>(
-      onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null,
-      onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null
-    ): $Utils.JsPromise<TResult1 | TResult2>
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
     /**
      * Attaches a callback for only the rejection of the Promise.
      * @param onrejected The callback to execute when the Promise is rejected.
      * @returns A Promise for the completion of the callback.
      */
-    catch<TResult = never>(
-      onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null
-    ): $Utils.JsPromise<T | TResult>
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
     /**
      * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
      * resolved value cannot be modified from the callback.
@@ -5819,32 +5264,34 @@ export namespace Prisma {
     finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
   }
 
+
+
+
   /**
    * Fields of the Account model
    */
   interface AccountFieldRefs {
-    readonly id: FieldRef<'Account', 'String'>
-    readonly accountId: FieldRef<'Account', 'String'>
-    readonly providerId: FieldRef<'Account', 'String'>
-    readonly userId: FieldRef<'Account', 'String'>
-    readonly accessToken: FieldRef<'Account', 'String'>
-    readonly refreshToken: FieldRef<'Account', 'String'>
-    readonly idToken: FieldRef<'Account', 'String'>
-    readonly accessTokenExpiresAt: FieldRef<'Account', 'DateTime'>
-    readonly refreshTokenExpiresAt: FieldRef<'Account', 'DateTime'>
-    readonly scope: FieldRef<'Account', 'String'>
-    readonly password: FieldRef<'Account', 'String'>
-    readonly createdAt: FieldRef<'Account', 'DateTime'>
-    readonly updatedAt: FieldRef<'Account', 'DateTime'>
+    readonly id: FieldRef<"Account", 'String'>
+    readonly accountId: FieldRef<"Account", 'String'>
+    readonly providerId: FieldRef<"Account", 'String'>
+    readonly userId: FieldRef<"Account", 'String'>
+    readonly accessToken: FieldRef<"Account", 'String'>
+    readonly refreshToken: FieldRef<"Account", 'String'>
+    readonly idToken: FieldRef<"Account", 'String'>
+    readonly accessTokenExpiresAt: FieldRef<"Account", 'DateTime'>
+    readonly refreshTokenExpiresAt: FieldRef<"Account", 'DateTime'>
+    readonly scope: FieldRef<"Account", 'String'>
+    readonly password: FieldRef<"Account", 'String'>
+    readonly createdAt: FieldRef<"Account", 'DateTime'>
+    readonly updatedAt: FieldRef<"Account", 'DateTime'>
   }
+    
 
   // Custom InputTypes
   /**
    * Account findUnique
    */
-  export type AccountFindUniqueArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type AccountFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Account
      */
@@ -5866,9 +5313,7 @@ export namespace Prisma {
   /**
    * Account findUniqueOrThrow
    */
-  export type AccountFindUniqueOrThrowArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type AccountFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Account
      */
@@ -5890,9 +5335,7 @@ export namespace Prisma {
   /**
    * Account findFirst
    */
-  export type AccountFindFirstArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type AccountFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Account
      */
@@ -5911,31 +5354,31 @@ export namespace Prisma {
     where?: AccountWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     *
+     * 
      * Determine the order of Accounts to fetch.
      */
     orderBy?: AccountOrderByWithRelationInput | AccountOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     *
+     * 
      * Sets the position for searching for Accounts.
      */
     cursor?: AccountWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Take `±n` Accounts from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Skip the first `n` Accounts.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     *
+     * 
      * Filter by unique combinations of Accounts.
      */
     distinct?: AccountScalarFieldEnum | AccountScalarFieldEnum[]
@@ -5944,9 +5387,7 @@ export namespace Prisma {
   /**
    * Account findFirstOrThrow
    */
-  export type AccountFindFirstOrThrowArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type AccountFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Account
      */
@@ -5965,31 +5406,31 @@ export namespace Prisma {
     where?: AccountWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     *
+     * 
      * Determine the order of Accounts to fetch.
      */
     orderBy?: AccountOrderByWithRelationInput | AccountOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     *
+     * 
      * Sets the position for searching for Accounts.
      */
     cursor?: AccountWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Take `±n` Accounts from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Skip the first `n` Accounts.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     *
+     * 
      * Filter by unique combinations of Accounts.
      */
     distinct?: AccountScalarFieldEnum | AccountScalarFieldEnum[]
@@ -5998,9 +5439,7 @@ export namespace Prisma {
   /**
    * Account findMany
    */
-  export type AccountFindManyArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type AccountFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Account
      */
@@ -6019,31 +5458,31 @@ export namespace Prisma {
     where?: AccountWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     *
+     * 
      * Determine the order of Accounts to fetch.
      */
     orderBy?: AccountOrderByWithRelationInput | AccountOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     *
+     * 
      * Sets the position for listing Accounts.
      */
     cursor?: AccountWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Take `±n` Accounts from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Skip the first `n` Accounts.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     *
+     * 
      * Filter by unique combinations of Accounts.
      */
     distinct?: AccountScalarFieldEnum | AccountScalarFieldEnum[]
@@ -6052,9 +5491,7 @@ export namespace Prisma {
   /**
    * Account create
    */
-  export type AccountCreateArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type AccountCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Account
      */
@@ -6076,9 +5513,7 @@ export namespace Prisma {
   /**
    * Account createMany
    */
-  export type AccountCreateManyArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type AccountCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * The data used to create many Accounts.
      */
@@ -6089,9 +5524,7 @@ export namespace Prisma {
   /**
    * Account createManyAndReturn
    */
-  export type AccountCreateManyAndReturnArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type AccountCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Account
      */
@@ -6114,9 +5547,7 @@ export namespace Prisma {
   /**
    * Account update
    */
-  export type AccountUpdateArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type AccountUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Account
      */
@@ -6142,9 +5573,7 @@ export namespace Prisma {
   /**
    * Account updateMany
    */
-  export type AccountUpdateManyArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type AccountUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * The data used to update Accounts.
      */
@@ -6162,9 +5591,7 @@ export namespace Prisma {
   /**
    * Account updateManyAndReturn
    */
-  export type AccountUpdateManyAndReturnArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type AccountUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Account
      */
@@ -6194,9 +5621,7 @@ export namespace Prisma {
   /**
    * Account upsert
    */
-  export type AccountUpsertArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type AccountUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Account
      */
@@ -6226,9 +5651,7 @@ export namespace Prisma {
   /**
    * Account delete
    */
-  export type AccountDeleteArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type AccountDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Account
      */
@@ -6250,9 +5673,7 @@ export namespace Prisma {
   /**
    * Account deleteMany
    */
-  export type AccountDeleteManyArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type AccountDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Filter which Accounts to delete
      */
@@ -6266,9 +5687,7 @@ export namespace Prisma {
   /**
    * Account without action
    */
-  export type AccountDefaultArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type AccountDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Account
      */
@@ -6282,6 +5701,7 @@ export namespace Prisma {
      */
     include?: AccountInclude<ExtArgs> | null
   }
+
 
   /**
    * Model Verification
@@ -6321,6 +5741,7 @@ export namespace Prisma {
     _all: number
   }
 
+
   export type VerificationMinAggregateInputType = {
     id?: true
     identifier?: true
@@ -6349,68 +5770,67 @@ export namespace Prisma {
     _all?: true
   }
 
-  export type VerificationAggregateArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type VerificationAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Filter which Verification to aggregate.
      */
     where?: VerificationWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     *
+     * 
      * Determine the order of Verifications to fetch.
      */
     orderBy?: VerificationOrderByWithRelationInput | VerificationOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     *
+     * 
      * Sets the start position
      */
     cursor?: VerificationWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Take `±n` Verifications from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Skip the first `n` Verifications.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     *
+     * 
      * Count returned Verifications
-     **/
+    **/
     _count?: true | VerificationCountAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     *
+     * 
      * Select which fields to find the minimum value
-     **/
+    **/
     _min?: VerificationMinAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     *
+     * 
      * Select which fields to find the maximum value
-     **/
+    **/
     _max?: VerificationMaxAggregateInputType
   }
 
   export type GetVerificationAggregateType<T extends VerificationAggregateArgs> = {
-    [P in keyof T & keyof AggregateVerification]: P extends '_count' | 'count'
+        [P in keyof T & keyof AggregateVerification]: P extends '_count' | 'count'
       ? T[P] extends true
         ? number
         : GetScalarType<T[P], AggregateVerification[P]>
       : GetScalarType<T[P], AggregateVerification[P]>
   }
 
-  export type VerificationGroupByArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+
+
+
+  export type VerificationGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: VerificationWhereInput
     orderBy?: VerificationOrderByWithAggregationInput | VerificationOrderByWithAggregationInput[]
     by: VerificationScalarFieldEnum[] | VerificationScalarFieldEnum
@@ -6436,57 +5856,44 @@ export namespace Prisma {
 
   type GetVerificationGroupByPayload<T extends VerificationGroupByArgs> = Prisma.PrismaPromise<
     Array<
-      PickEnumerable<VerificationGroupByOutputType, T['by']> & {
-        [P in keyof T & keyof VerificationGroupByOutputType]: P extends '_count'
-          ? T[P] extends boolean
-            ? number
+      PickEnumerable<VerificationGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof VerificationGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], VerificationGroupByOutputType[P]>
             : GetScalarType<T[P], VerificationGroupByOutputType[P]>
-          : GetScalarType<T[P], VerificationGroupByOutputType[P]>
-      }
+        }
+      >
     >
-  >
 
-  export type VerificationSelect<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = $Extensions.GetSelect<
-    {
-      id?: boolean
-      identifier?: boolean
-      value?: boolean
-      expiresAt?: boolean
-      createdAt?: boolean
-      updatedAt?: boolean
-    },
-    ExtArgs['result']['verification']
-  >
 
-  export type VerificationSelectCreateManyAndReturn<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = $Extensions.GetSelect<
-    {
-      id?: boolean
-      identifier?: boolean
-      value?: boolean
-      expiresAt?: boolean
-      createdAt?: boolean
-      updatedAt?: boolean
-    },
-    ExtArgs['result']['verification']
-  >
+  export type VerificationSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    identifier?: boolean
+    value?: boolean
+    expiresAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["verification"]>
 
-  export type VerificationSelectUpdateManyAndReturn<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = $Extensions.GetSelect<
-    {
-      id?: boolean
-      identifier?: boolean
-      value?: boolean
-      expiresAt?: boolean
-      createdAt?: boolean
-      updatedAt?: boolean
-    },
-    ExtArgs['result']['verification']
-  >
+  export type VerificationSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    identifier?: boolean
+    value?: boolean
+    expiresAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["verification"]>
+
+  export type VerificationSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    identifier?: boolean
+    value?: boolean
+    expiresAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["verification"]>
 
   export type VerificationSelectScalar = {
     id?: boolean
@@ -6497,47 +5904,31 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type VerificationOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
-    $Extensions.GetOmit<
-      'id' | 'identifier' | 'value' | 'expiresAt' | 'createdAt' | 'updatedAt',
-      ExtArgs['result']['verification']
-    >
+  export type VerificationOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "identifier" | "value" | "expiresAt" | "createdAt" | "updatedAt", ExtArgs["result"]["verification"]>
 
-  export type $VerificationPayload<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
-    name: 'Verification'
+  export type $VerificationPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "Verification"
     objects: {}
-    scalars: $Extensions.GetPayloadResult<
-      {
-        id: string
-        identifier: string
-        value: string
-        expiresAt: Date
-        createdAt: Date
-        updatedAt: Date
-      },
-      ExtArgs['result']['verification']
-    >
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      identifier: string
+      value: string
+      expiresAt: Date
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["verification"]>
     composites: {}
   }
 
-  type VerificationGetPayload<S extends boolean | null | undefined | VerificationDefaultArgs> =
-    $Result.GetResult<Prisma.$VerificationPayload, S>
+  type VerificationGetPayload<S extends boolean | null | undefined | VerificationDefaultArgs> = $Result.GetResult<Prisma.$VerificationPayload, S>
 
   type VerificationCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
     Omit<VerificationFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
       select?: VerificationCountAggregateInputType | true
     }
 
-  export interface VerificationDelegate<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs,
-    GlobalOmitOptions = {}
-  > {
-    [K: symbol]: {
-      types: Prisma.TypeMap<ExtArgs>['model']['Verification']
-      meta: { name: 'Verification' }
-    }
+  export interface VerificationDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['Verification'], meta: { name: 'Verification' } }
     /**
      * Find zero or one Verification that matches the filter.
      * @param {VerificationFindUniqueArgs} args - Arguments to find a Verification
@@ -6549,19 +5940,7 @@ export namespace Prisma {
      *   }
      * })
      */
-    findUnique<T extends VerificationFindUniqueArgs>(
-      args: SelectSubset<T, VerificationFindUniqueArgs<ExtArgs>>
-    ): Prisma__VerificationClient<
-      $Result.GetResult<
-        Prisma.$VerificationPayload<ExtArgs>,
-        T,
-        'findUnique',
-        GlobalOmitOptions
-      > | null,
-      null,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    findUnique<T extends VerificationFindUniqueArgs>(args: SelectSubset<T, VerificationFindUniqueArgs<ExtArgs>>): Prisma__VerificationClient<$Result.GetResult<Prisma.$VerificationPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
 
     /**
      * Find one Verification that matches the filter or throw an error with `error.code='P2025'`
@@ -6575,19 +5954,7 @@ export namespace Prisma {
      *   }
      * })
      */
-    findUniqueOrThrow<T extends VerificationFindUniqueOrThrowArgs>(
-      args: SelectSubset<T, VerificationFindUniqueOrThrowArgs<ExtArgs>>
-    ): Prisma__VerificationClient<
-      $Result.GetResult<
-        Prisma.$VerificationPayload<ExtArgs>,
-        T,
-        'findUniqueOrThrow',
-        GlobalOmitOptions
-      >,
-      never,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    findUniqueOrThrow<T extends VerificationFindUniqueOrThrowArgs>(args: SelectSubset<T, VerificationFindUniqueOrThrowArgs<ExtArgs>>): Prisma__VerificationClient<$Result.GetResult<Prisma.$VerificationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Find the first Verification that matches the filter.
@@ -6602,19 +5969,7 @@ export namespace Prisma {
      *   }
      * })
      */
-    findFirst<T extends VerificationFindFirstArgs>(
-      args?: SelectSubset<T, VerificationFindFirstArgs<ExtArgs>>
-    ): Prisma__VerificationClient<
-      $Result.GetResult<
-        Prisma.$VerificationPayload<ExtArgs>,
-        T,
-        'findFirst',
-        GlobalOmitOptions
-      > | null,
-      null,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    findFirst<T extends VerificationFindFirstArgs>(args?: SelectSubset<T, VerificationFindFirstArgs<ExtArgs>>): Prisma__VerificationClient<$Result.GetResult<Prisma.$VerificationPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
 
     /**
      * Find the first Verification that matches the filter or
@@ -6630,19 +5985,7 @@ export namespace Prisma {
      *   }
      * })
      */
-    findFirstOrThrow<T extends VerificationFindFirstOrThrowArgs>(
-      args?: SelectSubset<T, VerificationFindFirstOrThrowArgs<ExtArgs>>
-    ): Prisma__VerificationClient<
-      $Result.GetResult<
-        Prisma.$VerificationPayload<ExtArgs>,
-        T,
-        'findFirstOrThrow',
-        GlobalOmitOptions
-      >,
-      never,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    findFirstOrThrow<T extends VerificationFindFirstOrThrowArgs>(args?: SelectSubset<T, VerificationFindFirstOrThrowArgs<ExtArgs>>): Prisma__VerificationClient<$Result.GetResult<Prisma.$VerificationPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Find zero or more Verifications that matches the filter.
@@ -6652,19 +5995,15 @@ export namespace Prisma {
      * @example
      * // Get all Verifications
      * const verifications = await prisma.verification.findMany()
-     *
+     * 
      * // Get first 10 Verifications
      * const verifications = await prisma.verification.findMany({ take: 10 })
-     *
+     * 
      * // Only select the `id`
      * const verificationWithIdOnly = await prisma.verification.findMany({ select: { id: true } })
-     *
+     * 
      */
-    findMany<T extends VerificationFindManyArgs>(
-      args?: SelectSubset<T, VerificationFindManyArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<
-      $Result.GetResult<Prisma.$VerificationPayload<ExtArgs>, T, 'findMany', GlobalOmitOptions>
-    >
+    findMany<T extends VerificationFindManyArgs>(args?: SelectSubset<T, VerificationFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$VerificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
 
     /**
      * Create a Verification.
@@ -6676,16 +6015,9 @@ export namespace Prisma {
      *     // ... data to create a Verification
      *   }
      * })
-     *
+     * 
      */
-    create<T extends VerificationCreateArgs>(
-      args: SelectSubset<T, VerificationCreateArgs<ExtArgs>>
-    ): Prisma__VerificationClient<
-      $Result.GetResult<Prisma.$VerificationPayload<ExtArgs>, T, 'create', GlobalOmitOptions>,
-      never,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    create<T extends VerificationCreateArgs>(args: SelectSubset<T, VerificationCreateArgs<ExtArgs>>): Prisma__VerificationClient<$Result.GetResult<Prisma.$VerificationPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Create many Verifications.
@@ -6697,11 +6029,9 @@ export namespace Prisma {
      *     // ... provide data here
      *   ]
      * })
-     *
+     *     
      */
-    createMany<T extends VerificationCreateManyArgs>(
-      args?: SelectSubset<T, VerificationCreateManyArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<BatchPayload>
+    createMany<T extends VerificationCreateManyArgs>(args?: SelectSubset<T, VerificationCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
     /**
      * Create many Verifications and returns the data saved in the database.
@@ -6713,7 +6043,7 @@ export namespace Prisma {
      *     // ... provide data here
      *   ]
      * })
-     *
+     * 
      * // Create many Verifications and only return the `id`
      * const verificationWithIdOnly = await prisma.verification.createManyAndReturn({
      *   select: { id: true },
@@ -6723,18 +6053,9 @@ export namespace Prisma {
      * })
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     *
+     * 
      */
-    createManyAndReturn<T extends VerificationCreateManyAndReturnArgs>(
-      args?: SelectSubset<T, VerificationCreateManyAndReturnArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<
-      $Result.GetResult<
-        Prisma.$VerificationPayload<ExtArgs>,
-        T,
-        'createManyAndReturn',
-        GlobalOmitOptions
-      >
-    >
+    createManyAndReturn<T extends VerificationCreateManyAndReturnArgs>(args?: SelectSubset<T, VerificationCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$VerificationPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
 
     /**
      * Delete a Verification.
@@ -6746,16 +6067,9 @@ export namespace Prisma {
      *     // ... filter to delete one Verification
      *   }
      * })
-     *
+     * 
      */
-    delete<T extends VerificationDeleteArgs>(
-      args: SelectSubset<T, VerificationDeleteArgs<ExtArgs>>
-    ): Prisma__VerificationClient<
-      $Result.GetResult<Prisma.$VerificationPayload<ExtArgs>, T, 'delete', GlobalOmitOptions>,
-      never,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    delete<T extends VerificationDeleteArgs>(args: SelectSubset<T, VerificationDeleteArgs<ExtArgs>>): Prisma__VerificationClient<$Result.GetResult<Prisma.$VerificationPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Update one Verification.
@@ -6770,16 +6084,9 @@ export namespace Prisma {
      *     // ... provide data here
      *   }
      * })
-     *
+     * 
      */
-    update<T extends VerificationUpdateArgs>(
-      args: SelectSubset<T, VerificationUpdateArgs<ExtArgs>>
-    ): Prisma__VerificationClient<
-      $Result.GetResult<Prisma.$VerificationPayload<ExtArgs>, T, 'update', GlobalOmitOptions>,
-      never,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    update<T extends VerificationUpdateArgs>(args: SelectSubset<T, VerificationUpdateArgs<ExtArgs>>): Prisma__VerificationClient<$Result.GetResult<Prisma.$VerificationPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Delete zero or more Verifications.
@@ -6791,11 +6098,9 @@ export namespace Prisma {
      *     // ... provide filter here
      *   }
      * })
-     *
+     * 
      */
-    deleteMany<T extends VerificationDeleteManyArgs>(
-      args?: SelectSubset<T, VerificationDeleteManyArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<BatchPayload>
+    deleteMany<T extends VerificationDeleteManyArgs>(args?: SelectSubset<T, VerificationDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
     /**
      * Update zero or more Verifications.
@@ -6812,11 +6117,9 @@ export namespace Prisma {
      *     // ... provide data here
      *   }
      * })
-     *
+     * 
      */
-    updateMany<T extends VerificationUpdateManyArgs>(
-      args: SelectSubset<T, VerificationUpdateManyArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<BatchPayload>
+    updateMany<T extends VerificationUpdateManyArgs>(args: SelectSubset<T, VerificationUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
     /**
      * Update zero or more Verifications and returns the data updated in the database.
@@ -6831,7 +6134,7 @@ export namespace Prisma {
      *     // ... provide data here
      *   ]
      * })
-     *
+     * 
      * // Update zero or more Verifications and only return the `id`
      * const verificationWithIdOnly = await prisma.verification.updateManyAndReturn({
      *   select: { id: true },
@@ -6844,18 +6147,9 @@ export namespace Prisma {
      * })
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     *
+     * 
      */
-    updateManyAndReturn<T extends VerificationUpdateManyAndReturnArgs>(
-      args: SelectSubset<T, VerificationUpdateManyAndReturnArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<
-      $Result.GetResult<
-        Prisma.$VerificationPayload<ExtArgs>,
-        T,
-        'updateManyAndReturn',
-        GlobalOmitOptions
-      >
-    >
+    updateManyAndReturn<T extends VerificationUpdateManyAndReturnArgs>(args: SelectSubset<T, VerificationUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$VerificationPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
     /**
      * Create or update one Verification.
@@ -6874,14 +6168,8 @@ export namespace Prisma {
      *   }
      * })
      */
-    upsert<T extends VerificationUpsertArgs>(
-      args: SelectSubset<T, VerificationUpsertArgs<ExtArgs>>
-    ): Prisma__VerificationClient<
-      $Result.GetResult<Prisma.$VerificationPayload<ExtArgs>, T, 'upsert', GlobalOmitOptions>,
-      never,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    upsert<T extends VerificationUpsertArgs>(args: SelectSubset<T, VerificationUpsertArgs<ExtArgs>>): Prisma__VerificationClient<$Result.GetResult<Prisma.$VerificationPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
 
     /**
      * Count the number of Verifications.
@@ -6895,9 +6183,9 @@ export namespace Prisma {
      *     // ... the filter for the Verifications we want to count
      *   }
      * })
-     **/
+    **/
     count<T extends VerificationCountArgs>(
-      args?: Subset<T, VerificationCountArgs>
+      args?: Subset<T, VerificationCountArgs>,
     ): Prisma.PrismaPromise<
       T extends $Utils.Record<'select', any>
         ? T['select'] extends true
@@ -6929,10 +6217,8 @@ export namespace Prisma {
      *   },
      *   take: 10,
      * })
-     **/
-    aggregate<T extends VerificationAggregateArgs>(
-      args: Subset<T, VerificationAggregateArgs>
-    ): Prisma.PrismaPromise<GetVerificationAggregateType<T>>
+    **/
+    aggregate<T extends VerificationAggregateArgs>(args: Subset<T, VerificationAggregateArgs>): Prisma.PrismaPromise<GetVerificationAggregateType<T>>
 
     /**
      * Group by Verification.
@@ -6950,11 +6236,14 @@ export namespace Prisma {
      *     _all: true
      *   },
      * })
-     *
-     **/
+     * 
+    **/
     groupBy<
       T extends VerificationGroupByArgs,
-      HasSelectOrTake extends Or<Extends<'skip', Keys<T>>, Extends<'take', Keys<T>>>,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
       OrderByArg extends True extends HasSelectOrTake
         ? { orderBy: VerificationGroupByArgs['orderBy'] }
         : { orderBy?: VerificationGroupByArgs['orderBy'] },
@@ -6965,49 +6254,52 @@ export namespace Prisma {
       HavingValid extends Has<ByFields, HavingFields>,
       ByEmpty extends T['by'] extends never[] ? True : False,
       InputErrors extends ByEmpty extends True
-        ? `Error: "by" must not be empty.`
-        : HavingValid extends False
-          ? {
-              [P in HavingFields]: P extends ByFields
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
                 ? never
-                : P extends string
-                  ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
-                  : [Error, 'Field ', P, ` in "having" needs to be provided in "by"`]
-            }[HavingFields]
-          : 'take' extends Keys<T>
-            ? 'orderBy' extends Keys<T>
-              ? ByValid extends True
-                ? {}
-                : {
-                    [P in OrderFields]: P extends ByFields
-                      ? never
-                      : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-                  }[OrderFields]
-              : 'Error: If you provide "take", you also need to provide "orderBy"'
-            : 'skip' extends Keys<T>
-              ? 'orderBy' extends Keys<T>
-                ? ByValid extends True
-                  ? {}
-                  : {
-                      [P in OrderFields]: P extends ByFields
-                        ? never
-                        : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-                    }[OrderFields]
-                : 'Error: If you provide "skip", you also need to provide "orderBy"'
-              : ByValid extends True
-                ? {}
-                : {
-                    [P in OrderFields]: P extends ByFields
-                      ? never
-                      : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-                  }[OrderFields]
-    >(
-      args: SubsetIntersection<T, VerificationGroupByArgs, OrderByArg> & InputErrors
-    ): {} extends InputErrors ? GetVerificationGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
-    /**
-     * Fields of the Verification model
-     */
-    readonly fields: VerificationFieldRefs
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, VerificationGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetVerificationGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the Verification model
+   */
+  readonly fields: VerificationFieldRefs;
   }
 
   /**
@@ -7016,31 +6308,21 @@ export namespace Prisma {
    * Because we want to prevent naming conflicts as mentioned in
    * https://github.com/prisma/prisma-client-js/issues/707
    */
-  export interface Prisma__VerificationClient<
-    T,
-    Null = never,
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs,
-    GlobalOmitOptions = {}
-  > extends Prisma.PrismaPromise<T> {
-    readonly [Symbol.toStringTag]: 'PrismaPromise'
+  export interface Prisma__VerificationClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
      * @param onrejected The callback to execute when the Promise is rejected.
      * @returns A Promise for the completion of which ever callback is executed.
      */
-    then<TResult1 = T, TResult2 = never>(
-      onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null,
-      onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null
-    ): $Utils.JsPromise<TResult1 | TResult2>
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
     /**
      * Attaches a callback for only the rejection of the Promise.
      * @param onrejected The callback to execute when the Promise is rejected.
      * @returns A Promise for the completion of the callback.
      */
-    catch<TResult = never>(
-      onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null
-    ): $Utils.JsPromise<T | TResult>
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
     /**
      * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
      * resolved value cannot be modified from the callback.
@@ -7050,25 +6332,27 @@ export namespace Prisma {
     finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
   }
 
+
+
+
   /**
    * Fields of the Verification model
    */
   interface VerificationFieldRefs {
-    readonly id: FieldRef<'Verification', 'String'>
-    readonly identifier: FieldRef<'Verification', 'String'>
-    readonly value: FieldRef<'Verification', 'String'>
-    readonly expiresAt: FieldRef<'Verification', 'DateTime'>
-    readonly createdAt: FieldRef<'Verification', 'DateTime'>
-    readonly updatedAt: FieldRef<'Verification', 'DateTime'>
+    readonly id: FieldRef<"Verification", 'String'>
+    readonly identifier: FieldRef<"Verification", 'String'>
+    readonly value: FieldRef<"Verification", 'String'>
+    readonly expiresAt: FieldRef<"Verification", 'DateTime'>
+    readonly createdAt: FieldRef<"Verification", 'DateTime'>
+    readonly updatedAt: FieldRef<"Verification", 'DateTime'>
   }
+    
 
   // Custom InputTypes
   /**
    * Verification findUnique
    */
-  export type VerificationFindUniqueArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type VerificationFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Verification
      */
@@ -7086,9 +6370,7 @@ export namespace Prisma {
   /**
    * Verification findUniqueOrThrow
    */
-  export type VerificationFindUniqueOrThrowArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type VerificationFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Verification
      */
@@ -7106,9 +6388,7 @@ export namespace Prisma {
   /**
    * Verification findFirst
    */
-  export type VerificationFindFirstArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type VerificationFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Verification
      */
@@ -7123,31 +6403,31 @@ export namespace Prisma {
     where?: VerificationWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     *
+     * 
      * Determine the order of Verifications to fetch.
      */
     orderBy?: VerificationOrderByWithRelationInput | VerificationOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     *
+     * 
      * Sets the position for searching for Verifications.
      */
     cursor?: VerificationWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Take `±n` Verifications from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Skip the first `n` Verifications.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     *
+     * 
      * Filter by unique combinations of Verifications.
      */
     distinct?: VerificationScalarFieldEnum | VerificationScalarFieldEnum[]
@@ -7156,9 +6436,7 @@ export namespace Prisma {
   /**
    * Verification findFirstOrThrow
    */
-  export type VerificationFindFirstOrThrowArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type VerificationFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Verification
      */
@@ -7173,31 +6451,31 @@ export namespace Prisma {
     where?: VerificationWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     *
+     * 
      * Determine the order of Verifications to fetch.
      */
     orderBy?: VerificationOrderByWithRelationInput | VerificationOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     *
+     * 
      * Sets the position for searching for Verifications.
      */
     cursor?: VerificationWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Take `±n` Verifications from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Skip the first `n` Verifications.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     *
+     * 
      * Filter by unique combinations of Verifications.
      */
     distinct?: VerificationScalarFieldEnum | VerificationScalarFieldEnum[]
@@ -7206,9 +6484,7 @@ export namespace Prisma {
   /**
    * Verification findMany
    */
-  export type VerificationFindManyArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type VerificationFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Verification
      */
@@ -7223,31 +6499,31 @@ export namespace Prisma {
     where?: VerificationWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     *
+     * 
      * Determine the order of Verifications to fetch.
      */
     orderBy?: VerificationOrderByWithRelationInput | VerificationOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     *
+     * 
      * Sets the position for listing Verifications.
      */
     cursor?: VerificationWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Take `±n` Verifications from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Skip the first `n` Verifications.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     *
+     * 
      * Filter by unique combinations of Verifications.
      */
     distinct?: VerificationScalarFieldEnum | VerificationScalarFieldEnum[]
@@ -7256,9 +6532,7 @@ export namespace Prisma {
   /**
    * Verification create
    */
-  export type VerificationCreateArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type VerificationCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Verification
      */
@@ -7276,9 +6550,7 @@ export namespace Prisma {
   /**
    * Verification createMany
    */
-  export type VerificationCreateManyArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type VerificationCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * The data used to create many Verifications.
      */
@@ -7289,9 +6561,7 @@ export namespace Prisma {
   /**
    * Verification createManyAndReturn
    */
-  export type VerificationCreateManyAndReturnArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type VerificationCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Verification
      */
@@ -7310,9 +6580,7 @@ export namespace Prisma {
   /**
    * Verification update
    */
-  export type VerificationUpdateArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type VerificationUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Verification
      */
@@ -7334,9 +6602,7 @@ export namespace Prisma {
   /**
    * Verification updateMany
    */
-  export type VerificationUpdateManyArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type VerificationUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * The data used to update Verifications.
      */
@@ -7354,9 +6620,7 @@ export namespace Prisma {
   /**
    * Verification updateManyAndReturn
    */
-  export type VerificationUpdateManyAndReturnArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type VerificationUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Verification
      */
@@ -7382,9 +6646,7 @@ export namespace Prisma {
   /**
    * Verification upsert
    */
-  export type VerificationUpsertArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type VerificationUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Verification
      */
@@ -7410,9 +6672,7 @@ export namespace Prisma {
   /**
    * Verification delete
    */
-  export type VerificationDeleteArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type VerificationDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Verification
      */
@@ -7430,9 +6690,7 @@ export namespace Prisma {
   /**
    * Verification deleteMany
    */
-  export type VerificationDeleteManyArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type VerificationDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Filter which Verifications to delete
      */
@@ -7446,9 +6704,7 @@ export namespace Prisma {
   /**
    * Verification without action
    */
-  export type VerificationDefaultArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type VerificationDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Verification
      */
@@ -7458,6 +6714,7 @@ export namespace Prisma {
      */
     omit?: VerificationOmit<ExtArgs> | null
   }
+
 
   /**
    * Model Passkey
@@ -7522,6 +6779,7 @@ export namespace Prisma {
     _all: number
   }
 
+
   export type PasskeyAvgAggregateInputType = {
     counter?: true
   }
@@ -7573,80 +6831,79 @@ export namespace Prisma {
     _all?: true
   }
 
-  export type PasskeyAggregateArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type PasskeyAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Filter which Passkey to aggregate.
      */
     where?: PasskeyWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     *
+     * 
      * Determine the order of Passkeys to fetch.
      */
     orderBy?: PasskeyOrderByWithRelationInput | PasskeyOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     *
+     * 
      * Sets the start position
      */
     cursor?: PasskeyWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Take `±n` Passkeys from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Skip the first `n` Passkeys.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     *
+     * 
      * Count returned Passkeys
-     **/
+    **/
     _count?: true | PasskeyCountAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     *
+     * 
      * Select which fields to average
-     **/
+    **/
     _avg?: PasskeyAvgAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     *
+     * 
      * Select which fields to sum
-     **/
+    **/
     _sum?: PasskeySumAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     *
+     * 
      * Select which fields to find the minimum value
-     **/
+    **/
     _min?: PasskeyMinAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     *
+     * 
      * Select which fields to find the maximum value
-     **/
+    **/
     _max?: PasskeyMaxAggregateInputType
   }
 
   export type GetPasskeyAggregateType<T extends PasskeyAggregateArgs> = {
-    [P in keyof T & keyof AggregatePasskey]: P extends '_count' | 'count'
+        [P in keyof T & keyof AggregatePasskey]: P extends '_count' | 'count'
       ? T[P] extends true
         ? number
         : GetScalarType<T[P], AggregatePasskey[P]>
       : GetScalarType<T[P], AggregatePasskey[P]>
   }
 
-  export type PasskeyGroupByArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+
+
+
+  export type PasskeyGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: PasskeyWhereInput
     orderBy?: PasskeyOrderByWithAggregationInput | PasskeyOrderByWithAggregationInput[]
     by: PasskeyScalarFieldEnum[] | PasskeyScalarFieldEnum
@@ -7681,74 +6938,62 @@ export namespace Prisma {
 
   type GetPasskeyGroupByPayload<T extends PasskeyGroupByArgs> = Prisma.PrismaPromise<
     Array<
-      PickEnumerable<PasskeyGroupByOutputType, T['by']> & {
-        [P in keyof T & keyof PasskeyGroupByOutputType]: P extends '_count'
-          ? T[P] extends boolean
-            ? number
+      PickEnumerable<PasskeyGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof PasskeyGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], PasskeyGroupByOutputType[P]>
             : GetScalarType<T[P], PasskeyGroupByOutputType[P]>
-          : GetScalarType<T[P], PasskeyGroupByOutputType[P]>
-      }
-    >
-  >
-
-  export type PasskeySelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
-    $Extensions.GetSelect<
-      {
-        id?: boolean
-        name?: boolean
-        publicKey?: boolean
-        userId?: boolean
-        credentialID?: boolean
-        counter?: boolean
-        deviceType?: boolean
-        backedUp?: boolean
-        transports?: boolean
-        createdAt?: boolean
-        aaguid?: boolean
-        user?: boolean | UserDefaultArgs<ExtArgs>
-      },
-      ExtArgs['result']['passkey']
+        }
+      >
     >
 
-  export type PasskeySelectCreateManyAndReturn<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = $Extensions.GetSelect<
-    {
-      id?: boolean
-      name?: boolean
-      publicKey?: boolean
-      userId?: boolean
-      credentialID?: boolean
-      counter?: boolean
-      deviceType?: boolean
-      backedUp?: boolean
-      transports?: boolean
-      createdAt?: boolean
-      aaguid?: boolean
-      user?: boolean | UserDefaultArgs<ExtArgs>
-    },
-    ExtArgs['result']['passkey']
-  >
 
-  export type PasskeySelectUpdateManyAndReturn<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = $Extensions.GetSelect<
-    {
-      id?: boolean
-      name?: boolean
-      publicKey?: boolean
-      userId?: boolean
-      credentialID?: boolean
-      counter?: boolean
-      deviceType?: boolean
-      backedUp?: boolean
-      transports?: boolean
-      createdAt?: boolean
-      aaguid?: boolean
-      user?: boolean | UserDefaultArgs<ExtArgs>
-    },
-    ExtArgs['result']['passkey']
-  >
+  export type PasskeySelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    name?: boolean
+    publicKey?: boolean
+    userId?: boolean
+    credentialID?: boolean
+    counter?: boolean
+    deviceType?: boolean
+    backedUp?: boolean
+    transports?: boolean
+    createdAt?: boolean
+    aaguid?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["passkey"]>
+
+  export type PasskeySelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    name?: boolean
+    publicKey?: boolean
+    userId?: boolean
+    credentialID?: boolean
+    counter?: boolean
+    deviceType?: boolean
+    backedUp?: boolean
+    transports?: boolean
+    createdAt?: boolean
+    aaguid?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["passkey"]>
+
+  export type PasskeySelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    name?: boolean
+    publicKey?: boolean
+    userId?: boolean
+    credentialID?: boolean
+    counter?: boolean
+    deviceType?: boolean
+    backedUp?: boolean
+    transports?: boolean
+    createdAt?: boolean
+    aaguid?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["passkey"]>
 
   export type PasskeySelectScalar = {
     id?: boolean
@@ -7764,75 +7009,47 @@ export namespace Prisma {
     aaguid?: boolean
   }
 
-  export type PasskeyOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
-    $Extensions.GetOmit<
-      | 'id'
-      | 'name'
-      | 'publicKey'
-      | 'userId'
-      | 'credentialID'
-      | 'counter'
-      | 'deviceType'
-      | 'backedUp'
-      | 'transports'
-      | 'createdAt'
-      | 'aaguid',
-      ExtArgs['result']['passkey']
-    >
+  export type PasskeyOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "publicKey" | "userId" | "credentialID" | "counter" | "deviceType" | "backedUp" | "transports" | "createdAt" | "aaguid", ExtArgs["result"]["passkey"]>
   export type PasskeyInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     user?: boolean | UserDefaultArgs<ExtArgs>
   }
-  export type PasskeyIncludeCreateManyAndReturn<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type PasskeyIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     user?: boolean | UserDefaultArgs<ExtArgs>
   }
-  export type PasskeyIncludeUpdateManyAndReturn<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type PasskeyIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     user?: boolean | UserDefaultArgs<ExtArgs>
   }
 
-  export type $PasskeyPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
-    {
-      name: 'Passkey'
-      objects: {
-        user: Prisma.$UserPayload<ExtArgs>
-      }
-      scalars: $Extensions.GetPayloadResult<
-        {
-          id: string
-          name: string | null
-          publicKey: string
-          userId: string
-          credentialID: string
-          counter: number
-          deviceType: string
-          backedUp: boolean
-          transports: string | null
-          createdAt: Date | null
-          aaguid: string | null
-        },
-        ExtArgs['result']['passkey']
-      >
-      composites: {}
+  export type $PasskeyPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "Passkey"
+    objects: {
+      user: Prisma.$UserPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      name: string | null
+      publicKey: string
+      userId: string
+      credentialID: string
+      counter: number
+      deviceType: string
+      backedUp: boolean
+      transports: string | null
+      createdAt: Date | null
+      aaguid: string | null
+    }, ExtArgs["result"]["passkey"]>
+    composites: {}
+  }
+
+  type PasskeyGetPayload<S extends boolean | null | undefined | PasskeyDefaultArgs> = $Result.GetResult<Prisma.$PasskeyPayload, S>
+
+  type PasskeyCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<PasskeyFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: PasskeyCountAggregateInputType | true
     }
 
-  type PasskeyGetPayload<S extends boolean | null | undefined | PasskeyDefaultArgs> =
-    $Result.GetResult<Prisma.$PasskeyPayload, S>
-
-  type PasskeyCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = Omit<
-    PasskeyFindManyArgs,
-    'select' | 'include' | 'distinct' | 'omit'
-  > & {
-    select?: PasskeyCountAggregateInputType | true
-  }
-
-  export interface PasskeyDelegate<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs,
-    GlobalOmitOptions = {}
-  > {
-    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['Passkey']; meta: { name: 'Passkey' } }
+  export interface PasskeyDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['Passkey'], meta: { name: 'Passkey' } }
     /**
      * Find zero or one Passkey that matches the filter.
      * @param {PasskeyFindUniqueArgs} args - Arguments to find a Passkey
@@ -7844,14 +7061,7 @@ export namespace Prisma {
      *   }
      * })
      */
-    findUnique<T extends PasskeyFindUniqueArgs>(
-      args: SelectSubset<T, PasskeyFindUniqueArgs<ExtArgs>>
-    ): Prisma__PasskeyClient<
-      $Result.GetResult<Prisma.$PasskeyPayload<ExtArgs>, T, 'findUnique', GlobalOmitOptions> | null,
-      null,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    findUnique<T extends PasskeyFindUniqueArgs>(args: SelectSubset<T, PasskeyFindUniqueArgs<ExtArgs>>): Prisma__PasskeyClient<$Result.GetResult<Prisma.$PasskeyPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
 
     /**
      * Find one Passkey that matches the filter or throw an error with `error.code='P2025'`
@@ -7865,14 +7075,7 @@ export namespace Prisma {
      *   }
      * })
      */
-    findUniqueOrThrow<T extends PasskeyFindUniqueOrThrowArgs>(
-      args: SelectSubset<T, PasskeyFindUniqueOrThrowArgs<ExtArgs>>
-    ): Prisma__PasskeyClient<
-      $Result.GetResult<Prisma.$PasskeyPayload<ExtArgs>, T, 'findUniqueOrThrow', GlobalOmitOptions>,
-      never,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    findUniqueOrThrow<T extends PasskeyFindUniqueOrThrowArgs>(args: SelectSubset<T, PasskeyFindUniqueOrThrowArgs<ExtArgs>>): Prisma__PasskeyClient<$Result.GetResult<Prisma.$PasskeyPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Find the first Passkey that matches the filter.
@@ -7887,14 +7090,7 @@ export namespace Prisma {
      *   }
      * })
      */
-    findFirst<T extends PasskeyFindFirstArgs>(
-      args?: SelectSubset<T, PasskeyFindFirstArgs<ExtArgs>>
-    ): Prisma__PasskeyClient<
-      $Result.GetResult<Prisma.$PasskeyPayload<ExtArgs>, T, 'findFirst', GlobalOmitOptions> | null,
-      null,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    findFirst<T extends PasskeyFindFirstArgs>(args?: SelectSubset<T, PasskeyFindFirstArgs<ExtArgs>>): Prisma__PasskeyClient<$Result.GetResult<Prisma.$PasskeyPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
 
     /**
      * Find the first Passkey that matches the filter or
@@ -7910,14 +7106,7 @@ export namespace Prisma {
      *   }
      * })
      */
-    findFirstOrThrow<T extends PasskeyFindFirstOrThrowArgs>(
-      args?: SelectSubset<T, PasskeyFindFirstOrThrowArgs<ExtArgs>>
-    ): Prisma__PasskeyClient<
-      $Result.GetResult<Prisma.$PasskeyPayload<ExtArgs>, T, 'findFirstOrThrow', GlobalOmitOptions>,
-      never,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    findFirstOrThrow<T extends PasskeyFindFirstOrThrowArgs>(args?: SelectSubset<T, PasskeyFindFirstOrThrowArgs<ExtArgs>>): Prisma__PasskeyClient<$Result.GetResult<Prisma.$PasskeyPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Find zero or more Passkeys that matches the filter.
@@ -7927,19 +7116,15 @@ export namespace Prisma {
      * @example
      * // Get all Passkeys
      * const passkeys = await prisma.passkey.findMany()
-     *
+     * 
      * // Get first 10 Passkeys
      * const passkeys = await prisma.passkey.findMany({ take: 10 })
-     *
+     * 
      * // Only select the `id`
      * const passkeyWithIdOnly = await prisma.passkey.findMany({ select: { id: true } })
-     *
+     * 
      */
-    findMany<T extends PasskeyFindManyArgs>(
-      args?: SelectSubset<T, PasskeyFindManyArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<
-      $Result.GetResult<Prisma.$PasskeyPayload<ExtArgs>, T, 'findMany', GlobalOmitOptions>
-    >
+    findMany<T extends PasskeyFindManyArgs>(args?: SelectSubset<T, PasskeyFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PasskeyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
 
     /**
      * Create a Passkey.
@@ -7951,16 +7136,9 @@ export namespace Prisma {
      *     // ... data to create a Passkey
      *   }
      * })
-     *
+     * 
      */
-    create<T extends PasskeyCreateArgs>(
-      args: SelectSubset<T, PasskeyCreateArgs<ExtArgs>>
-    ): Prisma__PasskeyClient<
-      $Result.GetResult<Prisma.$PasskeyPayload<ExtArgs>, T, 'create', GlobalOmitOptions>,
-      never,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    create<T extends PasskeyCreateArgs>(args: SelectSubset<T, PasskeyCreateArgs<ExtArgs>>): Prisma__PasskeyClient<$Result.GetResult<Prisma.$PasskeyPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Create many Passkeys.
@@ -7972,11 +7150,9 @@ export namespace Prisma {
      *     // ... provide data here
      *   ]
      * })
-     *
+     *     
      */
-    createMany<T extends PasskeyCreateManyArgs>(
-      args?: SelectSubset<T, PasskeyCreateManyArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<BatchPayload>
+    createMany<T extends PasskeyCreateManyArgs>(args?: SelectSubset<T, PasskeyCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
     /**
      * Create many Passkeys and returns the data saved in the database.
@@ -7988,7 +7164,7 @@ export namespace Prisma {
      *     // ... provide data here
      *   ]
      * })
-     *
+     * 
      * // Create many Passkeys and only return the `id`
      * const passkeyWithIdOnly = await prisma.passkey.createManyAndReturn({
      *   select: { id: true },
@@ -7998,18 +7174,9 @@ export namespace Prisma {
      * })
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     *
+     * 
      */
-    createManyAndReturn<T extends PasskeyCreateManyAndReturnArgs>(
-      args?: SelectSubset<T, PasskeyCreateManyAndReturnArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<
-      $Result.GetResult<
-        Prisma.$PasskeyPayload<ExtArgs>,
-        T,
-        'createManyAndReturn',
-        GlobalOmitOptions
-      >
-    >
+    createManyAndReturn<T extends PasskeyCreateManyAndReturnArgs>(args?: SelectSubset<T, PasskeyCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PasskeyPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
 
     /**
      * Delete a Passkey.
@@ -8021,16 +7188,9 @@ export namespace Prisma {
      *     // ... filter to delete one Passkey
      *   }
      * })
-     *
+     * 
      */
-    delete<T extends PasskeyDeleteArgs>(
-      args: SelectSubset<T, PasskeyDeleteArgs<ExtArgs>>
-    ): Prisma__PasskeyClient<
-      $Result.GetResult<Prisma.$PasskeyPayload<ExtArgs>, T, 'delete', GlobalOmitOptions>,
-      never,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    delete<T extends PasskeyDeleteArgs>(args: SelectSubset<T, PasskeyDeleteArgs<ExtArgs>>): Prisma__PasskeyClient<$Result.GetResult<Prisma.$PasskeyPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Update one Passkey.
@@ -8045,16 +7205,9 @@ export namespace Prisma {
      *     // ... provide data here
      *   }
      * })
-     *
+     * 
      */
-    update<T extends PasskeyUpdateArgs>(
-      args: SelectSubset<T, PasskeyUpdateArgs<ExtArgs>>
-    ): Prisma__PasskeyClient<
-      $Result.GetResult<Prisma.$PasskeyPayload<ExtArgs>, T, 'update', GlobalOmitOptions>,
-      never,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    update<T extends PasskeyUpdateArgs>(args: SelectSubset<T, PasskeyUpdateArgs<ExtArgs>>): Prisma__PasskeyClient<$Result.GetResult<Prisma.$PasskeyPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Delete zero or more Passkeys.
@@ -8066,11 +7219,9 @@ export namespace Prisma {
      *     // ... provide filter here
      *   }
      * })
-     *
+     * 
      */
-    deleteMany<T extends PasskeyDeleteManyArgs>(
-      args?: SelectSubset<T, PasskeyDeleteManyArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<BatchPayload>
+    deleteMany<T extends PasskeyDeleteManyArgs>(args?: SelectSubset<T, PasskeyDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
     /**
      * Update zero or more Passkeys.
@@ -8087,11 +7238,9 @@ export namespace Prisma {
      *     // ... provide data here
      *   }
      * })
-     *
+     * 
      */
-    updateMany<T extends PasskeyUpdateManyArgs>(
-      args: SelectSubset<T, PasskeyUpdateManyArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<BatchPayload>
+    updateMany<T extends PasskeyUpdateManyArgs>(args: SelectSubset<T, PasskeyUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
     /**
      * Update zero or more Passkeys and returns the data updated in the database.
@@ -8106,7 +7255,7 @@ export namespace Prisma {
      *     // ... provide data here
      *   ]
      * })
-     *
+     * 
      * // Update zero or more Passkeys and only return the `id`
      * const passkeyWithIdOnly = await prisma.passkey.updateManyAndReturn({
      *   select: { id: true },
@@ -8119,18 +7268,9 @@ export namespace Prisma {
      * })
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     *
+     * 
      */
-    updateManyAndReturn<T extends PasskeyUpdateManyAndReturnArgs>(
-      args: SelectSubset<T, PasskeyUpdateManyAndReturnArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<
-      $Result.GetResult<
-        Prisma.$PasskeyPayload<ExtArgs>,
-        T,
-        'updateManyAndReturn',
-        GlobalOmitOptions
-      >
-    >
+    updateManyAndReturn<T extends PasskeyUpdateManyAndReturnArgs>(args: SelectSubset<T, PasskeyUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PasskeyPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
     /**
      * Create or update one Passkey.
@@ -8149,14 +7289,8 @@ export namespace Prisma {
      *   }
      * })
      */
-    upsert<T extends PasskeyUpsertArgs>(
-      args: SelectSubset<T, PasskeyUpsertArgs<ExtArgs>>
-    ): Prisma__PasskeyClient<
-      $Result.GetResult<Prisma.$PasskeyPayload<ExtArgs>, T, 'upsert', GlobalOmitOptions>,
-      never,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    upsert<T extends PasskeyUpsertArgs>(args: SelectSubset<T, PasskeyUpsertArgs<ExtArgs>>): Prisma__PasskeyClient<$Result.GetResult<Prisma.$PasskeyPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
 
     /**
      * Count the number of Passkeys.
@@ -8170,9 +7304,9 @@ export namespace Prisma {
      *     // ... the filter for the Passkeys we want to count
      *   }
      * })
-     **/
+    **/
     count<T extends PasskeyCountArgs>(
-      args?: Subset<T, PasskeyCountArgs>
+      args?: Subset<T, PasskeyCountArgs>,
     ): Prisma.PrismaPromise<
       T extends $Utils.Record<'select', any>
         ? T['select'] extends true
@@ -8204,10 +7338,8 @@ export namespace Prisma {
      *   },
      *   take: 10,
      * })
-     **/
-    aggregate<T extends PasskeyAggregateArgs>(
-      args: Subset<T, PasskeyAggregateArgs>
-    ): Prisma.PrismaPromise<GetPasskeyAggregateType<T>>
+    **/
+    aggregate<T extends PasskeyAggregateArgs>(args: Subset<T, PasskeyAggregateArgs>): Prisma.PrismaPromise<GetPasskeyAggregateType<T>>
 
     /**
      * Group by Passkey.
@@ -8225,11 +7357,14 @@ export namespace Prisma {
      *     _all: true
      *   },
      * })
-     *
-     **/
+     * 
+    **/
     groupBy<
       T extends PasskeyGroupByArgs,
-      HasSelectOrTake extends Or<Extends<'skip', Keys<T>>, Extends<'take', Keys<T>>>,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
       OrderByArg extends True extends HasSelectOrTake
         ? { orderBy: PasskeyGroupByArgs['orderBy'] }
         : { orderBy?: PasskeyGroupByArgs['orderBy'] },
@@ -8240,49 +7375,52 @@ export namespace Prisma {
       HavingValid extends Has<ByFields, HavingFields>,
       ByEmpty extends T['by'] extends never[] ? True : False,
       InputErrors extends ByEmpty extends True
-        ? `Error: "by" must not be empty.`
-        : HavingValid extends False
-          ? {
-              [P in HavingFields]: P extends ByFields
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
                 ? never
-                : P extends string
-                  ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
-                  : [Error, 'Field ', P, ` in "having" needs to be provided in "by"`]
-            }[HavingFields]
-          : 'take' extends Keys<T>
-            ? 'orderBy' extends Keys<T>
-              ? ByValid extends True
-                ? {}
-                : {
-                    [P in OrderFields]: P extends ByFields
-                      ? never
-                      : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-                  }[OrderFields]
-              : 'Error: If you provide "take", you also need to provide "orderBy"'
-            : 'skip' extends Keys<T>
-              ? 'orderBy' extends Keys<T>
-                ? ByValid extends True
-                  ? {}
-                  : {
-                      [P in OrderFields]: P extends ByFields
-                        ? never
-                        : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-                    }[OrderFields]
-                : 'Error: If you provide "skip", you also need to provide "orderBy"'
-              : ByValid extends True
-                ? {}
-                : {
-                    [P in OrderFields]: P extends ByFields
-                      ? never
-                      : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-                  }[OrderFields]
-    >(
-      args: SubsetIntersection<T, PasskeyGroupByArgs, OrderByArg> & InputErrors
-    ): {} extends InputErrors ? GetPasskeyGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
-    /**
-     * Fields of the Passkey model
-     */
-    readonly fields: PasskeyFieldRefs
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, PasskeyGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetPasskeyGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the Passkey model
+   */
+  readonly fields: PasskeyFieldRefs;
   }
 
   /**
@@ -8291,40 +7429,22 @@ export namespace Prisma {
    * Because we want to prevent naming conflicts as mentioned in
    * https://github.com/prisma/prisma-client-js/issues/707
    */
-  export interface Prisma__PasskeyClient<
-    T,
-    Null = never,
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs,
-    GlobalOmitOptions = {}
-  > extends Prisma.PrismaPromise<T> {
-    readonly [Symbol.toStringTag]: 'PrismaPromise'
-    user<T extends UserDefaultArgs<ExtArgs> = {}>(
-      args?: Subset<T, UserDefaultArgs<ExtArgs>>
-    ): Prisma__UserClient<
-      | $Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, 'findUniqueOrThrow', GlobalOmitOptions>
-      | Null,
-      Null,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+  export interface Prisma__PasskeyClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    user<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
      * @param onrejected The callback to execute when the Promise is rejected.
      * @returns A Promise for the completion of which ever callback is executed.
      */
-    then<TResult1 = T, TResult2 = never>(
-      onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null,
-      onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null
-    ): $Utils.JsPromise<TResult1 | TResult2>
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
     /**
      * Attaches a callback for only the rejection of the Promise.
      * @param onrejected The callback to execute when the Promise is rejected.
      * @returns A Promise for the completion of the callback.
      */
-    catch<TResult = never>(
-      onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null
-    ): $Utils.JsPromise<T | TResult>
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
     /**
      * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
      * resolved value cannot be modified from the callback.
@@ -8334,30 +7454,32 @@ export namespace Prisma {
     finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
   }
 
+
+
+
   /**
    * Fields of the Passkey model
    */
   interface PasskeyFieldRefs {
-    readonly id: FieldRef<'Passkey', 'String'>
-    readonly name: FieldRef<'Passkey', 'String'>
-    readonly publicKey: FieldRef<'Passkey', 'String'>
-    readonly userId: FieldRef<'Passkey', 'String'>
-    readonly credentialID: FieldRef<'Passkey', 'String'>
-    readonly counter: FieldRef<'Passkey', 'Int'>
-    readonly deviceType: FieldRef<'Passkey', 'String'>
-    readonly backedUp: FieldRef<'Passkey', 'Boolean'>
-    readonly transports: FieldRef<'Passkey', 'String'>
-    readonly createdAt: FieldRef<'Passkey', 'DateTime'>
-    readonly aaguid: FieldRef<'Passkey', 'String'>
+    readonly id: FieldRef<"Passkey", 'String'>
+    readonly name: FieldRef<"Passkey", 'String'>
+    readonly publicKey: FieldRef<"Passkey", 'String'>
+    readonly userId: FieldRef<"Passkey", 'String'>
+    readonly credentialID: FieldRef<"Passkey", 'String'>
+    readonly counter: FieldRef<"Passkey", 'Int'>
+    readonly deviceType: FieldRef<"Passkey", 'String'>
+    readonly backedUp: FieldRef<"Passkey", 'Boolean'>
+    readonly transports: FieldRef<"Passkey", 'String'>
+    readonly createdAt: FieldRef<"Passkey", 'DateTime'>
+    readonly aaguid: FieldRef<"Passkey", 'String'>
   }
+    
 
   // Custom InputTypes
   /**
    * Passkey findUnique
    */
-  export type PasskeyFindUniqueArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type PasskeyFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Passkey
      */
@@ -8379,9 +7501,7 @@ export namespace Prisma {
   /**
    * Passkey findUniqueOrThrow
    */
-  export type PasskeyFindUniqueOrThrowArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type PasskeyFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Passkey
      */
@@ -8403,9 +7523,7 @@ export namespace Prisma {
   /**
    * Passkey findFirst
    */
-  export type PasskeyFindFirstArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type PasskeyFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Passkey
      */
@@ -8424,31 +7542,31 @@ export namespace Prisma {
     where?: PasskeyWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     *
+     * 
      * Determine the order of Passkeys to fetch.
      */
     orderBy?: PasskeyOrderByWithRelationInput | PasskeyOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     *
+     * 
      * Sets the position for searching for Passkeys.
      */
     cursor?: PasskeyWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Take `±n` Passkeys from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Skip the first `n` Passkeys.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     *
+     * 
      * Filter by unique combinations of Passkeys.
      */
     distinct?: PasskeyScalarFieldEnum | PasskeyScalarFieldEnum[]
@@ -8457,9 +7575,7 @@ export namespace Prisma {
   /**
    * Passkey findFirstOrThrow
    */
-  export type PasskeyFindFirstOrThrowArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type PasskeyFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Passkey
      */
@@ -8478,31 +7594,31 @@ export namespace Prisma {
     where?: PasskeyWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     *
+     * 
      * Determine the order of Passkeys to fetch.
      */
     orderBy?: PasskeyOrderByWithRelationInput | PasskeyOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     *
+     * 
      * Sets the position for searching for Passkeys.
      */
     cursor?: PasskeyWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Take `±n` Passkeys from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Skip the first `n` Passkeys.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     *
+     * 
      * Filter by unique combinations of Passkeys.
      */
     distinct?: PasskeyScalarFieldEnum | PasskeyScalarFieldEnum[]
@@ -8511,9 +7627,7 @@ export namespace Prisma {
   /**
    * Passkey findMany
    */
-  export type PasskeyFindManyArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type PasskeyFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Passkey
      */
@@ -8532,31 +7646,31 @@ export namespace Prisma {
     where?: PasskeyWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     *
+     * 
      * Determine the order of Passkeys to fetch.
      */
     orderBy?: PasskeyOrderByWithRelationInput | PasskeyOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     *
+     * 
      * Sets the position for listing Passkeys.
      */
     cursor?: PasskeyWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Take `±n` Passkeys from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Skip the first `n` Passkeys.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     *
+     * 
      * Filter by unique combinations of Passkeys.
      */
     distinct?: PasskeyScalarFieldEnum | PasskeyScalarFieldEnum[]
@@ -8565,9 +7679,7 @@ export namespace Prisma {
   /**
    * Passkey create
    */
-  export type PasskeyCreateArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type PasskeyCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Passkey
      */
@@ -8589,9 +7701,7 @@ export namespace Prisma {
   /**
    * Passkey createMany
    */
-  export type PasskeyCreateManyArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type PasskeyCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * The data used to create many Passkeys.
      */
@@ -8602,9 +7712,7 @@ export namespace Prisma {
   /**
    * Passkey createManyAndReturn
    */
-  export type PasskeyCreateManyAndReturnArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type PasskeyCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Passkey
      */
@@ -8627,9 +7735,7 @@ export namespace Prisma {
   /**
    * Passkey update
    */
-  export type PasskeyUpdateArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type PasskeyUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Passkey
      */
@@ -8655,9 +7761,7 @@ export namespace Prisma {
   /**
    * Passkey updateMany
    */
-  export type PasskeyUpdateManyArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type PasskeyUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * The data used to update Passkeys.
      */
@@ -8675,9 +7779,7 @@ export namespace Prisma {
   /**
    * Passkey updateManyAndReturn
    */
-  export type PasskeyUpdateManyAndReturnArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type PasskeyUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Passkey
      */
@@ -8707,9 +7809,7 @@ export namespace Prisma {
   /**
    * Passkey upsert
    */
-  export type PasskeyUpsertArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type PasskeyUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Passkey
      */
@@ -8739,9 +7839,7 @@ export namespace Prisma {
   /**
    * Passkey delete
    */
-  export type PasskeyDeleteArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type PasskeyDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Passkey
      */
@@ -8763,9 +7861,7 @@ export namespace Prisma {
   /**
    * Passkey deleteMany
    */
-  export type PasskeyDeleteManyArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type PasskeyDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Filter which Passkeys to delete
      */
@@ -8779,9 +7875,7 @@ export namespace Prisma {
   /**
    * Passkey without action
    */
-  export type PasskeyDefaultArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type PasskeyDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Passkey
      */
@@ -8795,6 +7889,7 @@ export namespace Prisma {
      */
     include?: PasskeyInclude<ExtArgs> | null
   }
+
 
   /**
    * Model Watchlist
@@ -8831,6 +7926,7 @@ export namespace Prisma {
     _all: number
   }
 
+
   export type WatchlistMinAggregateInputType = {
     id?: true
     userId?: true
@@ -8856,68 +7952,67 @@ export namespace Prisma {
     _all?: true
   }
 
-  export type WatchlistAggregateArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type WatchlistAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Filter which Watchlist to aggregate.
      */
     where?: WatchlistWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     *
+     * 
      * Determine the order of Watchlists to fetch.
      */
     orderBy?: WatchlistOrderByWithRelationInput | WatchlistOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     *
+     * 
      * Sets the start position
      */
     cursor?: WatchlistWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Take `±n` Watchlists from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Skip the first `n` Watchlists.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     *
+     * 
      * Count returned Watchlists
-     **/
+    **/
     _count?: true | WatchlistCountAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     *
+     * 
      * Select which fields to find the minimum value
-     **/
+    **/
     _min?: WatchlistMinAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     *
+     * 
      * Select which fields to find the maximum value
-     **/
+    **/
     _max?: WatchlistMaxAggregateInputType
   }
 
   export type GetWatchlistAggregateType<T extends WatchlistAggregateArgs> = {
-    [P in keyof T & keyof AggregateWatchlist]: P extends '_count' | 'count'
+        [P in keyof T & keyof AggregateWatchlist]: P extends '_count' | 'count'
       ? T[P] extends true
         ? number
         : GetScalarType<T[P], AggregateWatchlist[P]>
       : GetScalarType<T[P], AggregateWatchlist[P]>
   }
 
-  export type WatchlistGroupByArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+
+
+
+  export type WatchlistGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: WatchlistWhereInput
     orderBy?: WatchlistOrderByWithAggregationInput | WatchlistOrderByWithAggregationInput[]
     by: WatchlistScalarFieldEnum[] | WatchlistScalarFieldEnum
@@ -8942,59 +8037,47 @@ export namespace Prisma {
 
   type GetWatchlistGroupByPayload<T extends WatchlistGroupByArgs> = Prisma.PrismaPromise<
     Array<
-      PickEnumerable<WatchlistGroupByOutputType, T['by']> & {
-        [P in keyof T & keyof WatchlistGroupByOutputType]: P extends '_count'
-          ? T[P] extends boolean
-            ? number
+      PickEnumerable<WatchlistGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof WatchlistGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], WatchlistGroupByOutputType[P]>
             : GetScalarType<T[P], WatchlistGroupByOutputType[P]>
-          : GetScalarType<T[P], WatchlistGroupByOutputType[P]>
-      }
-    >
-  >
-
-  export type WatchlistSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
-    $Extensions.GetSelect<
-      {
-        id?: boolean
-        userId?: boolean
-        name?: boolean
-        createdAt?: boolean
-        updatedAt?: boolean
-        user?: boolean | UserDefaultArgs<ExtArgs>
-        items?: boolean | Watchlist$itemsArgs<ExtArgs>
-        invitations?: boolean | Watchlist$invitationsArgs<ExtArgs>
-        _count?: boolean | WatchlistCountOutputTypeDefaultArgs<ExtArgs>
-      },
-      ExtArgs['result']['watchlist']
+        }
+      >
     >
 
-  export type WatchlistSelectCreateManyAndReturn<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = $Extensions.GetSelect<
-    {
-      id?: boolean
-      userId?: boolean
-      name?: boolean
-      createdAt?: boolean
-      updatedAt?: boolean
-      user?: boolean | UserDefaultArgs<ExtArgs>
-    },
-    ExtArgs['result']['watchlist']
-  >
 
-  export type WatchlistSelectUpdateManyAndReturn<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = $Extensions.GetSelect<
-    {
-      id?: boolean
-      userId?: boolean
-      name?: boolean
-      createdAt?: boolean
-      updatedAt?: boolean
-      user?: boolean | UserDefaultArgs<ExtArgs>
-    },
-    ExtArgs['result']['watchlist']
-  >
+  export type WatchlistSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    name?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+    items?: boolean | Watchlist$itemsArgs<ExtArgs>
+    invitations?: boolean | Watchlist$invitationsArgs<ExtArgs>
+    _count?: boolean | WatchlistCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["watchlist"]>
+
+  export type WatchlistSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    name?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["watchlist"]>
+
+  export type WatchlistSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    name?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["watchlist"]>
 
   export type WatchlistSelectScalar = {
     id?: boolean
@@ -9004,67 +8087,46 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type WatchlistOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
-    $Extensions.GetOmit<
-      'id' | 'userId' | 'name' | 'createdAt' | 'updatedAt',
-      ExtArgs['result']['watchlist']
-    >
-  export type WatchlistInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
-    {
-      user?: boolean | UserDefaultArgs<ExtArgs>
-      items?: boolean | Watchlist$itemsArgs<ExtArgs>
-      invitations?: boolean | Watchlist$invitationsArgs<ExtArgs>
-      _count?: boolean | WatchlistCountOutputTypeDefaultArgs<ExtArgs>
-    }
-  export type WatchlistIncludeCreateManyAndReturn<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type WatchlistOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "name" | "createdAt" | "updatedAt", ExtArgs["result"]["watchlist"]>
+  export type WatchlistInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+    items?: boolean | Watchlist$itemsArgs<ExtArgs>
+    invitations?: boolean | Watchlist$invitationsArgs<ExtArgs>
+    _count?: boolean | WatchlistCountOutputTypeDefaultArgs<ExtArgs>
+  }
+  export type WatchlistIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     user?: boolean | UserDefaultArgs<ExtArgs>
   }
-  export type WatchlistIncludeUpdateManyAndReturn<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type WatchlistIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     user?: boolean | UserDefaultArgs<ExtArgs>
   }
 
-  export type $WatchlistPayload<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
-    name: 'Watchlist'
+  export type $WatchlistPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "Watchlist"
     objects: {
       user: Prisma.$UserPayload<ExtArgs>
       items: Prisma.$WatchlistItemPayload<ExtArgs>[]
       invitations: Prisma.$WatchlistInvitationPayload<ExtArgs>[]
     }
-    scalars: $Extensions.GetPayloadResult<
-      {
-        id: string
-        userId: string
-        name: string
-        createdAt: Date
-        updatedAt: Date
-      },
-      ExtArgs['result']['watchlist']
-    >
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      userId: string
+      name: string
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["watchlist"]>
     composites: {}
   }
 
-  type WatchlistGetPayload<S extends boolean | null | undefined | WatchlistDefaultArgs> =
-    $Result.GetResult<Prisma.$WatchlistPayload, S>
+  type WatchlistGetPayload<S extends boolean | null | undefined | WatchlistDefaultArgs> = $Result.GetResult<Prisma.$WatchlistPayload, S>
 
   type WatchlistCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
     Omit<WatchlistFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
       select?: WatchlistCountAggregateInputType | true
     }
 
-  export interface WatchlistDelegate<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs,
-    GlobalOmitOptions = {}
-  > {
-    [K: symbol]: {
-      types: Prisma.TypeMap<ExtArgs>['model']['Watchlist']
-      meta: { name: 'Watchlist' }
-    }
+  export interface WatchlistDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['Watchlist'], meta: { name: 'Watchlist' } }
     /**
      * Find zero or one Watchlist that matches the filter.
      * @param {WatchlistFindUniqueArgs} args - Arguments to find a Watchlist
@@ -9076,19 +8138,7 @@ export namespace Prisma {
      *   }
      * })
      */
-    findUnique<T extends WatchlistFindUniqueArgs>(
-      args: SelectSubset<T, WatchlistFindUniqueArgs<ExtArgs>>
-    ): Prisma__WatchlistClient<
-      $Result.GetResult<
-        Prisma.$WatchlistPayload<ExtArgs>,
-        T,
-        'findUnique',
-        GlobalOmitOptions
-      > | null,
-      null,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    findUnique<T extends WatchlistFindUniqueArgs>(args: SelectSubset<T, WatchlistFindUniqueArgs<ExtArgs>>): Prisma__WatchlistClient<$Result.GetResult<Prisma.$WatchlistPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
 
     /**
      * Find one Watchlist that matches the filter or throw an error with `error.code='P2025'`
@@ -9102,19 +8152,7 @@ export namespace Prisma {
      *   }
      * })
      */
-    findUniqueOrThrow<T extends WatchlistFindUniqueOrThrowArgs>(
-      args: SelectSubset<T, WatchlistFindUniqueOrThrowArgs<ExtArgs>>
-    ): Prisma__WatchlistClient<
-      $Result.GetResult<
-        Prisma.$WatchlistPayload<ExtArgs>,
-        T,
-        'findUniqueOrThrow',
-        GlobalOmitOptions
-      >,
-      never,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    findUniqueOrThrow<T extends WatchlistFindUniqueOrThrowArgs>(args: SelectSubset<T, WatchlistFindUniqueOrThrowArgs<ExtArgs>>): Prisma__WatchlistClient<$Result.GetResult<Prisma.$WatchlistPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Find the first Watchlist that matches the filter.
@@ -9129,19 +8167,7 @@ export namespace Prisma {
      *   }
      * })
      */
-    findFirst<T extends WatchlistFindFirstArgs>(
-      args?: SelectSubset<T, WatchlistFindFirstArgs<ExtArgs>>
-    ): Prisma__WatchlistClient<
-      $Result.GetResult<
-        Prisma.$WatchlistPayload<ExtArgs>,
-        T,
-        'findFirst',
-        GlobalOmitOptions
-      > | null,
-      null,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    findFirst<T extends WatchlistFindFirstArgs>(args?: SelectSubset<T, WatchlistFindFirstArgs<ExtArgs>>): Prisma__WatchlistClient<$Result.GetResult<Prisma.$WatchlistPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
 
     /**
      * Find the first Watchlist that matches the filter or
@@ -9157,19 +8183,7 @@ export namespace Prisma {
      *   }
      * })
      */
-    findFirstOrThrow<T extends WatchlistFindFirstOrThrowArgs>(
-      args?: SelectSubset<T, WatchlistFindFirstOrThrowArgs<ExtArgs>>
-    ): Prisma__WatchlistClient<
-      $Result.GetResult<
-        Prisma.$WatchlistPayload<ExtArgs>,
-        T,
-        'findFirstOrThrow',
-        GlobalOmitOptions
-      >,
-      never,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    findFirstOrThrow<T extends WatchlistFindFirstOrThrowArgs>(args?: SelectSubset<T, WatchlistFindFirstOrThrowArgs<ExtArgs>>): Prisma__WatchlistClient<$Result.GetResult<Prisma.$WatchlistPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Find zero or more Watchlists that matches the filter.
@@ -9179,19 +8193,15 @@ export namespace Prisma {
      * @example
      * // Get all Watchlists
      * const watchlists = await prisma.watchlist.findMany()
-     *
+     * 
      * // Get first 10 Watchlists
      * const watchlists = await prisma.watchlist.findMany({ take: 10 })
-     *
+     * 
      * // Only select the `id`
      * const watchlistWithIdOnly = await prisma.watchlist.findMany({ select: { id: true } })
-     *
+     * 
      */
-    findMany<T extends WatchlistFindManyArgs>(
-      args?: SelectSubset<T, WatchlistFindManyArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<
-      $Result.GetResult<Prisma.$WatchlistPayload<ExtArgs>, T, 'findMany', GlobalOmitOptions>
-    >
+    findMany<T extends WatchlistFindManyArgs>(args?: SelectSubset<T, WatchlistFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WatchlistPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
 
     /**
      * Create a Watchlist.
@@ -9203,16 +8213,9 @@ export namespace Prisma {
      *     // ... data to create a Watchlist
      *   }
      * })
-     *
+     * 
      */
-    create<T extends WatchlistCreateArgs>(
-      args: SelectSubset<T, WatchlistCreateArgs<ExtArgs>>
-    ): Prisma__WatchlistClient<
-      $Result.GetResult<Prisma.$WatchlistPayload<ExtArgs>, T, 'create', GlobalOmitOptions>,
-      never,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    create<T extends WatchlistCreateArgs>(args: SelectSubset<T, WatchlistCreateArgs<ExtArgs>>): Prisma__WatchlistClient<$Result.GetResult<Prisma.$WatchlistPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Create many Watchlists.
@@ -9224,11 +8227,9 @@ export namespace Prisma {
      *     // ... provide data here
      *   ]
      * })
-     *
+     *     
      */
-    createMany<T extends WatchlistCreateManyArgs>(
-      args?: SelectSubset<T, WatchlistCreateManyArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<BatchPayload>
+    createMany<T extends WatchlistCreateManyArgs>(args?: SelectSubset<T, WatchlistCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
     /**
      * Create many Watchlists and returns the data saved in the database.
@@ -9240,7 +8241,7 @@ export namespace Prisma {
      *     // ... provide data here
      *   ]
      * })
-     *
+     * 
      * // Create many Watchlists and only return the `id`
      * const watchlistWithIdOnly = await prisma.watchlist.createManyAndReturn({
      *   select: { id: true },
@@ -9250,18 +8251,9 @@ export namespace Prisma {
      * })
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     *
+     * 
      */
-    createManyAndReturn<T extends WatchlistCreateManyAndReturnArgs>(
-      args?: SelectSubset<T, WatchlistCreateManyAndReturnArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<
-      $Result.GetResult<
-        Prisma.$WatchlistPayload<ExtArgs>,
-        T,
-        'createManyAndReturn',
-        GlobalOmitOptions
-      >
-    >
+    createManyAndReturn<T extends WatchlistCreateManyAndReturnArgs>(args?: SelectSubset<T, WatchlistCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WatchlistPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
 
     /**
      * Delete a Watchlist.
@@ -9273,16 +8265,9 @@ export namespace Prisma {
      *     // ... filter to delete one Watchlist
      *   }
      * })
-     *
+     * 
      */
-    delete<T extends WatchlistDeleteArgs>(
-      args: SelectSubset<T, WatchlistDeleteArgs<ExtArgs>>
-    ): Prisma__WatchlistClient<
-      $Result.GetResult<Prisma.$WatchlistPayload<ExtArgs>, T, 'delete', GlobalOmitOptions>,
-      never,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    delete<T extends WatchlistDeleteArgs>(args: SelectSubset<T, WatchlistDeleteArgs<ExtArgs>>): Prisma__WatchlistClient<$Result.GetResult<Prisma.$WatchlistPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Update one Watchlist.
@@ -9297,16 +8282,9 @@ export namespace Prisma {
      *     // ... provide data here
      *   }
      * })
-     *
+     * 
      */
-    update<T extends WatchlistUpdateArgs>(
-      args: SelectSubset<T, WatchlistUpdateArgs<ExtArgs>>
-    ): Prisma__WatchlistClient<
-      $Result.GetResult<Prisma.$WatchlistPayload<ExtArgs>, T, 'update', GlobalOmitOptions>,
-      never,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    update<T extends WatchlistUpdateArgs>(args: SelectSubset<T, WatchlistUpdateArgs<ExtArgs>>): Prisma__WatchlistClient<$Result.GetResult<Prisma.$WatchlistPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Delete zero or more Watchlists.
@@ -9318,11 +8296,9 @@ export namespace Prisma {
      *     // ... provide filter here
      *   }
      * })
-     *
+     * 
      */
-    deleteMany<T extends WatchlistDeleteManyArgs>(
-      args?: SelectSubset<T, WatchlistDeleteManyArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<BatchPayload>
+    deleteMany<T extends WatchlistDeleteManyArgs>(args?: SelectSubset<T, WatchlistDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
     /**
      * Update zero or more Watchlists.
@@ -9339,11 +8315,9 @@ export namespace Prisma {
      *     // ... provide data here
      *   }
      * })
-     *
+     * 
      */
-    updateMany<T extends WatchlistUpdateManyArgs>(
-      args: SelectSubset<T, WatchlistUpdateManyArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<BatchPayload>
+    updateMany<T extends WatchlistUpdateManyArgs>(args: SelectSubset<T, WatchlistUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
     /**
      * Update zero or more Watchlists and returns the data updated in the database.
@@ -9358,7 +8332,7 @@ export namespace Prisma {
      *     // ... provide data here
      *   ]
      * })
-     *
+     * 
      * // Update zero or more Watchlists and only return the `id`
      * const watchlistWithIdOnly = await prisma.watchlist.updateManyAndReturn({
      *   select: { id: true },
@@ -9371,18 +8345,9 @@ export namespace Prisma {
      * })
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     *
+     * 
      */
-    updateManyAndReturn<T extends WatchlistUpdateManyAndReturnArgs>(
-      args: SelectSubset<T, WatchlistUpdateManyAndReturnArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<
-      $Result.GetResult<
-        Prisma.$WatchlistPayload<ExtArgs>,
-        T,
-        'updateManyAndReturn',
-        GlobalOmitOptions
-      >
-    >
+    updateManyAndReturn<T extends WatchlistUpdateManyAndReturnArgs>(args: SelectSubset<T, WatchlistUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WatchlistPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
     /**
      * Create or update one Watchlist.
@@ -9401,14 +8366,8 @@ export namespace Prisma {
      *   }
      * })
      */
-    upsert<T extends WatchlistUpsertArgs>(
-      args: SelectSubset<T, WatchlistUpsertArgs<ExtArgs>>
-    ): Prisma__WatchlistClient<
-      $Result.GetResult<Prisma.$WatchlistPayload<ExtArgs>, T, 'upsert', GlobalOmitOptions>,
-      never,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    upsert<T extends WatchlistUpsertArgs>(args: SelectSubset<T, WatchlistUpsertArgs<ExtArgs>>): Prisma__WatchlistClient<$Result.GetResult<Prisma.$WatchlistPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
 
     /**
      * Count the number of Watchlists.
@@ -9422,9 +8381,9 @@ export namespace Prisma {
      *     // ... the filter for the Watchlists we want to count
      *   }
      * })
-     **/
+    **/
     count<T extends WatchlistCountArgs>(
-      args?: Subset<T, WatchlistCountArgs>
+      args?: Subset<T, WatchlistCountArgs>,
     ): Prisma.PrismaPromise<
       T extends $Utils.Record<'select', any>
         ? T['select'] extends true
@@ -9456,10 +8415,8 @@ export namespace Prisma {
      *   },
      *   take: 10,
      * })
-     **/
-    aggregate<T extends WatchlistAggregateArgs>(
-      args: Subset<T, WatchlistAggregateArgs>
-    ): Prisma.PrismaPromise<GetWatchlistAggregateType<T>>
+    **/
+    aggregate<T extends WatchlistAggregateArgs>(args: Subset<T, WatchlistAggregateArgs>): Prisma.PrismaPromise<GetWatchlistAggregateType<T>>
 
     /**
      * Group by Watchlist.
@@ -9477,11 +8434,14 @@ export namespace Prisma {
      *     _all: true
      *   },
      * })
-     *
-     **/
+     * 
+    **/
     groupBy<
       T extends WatchlistGroupByArgs,
-      HasSelectOrTake extends Or<Extends<'skip', Keys<T>>, Extends<'take', Keys<T>>>,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
       OrderByArg extends True extends HasSelectOrTake
         ? { orderBy: WatchlistGroupByArgs['orderBy'] }
         : { orderBy?: WatchlistGroupByArgs['orderBy'] },
@@ -9492,49 +8452,52 @@ export namespace Prisma {
       HavingValid extends Has<ByFields, HavingFields>,
       ByEmpty extends T['by'] extends never[] ? True : False,
       InputErrors extends ByEmpty extends True
-        ? `Error: "by" must not be empty.`
-        : HavingValid extends False
-          ? {
-              [P in HavingFields]: P extends ByFields
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
                 ? never
-                : P extends string
-                  ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
-                  : [Error, 'Field ', P, ` in "having" needs to be provided in "by"`]
-            }[HavingFields]
-          : 'take' extends Keys<T>
-            ? 'orderBy' extends Keys<T>
-              ? ByValid extends True
-                ? {}
-                : {
-                    [P in OrderFields]: P extends ByFields
-                      ? never
-                      : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-                  }[OrderFields]
-              : 'Error: If you provide "take", you also need to provide "orderBy"'
-            : 'skip' extends Keys<T>
-              ? 'orderBy' extends Keys<T>
-                ? ByValid extends True
-                  ? {}
-                  : {
-                      [P in OrderFields]: P extends ByFields
-                        ? never
-                        : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-                    }[OrderFields]
-                : 'Error: If you provide "skip", you also need to provide "orderBy"'
-              : ByValid extends True
-                ? {}
-                : {
-                    [P in OrderFields]: P extends ByFields
-                      ? never
-                      : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-                  }[OrderFields]
-    >(
-      args: SubsetIntersection<T, WatchlistGroupByArgs, OrderByArg> & InputErrors
-    ): {} extends InputErrors ? GetWatchlistGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
-    /**
-     * Fields of the Watchlist model
-     */
-    readonly fields: WatchlistFieldRefs
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, WatchlistGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetWatchlistGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the Watchlist model
+   */
+  readonly fields: WatchlistFieldRefs;
   }
 
   /**
@@ -9543,57 +8506,24 @@ export namespace Prisma {
    * Because we want to prevent naming conflicts as mentioned in
    * https://github.com/prisma/prisma-client-js/issues/707
    */
-  export interface Prisma__WatchlistClient<
-    T,
-    Null = never,
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs,
-    GlobalOmitOptions = {}
-  > extends Prisma.PrismaPromise<T> {
-    readonly [Symbol.toStringTag]: 'PrismaPromise'
-    user<T extends UserDefaultArgs<ExtArgs> = {}>(
-      args?: Subset<T, UserDefaultArgs<ExtArgs>>
-    ): Prisma__UserClient<
-      | $Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, 'findUniqueOrThrow', GlobalOmitOptions>
-      | Null,
-      Null,
-      ExtArgs,
-      GlobalOmitOptions
-    >
-    items<T extends Watchlist$itemsArgs<ExtArgs> = {}>(
-      args?: Subset<T, Watchlist$itemsArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<
-      | $Result.GetResult<Prisma.$WatchlistItemPayload<ExtArgs>, T, 'findMany', GlobalOmitOptions>
-      | Null
-    >
-    invitations<T extends Watchlist$invitationsArgs<ExtArgs> = {}>(
-      args?: Subset<T, Watchlist$invitationsArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<
-      | $Result.GetResult<
-          Prisma.$WatchlistInvitationPayload<ExtArgs>,
-          T,
-          'findMany',
-          GlobalOmitOptions
-        >
-      | Null
-    >
+  export interface Prisma__WatchlistClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    user<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    items<T extends Watchlist$itemsArgs<ExtArgs> = {}>(args?: Subset<T, Watchlist$itemsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WatchlistItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    invitations<T extends Watchlist$invitationsArgs<ExtArgs> = {}>(args?: Subset<T, Watchlist$invitationsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WatchlistInvitationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
      * @param onrejected The callback to execute when the Promise is rejected.
      * @returns A Promise for the completion of which ever callback is executed.
      */
-    then<TResult1 = T, TResult2 = never>(
-      onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null,
-      onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null
-    ): $Utils.JsPromise<TResult1 | TResult2>
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
     /**
      * Attaches a callback for only the rejection of the Promise.
      * @param onrejected The callback to execute when the Promise is rejected.
      * @returns A Promise for the completion of the callback.
      */
-    catch<TResult = never>(
-      onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null
-    ): $Utils.JsPromise<T | TResult>
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
     /**
      * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
      * resolved value cannot be modified from the callback.
@@ -9603,24 +8533,26 @@ export namespace Prisma {
     finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
   }
 
+
+
+
   /**
    * Fields of the Watchlist model
    */
   interface WatchlistFieldRefs {
-    readonly id: FieldRef<'Watchlist', 'String'>
-    readonly userId: FieldRef<'Watchlist', 'String'>
-    readonly name: FieldRef<'Watchlist', 'String'>
-    readonly createdAt: FieldRef<'Watchlist', 'DateTime'>
-    readonly updatedAt: FieldRef<'Watchlist', 'DateTime'>
+    readonly id: FieldRef<"Watchlist", 'String'>
+    readonly userId: FieldRef<"Watchlist", 'String'>
+    readonly name: FieldRef<"Watchlist", 'String'>
+    readonly createdAt: FieldRef<"Watchlist", 'DateTime'>
+    readonly updatedAt: FieldRef<"Watchlist", 'DateTime'>
   }
+    
 
   // Custom InputTypes
   /**
    * Watchlist findUnique
    */
-  export type WatchlistFindUniqueArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type WatchlistFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Watchlist
      */
@@ -9642,9 +8574,7 @@ export namespace Prisma {
   /**
    * Watchlist findUniqueOrThrow
    */
-  export type WatchlistFindUniqueOrThrowArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type WatchlistFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Watchlist
      */
@@ -9666,9 +8596,7 @@ export namespace Prisma {
   /**
    * Watchlist findFirst
    */
-  export type WatchlistFindFirstArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type WatchlistFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Watchlist
      */
@@ -9687,31 +8615,31 @@ export namespace Prisma {
     where?: WatchlistWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     *
+     * 
      * Determine the order of Watchlists to fetch.
      */
     orderBy?: WatchlistOrderByWithRelationInput | WatchlistOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     *
+     * 
      * Sets the position for searching for Watchlists.
      */
     cursor?: WatchlistWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Take `±n` Watchlists from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Skip the first `n` Watchlists.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     *
+     * 
      * Filter by unique combinations of Watchlists.
      */
     distinct?: WatchlistScalarFieldEnum | WatchlistScalarFieldEnum[]
@@ -9720,9 +8648,7 @@ export namespace Prisma {
   /**
    * Watchlist findFirstOrThrow
    */
-  export type WatchlistFindFirstOrThrowArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type WatchlistFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Watchlist
      */
@@ -9741,31 +8667,31 @@ export namespace Prisma {
     where?: WatchlistWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     *
+     * 
      * Determine the order of Watchlists to fetch.
      */
     orderBy?: WatchlistOrderByWithRelationInput | WatchlistOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     *
+     * 
      * Sets the position for searching for Watchlists.
      */
     cursor?: WatchlistWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Take `±n` Watchlists from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Skip the first `n` Watchlists.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     *
+     * 
      * Filter by unique combinations of Watchlists.
      */
     distinct?: WatchlistScalarFieldEnum | WatchlistScalarFieldEnum[]
@@ -9774,9 +8700,7 @@ export namespace Prisma {
   /**
    * Watchlist findMany
    */
-  export type WatchlistFindManyArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type WatchlistFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Watchlist
      */
@@ -9795,31 +8719,31 @@ export namespace Prisma {
     where?: WatchlistWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     *
+     * 
      * Determine the order of Watchlists to fetch.
      */
     orderBy?: WatchlistOrderByWithRelationInput | WatchlistOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     *
+     * 
      * Sets the position for listing Watchlists.
      */
     cursor?: WatchlistWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Take `±n` Watchlists from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Skip the first `n` Watchlists.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     *
+     * 
      * Filter by unique combinations of Watchlists.
      */
     distinct?: WatchlistScalarFieldEnum | WatchlistScalarFieldEnum[]
@@ -9828,9 +8752,7 @@ export namespace Prisma {
   /**
    * Watchlist create
    */
-  export type WatchlistCreateArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type WatchlistCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Watchlist
      */
@@ -9852,9 +8774,7 @@ export namespace Prisma {
   /**
    * Watchlist createMany
    */
-  export type WatchlistCreateManyArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type WatchlistCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * The data used to create many Watchlists.
      */
@@ -9865,9 +8785,7 @@ export namespace Prisma {
   /**
    * Watchlist createManyAndReturn
    */
-  export type WatchlistCreateManyAndReturnArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type WatchlistCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Watchlist
      */
@@ -9890,9 +8808,7 @@ export namespace Prisma {
   /**
    * Watchlist update
    */
-  export type WatchlistUpdateArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type WatchlistUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Watchlist
      */
@@ -9918,9 +8834,7 @@ export namespace Prisma {
   /**
    * Watchlist updateMany
    */
-  export type WatchlistUpdateManyArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type WatchlistUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * The data used to update Watchlists.
      */
@@ -9938,9 +8852,7 @@ export namespace Prisma {
   /**
    * Watchlist updateManyAndReturn
    */
-  export type WatchlistUpdateManyAndReturnArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type WatchlistUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Watchlist
      */
@@ -9970,9 +8882,7 @@ export namespace Prisma {
   /**
    * Watchlist upsert
    */
-  export type WatchlistUpsertArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type WatchlistUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Watchlist
      */
@@ -10002,9 +8912,7 @@ export namespace Prisma {
   /**
    * Watchlist delete
    */
-  export type WatchlistDeleteArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type WatchlistDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Watchlist
      */
@@ -10026,9 +8934,7 @@ export namespace Prisma {
   /**
    * Watchlist deleteMany
    */
-  export type WatchlistDeleteManyArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type WatchlistDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Filter which Watchlists to delete
      */
@@ -10042,9 +8948,7 @@ export namespace Prisma {
   /**
    * Watchlist.items
    */
-  export type Watchlist$itemsArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type Watchlist$itemsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the WatchlistItem
      */
@@ -10068,9 +8972,7 @@ export namespace Prisma {
   /**
    * Watchlist.invitations
    */
-  export type Watchlist$invitationsArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type Watchlist$invitationsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the WatchlistInvitation
      */
@@ -10084,9 +8986,7 @@ export namespace Prisma {
      */
     include?: WatchlistInvitationInclude<ExtArgs> | null
     where?: WatchlistInvitationWhereInput
-    orderBy?:
-      | WatchlistInvitationOrderByWithRelationInput
-      | WatchlistInvitationOrderByWithRelationInput[]
+    orderBy?: WatchlistInvitationOrderByWithRelationInput | WatchlistInvitationOrderByWithRelationInput[]
     cursor?: WatchlistInvitationWhereUniqueInput
     take?: number
     skip?: number
@@ -10096,9 +8996,7 @@ export namespace Prisma {
   /**
    * Watchlist without action
    */
-  export type WatchlistDefaultArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type WatchlistDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Watchlist
      */
@@ -10112,6 +9010,7 @@ export namespace Prisma {
      */
     include?: WatchlistInclude<ExtArgs> | null
   }
+
 
   /**
    * Model WatchlistItem
@@ -10202,6 +9101,7 @@ export namespace Prisma {
     _all: number
   }
 
+
   export type WatchlistItemAvgAggregateInputType = {
     id?: true
     tmdbId?: true
@@ -10279,80 +9179,79 @@ export namespace Prisma {
     _all?: true
   }
 
-  export type WatchlistItemAggregateArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type WatchlistItemAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Filter which WatchlistItem to aggregate.
      */
     where?: WatchlistItemWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     *
+     * 
      * Determine the order of WatchlistItems to fetch.
      */
     orderBy?: WatchlistItemOrderByWithRelationInput | WatchlistItemOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     *
+     * 
      * Sets the start position
      */
     cursor?: WatchlistItemWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Take `±n` WatchlistItems from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Skip the first `n` WatchlistItems.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     *
+     * 
      * Count returned WatchlistItems
-     **/
+    **/
     _count?: true | WatchlistItemCountAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     *
+     * 
      * Select which fields to average
-     **/
+    **/
     _avg?: WatchlistItemAvgAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     *
+     * 
      * Select which fields to sum
-     **/
+    **/
     _sum?: WatchlistItemSumAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     *
+     * 
      * Select which fields to find the minimum value
-     **/
+    **/
     _min?: WatchlistItemMinAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     *
+     * 
      * Select which fields to find the maximum value
-     **/
+    **/
     _max?: WatchlistItemMaxAggregateInputType
   }
 
   export type GetWatchlistItemAggregateType<T extends WatchlistItemAggregateArgs> = {
-    [P in keyof T & keyof AggregateWatchlistItem]: P extends '_count' | 'count'
+        [P in keyof T & keyof AggregateWatchlistItem]: P extends '_count' | 'count'
       ? T[P] extends true
         ? number
         : GetScalarType<T[P], AggregateWatchlistItem[P]>
       : GetScalarType<T[P], AggregateWatchlistItem[P]>
   }
 
-  export type WatchlistItemGroupByArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+
+
+
+  export type WatchlistItemGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: WatchlistItemWhereInput
     orderBy?: WatchlistItemOrderByWithAggregationInput | WatchlistItemOrderByWithAggregationInput[]
     by: WatchlistItemScalarFieldEnum[] | WatchlistItemScalarFieldEnum
@@ -10393,93 +9292,80 @@ export namespace Prisma {
 
   type GetWatchlistItemGroupByPayload<T extends WatchlistItemGroupByArgs> = Prisma.PrismaPromise<
     Array<
-      PickEnumerable<WatchlistItemGroupByOutputType, T['by']> & {
-        [P in keyof T & keyof WatchlistItemGroupByOutputType]: P extends '_count'
-          ? T[P] extends boolean
-            ? number
+      PickEnumerable<WatchlistItemGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof WatchlistItemGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], WatchlistItemGroupByOutputType[P]>
             : GetScalarType<T[P], WatchlistItemGroupByOutputType[P]>
-          : GetScalarType<T[P], WatchlistItemGroupByOutputType[P]>
-      }
+        }
+      >
     >
-  >
 
-  export type WatchlistItemSelect<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = $Extensions.GetSelect<
-    {
-      id?: boolean
-      watchlistId?: boolean
-      tmdbId?: boolean
-      mediaType?: boolean
-      title?: boolean
-      overview?: boolean
-      posterUrl?: boolean
-      backdropUrl?: boolean
-      voteAverage?: boolean
-      voteCount?: boolean
-      popularity?: boolean
-      releaseDate?: boolean
-      originalLanguage?: boolean
-      adult?: boolean
-      userId?: boolean
-      genreIds?: boolean
-      createdAt?: boolean
-      watchlist?: boolean | WatchlistDefaultArgs<ExtArgs>
-    },
-    ExtArgs['result']['watchlistItem']
-  >
 
-  export type WatchlistItemSelectCreateManyAndReturn<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = $Extensions.GetSelect<
-    {
-      id?: boolean
-      watchlistId?: boolean
-      tmdbId?: boolean
-      mediaType?: boolean
-      title?: boolean
-      overview?: boolean
-      posterUrl?: boolean
-      backdropUrl?: boolean
-      voteAverage?: boolean
-      voteCount?: boolean
-      popularity?: boolean
-      releaseDate?: boolean
-      originalLanguage?: boolean
-      adult?: boolean
-      userId?: boolean
-      genreIds?: boolean
-      createdAt?: boolean
-      watchlist?: boolean | WatchlistDefaultArgs<ExtArgs>
-    },
-    ExtArgs['result']['watchlistItem']
-  >
+  export type WatchlistItemSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    watchlistId?: boolean
+    tmdbId?: boolean
+    mediaType?: boolean
+    title?: boolean
+    overview?: boolean
+    posterUrl?: boolean
+    backdropUrl?: boolean
+    voteAverage?: boolean
+    voteCount?: boolean
+    popularity?: boolean
+    releaseDate?: boolean
+    originalLanguage?: boolean
+    adult?: boolean
+    userId?: boolean
+    genreIds?: boolean
+    createdAt?: boolean
+    watchlist?: boolean | WatchlistDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["watchlistItem"]>
 
-  export type WatchlistItemSelectUpdateManyAndReturn<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = $Extensions.GetSelect<
-    {
-      id?: boolean
-      watchlistId?: boolean
-      tmdbId?: boolean
-      mediaType?: boolean
-      title?: boolean
-      overview?: boolean
-      posterUrl?: boolean
-      backdropUrl?: boolean
-      voteAverage?: boolean
-      voteCount?: boolean
-      popularity?: boolean
-      releaseDate?: boolean
-      originalLanguage?: boolean
-      adult?: boolean
-      userId?: boolean
-      genreIds?: boolean
-      createdAt?: boolean
-      watchlist?: boolean | WatchlistDefaultArgs<ExtArgs>
-    },
-    ExtArgs['result']['watchlistItem']
-  >
+  export type WatchlistItemSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    watchlistId?: boolean
+    tmdbId?: boolean
+    mediaType?: boolean
+    title?: boolean
+    overview?: boolean
+    posterUrl?: boolean
+    backdropUrl?: boolean
+    voteAverage?: boolean
+    voteCount?: boolean
+    popularity?: boolean
+    releaseDate?: boolean
+    originalLanguage?: boolean
+    adult?: boolean
+    userId?: boolean
+    genreIds?: boolean
+    createdAt?: boolean
+    watchlist?: boolean | WatchlistDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["watchlistItem"]>
+
+  export type WatchlistItemSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    watchlistId?: boolean
+    tmdbId?: boolean
+    mediaType?: boolean
+    title?: boolean
+    overview?: boolean
+    posterUrl?: boolean
+    backdropUrl?: boolean
+    voteAverage?: boolean
+    voteCount?: boolean
+    popularity?: boolean
+    releaseDate?: boolean
+    originalLanguage?: boolean
+    adult?: boolean
+    userId?: boolean
+    genreIds?: boolean
+    createdAt?: boolean
+    watchlist?: boolean | WatchlistDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["watchlistItem"]>
 
   export type WatchlistItemSelectScalar = {
     id?: boolean
@@ -10501,92 +9387,53 @@ export namespace Prisma {
     createdAt?: boolean
   }
 
-  export type WatchlistItemOmit<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = $Extensions.GetOmit<
-    | 'id'
-    | 'watchlistId'
-    | 'tmdbId'
-    | 'mediaType'
-    | 'title'
-    | 'overview'
-    | 'posterUrl'
-    | 'backdropUrl'
-    | 'voteAverage'
-    | 'voteCount'
-    | 'popularity'
-    | 'releaseDate'
-    | 'originalLanguage'
-    | 'adult'
-    | 'userId'
-    | 'genreIds'
-    | 'createdAt',
-    ExtArgs['result']['watchlistItem']
-  >
-  export type WatchlistItemInclude<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type WatchlistItemOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "watchlistId" | "tmdbId" | "mediaType" | "title" | "overview" | "posterUrl" | "backdropUrl" | "voteAverage" | "voteCount" | "popularity" | "releaseDate" | "originalLanguage" | "adult" | "userId" | "genreIds" | "createdAt", ExtArgs["result"]["watchlistItem"]>
+  export type WatchlistItemInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     watchlist?: boolean | WatchlistDefaultArgs<ExtArgs>
   }
-  export type WatchlistItemIncludeCreateManyAndReturn<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type WatchlistItemIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     watchlist?: boolean | WatchlistDefaultArgs<ExtArgs>
   }
-  export type WatchlistItemIncludeUpdateManyAndReturn<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type WatchlistItemIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     watchlist?: boolean | WatchlistDefaultArgs<ExtArgs>
   }
 
-  export type $WatchlistItemPayload<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
-    name: 'WatchlistItem'
+  export type $WatchlistItemPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "WatchlistItem"
     objects: {
       watchlist: Prisma.$WatchlistPayload<ExtArgs>
     }
-    scalars: $Extensions.GetPayloadResult<
-      {
-        id: number
-        watchlistId: string
-        tmdbId: number
-        mediaType: string
-        title: string
-        overview: string
-        posterUrl: string | null
-        backdropUrl: string | null
-        voteAverage: number
-        voteCount: number
-        popularity: number
-        releaseDate: string | null
-        originalLanguage: string
-        adult: boolean
-        userId: string
-        genreIds: number[]
-        createdAt: Date
-      },
-      ExtArgs['result']['watchlistItem']
-    >
+    scalars: $Extensions.GetPayloadResult<{
+      id: number
+      watchlistId: string
+      tmdbId: number
+      mediaType: string
+      title: string
+      overview: string
+      posterUrl: string | null
+      backdropUrl: string | null
+      voteAverage: number
+      voteCount: number
+      popularity: number
+      releaseDate: string | null
+      originalLanguage: string
+      adult: boolean
+      userId: string
+      genreIds: number[]
+      createdAt: Date
+    }, ExtArgs["result"]["watchlistItem"]>
     composites: {}
   }
 
-  type WatchlistItemGetPayload<S extends boolean | null | undefined | WatchlistItemDefaultArgs> =
-    $Result.GetResult<Prisma.$WatchlistItemPayload, S>
+  type WatchlistItemGetPayload<S extends boolean | null | undefined | WatchlistItemDefaultArgs> = $Result.GetResult<Prisma.$WatchlistItemPayload, S>
 
   type WatchlistItemCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
     Omit<WatchlistItemFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
       select?: WatchlistItemCountAggregateInputType | true
     }
 
-  export interface WatchlistItemDelegate<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs,
-    GlobalOmitOptions = {}
-  > {
-    [K: symbol]: {
-      types: Prisma.TypeMap<ExtArgs>['model']['WatchlistItem']
-      meta: { name: 'WatchlistItem' }
-    }
+  export interface WatchlistItemDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['WatchlistItem'], meta: { name: 'WatchlistItem' } }
     /**
      * Find zero or one WatchlistItem that matches the filter.
      * @param {WatchlistItemFindUniqueArgs} args - Arguments to find a WatchlistItem
@@ -10598,19 +9445,7 @@ export namespace Prisma {
      *   }
      * })
      */
-    findUnique<T extends WatchlistItemFindUniqueArgs>(
-      args: SelectSubset<T, WatchlistItemFindUniqueArgs<ExtArgs>>
-    ): Prisma__WatchlistItemClient<
-      $Result.GetResult<
-        Prisma.$WatchlistItemPayload<ExtArgs>,
-        T,
-        'findUnique',
-        GlobalOmitOptions
-      > | null,
-      null,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    findUnique<T extends WatchlistItemFindUniqueArgs>(args: SelectSubset<T, WatchlistItemFindUniqueArgs<ExtArgs>>): Prisma__WatchlistItemClient<$Result.GetResult<Prisma.$WatchlistItemPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
 
     /**
      * Find one WatchlistItem that matches the filter or throw an error with `error.code='P2025'`
@@ -10624,19 +9459,7 @@ export namespace Prisma {
      *   }
      * })
      */
-    findUniqueOrThrow<T extends WatchlistItemFindUniqueOrThrowArgs>(
-      args: SelectSubset<T, WatchlistItemFindUniqueOrThrowArgs<ExtArgs>>
-    ): Prisma__WatchlistItemClient<
-      $Result.GetResult<
-        Prisma.$WatchlistItemPayload<ExtArgs>,
-        T,
-        'findUniqueOrThrow',
-        GlobalOmitOptions
-      >,
-      never,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    findUniqueOrThrow<T extends WatchlistItemFindUniqueOrThrowArgs>(args: SelectSubset<T, WatchlistItemFindUniqueOrThrowArgs<ExtArgs>>): Prisma__WatchlistItemClient<$Result.GetResult<Prisma.$WatchlistItemPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Find the first WatchlistItem that matches the filter.
@@ -10651,19 +9474,7 @@ export namespace Prisma {
      *   }
      * })
      */
-    findFirst<T extends WatchlistItemFindFirstArgs>(
-      args?: SelectSubset<T, WatchlistItemFindFirstArgs<ExtArgs>>
-    ): Prisma__WatchlistItemClient<
-      $Result.GetResult<
-        Prisma.$WatchlistItemPayload<ExtArgs>,
-        T,
-        'findFirst',
-        GlobalOmitOptions
-      > | null,
-      null,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    findFirst<T extends WatchlistItemFindFirstArgs>(args?: SelectSubset<T, WatchlistItemFindFirstArgs<ExtArgs>>): Prisma__WatchlistItemClient<$Result.GetResult<Prisma.$WatchlistItemPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
 
     /**
      * Find the first WatchlistItem that matches the filter or
@@ -10679,19 +9490,7 @@ export namespace Prisma {
      *   }
      * })
      */
-    findFirstOrThrow<T extends WatchlistItemFindFirstOrThrowArgs>(
-      args?: SelectSubset<T, WatchlistItemFindFirstOrThrowArgs<ExtArgs>>
-    ): Prisma__WatchlistItemClient<
-      $Result.GetResult<
-        Prisma.$WatchlistItemPayload<ExtArgs>,
-        T,
-        'findFirstOrThrow',
-        GlobalOmitOptions
-      >,
-      never,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    findFirstOrThrow<T extends WatchlistItemFindFirstOrThrowArgs>(args?: SelectSubset<T, WatchlistItemFindFirstOrThrowArgs<ExtArgs>>): Prisma__WatchlistItemClient<$Result.GetResult<Prisma.$WatchlistItemPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Find zero or more WatchlistItems that matches the filter.
@@ -10701,19 +9500,15 @@ export namespace Prisma {
      * @example
      * // Get all WatchlistItems
      * const watchlistItems = await prisma.watchlistItem.findMany()
-     *
+     * 
      * // Get first 10 WatchlistItems
      * const watchlistItems = await prisma.watchlistItem.findMany({ take: 10 })
-     *
+     * 
      * // Only select the `id`
      * const watchlistItemWithIdOnly = await prisma.watchlistItem.findMany({ select: { id: true } })
-     *
+     * 
      */
-    findMany<T extends WatchlistItemFindManyArgs>(
-      args?: SelectSubset<T, WatchlistItemFindManyArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<
-      $Result.GetResult<Prisma.$WatchlistItemPayload<ExtArgs>, T, 'findMany', GlobalOmitOptions>
-    >
+    findMany<T extends WatchlistItemFindManyArgs>(args?: SelectSubset<T, WatchlistItemFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WatchlistItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
 
     /**
      * Create a WatchlistItem.
@@ -10725,16 +9520,9 @@ export namespace Prisma {
      *     // ... data to create a WatchlistItem
      *   }
      * })
-     *
+     * 
      */
-    create<T extends WatchlistItemCreateArgs>(
-      args: SelectSubset<T, WatchlistItemCreateArgs<ExtArgs>>
-    ): Prisma__WatchlistItemClient<
-      $Result.GetResult<Prisma.$WatchlistItemPayload<ExtArgs>, T, 'create', GlobalOmitOptions>,
-      never,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    create<T extends WatchlistItemCreateArgs>(args: SelectSubset<T, WatchlistItemCreateArgs<ExtArgs>>): Prisma__WatchlistItemClient<$Result.GetResult<Prisma.$WatchlistItemPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Create many WatchlistItems.
@@ -10746,11 +9534,9 @@ export namespace Prisma {
      *     // ... provide data here
      *   ]
      * })
-     *
+     *     
      */
-    createMany<T extends WatchlistItemCreateManyArgs>(
-      args?: SelectSubset<T, WatchlistItemCreateManyArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<BatchPayload>
+    createMany<T extends WatchlistItemCreateManyArgs>(args?: SelectSubset<T, WatchlistItemCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
     /**
      * Create many WatchlistItems and returns the data saved in the database.
@@ -10762,7 +9548,7 @@ export namespace Prisma {
      *     // ... provide data here
      *   ]
      * })
-     *
+     * 
      * // Create many WatchlistItems and only return the `id`
      * const watchlistItemWithIdOnly = await prisma.watchlistItem.createManyAndReturn({
      *   select: { id: true },
@@ -10772,18 +9558,9 @@ export namespace Prisma {
      * })
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     *
+     * 
      */
-    createManyAndReturn<T extends WatchlistItemCreateManyAndReturnArgs>(
-      args?: SelectSubset<T, WatchlistItemCreateManyAndReturnArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<
-      $Result.GetResult<
-        Prisma.$WatchlistItemPayload<ExtArgs>,
-        T,
-        'createManyAndReturn',
-        GlobalOmitOptions
-      >
-    >
+    createManyAndReturn<T extends WatchlistItemCreateManyAndReturnArgs>(args?: SelectSubset<T, WatchlistItemCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WatchlistItemPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
 
     /**
      * Delete a WatchlistItem.
@@ -10795,16 +9572,9 @@ export namespace Prisma {
      *     // ... filter to delete one WatchlistItem
      *   }
      * })
-     *
+     * 
      */
-    delete<T extends WatchlistItemDeleteArgs>(
-      args: SelectSubset<T, WatchlistItemDeleteArgs<ExtArgs>>
-    ): Prisma__WatchlistItemClient<
-      $Result.GetResult<Prisma.$WatchlistItemPayload<ExtArgs>, T, 'delete', GlobalOmitOptions>,
-      never,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    delete<T extends WatchlistItemDeleteArgs>(args: SelectSubset<T, WatchlistItemDeleteArgs<ExtArgs>>): Prisma__WatchlistItemClient<$Result.GetResult<Prisma.$WatchlistItemPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Update one WatchlistItem.
@@ -10819,16 +9589,9 @@ export namespace Prisma {
      *     // ... provide data here
      *   }
      * })
-     *
+     * 
      */
-    update<T extends WatchlistItemUpdateArgs>(
-      args: SelectSubset<T, WatchlistItemUpdateArgs<ExtArgs>>
-    ): Prisma__WatchlistItemClient<
-      $Result.GetResult<Prisma.$WatchlistItemPayload<ExtArgs>, T, 'update', GlobalOmitOptions>,
-      never,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    update<T extends WatchlistItemUpdateArgs>(args: SelectSubset<T, WatchlistItemUpdateArgs<ExtArgs>>): Prisma__WatchlistItemClient<$Result.GetResult<Prisma.$WatchlistItemPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Delete zero or more WatchlistItems.
@@ -10840,11 +9603,9 @@ export namespace Prisma {
      *     // ... provide filter here
      *   }
      * })
-     *
+     * 
      */
-    deleteMany<T extends WatchlistItemDeleteManyArgs>(
-      args?: SelectSubset<T, WatchlistItemDeleteManyArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<BatchPayload>
+    deleteMany<T extends WatchlistItemDeleteManyArgs>(args?: SelectSubset<T, WatchlistItemDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
     /**
      * Update zero or more WatchlistItems.
@@ -10861,11 +9622,9 @@ export namespace Prisma {
      *     // ... provide data here
      *   }
      * })
-     *
+     * 
      */
-    updateMany<T extends WatchlistItemUpdateManyArgs>(
-      args: SelectSubset<T, WatchlistItemUpdateManyArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<BatchPayload>
+    updateMany<T extends WatchlistItemUpdateManyArgs>(args: SelectSubset<T, WatchlistItemUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
     /**
      * Update zero or more WatchlistItems and returns the data updated in the database.
@@ -10880,7 +9639,7 @@ export namespace Prisma {
      *     // ... provide data here
      *   ]
      * })
-     *
+     * 
      * // Update zero or more WatchlistItems and only return the `id`
      * const watchlistItemWithIdOnly = await prisma.watchlistItem.updateManyAndReturn({
      *   select: { id: true },
@@ -10893,18 +9652,9 @@ export namespace Prisma {
      * })
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     *
+     * 
      */
-    updateManyAndReturn<T extends WatchlistItemUpdateManyAndReturnArgs>(
-      args: SelectSubset<T, WatchlistItemUpdateManyAndReturnArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<
-      $Result.GetResult<
-        Prisma.$WatchlistItemPayload<ExtArgs>,
-        T,
-        'updateManyAndReturn',
-        GlobalOmitOptions
-      >
-    >
+    updateManyAndReturn<T extends WatchlistItemUpdateManyAndReturnArgs>(args: SelectSubset<T, WatchlistItemUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WatchlistItemPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
     /**
      * Create or update one WatchlistItem.
@@ -10923,14 +9673,8 @@ export namespace Prisma {
      *   }
      * })
      */
-    upsert<T extends WatchlistItemUpsertArgs>(
-      args: SelectSubset<T, WatchlistItemUpsertArgs<ExtArgs>>
-    ): Prisma__WatchlistItemClient<
-      $Result.GetResult<Prisma.$WatchlistItemPayload<ExtArgs>, T, 'upsert', GlobalOmitOptions>,
-      never,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    upsert<T extends WatchlistItemUpsertArgs>(args: SelectSubset<T, WatchlistItemUpsertArgs<ExtArgs>>): Prisma__WatchlistItemClient<$Result.GetResult<Prisma.$WatchlistItemPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
 
     /**
      * Count the number of WatchlistItems.
@@ -10944,9 +9688,9 @@ export namespace Prisma {
      *     // ... the filter for the WatchlistItems we want to count
      *   }
      * })
-     **/
+    **/
     count<T extends WatchlistItemCountArgs>(
-      args?: Subset<T, WatchlistItemCountArgs>
+      args?: Subset<T, WatchlistItemCountArgs>,
     ): Prisma.PrismaPromise<
       T extends $Utils.Record<'select', any>
         ? T['select'] extends true
@@ -10978,10 +9722,8 @@ export namespace Prisma {
      *   },
      *   take: 10,
      * })
-     **/
-    aggregate<T extends WatchlistItemAggregateArgs>(
-      args: Subset<T, WatchlistItemAggregateArgs>
-    ): Prisma.PrismaPromise<GetWatchlistItemAggregateType<T>>
+    **/
+    aggregate<T extends WatchlistItemAggregateArgs>(args: Subset<T, WatchlistItemAggregateArgs>): Prisma.PrismaPromise<GetWatchlistItemAggregateType<T>>
 
     /**
      * Group by WatchlistItem.
@@ -10999,11 +9741,14 @@ export namespace Prisma {
      *     _all: true
      *   },
      * })
-     *
-     **/
+     * 
+    **/
     groupBy<
       T extends WatchlistItemGroupByArgs,
-      HasSelectOrTake extends Or<Extends<'skip', Keys<T>>, Extends<'take', Keys<T>>>,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
       OrderByArg extends True extends HasSelectOrTake
         ? { orderBy: WatchlistItemGroupByArgs['orderBy'] }
         : { orderBy?: WatchlistItemGroupByArgs['orderBy'] },
@@ -11014,51 +9759,52 @@ export namespace Prisma {
       HavingValid extends Has<ByFields, HavingFields>,
       ByEmpty extends T['by'] extends never[] ? True : False,
       InputErrors extends ByEmpty extends True
-        ? `Error: "by" must not be empty.`
-        : HavingValid extends False
-          ? {
-              [P in HavingFields]: P extends ByFields
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
                 ? never
-                : P extends string
-                  ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
-                  : [Error, 'Field ', P, ` in "having" needs to be provided in "by"`]
-            }[HavingFields]
-          : 'take' extends Keys<T>
-            ? 'orderBy' extends Keys<T>
-              ? ByValid extends True
-                ? {}
-                : {
-                    [P in OrderFields]: P extends ByFields
-                      ? never
-                      : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-                  }[OrderFields]
-              : 'Error: If you provide "take", you also need to provide "orderBy"'
-            : 'skip' extends Keys<T>
-              ? 'orderBy' extends Keys<T>
-                ? ByValid extends True
-                  ? {}
-                  : {
-                      [P in OrderFields]: P extends ByFields
-                        ? never
-                        : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-                    }[OrderFields]
-                : 'Error: If you provide "skip", you also need to provide "orderBy"'
-              : ByValid extends True
-                ? {}
-                : {
-                    [P in OrderFields]: P extends ByFields
-                      ? never
-                      : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-                  }[OrderFields]
-    >(
-      args: SubsetIntersection<T, WatchlistItemGroupByArgs, OrderByArg> & InputErrors
-    ): {} extends InputErrors
-      ? GetWatchlistItemGroupByPayload<T>
-      : Prisma.PrismaPromise<InputErrors>
-    /**
-     * Fields of the WatchlistItem model
-     */
-    readonly fields: WatchlistItemFieldRefs
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, WatchlistItemGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetWatchlistItemGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the WatchlistItem model
+   */
+  readonly fields: WatchlistItemFieldRefs;
   }
 
   /**
@@ -11067,45 +9813,22 @@ export namespace Prisma {
    * Because we want to prevent naming conflicts as mentioned in
    * https://github.com/prisma/prisma-client-js/issues/707
    */
-  export interface Prisma__WatchlistItemClient<
-    T,
-    Null = never,
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs,
-    GlobalOmitOptions = {}
-  > extends Prisma.PrismaPromise<T> {
-    readonly [Symbol.toStringTag]: 'PrismaPromise'
-    watchlist<T extends WatchlistDefaultArgs<ExtArgs> = {}>(
-      args?: Subset<T, WatchlistDefaultArgs<ExtArgs>>
-    ): Prisma__WatchlistClient<
-      | $Result.GetResult<
-          Prisma.$WatchlistPayload<ExtArgs>,
-          T,
-          'findUniqueOrThrow',
-          GlobalOmitOptions
-        >
-      | Null,
-      Null,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+  export interface Prisma__WatchlistItemClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    watchlist<T extends WatchlistDefaultArgs<ExtArgs> = {}>(args?: Subset<T, WatchlistDefaultArgs<ExtArgs>>): Prisma__WatchlistClient<$Result.GetResult<Prisma.$WatchlistPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
      * @param onrejected The callback to execute when the Promise is rejected.
      * @returns A Promise for the completion of which ever callback is executed.
      */
-    then<TResult1 = T, TResult2 = never>(
-      onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null,
-      onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null
-    ): $Utils.JsPromise<TResult1 | TResult2>
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
     /**
      * Attaches a callback for only the rejection of the Promise.
      * @param onrejected The callback to execute when the Promise is rejected.
      * @returns A Promise for the completion of the callback.
      */
-    catch<TResult = never>(
-      onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null
-    ): $Utils.JsPromise<T | TResult>
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
     /**
      * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
      * resolved value cannot be modified from the callback.
@@ -11115,36 +9838,38 @@ export namespace Prisma {
     finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
   }
 
+
+
+
   /**
    * Fields of the WatchlistItem model
    */
   interface WatchlistItemFieldRefs {
-    readonly id: FieldRef<'WatchlistItem', 'Int'>
-    readonly watchlistId: FieldRef<'WatchlistItem', 'String'>
-    readonly tmdbId: FieldRef<'WatchlistItem', 'Int'>
-    readonly mediaType: FieldRef<'WatchlistItem', 'String'>
-    readonly title: FieldRef<'WatchlistItem', 'String'>
-    readonly overview: FieldRef<'WatchlistItem', 'String'>
-    readonly posterUrl: FieldRef<'WatchlistItem', 'String'>
-    readonly backdropUrl: FieldRef<'WatchlistItem', 'String'>
-    readonly voteAverage: FieldRef<'WatchlistItem', 'Float'>
-    readonly voteCount: FieldRef<'WatchlistItem', 'Int'>
-    readonly popularity: FieldRef<'WatchlistItem', 'Float'>
-    readonly releaseDate: FieldRef<'WatchlistItem', 'String'>
-    readonly originalLanguage: FieldRef<'WatchlistItem', 'String'>
-    readonly adult: FieldRef<'WatchlistItem', 'Boolean'>
-    readonly userId: FieldRef<'WatchlistItem', 'String'>
-    readonly genreIds: FieldRef<'WatchlistItem', 'Int[]'>
-    readonly createdAt: FieldRef<'WatchlistItem', 'DateTime'>
+    readonly id: FieldRef<"WatchlistItem", 'Int'>
+    readonly watchlistId: FieldRef<"WatchlistItem", 'String'>
+    readonly tmdbId: FieldRef<"WatchlistItem", 'Int'>
+    readonly mediaType: FieldRef<"WatchlistItem", 'String'>
+    readonly title: FieldRef<"WatchlistItem", 'String'>
+    readonly overview: FieldRef<"WatchlistItem", 'String'>
+    readonly posterUrl: FieldRef<"WatchlistItem", 'String'>
+    readonly backdropUrl: FieldRef<"WatchlistItem", 'String'>
+    readonly voteAverage: FieldRef<"WatchlistItem", 'Float'>
+    readonly voteCount: FieldRef<"WatchlistItem", 'Int'>
+    readonly popularity: FieldRef<"WatchlistItem", 'Float'>
+    readonly releaseDate: FieldRef<"WatchlistItem", 'String'>
+    readonly originalLanguage: FieldRef<"WatchlistItem", 'String'>
+    readonly adult: FieldRef<"WatchlistItem", 'Boolean'>
+    readonly userId: FieldRef<"WatchlistItem", 'String'>
+    readonly genreIds: FieldRef<"WatchlistItem", 'Int[]'>
+    readonly createdAt: FieldRef<"WatchlistItem", 'DateTime'>
   }
+    
 
   // Custom InputTypes
   /**
    * WatchlistItem findUnique
    */
-  export type WatchlistItemFindUniqueArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type WatchlistItemFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the WatchlistItem
      */
@@ -11166,9 +9891,7 @@ export namespace Prisma {
   /**
    * WatchlistItem findUniqueOrThrow
    */
-  export type WatchlistItemFindUniqueOrThrowArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type WatchlistItemFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the WatchlistItem
      */
@@ -11190,9 +9913,7 @@ export namespace Prisma {
   /**
    * WatchlistItem findFirst
    */
-  export type WatchlistItemFindFirstArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type WatchlistItemFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the WatchlistItem
      */
@@ -11211,31 +9932,31 @@ export namespace Prisma {
     where?: WatchlistItemWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     *
+     * 
      * Determine the order of WatchlistItems to fetch.
      */
     orderBy?: WatchlistItemOrderByWithRelationInput | WatchlistItemOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     *
+     * 
      * Sets the position for searching for WatchlistItems.
      */
     cursor?: WatchlistItemWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Take `±n` WatchlistItems from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Skip the first `n` WatchlistItems.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     *
+     * 
      * Filter by unique combinations of WatchlistItems.
      */
     distinct?: WatchlistItemScalarFieldEnum | WatchlistItemScalarFieldEnum[]
@@ -11244,9 +9965,7 @@ export namespace Prisma {
   /**
    * WatchlistItem findFirstOrThrow
    */
-  export type WatchlistItemFindFirstOrThrowArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type WatchlistItemFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the WatchlistItem
      */
@@ -11265,31 +9984,31 @@ export namespace Prisma {
     where?: WatchlistItemWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     *
+     * 
      * Determine the order of WatchlistItems to fetch.
      */
     orderBy?: WatchlistItemOrderByWithRelationInput | WatchlistItemOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     *
+     * 
      * Sets the position for searching for WatchlistItems.
      */
     cursor?: WatchlistItemWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Take `±n` WatchlistItems from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Skip the first `n` WatchlistItems.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     *
+     * 
      * Filter by unique combinations of WatchlistItems.
      */
     distinct?: WatchlistItemScalarFieldEnum | WatchlistItemScalarFieldEnum[]
@@ -11298,9 +10017,7 @@ export namespace Prisma {
   /**
    * WatchlistItem findMany
    */
-  export type WatchlistItemFindManyArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type WatchlistItemFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the WatchlistItem
      */
@@ -11319,31 +10036,31 @@ export namespace Prisma {
     where?: WatchlistItemWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     *
+     * 
      * Determine the order of WatchlistItems to fetch.
      */
     orderBy?: WatchlistItemOrderByWithRelationInput | WatchlistItemOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     *
+     * 
      * Sets the position for listing WatchlistItems.
      */
     cursor?: WatchlistItemWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Take `±n` WatchlistItems from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Skip the first `n` WatchlistItems.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     *
+     * 
      * Filter by unique combinations of WatchlistItems.
      */
     distinct?: WatchlistItemScalarFieldEnum | WatchlistItemScalarFieldEnum[]
@@ -11352,9 +10069,7 @@ export namespace Prisma {
   /**
    * WatchlistItem create
    */
-  export type WatchlistItemCreateArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type WatchlistItemCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the WatchlistItem
      */
@@ -11376,9 +10091,7 @@ export namespace Prisma {
   /**
    * WatchlistItem createMany
    */
-  export type WatchlistItemCreateManyArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type WatchlistItemCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * The data used to create many WatchlistItems.
      */
@@ -11389,9 +10102,7 @@ export namespace Prisma {
   /**
    * WatchlistItem createManyAndReturn
    */
-  export type WatchlistItemCreateManyAndReturnArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type WatchlistItemCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the WatchlistItem
      */
@@ -11414,9 +10125,7 @@ export namespace Prisma {
   /**
    * WatchlistItem update
    */
-  export type WatchlistItemUpdateArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type WatchlistItemUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the WatchlistItem
      */
@@ -11442,9 +10151,7 @@ export namespace Prisma {
   /**
    * WatchlistItem updateMany
    */
-  export type WatchlistItemUpdateManyArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type WatchlistItemUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * The data used to update WatchlistItems.
      */
@@ -11462,9 +10169,7 @@ export namespace Prisma {
   /**
    * WatchlistItem updateManyAndReturn
    */
-  export type WatchlistItemUpdateManyAndReturnArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type WatchlistItemUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the WatchlistItem
      */
@@ -11494,9 +10199,7 @@ export namespace Prisma {
   /**
    * WatchlistItem upsert
    */
-  export type WatchlistItemUpsertArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type WatchlistItemUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the WatchlistItem
      */
@@ -11526,9 +10229,7 @@ export namespace Prisma {
   /**
    * WatchlistItem delete
    */
-  export type WatchlistItemDeleteArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type WatchlistItemDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the WatchlistItem
      */
@@ -11550,9 +10251,7 @@ export namespace Prisma {
   /**
    * WatchlistItem deleteMany
    */
-  export type WatchlistItemDeleteManyArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type WatchlistItemDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Filter which WatchlistItems to delete
      */
@@ -11566,9 +10265,7 @@ export namespace Prisma {
   /**
    * WatchlistItem without action
    */
-  export type WatchlistItemDefaultArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type WatchlistItemDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the WatchlistItem
      */
@@ -11582,6 +10279,7 @@ export namespace Prisma {
      */
     include?: WatchlistItemInclude<ExtArgs> | null
   }
+
 
   /**
    * Model WatchlistInvitation
@@ -11624,6 +10322,7 @@ export namespace Prisma {
     _all: number
   }
 
+
   export type WatchlistInvitationMinAggregateInputType = {
     id?: true
     watchlistId?: true
@@ -11655,74 +10354,69 @@ export namespace Prisma {
     _all?: true
   }
 
-  export type WatchlistInvitationAggregateArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type WatchlistInvitationAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Filter which WatchlistInvitation to aggregate.
      */
     where?: WatchlistInvitationWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     *
+     * 
      * Determine the order of WatchlistInvitations to fetch.
      */
-    orderBy?:
-      | WatchlistInvitationOrderByWithRelationInput
-      | WatchlistInvitationOrderByWithRelationInput[]
+    orderBy?: WatchlistInvitationOrderByWithRelationInput | WatchlistInvitationOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     *
+     * 
      * Sets the start position
      */
     cursor?: WatchlistInvitationWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Take `±n` WatchlistInvitations from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Skip the first `n` WatchlistInvitations.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     *
+     * 
      * Count returned WatchlistInvitations
-     **/
+    **/
     _count?: true | WatchlistInvitationCountAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     *
+     * 
      * Select which fields to find the minimum value
-     **/
+    **/
     _min?: WatchlistInvitationMinAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     *
+     * 
      * Select which fields to find the maximum value
-     **/
+    **/
     _max?: WatchlistInvitationMaxAggregateInputType
   }
 
   export type GetWatchlistInvitationAggregateType<T extends WatchlistInvitationAggregateArgs> = {
-    [P in keyof T & keyof AggregateWatchlistInvitation]: P extends '_count' | 'count'
+        [P in keyof T & keyof AggregateWatchlistInvitation]: P extends '_count' | 'count'
       ? T[P] extends true
         ? number
         : GetScalarType<T[P], AggregateWatchlistInvitation[P]>
       : GetScalarType<T[P], AggregateWatchlistInvitation[P]>
   }
 
-  export type WatchlistInvitationGroupByArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+
+
+
+  export type WatchlistInvitationGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: WatchlistInvitationWhereInput
-    orderBy?:
-      | WatchlistInvitationOrderByWithAggregationInput
-      | WatchlistInvitationOrderByWithAggregationInput[]
+    orderBy?: WatchlistInvitationOrderByWithAggregationInput | WatchlistInvitationOrderByWithAggregationInput[]
     by: WatchlistInvitationScalarFieldEnum[] | WatchlistInvitationScalarFieldEnum
     having?: WatchlistInvitationScalarWhereWithAggregatesInput
     take?: number
@@ -11745,11 +10439,11 @@ export namespace Prisma {
     _max: WatchlistInvitationMaxAggregateOutputType | null
   }
 
-  type GetWatchlistInvitationGroupByPayload<T extends WatchlistInvitationGroupByArgs> =
-    Prisma.PrismaPromise<
-      Array<
-        PickEnumerable<WatchlistInvitationGroupByOutputType, T['by']> & {
-          [P in keyof T & keyof WatchlistInvitationGroupByOutputType]: P extends '_count'
+  type GetWatchlistInvitationGroupByPayload<T extends WatchlistInvitationGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<WatchlistInvitationGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof WatchlistInvitationGroupByOutputType))]: P extends '_count'
             ? T[P] extends boolean
               ? number
               : GetScalarType<T[P], WatchlistInvitationGroupByOutputType[P]>
@@ -11758,59 +10452,45 @@ export namespace Prisma {
       >
     >
 
-  export type WatchlistInvitationSelect<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = $Extensions.GetSelect<
-    {
-      id?: boolean
-      watchlistId?: boolean
-      senderId?: boolean
-      receiverId?: boolean
-      status?: boolean
-      createdAt?: boolean
-      updatedAt?: boolean
-      watchlist?: boolean | WatchlistDefaultArgs<ExtArgs>
-      sender?: boolean | UserDefaultArgs<ExtArgs>
-      receiver?: boolean | UserDefaultArgs<ExtArgs>
-    },
-    ExtArgs['result']['watchlistInvitation']
-  >
 
-  export type WatchlistInvitationSelectCreateManyAndReturn<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = $Extensions.GetSelect<
-    {
-      id?: boolean
-      watchlistId?: boolean
-      senderId?: boolean
-      receiverId?: boolean
-      status?: boolean
-      createdAt?: boolean
-      updatedAt?: boolean
-      watchlist?: boolean | WatchlistDefaultArgs<ExtArgs>
-      sender?: boolean | UserDefaultArgs<ExtArgs>
-      receiver?: boolean | UserDefaultArgs<ExtArgs>
-    },
-    ExtArgs['result']['watchlistInvitation']
-  >
+  export type WatchlistInvitationSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    watchlistId?: boolean
+    senderId?: boolean
+    receiverId?: boolean
+    status?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    watchlist?: boolean | WatchlistDefaultArgs<ExtArgs>
+    sender?: boolean | UserDefaultArgs<ExtArgs>
+    receiver?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["watchlistInvitation"]>
 
-  export type WatchlistInvitationSelectUpdateManyAndReturn<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = $Extensions.GetSelect<
-    {
-      id?: boolean
-      watchlistId?: boolean
-      senderId?: boolean
-      receiverId?: boolean
-      status?: boolean
-      createdAt?: boolean
-      updatedAt?: boolean
-      watchlist?: boolean | WatchlistDefaultArgs<ExtArgs>
-      sender?: boolean | UserDefaultArgs<ExtArgs>
-      receiver?: boolean | UserDefaultArgs<ExtArgs>
-    },
-    ExtArgs['result']['watchlistInvitation']
-  >
+  export type WatchlistInvitationSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    watchlistId?: boolean
+    senderId?: boolean
+    receiverId?: boolean
+    status?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    watchlist?: boolean | WatchlistDefaultArgs<ExtArgs>
+    sender?: boolean | UserDefaultArgs<ExtArgs>
+    receiver?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["watchlistInvitation"]>
+
+  export type WatchlistInvitationSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    watchlistId?: boolean
+    senderId?: boolean
+    receiverId?: boolean
+    status?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    watchlist?: boolean | WatchlistDefaultArgs<ExtArgs>
+    sender?: boolean | UserDefaultArgs<ExtArgs>
+    receiver?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["watchlistInvitation"]>
 
   export type WatchlistInvitationSelectScalar = {
     id?: boolean
@@ -11822,76 +10502,51 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type WatchlistInvitationOmit<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = $Extensions.GetOmit<
-    'id' | 'watchlistId' | 'senderId' | 'receiverId' | 'status' | 'createdAt' | 'updatedAt',
-    ExtArgs['result']['watchlistInvitation']
-  >
-  export type WatchlistInvitationInclude<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type WatchlistInvitationOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "watchlistId" | "senderId" | "receiverId" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["watchlistInvitation"]>
+  export type WatchlistInvitationInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     watchlist?: boolean | WatchlistDefaultArgs<ExtArgs>
     sender?: boolean | UserDefaultArgs<ExtArgs>
     receiver?: boolean | UserDefaultArgs<ExtArgs>
   }
-  export type WatchlistInvitationIncludeCreateManyAndReturn<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type WatchlistInvitationIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     watchlist?: boolean | WatchlistDefaultArgs<ExtArgs>
     sender?: boolean | UserDefaultArgs<ExtArgs>
     receiver?: boolean | UserDefaultArgs<ExtArgs>
   }
-  export type WatchlistInvitationIncludeUpdateManyAndReturn<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type WatchlistInvitationIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     watchlist?: boolean | WatchlistDefaultArgs<ExtArgs>
     sender?: boolean | UserDefaultArgs<ExtArgs>
     receiver?: boolean | UserDefaultArgs<ExtArgs>
   }
 
-  export type $WatchlistInvitationPayload<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
-    name: 'WatchlistInvitation'
+  export type $WatchlistInvitationPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "WatchlistInvitation"
     objects: {
       watchlist: Prisma.$WatchlistPayload<ExtArgs>
       sender: Prisma.$UserPayload<ExtArgs>
       receiver: Prisma.$UserPayload<ExtArgs>
     }
-    scalars: $Extensions.GetPayloadResult<
-      {
-        id: string
-        watchlistId: string
-        senderId: string
-        receiverId: string
-        status: $Enums.InvitationStatus
-        createdAt: Date
-        updatedAt: Date
-      },
-      ExtArgs['result']['watchlistInvitation']
-    >
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      watchlistId: string
+      senderId: string
+      receiverId: string
+      status: $Enums.InvitationStatus
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["watchlistInvitation"]>
     composites: {}
   }
 
-  type WatchlistInvitationGetPayload<
-    S extends boolean | null | undefined | WatchlistInvitationDefaultArgs
-  > = $Result.GetResult<Prisma.$WatchlistInvitationPayload, S>
+  type WatchlistInvitationGetPayload<S extends boolean | null | undefined | WatchlistInvitationDefaultArgs> = $Result.GetResult<Prisma.$WatchlistInvitationPayload, S>
 
-  type WatchlistInvitationCountArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = Omit<WatchlistInvitationFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
-    select?: WatchlistInvitationCountAggregateInputType | true
-  }
-
-  export interface WatchlistInvitationDelegate<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs,
-    GlobalOmitOptions = {}
-  > {
-    [K: symbol]: {
-      types: Prisma.TypeMap<ExtArgs>['model']['WatchlistInvitation']
-      meta: { name: 'WatchlistInvitation' }
+  type WatchlistInvitationCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<WatchlistInvitationFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: WatchlistInvitationCountAggregateInputType | true
     }
+
+  export interface WatchlistInvitationDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['WatchlistInvitation'], meta: { name: 'WatchlistInvitation' } }
     /**
      * Find zero or one WatchlistInvitation that matches the filter.
      * @param {WatchlistInvitationFindUniqueArgs} args - Arguments to find a WatchlistInvitation
@@ -11903,19 +10558,7 @@ export namespace Prisma {
      *   }
      * })
      */
-    findUnique<T extends WatchlistInvitationFindUniqueArgs>(
-      args: SelectSubset<T, WatchlistInvitationFindUniqueArgs<ExtArgs>>
-    ): Prisma__WatchlistInvitationClient<
-      $Result.GetResult<
-        Prisma.$WatchlistInvitationPayload<ExtArgs>,
-        T,
-        'findUnique',
-        GlobalOmitOptions
-      > | null,
-      null,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    findUnique<T extends WatchlistInvitationFindUniqueArgs>(args: SelectSubset<T, WatchlistInvitationFindUniqueArgs<ExtArgs>>): Prisma__WatchlistInvitationClient<$Result.GetResult<Prisma.$WatchlistInvitationPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
 
     /**
      * Find one WatchlistInvitation that matches the filter or throw an error with `error.code='P2025'`
@@ -11929,19 +10572,7 @@ export namespace Prisma {
      *   }
      * })
      */
-    findUniqueOrThrow<T extends WatchlistInvitationFindUniqueOrThrowArgs>(
-      args: SelectSubset<T, WatchlistInvitationFindUniqueOrThrowArgs<ExtArgs>>
-    ): Prisma__WatchlistInvitationClient<
-      $Result.GetResult<
-        Prisma.$WatchlistInvitationPayload<ExtArgs>,
-        T,
-        'findUniqueOrThrow',
-        GlobalOmitOptions
-      >,
-      never,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    findUniqueOrThrow<T extends WatchlistInvitationFindUniqueOrThrowArgs>(args: SelectSubset<T, WatchlistInvitationFindUniqueOrThrowArgs<ExtArgs>>): Prisma__WatchlistInvitationClient<$Result.GetResult<Prisma.$WatchlistInvitationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Find the first WatchlistInvitation that matches the filter.
@@ -11956,19 +10587,7 @@ export namespace Prisma {
      *   }
      * })
      */
-    findFirst<T extends WatchlistInvitationFindFirstArgs>(
-      args?: SelectSubset<T, WatchlistInvitationFindFirstArgs<ExtArgs>>
-    ): Prisma__WatchlistInvitationClient<
-      $Result.GetResult<
-        Prisma.$WatchlistInvitationPayload<ExtArgs>,
-        T,
-        'findFirst',
-        GlobalOmitOptions
-      > | null,
-      null,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    findFirst<T extends WatchlistInvitationFindFirstArgs>(args?: SelectSubset<T, WatchlistInvitationFindFirstArgs<ExtArgs>>): Prisma__WatchlistInvitationClient<$Result.GetResult<Prisma.$WatchlistInvitationPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
 
     /**
      * Find the first WatchlistInvitation that matches the filter or
@@ -11984,19 +10603,7 @@ export namespace Prisma {
      *   }
      * })
      */
-    findFirstOrThrow<T extends WatchlistInvitationFindFirstOrThrowArgs>(
-      args?: SelectSubset<T, WatchlistInvitationFindFirstOrThrowArgs<ExtArgs>>
-    ): Prisma__WatchlistInvitationClient<
-      $Result.GetResult<
-        Prisma.$WatchlistInvitationPayload<ExtArgs>,
-        T,
-        'findFirstOrThrow',
-        GlobalOmitOptions
-      >,
-      never,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    findFirstOrThrow<T extends WatchlistInvitationFindFirstOrThrowArgs>(args?: SelectSubset<T, WatchlistInvitationFindFirstOrThrowArgs<ExtArgs>>): Prisma__WatchlistInvitationClient<$Result.GetResult<Prisma.$WatchlistInvitationPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Find zero or more WatchlistInvitations that matches the filter.
@@ -12006,24 +10613,15 @@ export namespace Prisma {
      * @example
      * // Get all WatchlistInvitations
      * const watchlistInvitations = await prisma.watchlistInvitation.findMany()
-     *
+     * 
      * // Get first 10 WatchlistInvitations
      * const watchlistInvitations = await prisma.watchlistInvitation.findMany({ take: 10 })
-     *
+     * 
      * // Only select the `id`
      * const watchlistInvitationWithIdOnly = await prisma.watchlistInvitation.findMany({ select: { id: true } })
-     *
+     * 
      */
-    findMany<T extends WatchlistInvitationFindManyArgs>(
-      args?: SelectSubset<T, WatchlistInvitationFindManyArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<
-      $Result.GetResult<
-        Prisma.$WatchlistInvitationPayload<ExtArgs>,
-        T,
-        'findMany',
-        GlobalOmitOptions
-      >
-    >
+    findMany<T extends WatchlistInvitationFindManyArgs>(args?: SelectSubset<T, WatchlistInvitationFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WatchlistInvitationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
 
     /**
      * Create a WatchlistInvitation.
@@ -12035,21 +10633,9 @@ export namespace Prisma {
      *     // ... data to create a WatchlistInvitation
      *   }
      * })
-     *
+     * 
      */
-    create<T extends WatchlistInvitationCreateArgs>(
-      args: SelectSubset<T, WatchlistInvitationCreateArgs<ExtArgs>>
-    ): Prisma__WatchlistInvitationClient<
-      $Result.GetResult<
-        Prisma.$WatchlistInvitationPayload<ExtArgs>,
-        T,
-        'create',
-        GlobalOmitOptions
-      >,
-      never,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    create<T extends WatchlistInvitationCreateArgs>(args: SelectSubset<T, WatchlistInvitationCreateArgs<ExtArgs>>): Prisma__WatchlistInvitationClient<$Result.GetResult<Prisma.$WatchlistInvitationPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Create many WatchlistInvitations.
@@ -12061,11 +10647,9 @@ export namespace Prisma {
      *     // ... provide data here
      *   ]
      * })
-     *
+     *     
      */
-    createMany<T extends WatchlistInvitationCreateManyArgs>(
-      args?: SelectSubset<T, WatchlistInvitationCreateManyArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<BatchPayload>
+    createMany<T extends WatchlistInvitationCreateManyArgs>(args?: SelectSubset<T, WatchlistInvitationCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
     /**
      * Create many WatchlistInvitations and returns the data saved in the database.
@@ -12077,7 +10661,7 @@ export namespace Prisma {
      *     // ... provide data here
      *   ]
      * })
-     *
+     * 
      * // Create many WatchlistInvitations and only return the `id`
      * const watchlistInvitationWithIdOnly = await prisma.watchlistInvitation.createManyAndReturn({
      *   select: { id: true },
@@ -12087,18 +10671,9 @@ export namespace Prisma {
      * })
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     *
+     * 
      */
-    createManyAndReturn<T extends WatchlistInvitationCreateManyAndReturnArgs>(
-      args?: SelectSubset<T, WatchlistInvitationCreateManyAndReturnArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<
-      $Result.GetResult<
-        Prisma.$WatchlistInvitationPayload<ExtArgs>,
-        T,
-        'createManyAndReturn',
-        GlobalOmitOptions
-      >
-    >
+    createManyAndReturn<T extends WatchlistInvitationCreateManyAndReturnArgs>(args?: SelectSubset<T, WatchlistInvitationCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WatchlistInvitationPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
 
     /**
      * Delete a WatchlistInvitation.
@@ -12110,21 +10685,9 @@ export namespace Prisma {
      *     // ... filter to delete one WatchlistInvitation
      *   }
      * })
-     *
+     * 
      */
-    delete<T extends WatchlistInvitationDeleteArgs>(
-      args: SelectSubset<T, WatchlistInvitationDeleteArgs<ExtArgs>>
-    ): Prisma__WatchlistInvitationClient<
-      $Result.GetResult<
-        Prisma.$WatchlistInvitationPayload<ExtArgs>,
-        T,
-        'delete',
-        GlobalOmitOptions
-      >,
-      never,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    delete<T extends WatchlistInvitationDeleteArgs>(args: SelectSubset<T, WatchlistInvitationDeleteArgs<ExtArgs>>): Prisma__WatchlistInvitationClient<$Result.GetResult<Prisma.$WatchlistInvitationPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Update one WatchlistInvitation.
@@ -12139,21 +10702,9 @@ export namespace Prisma {
      *     // ... provide data here
      *   }
      * })
-     *
+     * 
      */
-    update<T extends WatchlistInvitationUpdateArgs>(
-      args: SelectSubset<T, WatchlistInvitationUpdateArgs<ExtArgs>>
-    ): Prisma__WatchlistInvitationClient<
-      $Result.GetResult<
-        Prisma.$WatchlistInvitationPayload<ExtArgs>,
-        T,
-        'update',
-        GlobalOmitOptions
-      >,
-      never,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    update<T extends WatchlistInvitationUpdateArgs>(args: SelectSubset<T, WatchlistInvitationUpdateArgs<ExtArgs>>): Prisma__WatchlistInvitationClient<$Result.GetResult<Prisma.$WatchlistInvitationPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Delete zero or more WatchlistInvitations.
@@ -12165,11 +10716,9 @@ export namespace Prisma {
      *     // ... provide filter here
      *   }
      * })
-     *
+     * 
      */
-    deleteMany<T extends WatchlistInvitationDeleteManyArgs>(
-      args?: SelectSubset<T, WatchlistInvitationDeleteManyArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<BatchPayload>
+    deleteMany<T extends WatchlistInvitationDeleteManyArgs>(args?: SelectSubset<T, WatchlistInvitationDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
     /**
      * Update zero or more WatchlistInvitations.
@@ -12186,11 +10735,9 @@ export namespace Prisma {
      *     // ... provide data here
      *   }
      * })
-     *
+     * 
      */
-    updateMany<T extends WatchlistInvitationUpdateManyArgs>(
-      args: SelectSubset<T, WatchlistInvitationUpdateManyArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<BatchPayload>
+    updateMany<T extends WatchlistInvitationUpdateManyArgs>(args: SelectSubset<T, WatchlistInvitationUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
     /**
      * Update zero or more WatchlistInvitations and returns the data updated in the database.
@@ -12205,7 +10752,7 @@ export namespace Prisma {
      *     // ... provide data here
      *   ]
      * })
-     *
+     * 
      * // Update zero or more WatchlistInvitations and only return the `id`
      * const watchlistInvitationWithIdOnly = await prisma.watchlistInvitation.updateManyAndReturn({
      *   select: { id: true },
@@ -12218,18 +10765,9 @@ export namespace Prisma {
      * })
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     *
+     * 
      */
-    updateManyAndReturn<T extends WatchlistInvitationUpdateManyAndReturnArgs>(
-      args: SelectSubset<T, WatchlistInvitationUpdateManyAndReturnArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<
-      $Result.GetResult<
-        Prisma.$WatchlistInvitationPayload<ExtArgs>,
-        T,
-        'updateManyAndReturn',
-        GlobalOmitOptions
-      >
-    >
+    updateManyAndReturn<T extends WatchlistInvitationUpdateManyAndReturnArgs>(args: SelectSubset<T, WatchlistInvitationUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WatchlistInvitationPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
     /**
      * Create or update one WatchlistInvitation.
@@ -12248,19 +10786,8 @@ export namespace Prisma {
      *   }
      * })
      */
-    upsert<T extends WatchlistInvitationUpsertArgs>(
-      args: SelectSubset<T, WatchlistInvitationUpsertArgs<ExtArgs>>
-    ): Prisma__WatchlistInvitationClient<
-      $Result.GetResult<
-        Prisma.$WatchlistInvitationPayload<ExtArgs>,
-        T,
-        'upsert',
-        GlobalOmitOptions
-      >,
-      never,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    upsert<T extends WatchlistInvitationUpsertArgs>(args: SelectSubset<T, WatchlistInvitationUpsertArgs<ExtArgs>>): Prisma__WatchlistInvitationClient<$Result.GetResult<Prisma.$WatchlistInvitationPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
 
     /**
      * Count the number of WatchlistInvitations.
@@ -12274,9 +10801,9 @@ export namespace Prisma {
      *     // ... the filter for the WatchlistInvitations we want to count
      *   }
      * })
-     **/
+    **/
     count<T extends WatchlistInvitationCountArgs>(
-      args?: Subset<T, WatchlistInvitationCountArgs>
+      args?: Subset<T, WatchlistInvitationCountArgs>,
     ): Prisma.PrismaPromise<
       T extends $Utils.Record<'select', any>
         ? T['select'] extends true
@@ -12308,10 +10835,8 @@ export namespace Prisma {
      *   },
      *   take: 10,
      * })
-     **/
-    aggregate<T extends WatchlistInvitationAggregateArgs>(
-      args: Subset<T, WatchlistInvitationAggregateArgs>
-    ): Prisma.PrismaPromise<GetWatchlistInvitationAggregateType<T>>
+    **/
+    aggregate<T extends WatchlistInvitationAggregateArgs>(args: Subset<T, WatchlistInvitationAggregateArgs>): Prisma.PrismaPromise<GetWatchlistInvitationAggregateType<T>>
 
     /**
      * Group by WatchlistInvitation.
@@ -12329,11 +10854,14 @@ export namespace Prisma {
      *     _all: true
      *   },
      * })
-     *
-     **/
+     * 
+    **/
     groupBy<
       T extends WatchlistInvitationGroupByArgs,
-      HasSelectOrTake extends Or<Extends<'skip', Keys<T>>, Extends<'take', Keys<T>>>,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
       OrderByArg extends True extends HasSelectOrTake
         ? { orderBy: WatchlistInvitationGroupByArgs['orderBy'] }
         : { orderBy?: WatchlistInvitationGroupByArgs['orderBy'] },
@@ -12344,51 +10872,52 @@ export namespace Prisma {
       HavingValid extends Has<ByFields, HavingFields>,
       ByEmpty extends T['by'] extends never[] ? True : False,
       InputErrors extends ByEmpty extends True
-        ? `Error: "by" must not be empty.`
-        : HavingValid extends False
-          ? {
-              [P in HavingFields]: P extends ByFields
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
                 ? never
-                : P extends string
-                  ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
-                  : [Error, 'Field ', P, ` in "having" needs to be provided in "by"`]
-            }[HavingFields]
-          : 'take' extends Keys<T>
-            ? 'orderBy' extends Keys<T>
-              ? ByValid extends True
-                ? {}
-                : {
-                    [P in OrderFields]: P extends ByFields
-                      ? never
-                      : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-                  }[OrderFields]
-              : 'Error: If you provide "take", you also need to provide "orderBy"'
-            : 'skip' extends Keys<T>
-              ? 'orderBy' extends Keys<T>
-                ? ByValid extends True
-                  ? {}
-                  : {
-                      [P in OrderFields]: P extends ByFields
-                        ? never
-                        : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-                    }[OrderFields]
-                : 'Error: If you provide "skip", you also need to provide "orderBy"'
-              : ByValid extends True
-                ? {}
-                : {
-                    [P in OrderFields]: P extends ByFields
-                      ? never
-                      : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-                  }[OrderFields]
-    >(
-      args: SubsetIntersection<T, WatchlistInvitationGroupByArgs, OrderByArg> & InputErrors
-    ): {} extends InputErrors
-      ? GetWatchlistInvitationGroupByPayload<T>
-      : Prisma.PrismaPromise<InputErrors>
-    /**
-     * Fields of the WatchlistInvitation model
-     */
-    readonly fields: WatchlistInvitationFieldRefs
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, WatchlistInvitationGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetWatchlistInvitationGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the WatchlistInvitation model
+   */
+  readonly fields: WatchlistInvitationFieldRefs;
   }
 
   /**
@@ -12397,63 +10926,24 @@ export namespace Prisma {
    * Because we want to prevent naming conflicts as mentioned in
    * https://github.com/prisma/prisma-client-js/issues/707
    */
-  export interface Prisma__WatchlistInvitationClient<
-    T,
-    Null = never,
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs,
-    GlobalOmitOptions = {}
-  > extends Prisma.PrismaPromise<T> {
-    readonly [Symbol.toStringTag]: 'PrismaPromise'
-    watchlist<T extends WatchlistDefaultArgs<ExtArgs> = {}>(
-      args?: Subset<T, WatchlistDefaultArgs<ExtArgs>>
-    ): Prisma__WatchlistClient<
-      | $Result.GetResult<
-          Prisma.$WatchlistPayload<ExtArgs>,
-          T,
-          'findUniqueOrThrow',
-          GlobalOmitOptions
-        >
-      | Null,
-      Null,
-      ExtArgs,
-      GlobalOmitOptions
-    >
-    sender<T extends UserDefaultArgs<ExtArgs> = {}>(
-      args?: Subset<T, UserDefaultArgs<ExtArgs>>
-    ): Prisma__UserClient<
-      | $Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, 'findUniqueOrThrow', GlobalOmitOptions>
-      | Null,
-      Null,
-      ExtArgs,
-      GlobalOmitOptions
-    >
-    receiver<T extends UserDefaultArgs<ExtArgs> = {}>(
-      args?: Subset<T, UserDefaultArgs<ExtArgs>>
-    ): Prisma__UserClient<
-      | $Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, 'findUniqueOrThrow', GlobalOmitOptions>
-      | Null,
-      Null,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+  export interface Prisma__WatchlistInvitationClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    watchlist<T extends WatchlistDefaultArgs<ExtArgs> = {}>(args?: Subset<T, WatchlistDefaultArgs<ExtArgs>>): Prisma__WatchlistClient<$Result.GetResult<Prisma.$WatchlistPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    sender<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    receiver<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
      * @param onrejected The callback to execute when the Promise is rejected.
      * @returns A Promise for the completion of which ever callback is executed.
      */
-    then<TResult1 = T, TResult2 = never>(
-      onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null,
-      onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null
-    ): $Utils.JsPromise<TResult1 | TResult2>
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
     /**
      * Attaches a callback for only the rejection of the Promise.
      * @param onrejected The callback to execute when the Promise is rejected.
      * @returns A Promise for the completion of the callback.
      */
-    catch<TResult = never>(
-      onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null
-    ): $Utils.JsPromise<T | TResult>
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
     /**
      * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
      * resolved value cannot be modified from the callback.
@@ -12463,26 +10953,28 @@ export namespace Prisma {
     finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
   }
 
+
+
+
   /**
    * Fields of the WatchlistInvitation model
    */
   interface WatchlistInvitationFieldRefs {
-    readonly id: FieldRef<'WatchlistInvitation', 'String'>
-    readonly watchlistId: FieldRef<'WatchlistInvitation', 'String'>
-    readonly senderId: FieldRef<'WatchlistInvitation', 'String'>
-    readonly receiverId: FieldRef<'WatchlistInvitation', 'String'>
-    readonly status: FieldRef<'WatchlistInvitation', 'InvitationStatus'>
-    readonly createdAt: FieldRef<'WatchlistInvitation', 'DateTime'>
-    readonly updatedAt: FieldRef<'WatchlistInvitation', 'DateTime'>
+    readonly id: FieldRef<"WatchlistInvitation", 'String'>
+    readonly watchlistId: FieldRef<"WatchlistInvitation", 'String'>
+    readonly senderId: FieldRef<"WatchlistInvitation", 'String'>
+    readonly receiverId: FieldRef<"WatchlistInvitation", 'String'>
+    readonly status: FieldRef<"WatchlistInvitation", 'InvitationStatus'>
+    readonly createdAt: FieldRef<"WatchlistInvitation", 'DateTime'>
+    readonly updatedAt: FieldRef<"WatchlistInvitation", 'DateTime'>
   }
+    
 
   // Custom InputTypes
   /**
    * WatchlistInvitation findUnique
    */
-  export type WatchlistInvitationFindUniqueArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type WatchlistInvitationFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the WatchlistInvitation
      */
@@ -12504,9 +10996,7 @@ export namespace Prisma {
   /**
    * WatchlistInvitation findUniqueOrThrow
    */
-  export type WatchlistInvitationFindUniqueOrThrowArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type WatchlistInvitationFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the WatchlistInvitation
      */
@@ -12528,9 +11018,7 @@ export namespace Prisma {
   /**
    * WatchlistInvitation findFirst
    */
-  export type WatchlistInvitationFindFirstArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type WatchlistInvitationFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the WatchlistInvitation
      */
@@ -12549,33 +11037,31 @@ export namespace Prisma {
     where?: WatchlistInvitationWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     *
+     * 
      * Determine the order of WatchlistInvitations to fetch.
      */
-    orderBy?:
-      | WatchlistInvitationOrderByWithRelationInput
-      | WatchlistInvitationOrderByWithRelationInput[]
+    orderBy?: WatchlistInvitationOrderByWithRelationInput | WatchlistInvitationOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     *
+     * 
      * Sets the position for searching for WatchlistInvitations.
      */
     cursor?: WatchlistInvitationWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Take `±n` WatchlistInvitations from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Skip the first `n` WatchlistInvitations.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     *
+     * 
      * Filter by unique combinations of WatchlistInvitations.
      */
     distinct?: WatchlistInvitationScalarFieldEnum | WatchlistInvitationScalarFieldEnum[]
@@ -12584,9 +11070,7 @@ export namespace Prisma {
   /**
    * WatchlistInvitation findFirstOrThrow
    */
-  export type WatchlistInvitationFindFirstOrThrowArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type WatchlistInvitationFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the WatchlistInvitation
      */
@@ -12605,33 +11089,31 @@ export namespace Prisma {
     where?: WatchlistInvitationWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     *
+     * 
      * Determine the order of WatchlistInvitations to fetch.
      */
-    orderBy?:
-      | WatchlistInvitationOrderByWithRelationInput
-      | WatchlistInvitationOrderByWithRelationInput[]
+    orderBy?: WatchlistInvitationOrderByWithRelationInput | WatchlistInvitationOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     *
+     * 
      * Sets the position for searching for WatchlistInvitations.
      */
     cursor?: WatchlistInvitationWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Take `±n` WatchlistInvitations from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Skip the first `n` WatchlistInvitations.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     *
+     * 
      * Filter by unique combinations of WatchlistInvitations.
      */
     distinct?: WatchlistInvitationScalarFieldEnum | WatchlistInvitationScalarFieldEnum[]
@@ -12640,9 +11122,7 @@ export namespace Prisma {
   /**
    * WatchlistInvitation findMany
    */
-  export type WatchlistInvitationFindManyArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type WatchlistInvitationFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the WatchlistInvitation
      */
@@ -12661,33 +11141,31 @@ export namespace Prisma {
     where?: WatchlistInvitationWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     *
+     * 
      * Determine the order of WatchlistInvitations to fetch.
      */
-    orderBy?:
-      | WatchlistInvitationOrderByWithRelationInput
-      | WatchlistInvitationOrderByWithRelationInput[]
+    orderBy?: WatchlistInvitationOrderByWithRelationInput | WatchlistInvitationOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     *
+     * 
      * Sets the position for listing WatchlistInvitations.
      */
     cursor?: WatchlistInvitationWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Take `±n` WatchlistInvitations from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Skip the first `n` WatchlistInvitations.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     *
+     * 
      * Filter by unique combinations of WatchlistInvitations.
      */
     distinct?: WatchlistInvitationScalarFieldEnum | WatchlistInvitationScalarFieldEnum[]
@@ -12696,9 +11174,7 @@ export namespace Prisma {
   /**
    * WatchlistInvitation create
    */
-  export type WatchlistInvitationCreateArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type WatchlistInvitationCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the WatchlistInvitation
      */
@@ -12720,9 +11196,7 @@ export namespace Prisma {
   /**
    * WatchlistInvitation createMany
    */
-  export type WatchlistInvitationCreateManyArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type WatchlistInvitationCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * The data used to create many WatchlistInvitations.
      */
@@ -12733,9 +11207,7 @@ export namespace Prisma {
   /**
    * WatchlistInvitation createManyAndReturn
    */
-  export type WatchlistInvitationCreateManyAndReturnArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type WatchlistInvitationCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the WatchlistInvitation
      */
@@ -12758,9 +11230,7 @@ export namespace Prisma {
   /**
    * WatchlistInvitation update
    */
-  export type WatchlistInvitationUpdateArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type WatchlistInvitationUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the WatchlistInvitation
      */
@@ -12786,16 +11256,11 @@ export namespace Prisma {
   /**
    * WatchlistInvitation updateMany
    */
-  export type WatchlistInvitationUpdateManyArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type WatchlistInvitationUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * The data used to update WatchlistInvitations.
      */
-    data: XOR<
-      WatchlistInvitationUpdateManyMutationInput,
-      WatchlistInvitationUncheckedUpdateManyInput
-    >
+    data: XOR<WatchlistInvitationUpdateManyMutationInput, WatchlistInvitationUncheckedUpdateManyInput>
     /**
      * Filter which WatchlistInvitations to update
      */
@@ -12809,9 +11274,7 @@ export namespace Prisma {
   /**
    * WatchlistInvitation updateManyAndReturn
    */
-  export type WatchlistInvitationUpdateManyAndReturnArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type WatchlistInvitationUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the WatchlistInvitation
      */
@@ -12823,10 +11286,7 @@ export namespace Prisma {
     /**
      * The data used to update WatchlistInvitations.
      */
-    data: XOR<
-      WatchlistInvitationUpdateManyMutationInput,
-      WatchlistInvitationUncheckedUpdateManyInput
-    >
+    data: XOR<WatchlistInvitationUpdateManyMutationInput, WatchlistInvitationUncheckedUpdateManyInput>
     /**
      * Filter which WatchlistInvitations to update
      */
@@ -12844,9 +11304,7 @@ export namespace Prisma {
   /**
    * WatchlistInvitation upsert
    */
-  export type WatchlistInvitationUpsertArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type WatchlistInvitationUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the WatchlistInvitation
      */
@@ -12876,9 +11334,7 @@ export namespace Prisma {
   /**
    * WatchlistInvitation delete
    */
-  export type WatchlistInvitationDeleteArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type WatchlistInvitationDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the WatchlistInvitation
      */
@@ -12900,9 +11356,7 @@ export namespace Prisma {
   /**
    * WatchlistInvitation deleteMany
    */
-  export type WatchlistInvitationDeleteManyArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type WatchlistInvitationDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Filter which WatchlistInvitations to delete
      */
@@ -12916,9 +11370,7 @@ export namespace Prisma {
   /**
    * WatchlistInvitation without action
    */
-  export type WatchlistInvitationDefaultArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type WatchlistInvitationDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the WatchlistInvitation
      */
@@ -12932,6 +11384,7 @@ export namespace Prisma {
      */
     include?: WatchlistInvitationInclude<ExtArgs> | null
   }
+
 
   /**
    * Model Note
@@ -12980,6 +11433,7 @@ export namespace Prisma {
     _all: number
   }
 
+
   export type NoteAvgAggregateInputType = {
     id?: true
   }
@@ -13015,91 +11469,91 @@ export namespace Prisma {
     _all?: true
   }
 
-  export type NoteAggregateArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type NoteAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Filter which Note to aggregate.
      */
     where?: NoteWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     *
+     * 
      * Determine the order of Notes to fetch.
      */
     orderBy?: NoteOrderByWithRelationInput | NoteOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     *
+     * 
      * Sets the start position
      */
     cursor?: NoteWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Take `±n` Notes from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Skip the first `n` Notes.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     *
+     * 
      * Count returned Notes
-     **/
+    **/
     _count?: true | NoteCountAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     *
+     * 
      * Select which fields to average
-     **/
+    **/
     _avg?: NoteAvgAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     *
+     * 
      * Select which fields to sum
-     **/
+    **/
     _sum?: NoteSumAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     *
+     * 
      * Select which fields to find the minimum value
-     **/
+    **/
     _min?: NoteMinAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     *
+     * 
      * Select which fields to find the maximum value
-     **/
+    **/
     _max?: NoteMaxAggregateInputType
   }
 
   export type GetNoteAggregateType<T extends NoteAggregateArgs> = {
-    [P in keyof T & keyof AggregateNote]: P extends '_count' | 'count'
+        [P in keyof T & keyof AggregateNote]: P extends '_count' | 'count'
       ? T[P] extends true
         ? number
         : GetScalarType<T[P], AggregateNote[P]>
       : GetScalarType<T[P], AggregateNote[P]>
   }
 
-  export type NoteGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
-    {
-      where?: NoteWhereInput
-      orderBy?: NoteOrderByWithAggregationInput | NoteOrderByWithAggregationInput[]
-      by: NoteScalarFieldEnum[] | NoteScalarFieldEnum
-      having?: NoteScalarWhereWithAggregatesInput
-      take?: number
-      skip?: number
-      _count?: NoteCountAggregateInputType | true
-      _avg?: NoteAvgAggregateInputType
-      _sum?: NoteSumAggregateInputType
-      _min?: NoteMinAggregateInputType
-      _max?: NoteMaxAggregateInputType
-    }
+
+
+
+  export type NoteGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: NoteWhereInput
+    orderBy?: NoteOrderByWithAggregationInput | NoteOrderByWithAggregationInput[]
+    by: NoteScalarFieldEnum[] | NoteScalarFieldEnum
+    having?: NoteScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: NoteCountAggregateInputType | true
+    _avg?: NoteAvgAggregateInputType
+    _sum?: NoteSumAggregateInputType
+    _min?: NoteMinAggregateInputType
+    _max?: NoteMaxAggregateInputType
+  }
 
   export type NoteGroupByOutputType = {
     id: number
@@ -13118,59 +11572,47 @@ export namespace Prisma {
 
   type GetNoteGroupByPayload<T extends NoteGroupByArgs> = Prisma.PrismaPromise<
     Array<
-      PickEnumerable<NoteGroupByOutputType, T['by']> & {
-        [P in keyof T & keyof NoteGroupByOutputType]: P extends '_count'
-          ? T[P] extends boolean
-            ? number
+      PickEnumerable<NoteGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof NoteGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], NoteGroupByOutputType[P]>
             : GetScalarType<T[P], NoteGroupByOutputType[P]>
-          : GetScalarType<T[P], NoteGroupByOutputType[P]>
-      }
-    >
-  >
-
-  export type NoteSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
-    $Extensions.GetSelect<
-      {
-        id?: boolean
-        title?: boolean
-        userId?: boolean
-        content?: boolean
-        createdAt?: boolean
-        updatedAt?: boolean
-        tags?: boolean
-      },
-      ExtArgs['result']['note']
+        }
+      >
     >
 
-  export type NoteSelectCreateManyAndReturn<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = $Extensions.GetSelect<
-    {
-      id?: boolean
-      title?: boolean
-      userId?: boolean
-      content?: boolean
-      createdAt?: boolean
-      updatedAt?: boolean
-      tags?: boolean
-    },
-    ExtArgs['result']['note']
-  >
 
-  export type NoteSelectUpdateManyAndReturn<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = $Extensions.GetSelect<
-    {
-      id?: boolean
-      title?: boolean
-      userId?: boolean
-      content?: boolean
-      createdAt?: boolean
-      updatedAt?: boolean
-      tags?: boolean
-    },
-    ExtArgs['result']['note']
-  >
+  export type NoteSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    title?: boolean
+    userId?: boolean
+    content?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    tags?: boolean
+  }, ExtArgs["result"]["note"]>
+
+  export type NoteSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    title?: boolean
+    userId?: boolean
+    content?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    tags?: boolean
+  }, ExtArgs["result"]["note"]>
+
+  export type NoteSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    title?: boolean
+    userId?: boolean
+    content?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    tags?: boolean
+  }, ExtArgs["result"]["note"]>
 
   export type NoteSelectScalar = {
     id?: boolean
@@ -13182,47 +11624,32 @@ export namespace Prisma {
     tags?: boolean
   }
 
-  export type NoteOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
-    $Extensions.GetOmit<
-      'id' | 'title' | 'userId' | 'content' | 'createdAt' | 'updatedAt' | 'tags',
-      ExtArgs['result']['note']
-    >
+  export type NoteOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "title" | "userId" | "content" | "createdAt" | "updatedAt" | "tags", ExtArgs["result"]["note"]>
 
   export type $NotePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    name: 'Note'
+    name: "Note"
     objects: {}
-    scalars: $Extensions.GetPayloadResult<
-      {
-        id: number
-        title: string
-        userId: string
-        content: Prisma.JsonValue
-        createdAt: Date
-        updatedAt: Date
-        tags: string[]
-      },
-      ExtArgs['result']['note']
-    >
+    scalars: $Extensions.GetPayloadResult<{
+      id: number
+      title: string
+      userId: string
+      content: Prisma.JsonValue
+      createdAt: Date
+      updatedAt: Date
+      tags: string[]
+    }, ExtArgs["result"]["note"]>
     composites: {}
   }
 
-  type NoteGetPayload<S extends boolean | null | undefined | NoteDefaultArgs> = $Result.GetResult<
-    Prisma.$NotePayload,
-    S
-  >
+  type NoteGetPayload<S extends boolean | null | undefined | NoteDefaultArgs> = $Result.GetResult<Prisma.$NotePayload, S>
 
-  type NoteCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = Omit<
-    NoteFindManyArgs,
-    'select' | 'include' | 'distinct' | 'omit'
-  > & {
-    select?: NoteCountAggregateInputType | true
-  }
+  type NoteCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<NoteFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: NoteCountAggregateInputType | true
+    }
 
-  export interface NoteDelegate<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs,
-    GlobalOmitOptions = {}
-  > {
-    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['Note']; meta: { name: 'Note' } }
+  export interface NoteDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['Note'], meta: { name: 'Note' } }
     /**
      * Find zero or one Note that matches the filter.
      * @param {NoteFindUniqueArgs} args - Arguments to find a Note
@@ -13234,14 +11661,7 @@ export namespace Prisma {
      *   }
      * })
      */
-    findUnique<T extends NoteFindUniqueArgs>(
-      args: SelectSubset<T, NoteFindUniqueArgs<ExtArgs>>
-    ): Prisma__NoteClient<
-      $Result.GetResult<Prisma.$NotePayload<ExtArgs>, T, 'findUnique', GlobalOmitOptions> | null,
-      null,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    findUnique<T extends NoteFindUniqueArgs>(args: SelectSubset<T, NoteFindUniqueArgs<ExtArgs>>): Prisma__NoteClient<$Result.GetResult<Prisma.$NotePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
 
     /**
      * Find one Note that matches the filter or throw an error with `error.code='P2025'`
@@ -13255,14 +11675,7 @@ export namespace Prisma {
      *   }
      * })
      */
-    findUniqueOrThrow<T extends NoteFindUniqueOrThrowArgs>(
-      args: SelectSubset<T, NoteFindUniqueOrThrowArgs<ExtArgs>>
-    ): Prisma__NoteClient<
-      $Result.GetResult<Prisma.$NotePayload<ExtArgs>, T, 'findUniqueOrThrow', GlobalOmitOptions>,
-      never,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    findUniqueOrThrow<T extends NoteFindUniqueOrThrowArgs>(args: SelectSubset<T, NoteFindUniqueOrThrowArgs<ExtArgs>>): Prisma__NoteClient<$Result.GetResult<Prisma.$NotePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Find the first Note that matches the filter.
@@ -13277,14 +11690,7 @@ export namespace Prisma {
      *   }
      * })
      */
-    findFirst<T extends NoteFindFirstArgs>(
-      args?: SelectSubset<T, NoteFindFirstArgs<ExtArgs>>
-    ): Prisma__NoteClient<
-      $Result.GetResult<Prisma.$NotePayload<ExtArgs>, T, 'findFirst', GlobalOmitOptions> | null,
-      null,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    findFirst<T extends NoteFindFirstArgs>(args?: SelectSubset<T, NoteFindFirstArgs<ExtArgs>>): Prisma__NoteClient<$Result.GetResult<Prisma.$NotePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
 
     /**
      * Find the first Note that matches the filter or
@@ -13300,14 +11706,7 @@ export namespace Prisma {
      *   }
      * })
      */
-    findFirstOrThrow<T extends NoteFindFirstOrThrowArgs>(
-      args?: SelectSubset<T, NoteFindFirstOrThrowArgs<ExtArgs>>
-    ): Prisma__NoteClient<
-      $Result.GetResult<Prisma.$NotePayload<ExtArgs>, T, 'findFirstOrThrow', GlobalOmitOptions>,
-      never,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    findFirstOrThrow<T extends NoteFindFirstOrThrowArgs>(args?: SelectSubset<T, NoteFindFirstOrThrowArgs<ExtArgs>>): Prisma__NoteClient<$Result.GetResult<Prisma.$NotePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Find zero or more Notes that matches the filter.
@@ -13317,19 +11716,15 @@ export namespace Prisma {
      * @example
      * // Get all Notes
      * const notes = await prisma.note.findMany()
-     *
+     * 
      * // Get first 10 Notes
      * const notes = await prisma.note.findMany({ take: 10 })
-     *
+     * 
      * // Only select the `id`
      * const noteWithIdOnly = await prisma.note.findMany({ select: { id: true } })
-     *
+     * 
      */
-    findMany<T extends NoteFindManyArgs>(
-      args?: SelectSubset<T, NoteFindManyArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<
-      $Result.GetResult<Prisma.$NotePayload<ExtArgs>, T, 'findMany', GlobalOmitOptions>
-    >
+    findMany<T extends NoteFindManyArgs>(args?: SelectSubset<T, NoteFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$NotePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
 
     /**
      * Create a Note.
@@ -13341,16 +11736,9 @@ export namespace Prisma {
      *     // ... data to create a Note
      *   }
      * })
-     *
+     * 
      */
-    create<T extends NoteCreateArgs>(
-      args: SelectSubset<T, NoteCreateArgs<ExtArgs>>
-    ): Prisma__NoteClient<
-      $Result.GetResult<Prisma.$NotePayload<ExtArgs>, T, 'create', GlobalOmitOptions>,
-      never,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    create<T extends NoteCreateArgs>(args: SelectSubset<T, NoteCreateArgs<ExtArgs>>): Prisma__NoteClient<$Result.GetResult<Prisma.$NotePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Create many Notes.
@@ -13362,11 +11750,9 @@ export namespace Prisma {
      *     // ... provide data here
      *   ]
      * })
-     *
+     *     
      */
-    createMany<T extends NoteCreateManyArgs>(
-      args?: SelectSubset<T, NoteCreateManyArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<BatchPayload>
+    createMany<T extends NoteCreateManyArgs>(args?: SelectSubset<T, NoteCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
     /**
      * Create many Notes and returns the data saved in the database.
@@ -13378,7 +11764,7 @@ export namespace Prisma {
      *     // ... provide data here
      *   ]
      * })
-     *
+     * 
      * // Create many Notes and only return the `id`
      * const noteWithIdOnly = await prisma.note.createManyAndReturn({
      *   select: { id: true },
@@ -13388,13 +11774,9 @@ export namespace Prisma {
      * })
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     *
+     * 
      */
-    createManyAndReturn<T extends NoteCreateManyAndReturnArgs>(
-      args?: SelectSubset<T, NoteCreateManyAndReturnArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<
-      $Result.GetResult<Prisma.$NotePayload<ExtArgs>, T, 'createManyAndReturn', GlobalOmitOptions>
-    >
+    createManyAndReturn<T extends NoteCreateManyAndReturnArgs>(args?: SelectSubset<T, NoteCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$NotePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
 
     /**
      * Delete a Note.
@@ -13406,16 +11788,9 @@ export namespace Prisma {
      *     // ... filter to delete one Note
      *   }
      * })
-     *
+     * 
      */
-    delete<T extends NoteDeleteArgs>(
-      args: SelectSubset<T, NoteDeleteArgs<ExtArgs>>
-    ): Prisma__NoteClient<
-      $Result.GetResult<Prisma.$NotePayload<ExtArgs>, T, 'delete', GlobalOmitOptions>,
-      never,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    delete<T extends NoteDeleteArgs>(args: SelectSubset<T, NoteDeleteArgs<ExtArgs>>): Prisma__NoteClient<$Result.GetResult<Prisma.$NotePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Update one Note.
@@ -13430,16 +11805,9 @@ export namespace Prisma {
      *     // ... provide data here
      *   }
      * })
-     *
+     * 
      */
-    update<T extends NoteUpdateArgs>(
-      args: SelectSubset<T, NoteUpdateArgs<ExtArgs>>
-    ): Prisma__NoteClient<
-      $Result.GetResult<Prisma.$NotePayload<ExtArgs>, T, 'update', GlobalOmitOptions>,
-      never,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    update<T extends NoteUpdateArgs>(args: SelectSubset<T, NoteUpdateArgs<ExtArgs>>): Prisma__NoteClient<$Result.GetResult<Prisma.$NotePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Delete zero or more Notes.
@@ -13451,11 +11819,9 @@ export namespace Prisma {
      *     // ... provide filter here
      *   }
      * })
-     *
+     * 
      */
-    deleteMany<T extends NoteDeleteManyArgs>(
-      args?: SelectSubset<T, NoteDeleteManyArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<BatchPayload>
+    deleteMany<T extends NoteDeleteManyArgs>(args?: SelectSubset<T, NoteDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
     /**
      * Update zero or more Notes.
@@ -13472,11 +11838,9 @@ export namespace Prisma {
      *     // ... provide data here
      *   }
      * })
-     *
+     * 
      */
-    updateMany<T extends NoteUpdateManyArgs>(
-      args: SelectSubset<T, NoteUpdateManyArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<BatchPayload>
+    updateMany<T extends NoteUpdateManyArgs>(args: SelectSubset<T, NoteUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
     /**
      * Update zero or more Notes and returns the data updated in the database.
@@ -13491,7 +11855,7 @@ export namespace Prisma {
      *     // ... provide data here
      *   ]
      * })
-     *
+     * 
      * // Update zero or more Notes and only return the `id`
      * const noteWithIdOnly = await prisma.note.updateManyAndReturn({
      *   select: { id: true },
@@ -13504,13 +11868,9 @@ export namespace Prisma {
      * })
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     *
+     * 
      */
-    updateManyAndReturn<T extends NoteUpdateManyAndReturnArgs>(
-      args: SelectSubset<T, NoteUpdateManyAndReturnArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<
-      $Result.GetResult<Prisma.$NotePayload<ExtArgs>, T, 'updateManyAndReturn', GlobalOmitOptions>
-    >
+    updateManyAndReturn<T extends NoteUpdateManyAndReturnArgs>(args: SelectSubset<T, NoteUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$NotePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
     /**
      * Create or update one Note.
@@ -13529,14 +11889,8 @@ export namespace Prisma {
      *   }
      * })
      */
-    upsert<T extends NoteUpsertArgs>(
-      args: SelectSubset<T, NoteUpsertArgs<ExtArgs>>
-    ): Prisma__NoteClient<
-      $Result.GetResult<Prisma.$NotePayload<ExtArgs>, T, 'upsert', GlobalOmitOptions>,
-      never,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    upsert<T extends NoteUpsertArgs>(args: SelectSubset<T, NoteUpsertArgs<ExtArgs>>): Prisma__NoteClient<$Result.GetResult<Prisma.$NotePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
 
     /**
      * Count the number of Notes.
@@ -13550,9 +11904,9 @@ export namespace Prisma {
      *     // ... the filter for the Notes we want to count
      *   }
      * })
-     **/
+    **/
     count<T extends NoteCountArgs>(
-      args?: Subset<T, NoteCountArgs>
+      args?: Subset<T, NoteCountArgs>,
     ): Prisma.PrismaPromise<
       T extends $Utils.Record<'select', any>
         ? T['select'] extends true
@@ -13584,10 +11938,8 @@ export namespace Prisma {
      *   },
      *   take: 10,
      * })
-     **/
-    aggregate<T extends NoteAggregateArgs>(
-      args: Subset<T, NoteAggregateArgs>
-    ): Prisma.PrismaPromise<GetNoteAggregateType<T>>
+    **/
+    aggregate<T extends NoteAggregateArgs>(args: Subset<T, NoteAggregateArgs>): Prisma.PrismaPromise<GetNoteAggregateType<T>>
 
     /**
      * Group by Note.
@@ -13605,11 +11957,14 @@ export namespace Prisma {
      *     _all: true
      *   },
      * })
-     *
-     **/
+     * 
+    **/
     groupBy<
       T extends NoteGroupByArgs,
-      HasSelectOrTake extends Or<Extends<'skip', Keys<T>>, Extends<'take', Keys<T>>>,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
       OrderByArg extends True extends HasSelectOrTake
         ? { orderBy: NoteGroupByArgs['orderBy'] }
         : { orderBy?: NoteGroupByArgs['orderBy'] },
@@ -13620,49 +11975,52 @@ export namespace Prisma {
       HavingValid extends Has<ByFields, HavingFields>,
       ByEmpty extends T['by'] extends never[] ? True : False,
       InputErrors extends ByEmpty extends True
-        ? `Error: "by" must not be empty.`
-        : HavingValid extends False
-          ? {
-              [P in HavingFields]: P extends ByFields
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
                 ? never
-                : P extends string
-                  ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
-                  : [Error, 'Field ', P, ` in "having" needs to be provided in "by"`]
-            }[HavingFields]
-          : 'take' extends Keys<T>
-            ? 'orderBy' extends Keys<T>
-              ? ByValid extends True
-                ? {}
-                : {
-                    [P in OrderFields]: P extends ByFields
-                      ? never
-                      : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-                  }[OrderFields]
-              : 'Error: If you provide "take", you also need to provide "orderBy"'
-            : 'skip' extends Keys<T>
-              ? 'orderBy' extends Keys<T>
-                ? ByValid extends True
-                  ? {}
-                  : {
-                      [P in OrderFields]: P extends ByFields
-                        ? never
-                        : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-                    }[OrderFields]
-                : 'Error: If you provide "skip", you also need to provide "orderBy"'
-              : ByValid extends True
-                ? {}
-                : {
-                    [P in OrderFields]: P extends ByFields
-                      ? never
-                      : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-                  }[OrderFields]
-    >(
-      args: SubsetIntersection<T, NoteGroupByArgs, OrderByArg> & InputErrors
-    ): {} extends InputErrors ? GetNoteGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
-    /**
-     * Fields of the Note model
-     */
-    readonly fields: NoteFieldRefs
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, NoteGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetNoteGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the Note model
+   */
+  readonly fields: NoteFieldRefs;
   }
 
   /**
@@ -13671,31 +12029,21 @@ export namespace Prisma {
    * Because we want to prevent naming conflicts as mentioned in
    * https://github.com/prisma/prisma-client-js/issues/707
    */
-  export interface Prisma__NoteClient<
-    T,
-    Null = never,
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs,
-    GlobalOmitOptions = {}
-  > extends Prisma.PrismaPromise<T> {
-    readonly [Symbol.toStringTag]: 'PrismaPromise'
+  export interface Prisma__NoteClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
      * @param onrejected The callback to execute when the Promise is rejected.
      * @returns A Promise for the completion of which ever callback is executed.
      */
-    then<TResult1 = T, TResult2 = never>(
-      onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null,
-      onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null
-    ): $Utils.JsPromise<TResult1 | TResult2>
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
     /**
      * Attaches a callback for only the rejection of the Promise.
      * @param onrejected The callback to execute when the Promise is rejected.
      * @returns A Promise for the completion of the callback.
      */
-    catch<TResult = never>(
-      onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null
-    ): $Utils.JsPromise<T | TResult>
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
     /**
      * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
      * resolved value cannot be modified from the callback.
@@ -13705,26 +12053,28 @@ export namespace Prisma {
     finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
   }
 
+
+
+
   /**
    * Fields of the Note model
    */
   interface NoteFieldRefs {
-    readonly id: FieldRef<'Note', 'Int'>
-    readonly title: FieldRef<'Note', 'String'>
-    readonly userId: FieldRef<'Note', 'String'>
-    readonly content: FieldRef<'Note', 'Json'>
-    readonly createdAt: FieldRef<'Note', 'DateTime'>
-    readonly updatedAt: FieldRef<'Note', 'DateTime'>
-    readonly tags: FieldRef<'Note', 'String[]'>
+    readonly id: FieldRef<"Note", 'Int'>
+    readonly title: FieldRef<"Note", 'String'>
+    readonly userId: FieldRef<"Note", 'String'>
+    readonly content: FieldRef<"Note", 'Json'>
+    readonly createdAt: FieldRef<"Note", 'DateTime'>
+    readonly updatedAt: FieldRef<"Note", 'DateTime'>
+    readonly tags: FieldRef<"Note", 'String[]'>
   }
+    
 
   // Custom InputTypes
   /**
    * Note findUnique
    */
-  export type NoteFindUniqueArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type NoteFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Note
      */
@@ -13742,9 +12092,7 @@ export namespace Prisma {
   /**
    * Note findUniqueOrThrow
    */
-  export type NoteFindUniqueOrThrowArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type NoteFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Note
      */
@@ -13762,9 +12110,7 @@ export namespace Prisma {
   /**
    * Note findFirst
    */
-  export type NoteFindFirstArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type NoteFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Note
      */
@@ -13779,31 +12125,31 @@ export namespace Prisma {
     where?: NoteWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     *
+     * 
      * Determine the order of Notes to fetch.
      */
     orderBy?: NoteOrderByWithRelationInput | NoteOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     *
+     * 
      * Sets the position for searching for Notes.
      */
     cursor?: NoteWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Take `±n` Notes from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Skip the first `n` Notes.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     *
+     * 
      * Filter by unique combinations of Notes.
      */
     distinct?: NoteScalarFieldEnum | NoteScalarFieldEnum[]
@@ -13812,9 +12158,7 @@ export namespace Prisma {
   /**
    * Note findFirstOrThrow
    */
-  export type NoteFindFirstOrThrowArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type NoteFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Note
      */
@@ -13829,31 +12173,31 @@ export namespace Prisma {
     where?: NoteWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     *
+     * 
      * Determine the order of Notes to fetch.
      */
     orderBy?: NoteOrderByWithRelationInput | NoteOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     *
+     * 
      * Sets the position for searching for Notes.
      */
     cursor?: NoteWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Take `±n` Notes from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Skip the first `n` Notes.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     *
+     * 
      * Filter by unique combinations of Notes.
      */
     distinct?: NoteScalarFieldEnum | NoteScalarFieldEnum[]
@@ -13862,51 +12206,50 @@ export namespace Prisma {
   /**
    * Note findMany
    */
-  export type NoteFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
-    {
-      /**
-       * Select specific fields to fetch from the Note
-       */
-      select?: NoteSelect<ExtArgs> | null
-      /**
-       * Omit specific fields from the Note
-       */
-      omit?: NoteOmit<ExtArgs> | null
-      /**
-       * Filter, which Notes to fetch.
-       */
-      where?: NoteWhereInput
-      /**
-       * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-       *
-       * Determine the order of Notes to fetch.
-       */
-      orderBy?: NoteOrderByWithRelationInput | NoteOrderByWithRelationInput[]
-      /**
-       * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-       *
-       * Sets the position for listing Notes.
-       */
-      cursor?: NoteWhereUniqueInput
-      /**
-       * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-       *
-       * Take `±n` Notes from the position of the cursor.
-       */
-      take?: number
-      /**
-       * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-       *
-       * Skip the first `n` Notes.
-       */
-      skip?: number
-      /**
-       * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-       *
-       * Filter by unique combinations of Notes.
-       */
-      distinct?: NoteScalarFieldEnum | NoteScalarFieldEnum[]
-    }
+  export type NoteFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Note
+     */
+    select?: NoteSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Note
+     */
+    omit?: NoteOmit<ExtArgs> | null
+    /**
+     * Filter, which Notes to fetch.
+     */
+    where?: NoteWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Notes to fetch.
+     */
+    orderBy?: NoteOrderByWithRelationInput | NoteOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing Notes.
+     */
+    cursor?: NoteWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Notes from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Notes.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of Notes.
+     */
+    distinct?: NoteScalarFieldEnum | NoteScalarFieldEnum[]
+  }
 
   /**
    * Note create
@@ -13929,9 +12272,7 @@ export namespace Prisma {
   /**
    * Note createMany
    */
-  export type NoteCreateManyArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type NoteCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * The data used to create many Notes.
      */
@@ -13942,9 +12283,7 @@ export namespace Prisma {
   /**
    * Note createManyAndReturn
    */
-  export type NoteCreateManyAndReturnArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type NoteCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Note
      */
@@ -13985,9 +12324,7 @@ export namespace Prisma {
   /**
    * Note updateMany
    */
-  export type NoteUpdateManyArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type NoteUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * The data used to update Notes.
      */
@@ -14005,9 +12342,7 @@ export namespace Prisma {
   /**
    * Note updateManyAndReturn
    */
-  export type NoteUpdateManyAndReturnArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type NoteUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Note
      */
@@ -14077,9 +12412,7 @@ export namespace Prisma {
   /**
    * Note deleteMany
    */
-  export type NoteDeleteManyArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type NoteDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Filter which Notes to delete
      */
@@ -14093,17 +12426,17 @@ export namespace Prisma {
   /**
    * Note without action
    */
-  export type NoteDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
-    {
-      /**
-       * Select specific fields to fetch from the Note
-       */
-      select?: NoteSelect<ExtArgs> | null
-      /**
-       * Omit specific fields from the Note
-       */
-      omit?: NoteOmit<ExtArgs> | null
-    }
+  export type NoteDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Note
+     */
+    select?: NoteSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Note
+     */
+    omit?: NoteOmit<ExtArgs> | null
+  }
+
 
   /**
    * Model EmailCache
@@ -14174,6 +12507,7 @@ export namespace Prisma {
     _all: number
   }
 
+
   export type EmailCacheMinAggregateInputType = {
     id?: true
     userId?: true
@@ -14233,68 +12567,67 @@ export namespace Prisma {
     _all?: true
   }
 
-  export type EmailCacheAggregateArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type EmailCacheAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Filter which EmailCache to aggregate.
      */
     where?: EmailCacheWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     *
+     * 
      * Determine the order of EmailCaches to fetch.
      */
     orderBy?: EmailCacheOrderByWithRelationInput | EmailCacheOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     *
+     * 
      * Sets the start position
      */
     cursor?: EmailCacheWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Take `±n` EmailCaches from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Skip the first `n` EmailCaches.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     *
+     * 
      * Count returned EmailCaches
-     **/
+    **/
     _count?: true | EmailCacheCountAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     *
+     * 
      * Select which fields to find the minimum value
-     **/
+    **/
     _min?: EmailCacheMinAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     *
+     * 
      * Select which fields to find the maximum value
-     **/
+    **/
     _max?: EmailCacheMaxAggregateInputType
   }
 
   export type GetEmailCacheAggregateType<T extends EmailCacheAggregateArgs> = {
-    [P in keyof T & keyof AggregateEmailCache]: P extends '_count' | 'count'
+        [P in keyof T & keyof AggregateEmailCache]: P extends '_count' | 'count'
       ? T[P] extends true
         ? number
         : GetScalarType<T[P], AggregateEmailCache[P]>
       : GetScalarType<T[P], AggregateEmailCache[P]>
   }
 
-  export type EmailCacheGroupByArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+
+
+
+  export type EmailCacheGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: EmailCacheWhereInput
     orderBy?: EmailCacheOrderByWithAggregationInput | EmailCacheOrderByWithAggregationInput[]
     by: EmailCacheScalarFieldEnum[] | EmailCacheScalarFieldEnum
@@ -14331,89 +12664,77 @@ export namespace Prisma {
 
   type GetEmailCacheGroupByPayload<T extends EmailCacheGroupByArgs> = Prisma.PrismaPromise<
     Array<
-      PickEnumerable<EmailCacheGroupByOutputType, T['by']> & {
-        [P in keyof T & keyof EmailCacheGroupByOutputType]: P extends '_count'
-          ? T[P] extends boolean
-            ? number
+      PickEnumerable<EmailCacheGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof EmailCacheGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], EmailCacheGroupByOutputType[P]>
             : GetScalarType<T[P], EmailCacheGroupByOutputType[P]>
-          : GetScalarType<T[P], EmailCacheGroupByOutputType[P]>
-      }
-    >
-  >
-
-  export type EmailCacheSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
-    $Extensions.GetSelect<
-      {
-        id?: boolean
-        userId?: boolean
-        threadId?: boolean
-        messageId?: boolean
-        subject?: boolean
-        fromEmail?: boolean
-        fromName?: boolean
-        toEmail?: boolean
-        snippet?: boolean
-        date?: boolean
-        isRead?: boolean
-        isStarred?: boolean
-        labels?: boolean
-        urgency?: boolean
-        aiCategory?: boolean
-        aiReason?: boolean
-        cachedAt?: boolean
-      },
-      ExtArgs['result']['emailCache']
+        }
+      >
     >
 
-  export type EmailCacheSelectCreateManyAndReturn<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = $Extensions.GetSelect<
-    {
-      id?: boolean
-      userId?: boolean
-      threadId?: boolean
-      messageId?: boolean
-      subject?: boolean
-      fromEmail?: boolean
-      fromName?: boolean
-      toEmail?: boolean
-      snippet?: boolean
-      date?: boolean
-      isRead?: boolean
-      isStarred?: boolean
-      labels?: boolean
-      urgency?: boolean
-      aiCategory?: boolean
-      aiReason?: boolean
-      cachedAt?: boolean
-    },
-    ExtArgs['result']['emailCache']
-  >
 
-  export type EmailCacheSelectUpdateManyAndReturn<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = $Extensions.GetSelect<
-    {
-      id?: boolean
-      userId?: boolean
-      threadId?: boolean
-      messageId?: boolean
-      subject?: boolean
-      fromEmail?: boolean
-      fromName?: boolean
-      toEmail?: boolean
-      snippet?: boolean
-      date?: boolean
-      isRead?: boolean
-      isStarred?: boolean
-      labels?: boolean
-      urgency?: boolean
-      aiCategory?: boolean
-      aiReason?: boolean
-      cachedAt?: boolean
-    },
-    ExtArgs['result']['emailCache']
-  >
+  export type EmailCacheSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    threadId?: boolean
+    messageId?: boolean
+    subject?: boolean
+    fromEmail?: boolean
+    fromName?: boolean
+    toEmail?: boolean
+    snippet?: boolean
+    date?: boolean
+    isRead?: boolean
+    isStarred?: boolean
+    labels?: boolean
+    urgency?: boolean
+    aiCategory?: boolean
+    aiReason?: boolean
+    cachedAt?: boolean
+  }, ExtArgs["result"]["emailCache"]>
+
+  export type EmailCacheSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    threadId?: boolean
+    messageId?: boolean
+    subject?: boolean
+    fromEmail?: boolean
+    fromName?: boolean
+    toEmail?: boolean
+    snippet?: boolean
+    date?: boolean
+    isRead?: boolean
+    isStarred?: boolean
+    labels?: boolean
+    urgency?: boolean
+    aiCategory?: boolean
+    aiReason?: boolean
+    cachedAt?: boolean
+  }, ExtArgs["result"]["emailCache"]>
+
+  export type EmailCacheSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    threadId?: boolean
+    messageId?: boolean
+    subject?: boolean
+    fromEmail?: boolean
+    fromName?: boolean
+    toEmail?: boolean
+    snippet?: boolean
+    date?: boolean
+    isRead?: boolean
+    isStarred?: boolean
+    labels?: boolean
+    urgency?: boolean
+    aiCategory?: boolean
+    aiReason?: boolean
+    cachedAt?: boolean
+  }, ExtArgs["result"]["emailCache"]>
 
   export type EmailCacheSelectScalar = {
     id?: boolean
@@ -14435,74 +12756,42 @@ export namespace Prisma {
     cachedAt?: boolean
   }
 
-  export type EmailCacheOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
-    $Extensions.GetOmit<
-      | 'id'
-      | 'userId'
-      | 'threadId'
-      | 'messageId'
-      | 'subject'
-      | 'fromEmail'
-      | 'fromName'
-      | 'toEmail'
-      | 'snippet'
-      | 'date'
-      | 'isRead'
-      | 'isStarred'
-      | 'labels'
-      | 'urgency'
-      | 'aiCategory'
-      | 'aiReason'
-      | 'cachedAt',
-      ExtArgs['result']['emailCache']
-    >
+  export type EmailCacheOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "threadId" | "messageId" | "subject" | "fromEmail" | "fromName" | "toEmail" | "snippet" | "date" | "isRead" | "isStarred" | "labels" | "urgency" | "aiCategory" | "aiReason" | "cachedAt", ExtArgs["result"]["emailCache"]>
 
-  export type $EmailCachePayload<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
-    name: 'EmailCache'
+  export type $EmailCachePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "EmailCache"
     objects: {}
-    scalars: $Extensions.GetPayloadResult<
-      {
-        id: string
-        userId: string
-        threadId: string
-        messageId: string
-        subject: string
-        fromEmail: string
-        fromName: string | null
-        toEmail: string | null
-        snippet: string
-        date: Date
-        isRead: boolean
-        isStarred: boolean
-        labels: string[]
-        urgency: string | null
-        aiCategory: string | null
-        aiReason: string | null
-        cachedAt: Date
-      },
-      ExtArgs['result']['emailCache']
-    >
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      userId: string
+      threadId: string
+      messageId: string
+      subject: string
+      fromEmail: string
+      fromName: string | null
+      toEmail: string | null
+      snippet: string
+      date: Date
+      isRead: boolean
+      isStarred: boolean
+      labels: string[]
+      urgency: string | null
+      aiCategory: string | null
+      aiReason: string | null
+      cachedAt: Date
+    }, ExtArgs["result"]["emailCache"]>
     composites: {}
   }
 
-  type EmailCacheGetPayload<S extends boolean | null | undefined | EmailCacheDefaultArgs> =
-    $Result.GetResult<Prisma.$EmailCachePayload, S>
+  type EmailCacheGetPayload<S extends boolean | null | undefined | EmailCacheDefaultArgs> = $Result.GetResult<Prisma.$EmailCachePayload, S>
 
   type EmailCacheCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
     Omit<EmailCacheFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
       select?: EmailCacheCountAggregateInputType | true
     }
 
-  export interface EmailCacheDelegate<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs,
-    GlobalOmitOptions = {}
-  > {
-    [K: symbol]: {
-      types: Prisma.TypeMap<ExtArgs>['model']['EmailCache']
-      meta: { name: 'EmailCache' }
-    }
+  export interface EmailCacheDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['EmailCache'], meta: { name: 'EmailCache' } }
     /**
      * Find zero or one EmailCache that matches the filter.
      * @param {EmailCacheFindUniqueArgs} args - Arguments to find a EmailCache
@@ -14514,19 +12803,7 @@ export namespace Prisma {
      *   }
      * })
      */
-    findUnique<T extends EmailCacheFindUniqueArgs>(
-      args: SelectSubset<T, EmailCacheFindUniqueArgs<ExtArgs>>
-    ): Prisma__EmailCacheClient<
-      $Result.GetResult<
-        Prisma.$EmailCachePayload<ExtArgs>,
-        T,
-        'findUnique',
-        GlobalOmitOptions
-      > | null,
-      null,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    findUnique<T extends EmailCacheFindUniqueArgs>(args: SelectSubset<T, EmailCacheFindUniqueArgs<ExtArgs>>): Prisma__EmailCacheClient<$Result.GetResult<Prisma.$EmailCachePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
 
     /**
      * Find one EmailCache that matches the filter or throw an error with `error.code='P2025'`
@@ -14540,19 +12817,7 @@ export namespace Prisma {
      *   }
      * })
      */
-    findUniqueOrThrow<T extends EmailCacheFindUniqueOrThrowArgs>(
-      args: SelectSubset<T, EmailCacheFindUniqueOrThrowArgs<ExtArgs>>
-    ): Prisma__EmailCacheClient<
-      $Result.GetResult<
-        Prisma.$EmailCachePayload<ExtArgs>,
-        T,
-        'findUniqueOrThrow',
-        GlobalOmitOptions
-      >,
-      never,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    findUniqueOrThrow<T extends EmailCacheFindUniqueOrThrowArgs>(args: SelectSubset<T, EmailCacheFindUniqueOrThrowArgs<ExtArgs>>): Prisma__EmailCacheClient<$Result.GetResult<Prisma.$EmailCachePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Find the first EmailCache that matches the filter.
@@ -14567,19 +12832,7 @@ export namespace Prisma {
      *   }
      * })
      */
-    findFirst<T extends EmailCacheFindFirstArgs>(
-      args?: SelectSubset<T, EmailCacheFindFirstArgs<ExtArgs>>
-    ): Prisma__EmailCacheClient<
-      $Result.GetResult<
-        Prisma.$EmailCachePayload<ExtArgs>,
-        T,
-        'findFirst',
-        GlobalOmitOptions
-      > | null,
-      null,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    findFirst<T extends EmailCacheFindFirstArgs>(args?: SelectSubset<T, EmailCacheFindFirstArgs<ExtArgs>>): Prisma__EmailCacheClient<$Result.GetResult<Prisma.$EmailCachePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
 
     /**
      * Find the first EmailCache that matches the filter or
@@ -14595,19 +12848,7 @@ export namespace Prisma {
      *   }
      * })
      */
-    findFirstOrThrow<T extends EmailCacheFindFirstOrThrowArgs>(
-      args?: SelectSubset<T, EmailCacheFindFirstOrThrowArgs<ExtArgs>>
-    ): Prisma__EmailCacheClient<
-      $Result.GetResult<
-        Prisma.$EmailCachePayload<ExtArgs>,
-        T,
-        'findFirstOrThrow',
-        GlobalOmitOptions
-      >,
-      never,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    findFirstOrThrow<T extends EmailCacheFindFirstOrThrowArgs>(args?: SelectSubset<T, EmailCacheFindFirstOrThrowArgs<ExtArgs>>): Prisma__EmailCacheClient<$Result.GetResult<Prisma.$EmailCachePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Find zero or more EmailCaches that matches the filter.
@@ -14617,19 +12858,15 @@ export namespace Prisma {
      * @example
      * // Get all EmailCaches
      * const emailCaches = await prisma.emailCache.findMany()
-     *
+     * 
      * // Get first 10 EmailCaches
      * const emailCaches = await prisma.emailCache.findMany({ take: 10 })
-     *
+     * 
      * // Only select the `id`
      * const emailCacheWithIdOnly = await prisma.emailCache.findMany({ select: { id: true } })
-     *
+     * 
      */
-    findMany<T extends EmailCacheFindManyArgs>(
-      args?: SelectSubset<T, EmailCacheFindManyArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<
-      $Result.GetResult<Prisma.$EmailCachePayload<ExtArgs>, T, 'findMany', GlobalOmitOptions>
-    >
+    findMany<T extends EmailCacheFindManyArgs>(args?: SelectSubset<T, EmailCacheFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EmailCachePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
 
     /**
      * Create a EmailCache.
@@ -14641,16 +12878,9 @@ export namespace Prisma {
      *     // ... data to create a EmailCache
      *   }
      * })
-     *
+     * 
      */
-    create<T extends EmailCacheCreateArgs>(
-      args: SelectSubset<T, EmailCacheCreateArgs<ExtArgs>>
-    ): Prisma__EmailCacheClient<
-      $Result.GetResult<Prisma.$EmailCachePayload<ExtArgs>, T, 'create', GlobalOmitOptions>,
-      never,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    create<T extends EmailCacheCreateArgs>(args: SelectSubset<T, EmailCacheCreateArgs<ExtArgs>>): Prisma__EmailCacheClient<$Result.GetResult<Prisma.$EmailCachePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Create many EmailCaches.
@@ -14662,11 +12892,9 @@ export namespace Prisma {
      *     // ... provide data here
      *   ]
      * })
-     *
+     *     
      */
-    createMany<T extends EmailCacheCreateManyArgs>(
-      args?: SelectSubset<T, EmailCacheCreateManyArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<BatchPayload>
+    createMany<T extends EmailCacheCreateManyArgs>(args?: SelectSubset<T, EmailCacheCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
     /**
      * Create many EmailCaches and returns the data saved in the database.
@@ -14678,7 +12906,7 @@ export namespace Prisma {
      *     // ... provide data here
      *   ]
      * })
-     *
+     * 
      * // Create many EmailCaches and only return the `id`
      * const emailCacheWithIdOnly = await prisma.emailCache.createManyAndReturn({
      *   select: { id: true },
@@ -14688,18 +12916,9 @@ export namespace Prisma {
      * })
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     *
+     * 
      */
-    createManyAndReturn<T extends EmailCacheCreateManyAndReturnArgs>(
-      args?: SelectSubset<T, EmailCacheCreateManyAndReturnArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<
-      $Result.GetResult<
-        Prisma.$EmailCachePayload<ExtArgs>,
-        T,
-        'createManyAndReturn',
-        GlobalOmitOptions
-      >
-    >
+    createManyAndReturn<T extends EmailCacheCreateManyAndReturnArgs>(args?: SelectSubset<T, EmailCacheCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EmailCachePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
 
     /**
      * Delete a EmailCache.
@@ -14711,16 +12930,9 @@ export namespace Prisma {
      *     // ... filter to delete one EmailCache
      *   }
      * })
-     *
+     * 
      */
-    delete<T extends EmailCacheDeleteArgs>(
-      args: SelectSubset<T, EmailCacheDeleteArgs<ExtArgs>>
-    ): Prisma__EmailCacheClient<
-      $Result.GetResult<Prisma.$EmailCachePayload<ExtArgs>, T, 'delete', GlobalOmitOptions>,
-      never,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    delete<T extends EmailCacheDeleteArgs>(args: SelectSubset<T, EmailCacheDeleteArgs<ExtArgs>>): Prisma__EmailCacheClient<$Result.GetResult<Prisma.$EmailCachePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Update one EmailCache.
@@ -14735,16 +12947,9 @@ export namespace Prisma {
      *     // ... provide data here
      *   }
      * })
-     *
+     * 
      */
-    update<T extends EmailCacheUpdateArgs>(
-      args: SelectSubset<T, EmailCacheUpdateArgs<ExtArgs>>
-    ): Prisma__EmailCacheClient<
-      $Result.GetResult<Prisma.$EmailCachePayload<ExtArgs>, T, 'update', GlobalOmitOptions>,
-      never,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    update<T extends EmailCacheUpdateArgs>(args: SelectSubset<T, EmailCacheUpdateArgs<ExtArgs>>): Prisma__EmailCacheClient<$Result.GetResult<Prisma.$EmailCachePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Delete zero or more EmailCaches.
@@ -14756,11 +12961,9 @@ export namespace Prisma {
      *     // ... provide filter here
      *   }
      * })
-     *
+     * 
      */
-    deleteMany<T extends EmailCacheDeleteManyArgs>(
-      args?: SelectSubset<T, EmailCacheDeleteManyArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<BatchPayload>
+    deleteMany<T extends EmailCacheDeleteManyArgs>(args?: SelectSubset<T, EmailCacheDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
     /**
      * Update zero or more EmailCaches.
@@ -14777,11 +12980,9 @@ export namespace Prisma {
      *     // ... provide data here
      *   }
      * })
-     *
+     * 
      */
-    updateMany<T extends EmailCacheUpdateManyArgs>(
-      args: SelectSubset<T, EmailCacheUpdateManyArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<BatchPayload>
+    updateMany<T extends EmailCacheUpdateManyArgs>(args: SelectSubset<T, EmailCacheUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
     /**
      * Update zero or more EmailCaches and returns the data updated in the database.
@@ -14796,7 +12997,7 @@ export namespace Prisma {
      *     // ... provide data here
      *   ]
      * })
-     *
+     * 
      * // Update zero or more EmailCaches and only return the `id`
      * const emailCacheWithIdOnly = await prisma.emailCache.updateManyAndReturn({
      *   select: { id: true },
@@ -14809,18 +13010,9 @@ export namespace Prisma {
      * })
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     *
+     * 
      */
-    updateManyAndReturn<T extends EmailCacheUpdateManyAndReturnArgs>(
-      args: SelectSubset<T, EmailCacheUpdateManyAndReturnArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<
-      $Result.GetResult<
-        Prisma.$EmailCachePayload<ExtArgs>,
-        T,
-        'updateManyAndReturn',
-        GlobalOmitOptions
-      >
-    >
+    updateManyAndReturn<T extends EmailCacheUpdateManyAndReturnArgs>(args: SelectSubset<T, EmailCacheUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EmailCachePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
     /**
      * Create or update one EmailCache.
@@ -14839,14 +13031,8 @@ export namespace Prisma {
      *   }
      * })
      */
-    upsert<T extends EmailCacheUpsertArgs>(
-      args: SelectSubset<T, EmailCacheUpsertArgs<ExtArgs>>
-    ): Prisma__EmailCacheClient<
-      $Result.GetResult<Prisma.$EmailCachePayload<ExtArgs>, T, 'upsert', GlobalOmitOptions>,
-      never,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    upsert<T extends EmailCacheUpsertArgs>(args: SelectSubset<T, EmailCacheUpsertArgs<ExtArgs>>): Prisma__EmailCacheClient<$Result.GetResult<Prisma.$EmailCachePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
 
     /**
      * Count the number of EmailCaches.
@@ -14860,9 +13046,9 @@ export namespace Prisma {
      *     // ... the filter for the EmailCaches we want to count
      *   }
      * })
-     **/
+    **/
     count<T extends EmailCacheCountArgs>(
-      args?: Subset<T, EmailCacheCountArgs>
+      args?: Subset<T, EmailCacheCountArgs>,
     ): Prisma.PrismaPromise<
       T extends $Utils.Record<'select', any>
         ? T['select'] extends true
@@ -14894,10 +13080,8 @@ export namespace Prisma {
      *   },
      *   take: 10,
      * })
-     **/
-    aggregate<T extends EmailCacheAggregateArgs>(
-      args: Subset<T, EmailCacheAggregateArgs>
-    ): Prisma.PrismaPromise<GetEmailCacheAggregateType<T>>
+    **/
+    aggregate<T extends EmailCacheAggregateArgs>(args: Subset<T, EmailCacheAggregateArgs>): Prisma.PrismaPromise<GetEmailCacheAggregateType<T>>
 
     /**
      * Group by EmailCache.
@@ -14915,11 +13099,14 @@ export namespace Prisma {
      *     _all: true
      *   },
      * })
-     *
-     **/
+     * 
+    **/
     groupBy<
       T extends EmailCacheGroupByArgs,
-      HasSelectOrTake extends Or<Extends<'skip', Keys<T>>, Extends<'take', Keys<T>>>,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
       OrderByArg extends True extends HasSelectOrTake
         ? { orderBy: EmailCacheGroupByArgs['orderBy'] }
         : { orderBy?: EmailCacheGroupByArgs['orderBy'] },
@@ -14930,49 +13117,52 @@ export namespace Prisma {
       HavingValid extends Has<ByFields, HavingFields>,
       ByEmpty extends T['by'] extends never[] ? True : False,
       InputErrors extends ByEmpty extends True
-        ? `Error: "by" must not be empty.`
-        : HavingValid extends False
-          ? {
-              [P in HavingFields]: P extends ByFields
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
                 ? never
-                : P extends string
-                  ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
-                  : [Error, 'Field ', P, ` in "having" needs to be provided in "by"`]
-            }[HavingFields]
-          : 'take' extends Keys<T>
-            ? 'orderBy' extends Keys<T>
-              ? ByValid extends True
-                ? {}
-                : {
-                    [P in OrderFields]: P extends ByFields
-                      ? never
-                      : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-                  }[OrderFields]
-              : 'Error: If you provide "take", you also need to provide "orderBy"'
-            : 'skip' extends Keys<T>
-              ? 'orderBy' extends Keys<T>
-                ? ByValid extends True
-                  ? {}
-                  : {
-                      [P in OrderFields]: P extends ByFields
-                        ? never
-                        : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-                    }[OrderFields]
-                : 'Error: If you provide "skip", you also need to provide "orderBy"'
-              : ByValid extends True
-                ? {}
-                : {
-                    [P in OrderFields]: P extends ByFields
-                      ? never
-                      : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-                  }[OrderFields]
-    >(
-      args: SubsetIntersection<T, EmailCacheGroupByArgs, OrderByArg> & InputErrors
-    ): {} extends InputErrors ? GetEmailCacheGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
-    /**
-     * Fields of the EmailCache model
-     */
-    readonly fields: EmailCacheFieldRefs
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, EmailCacheGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetEmailCacheGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the EmailCache model
+   */
+  readonly fields: EmailCacheFieldRefs;
   }
 
   /**
@@ -14981,31 +13171,21 @@ export namespace Prisma {
    * Because we want to prevent naming conflicts as mentioned in
    * https://github.com/prisma/prisma-client-js/issues/707
    */
-  export interface Prisma__EmailCacheClient<
-    T,
-    Null = never,
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs,
-    GlobalOmitOptions = {}
-  > extends Prisma.PrismaPromise<T> {
-    readonly [Symbol.toStringTag]: 'PrismaPromise'
+  export interface Prisma__EmailCacheClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
      * @param onrejected The callback to execute when the Promise is rejected.
      * @returns A Promise for the completion of which ever callback is executed.
      */
-    then<TResult1 = T, TResult2 = never>(
-      onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null,
-      onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null
-    ): $Utils.JsPromise<TResult1 | TResult2>
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
     /**
      * Attaches a callback for only the rejection of the Promise.
      * @param onrejected The callback to execute when the Promise is rejected.
      * @returns A Promise for the completion of the callback.
      */
-    catch<TResult = never>(
-      onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null
-    ): $Utils.JsPromise<T | TResult>
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
     /**
      * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
      * resolved value cannot be modified from the callback.
@@ -15015,36 +13195,38 @@ export namespace Prisma {
     finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
   }
 
+
+
+
   /**
    * Fields of the EmailCache model
    */
   interface EmailCacheFieldRefs {
-    readonly id: FieldRef<'EmailCache', 'String'>
-    readonly userId: FieldRef<'EmailCache', 'String'>
-    readonly threadId: FieldRef<'EmailCache', 'String'>
-    readonly messageId: FieldRef<'EmailCache', 'String'>
-    readonly subject: FieldRef<'EmailCache', 'String'>
-    readonly fromEmail: FieldRef<'EmailCache', 'String'>
-    readonly fromName: FieldRef<'EmailCache', 'String'>
-    readonly toEmail: FieldRef<'EmailCache', 'String'>
-    readonly snippet: FieldRef<'EmailCache', 'String'>
-    readonly date: FieldRef<'EmailCache', 'DateTime'>
-    readonly isRead: FieldRef<'EmailCache', 'Boolean'>
-    readonly isStarred: FieldRef<'EmailCache', 'Boolean'>
-    readonly labels: FieldRef<'EmailCache', 'String[]'>
-    readonly urgency: FieldRef<'EmailCache', 'String'>
-    readonly aiCategory: FieldRef<'EmailCache', 'String'>
-    readonly aiReason: FieldRef<'EmailCache', 'String'>
-    readonly cachedAt: FieldRef<'EmailCache', 'DateTime'>
+    readonly id: FieldRef<"EmailCache", 'String'>
+    readonly userId: FieldRef<"EmailCache", 'String'>
+    readonly threadId: FieldRef<"EmailCache", 'String'>
+    readonly messageId: FieldRef<"EmailCache", 'String'>
+    readonly subject: FieldRef<"EmailCache", 'String'>
+    readonly fromEmail: FieldRef<"EmailCache", 'String'>
+    readonly fromName: FieldRef<"EmailCache", 'String'>
+    readonly toEmail: FieldRef<"EmailCache", 'String'>
+    readonly snippet: FieldRef<"EmailCache", 'String'>
+    readonly date: FieldRef<"EmailCache", 'DateTime'>
+    readonly isRead: FieldRef<"EmailCache", 'Boolean'>
+    readonly isStarred: FieldRef<"EmailCache", 'Boolean'>
+    readonly labels: FieldRef<"EmailCache", 'String[]'>
+    readonly urgency: FieldRef<"EmailCache", 'String'>
+    readonly aiCategory: FieldRef<"EmailCache", 'String'>
+    readonly aiReason: FieldRef<"EmailCache", 'String'>
+    readonly cachedAt: FieldRef<"EmailCache", 'DateTime'>
   }
+    
 
   // Custom InputTypes
   /**
    * EmailCache findUnique
    */
-  export type EmailCacheFindUniqueArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type EmailCacheFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the EmailCache
      */
@@ -15062,9 +13244,7 @@ export namespace Prisma {
   /**
    * EmailCache findUniqueOrThrow
    */
-  export type EmailCacheFindUniqueOrThrowArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type EmailCacheFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the EmailCache
      */
@@ -15082,9 +13262,7 @@ export namespace Prisma {
   /**
    * EmailCache findFirst
    */
-  export type EmailCacheFindFirstArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type EmailCacheFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the EmailCache
      */
@@ -15099,31 +13277,31 @@ export namespace Prisma {
     where?: EmailCacheWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     *
+     * 
      * Determine the order of EmailCaches to fetch.
      */
     orderBy?: EmailCacheOrderByWithRelationInput | EmailCacheOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     *
+     * 
      * Sets the position for searching for EmailCaches.
      */
     cursor?: EmailCacheWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Take `±n` EmailCaches from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Skip the first `n` EmailCaches.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     *
+     * 
      * Filter by unique combinations of EmailCaches.
      */
     distinct?: EmailCacheScalarFieldEnum | EmailCacheScalarFieldEnum[]
@@ -15132,9 +13310,7 @@ export namespace Prisma {
   /**
    * EmailCache findFirstOrThrow
    */
-  export type EmailCacheFindFirstOrThrowArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type EmailCacheFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the EmailCache
      */
@@ -15149,31 +13325,31 @@ export namespace Prisma {
     where?: EmailCacheWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     *
+     * 
      * Determine the order of EmailCaches to fetch.
      */
     orderBy?: EmailCacheOrderByWithRelationInput | EmailCacheOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     *
+     * 
      * Sets the position for searching for EmailCaches.
      */
     cursor?: EmailCacheWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Take `±n` EmailCaches from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Skip the first `n` EmailCaches.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     *
+     * 
      * Filter by unique combinations of EmailCaches.
      */
     distinct?: EmailCacheScalarFieldEnum | EmailCacheScalarFieldEnum[]
@@ -15182,9 +13358,7 @@ export namespace Prisma {
   /**
    * EmailCache findMany
    */
-  export type EmailCacheFindManyArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type EmailCacheFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the EmailCache
      */
@@ -15199,31 +13373,31 @@ export namespace Prisma {
     where?: EmailCacheWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     *
+     * 
      * Determine the order of EmailCaches to fetch.
      */
     orderBy?: EmailCacheOrderByWithRelationInput | EmailCacheOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     *
+     * 
      * Sets the position for listing EmailCaches.
      */
     cursor?: EmailCacheWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Take `±n` EmailCaches from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Skip the first `n` EmailCaches.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     *
+     * 
      * Filter by unique combinations of EmailCaches.
      */
     distinct?: EmailCacheScalarFieldEnum | EmailCacheScalarFieldEnum[]
@@ -15232,9 +13406,7 @@ export namespace Prisma {
   /**
    * EmailCache create
    */
-  export type EmailCacheCreateArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type EmailCacheCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the EmailCache
      */
@@ -15252,9 +13424,7 @@ export namespace Prisma {
   /**
    * EmailCache createMany
    */
-  export type EmailCacheCreateManyArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type EmailCacheCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * The data used to create many EmailCaches.
      */
@@ -15265,9 +13435,7 @@ export namespace Prisma {
   /**
    * EmailCache createManyAndReturn
    */
-  export type EmailCacheCreateManyAndReturnArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type EmailCacheCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the EmailCache
      */
@@ -15286,9 +13454,7 @@ export namespace Prisma {
   /**
    * EmailCache update
    */
-  export type EmailCacheUpdateArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type EmailCacheUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the EmailCache
      */
@@ -15310,9 +13476,7 @@ export namespace Prisma {
   /**
    * EmailCache updateMany
    */
-  export type EmailCacheUpdateManyArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type EmailCacheUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * The data used to update EmailCaches.
      */
@@ -15330,9 +13494,7 @@ export namespace Prisma {
   /**
    * EmailCache updateManyAndReturn
    */
-  export type EmailCacheUpdateManyAndReturnArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type EmailCacheUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the EmailCache
      */
@@ -15358,9 +13520,7 @@ export namespace Prisma {
   /**
    * EmailCache upsert
    */
-  export type EmailCacheUpsertArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type EmailCacheUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the EmailCache
      */
@@ -15386,9 +13546,7 @@ export namespace Prisma {
   /**
    * EmailCache delete
    */
-  export type EmailCacheDeleteArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type EmailCacheDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the EmailCache
      */
@@ -15406,9 +13564,7 @@ export namespace Prisma {
   /**
    * EmailCache deleteMany
    */
-  export type EmailCacheDeleteManyArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type EmailCacheDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Filter which EmailCaches to delete
      */
@@ -15422,9 +13578,7 @@ export namespace Prisma {
   /**
    * EmailCache without action
    */
-  export type EmailCacheDefaultArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type EmailCacheDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the EmailCache
      */
@@ -15434,6 +13588,7 @@ export namespace Prisma {
      */
     omit?: EmailCacheOmit<ExtArgs> | null
   }
+
 
   /**
    * Model Project
@@ -15476,6 +13631,7 @@ export namespace Prisma {
     _all: number
   }
 
+
   export type ProjectMinAggregateInputType = {
     id?: true
     userId?: true
@@ -15507,68 +13663,67 @@ export namespace Prisma {
     _all?: true
   }
 
-  export type ProjectAggregateArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type ProjectAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Filter which Project to aggregate.
      */
     where?: ProjectWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     *
+     * 
      * Determine the order of Projects to fetch.
      */
     orderBy?: ProjectOrderByWithRelationInput | ProjectOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     *
+     * 
      * Sets the start position
      */
     cursor?: ProjectWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Take `±n` Projects from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Skip the first `n` Projects.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     *
+     * 
      * Count returned Projects
-     **/
+    **/
     _count?: true | ProjectCountAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     *
+     * 
      * Select which fields to find the minimum value
-     **/
+    **/
     _min?: ProjectMinAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     *
+     * 
      * Select which fields to find the maximum value
-     **/
+    **/
     _max?: ProjectMaxAggregateInputType
   }
 
   export type GetProjectAggregateType<T extends ProjectAggregateArgs> = {
-    [P in keyof T & keyof AggregateProject]: P extends '_count' | 'count'
+        [P in keyof T & keyof AggregateProject]: P extends '_count' | 'count'
       ? T[P] extends true
         ? number
         : GetScalarType<T[P], AggregateProject[P]>
       : GetScalarType<T[P], AggregateProject[P]>
   }
 
-  export type ProjectGroupByArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+
+
+
+  export type ProjectGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: ProjectWhereInput
     orderBy?: ProjectOrderByWithAggregationInput | ProjectOrderByWithAggregationInput[]
     by: ProjectScalarFieldEnum[] | ProjectScalarFieldEnum
@@ -15595,62 +13750,50 @@ export namespace Prisma {
 
   type GetProjectGroupByPayload<T extends ProjectGroupByArgs> = Prisma.PrismaPromise<
     Array<
-      PickEnumerable<ProjectGroupByOutputType, T['by']> & {
-        [P in keyof T & keyof ProjectGroupByOutputType]: P extends '_count'
-          ? T[P] extends boolean
-            ? number
+      PickEnumerable<ProjectGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof ProjectGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], ProjectGroupByOutputType[P]>
             : GetScalarType<T[P], ProjectGroupByOutputType[P]>
-          : GetScalarType<T[P], ProjectGroupByOutputType[P]>
-      }
-    >
-  >
-
-  export type ProjectSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
-    $Extensions.GetSelect<
-      {
-        id?: boolean
-        userId?: boolean
-        name?: boolean
-        description?: boolean
-        color?: boolean
-        createdAt?: boolean
-        updatedAt?: boolean
-        columns?: boolean | Project$columnsArgs<ExtArgs>
-        tasks?: boolean | Project$tasksArgs<ExtArgs>
-        _count?: boolean | ProjectCountOutputTypeDefaultArgs<ExtArgs>
-      },
-      ExtArgs['result']['project']
+        }
+      >
     >
 
-  export type ProjectSelectCreateManyAndReturn<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = $Extensions.GetSelect<
-    {
-      id?: boolean
-      userId?: boolean
-      name?: boolean
-      description?: boolean
-      color?: boolean
-      createdAt?: boolean
-      updatedAt?: boolean
-    },
-    ExtArgs['result']['project']
-  >
 
-  export type ProjectSelectUpdateManyAndReturn<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = $Extensions.GetSelect<
-    {
-      id?: boolean
-      userId?: boolean
-      name?: boolean
-      description?: boolean
-      color?: boolean
-      createdAt?: boolean
-      updatedAt?: boolean
-    },
-    ExtArgs['result']['project']
-  >
+  export type ProjectSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    name?: boolean
+    description?: boolean
+    color?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    columns?: boolean | Project$columnsArgs<ExtArgs>
+    tasks?: boolean | Project$tasksArgs<ExtArgs>
+    _count?: boolean | ProjectCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["project"]>
+
+  export type ProjectSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    name?: boolean
+    description?: boolean
+    color?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["project"]>
+
+  export type ProjectSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    name?: boolean
+    description?: boolean
+    color?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["project"]>
 
   export type ProjectSelectScalar = {
     id?: boolean
@@ -15662,60 +13805,42 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type ProjectOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
-    $Extensions.GetOmit<
-      'id' | 'userId' | 'name' | 'description' | 'color' | 'createdAt' | 'updatedAt',
-      ExtArgs['result']['project']
-    >
+  export type ProjectOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "name" | "description" | "color" | "createdAt" | "updatedAt", ExtArgs["result"]["project"]>
   export type ProjectInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     columns?: boolean | Project$columnsArgs<ExtArgs>
     tasks?: boolean | Project$tasksArgs<ExtArgs>
     _count?: boolean | ProjectCountOutputTypeDefaultArgs<ExtArgs>
   }
-  export type ProjectIncludeCreateManyAndReturn<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {}
-  export type ProjectIncludeUpdateManyAndReturn<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {}
+  export type ProjectIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+  export type ProjectIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
 
-  export type $ProjectPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
-    {
-      name: 'Project'
-      objects: {
-        columns: Prisma.$ColumnPayload<ExtArgs>[]
-        tasks: Prisma.$TaskPayload<ExtArgs>[]
-      }
-      scalars: $Extensions.GetPayloadResult<
-        {
-          id: string
-          userId: string
-          name: string
-          description: string | null
-          color: string
-          createdAt: Date
-          updatedAt: Date
-        },
-        ExtArgs['result']['project']
-      >
-      composites: {}
+  export type $ProjectPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "Project"
+    objects: {
+      columns: Prisma.$ColumnPayload<ExtArgs>[]
+      tasks: Prisma.$TaskPayload<ExtArgs>[]
     }
-
-  type ProjectGetPayload<S extends boolean | null | undefined | ProjectDefaultArgs> =
-    $Result.GetResult<Prisma.$ProjectPayload, S>
-
-  type ProjectCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = Omit<
-    ProjectFindManyArgs,
-    'select' | 'include' | 'distinct' | 'omit'
-  > & {
-    select?: ProjectCountAggregateInputType | true
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      userId: string
+      name: string
+      description: string | null
+      color: string
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["project"]>
+    composites: {}
   }
 
-  export interface ProjectDelegate<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs,
-    GlobalOmitOptions = {}
-  > {
-    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['Project']; meta: { name: 'Project' } }
+  type ProjectGetPayload<S extends boolean | null | undefined | ProjectDefaultArgs> = $Result.GetResult<Prisma.$ProjectPayload, S>
+
+  type ProjectCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<ProjectFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: ProjectCountAggregateInputType | true
+    }
+
+  export interface ProjectDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['Project'], meta: { name: 'Project' } }
     /**
      * Find zero or one Project that matches the filter.
      * @param {ProjectFindUniqueArgs} args - Arguments to find a Project
@@ -15727,14 +13852,7 @@ export namespace Prisma {
      *   }
      * })
      */
-    findUnique<T extends ProjectFindUniqueArgs>(
-      args: SelectSubset<T, ProjectFindUniqueArgs<ExtArgs>>
-    ): Prisma__ProjectClient<
-      $Result.GetResult<Prisma.$ProjectPayload<ExtArgs>, T, 'findUnique', GlobalOmitOptions> | null,
-      null,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    findUnique<T extends ProjectFindUniqueArgs>(args: SelectSubset<T, ProjectFindUniqueArgs<ExtArgs>>): Prisma__ProjectClient<$Result.GetResult<Prisma.$ProjectPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
 
     /**
      * Find one Project that matches the filter or throw an error with `error.code='P2025'`
@@ -15748,14 +13866,7 @@ export namespace Prisma {
      *   }
      * })
      */
-    findUniqueOrThrow<T extends ProjectFindUniqueOrThrowArgs>(
-      args: SelectSubset<T, ProjectFindUniqueOrThrowArgs<ExtArgs>>
-    ): Prisma__ProjectClient<
-      $Result.GetResult<Prisma.$ProjectPayload<ExtArgs>, T, 'findUniqueOrThrow', GlobalOmitOptions>,
-      never,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    findUniqueOrThrow<T extends ProjectFindUniqueOrThrowArgs>(args: SelectSubset<T, ProjectFindUniqueOrThrowArgs<ExtArgs>>): Prisma__ProjectClient<$Result.GetResult<Prisma.$ProjectPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Find the first Project that matches the filter.
@@ -15770,14 +13881,7 @@ export namespace Prisma {
      *   }
      * })
      */
-    findFirst<T extends ProjectFindFirstArgs>(
-      args?: SelectSubset<T, ProjectFindFirstArgs<ExtArgs>>
-    ): Prisma__ProjectClient<
-      $Result.GetResult<Prisma.$ProjectPayload<ExtArgs>, T, 'findFirst', GlobalOmitOptions> | null,
-      null,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    findFirst<T extends ProjectFindFirstArgs>(args?: SelectSubset<T, ProjectFindFirstArgs<ExtArgs>>): Prisma__ProjectClient<$Result.GetResult<Prisma.$ProjectPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
 
     /**
      * Find the first Project that matches the filter or
@@ -15793,14 +13897,7 @@ export namespace Prisma {
      *   }
      * })
      */
-    findFirstOrThrow<T extends ProjectFindFirstOrThrowArgs>(
-      args?: SelectSubset<T, ProjectFindFirstOrThrowArgs<ExtArgs>>
-    ): Prisma__ProjectClient<
-      $Result.GetResult<Prisma.$ProjectPayload<ExtArgs>, T, 'findFirstOrThrow', GlobalOmitOptions>,
-      never,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    findFirstOrThrow<T extends ProjectFindFirstOrThrowArgs>(args?: SelectSubset<T, ProjectFindFirstOrThrowArgs<ExtArgs>>): Prisma__ProjectClient<$Result.GetResult<Prisma.$ProjectPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Find zero or more Projects that matches the filter.
@@ -15810,19 +13907,15 @@ export namespace Prisma {
      * @example
      * // Get all Projects
      * const projects = await prisma.project.findMany()
-     *
+     * 
      * // Get first 10 Projects
      * const projects = await prisma.project.findMany({ take: 10 })
-     *
+     * 
      * // Only select the `id`
      * const projectWithIdOnly = await prisma.project.findMany({ select: { id: true } })
-     *
+     * 
      */
-    findMany<T extends ProjectFindManyArgs>(
-      args?: SelectSubset<T, ProjectFindManyArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<
-      $Result.GetResult<Prisma.$ProjectPayload<ExtArgs>, T, 'findMany', GlobalOmitOptions>
-    >
+    findMany<T extends ProjectFindManyArgs>(args?: SelectSubset<T, ProjectFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProjectPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
 
     /**
      * Create a Project.
@@ -15834,16 +13927,9 @@ export namespace Prisma {
      *     // ... data to create a Project
      *   }
      * })
-     *
+     * 
      */
-    create<T extends ProjectCreateArgs>(
-      args: SelectSubset<T, ProjectCreateArgs<ExtArgs>>
-    ): Prisma__ProjectClient<
-      $Result.GetResult<Prisma.$ProjectPayload<ExtArgs>, T, 'create', GlobalOmitOptions>,
-      never,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    create<T extends ProjectCreateArgs>(args: SelectSubset<T, ProjectCreateArgs<ExtArgs>>): Prisma__ProjectClient<$Result.GetResult<Prisma.$ProjectPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Create many Projects.
@@ -15855,11 +13941,9 @@ export namespace Prisma {
      *     // ... provide data here
      *   ]
      * })
-     *
+     *     
      */
-    createMany<T extends ProjectCreateManyArgs>(
-      args?: SelectSubset<T, ProjectCreateManyArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<BatchPayload>
+    createMany<T extends ProjectCreateManyArgs>(args?: SelectSubset<T, ProjectCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
     /**
      * Create many Projects and returns the data saved in the database.
@@ -15871,7 +13955,7 @@ export namespace Prisma {
      *     // ... provide data here
      *   ]
      * })
-     *
+     * 
      * // Create many Projects and only return the `id`
      * const projectWithIdOnly = await prisma.project.createManyAndReturn({
      *   select: { id: true },
@@ -15881,18 +13965,9 @@ export namespace Prisma {
      * })
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     *
+     * 
      */
-    createManyAndReturn<T extends ProjectCreateManyAndReturnArgs>(
-      args?: SelectSubset<T, ProjectCreateManyAndReturnArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<
-      $Result.GetResult<
-        Prisma.$ProjectPayload<ExtArgs>,
-        T,
-        'createManyAndReturn',
-        GlobalOmitOptions
-      >
-    >
+    createManyAndReturn<T extends ProjectCreateManyAndReturnArgs>(args?: SelectSubset<T, ProjectCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProjectPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
 
     /**
      * Delete a Project.
@@ -15904,16 +13979,9 @@ export namespace Prisma {
      *     // ... filter to delete one Project
      *   }
      * })
-     *
+     * 
      */
-    delete<T extends ProjectDeleteArgs>(
-      args: SelectSubset<T, ProjectDeleteArgs<ExtArgs>>
-    ): Prisma__ProjectClient<
-      $Result.GetResult<Prisma.$ProjectPayload<ExtArgs>, T, 'delete', GlobalOmitOptions>,
-      never,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    delete<T extends ProjectDeleteArgs>(args: SelectSubset<T, ProjectDeleteArgs<ExtArgs>>): Prisma__ProjectClient<$Result.GetResult<Prisma.$ProjectPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Update one Project.
@@ -15928,16 +13996,9 @@ export namespace Prisma {
      *     // ... provide data here
      *   }
      * })
-     *
+     * 
      */
-    update<T extends ProjectUpdateArgs>(
-      args: SelectSubset<T, ProjectUpdateArgs<ExtArgs>>
-    ): Prisma__ProjectClient<
-      $Result.GetResult<Prisma.$ProjectPayload<ExtArgs>, T, 'update', GlobalOmitOptions>,
-      never,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    update<T extends ProjectUpdateArgs>(args: SelectSubset<T, ProjectUpdateArgs<ExtArgs>>): Prisma__ProjectClient<$Result.GetResult<Prisma.$ProjectPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Delete zero or more Projects.
@@ -15949,11 +14010,9 @@ export namespace Prisma {
      *     // ... provide filter here
      *   }
      * })
-     *
+     * 
      */
-    deleteMany<T extends ProjectDeleteManyArgs>(
-      args?: SelectSubset<T, ProjectDeleteManyArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<BatchPayload>
+    deleteMany<T extends ProjectDeleteManyArgs>(args?: SelectSubset<T, ProjectDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
     /**
      * Update zero or more Projects.
@@ -15970,11 +14029,9 @@ export namespace Prisma {
      *     // ... provide data here
      *   }
      * })
-     *
+     * 
      */
-    updateMany<T extends ProjectUpdateManyArgs>(
-      args: SelectSubset<T, ProjectUpdateManyArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<BatchPayload>
+    updateMany<T extends ProjectUpdateManyArgs>(args: SelectSubset<T, ProjectUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
     /**
      * Update zero or more Projects and returns the data updated in the database.
@@ -15989,7 +14046,7 @@ export namespace Prisma {
      *     // ... provide data here
      *   ]
      * })
-     *
+     * 
      * // Update zero or more Projects and only return the `id`
      * const projectWithIdOnly = await prisma.project.updateManyAndReturn({
      *   select: { id: true },
@@ -16002,18 +14059,9 @@ export namespace Prisma {
      * })
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     *
+     * 
      */
-    updateManyAndReturn<T extends ProjectUpdateManyAndReturnArgs>(
-      args: SelectSubset<T, ProjectUpdateManyAndReturnArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<
-      $Result.GetResult<
-        Prisma.$ProjectPayload<ExtArgs>,
-        T,
-        'updateManyAndReturn',
-        GlobalOmitOptions
-      >
-    >
+    updateManyAndReturn<T extends ProjectUpdateManyAndReturnArgs>(args: SelectSubset<T, ProjectUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProjectPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
     /**
      * Create or update one Project.
@@ -16032,14 +14080,8 @@ export namespace Prisma {
      *   }
      * })
      */
-    upsert<T extends ProjectUpsertArgs>(
-      args: SelectSubset<T, ProjectUpsertArgs<ExtArgs>>
-    ): Prisma__ProjectClient<
-      $Result.GetResult<Prisma.$ProjectPayload<ExtArgs>, T, 'upsert', GlobalOmitOptions>,
-      never,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    upsert<T extends ProjectUpsertArgs>(args: SelectSubset<T, ProjectUpsertArgs<ExtArgs>>): Prisma__ProjectClient<$Result.GetResult<Prisma.$ProjectPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
 
     /**
      * Count the number of Projects.
@@ -16053,9 +14095,9 @@ export namespace Prisma {
      *     // ... the filter for the Projects we want to count
      *   }
      * })
-     **/
+    **/
     count<T extends ProjectCountArgs>(
-      args?: Subset<T, ProjectCountArgs>
+      args?: Subset<T, ProjectCountArgs>,
     ): Prisma.PrismaPromise<
       T extends $Utils.Record<'select', any>
         ? T['select'] extends true
@@ -16087,10 +14129,8 @@ export namespace Prisma {
      *   },
      *   take: 10,
      * })
-     **/
-    aggregate<T extends ProjectAggregateArgs>(
-      args: Subset<T, ProjectAggregateArgs>
-    ): Prisma.PrismaPromise<GetProjectAggregateType<T>>
+    **/
+    aggregate<T extends ProjectAggregateArgs>(args: Subset<T, ProjectAggregateArgs>): Prisma.PrismaPromise<GetProjectAggregateType<T>>
 
     /**
      * Group by Project.
@@ -16108,11 +14148,14 @@ export namespace Prisma {
      *     _all: true
      *   },
      * })
-     *
-     **/
+     * 
+    **/
     groupBy<
       T extends ProjectGroupByArgs,
-      HasSelectOrTake extends Or<Extends<'skip', Keys<T>>, Extends<'take', Keys<T>>>,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
       OrderByArg extends True extends HasSelectOrTake
         ? { orderBy: ProjectGroupByArgs['orderBy'] }
         : { orderBy?: ProjectGroupByArgs['orderBy'] },
@@ -16123,49 +14166,52 @@ export namespace Prisma {
       HavingValid extends Has<ByFields, HavingFields>,
       ByEmpty extends T['by'] extends never[] ? True : False,
       InputErrors extends ByEmpty extends True
-        ? `Error: "by" must not be empty.`
-        : HavingValid extends False
-          ? {
-              [P in HavingFields]: P extends ByFields
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
                 ? never
-                : P extends string
-                  ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
-                  : [Error, 'Field ', P, ` in "having" needs to be provided in "by"`]
-            }[HavingFields]
-          : 'take' extends Keys<T>
-            ? 'orderBy' extends Keys<T>
-              ? ByValid extends True
-                ? {}
-                : {
-                    [P in OrderFields]: P extends ByFields
-                      ? never
-                      : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-                  }[OrderFields]
-              : 'Error: If you provide "take", you also need to provide "orderBy"'
-            : 'skip' extends Keys<T>
-              ? 'orderBy' extends Keys<T>
-                ? ByValid extends True
-                  ? {}
-                  : {
-                      [P in OrderFields]: P extends ByFields
-                        ? never
-                        : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-                    }[OrderFields]
-                : 'Error: If you provide "skip", you also need to provide "orderBy"'
-              : ByValid extends True
-                ? {}
-                : {
-                    [P in OrderFields]: P extends ByFields
-                      ? never
-                      : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-                  }[OrderFields]
-    >(
-      args: SubsetIntersection<T, ProjectGroupByArgs, OrderByArg> & InputErrors
-    ): {} extends InputErrors ? GetProjectGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
-    /**
-     * Fields of the Project model
-     */
-    readonly fields: ProjectFieldRefs
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, ProjectGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetProjectGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the Project model
+   */
+  readonly fields: ProjectFieldRefs;
   }
 
   /**
@@ -16174,41 +14220,23 @@ export namespace Prisma {
    * Because we want to prevent naming conflicts as mentioned in
    * https://github.com/prisma/prisma-client-js/issues/707
    */
-  export interface Prisma__ProjectClient<
-    T,
-    Null = never,
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs,
-    GlobalOmitOptions = {}
-  > extends Prisma.PrismaPromise<T> {
-    readonly [Symbol.toStringTag]: 'PrismaPromise'
-    columns<T extends Project$columnsArgs<ExtArgs> = {}>(
-      args?: Subset<T, Project$columnsArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<
-      $Result.GetResult<Prisma.$ColumnPayload<ExtArgs>, T, 'findMany', GlobalOmitOptions> | Null
-    >
-    tasks<T extends Project$tasksArgs<ExtArgs> = {}>(
-      args?: Subset<T, Project$tasksArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<
-      $Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, 'findMany', GlobalOmitOptions> | Null
-    >
+  export interface Prisma__ProjectClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    columns<T extends Project$columnsArgs<ExtArgs> = {}>(args?: Subset<T, Project$columnsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ColumnPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    tasks<T extends Project$tasksArgs<ExtArgs> = {}>(args?: Subset<T, Project$tasksArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
      * @param onrejected The callback to execute when the Promise is rejected.
      * @returns A Promise for the completion of which ever callback is executed.
      */
-    then<TResult1 = T, TResult2 = never>(
-      onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null,
-      onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null
-    ): $Utils.JsPromise<TResult1 | TResult2>
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
     /**
      * Attaches a callback for only the rejection of the Promise.
      * @param onrejected The callback to execute when the Promise is rejected.
      * @returns A Promise for the completion of the callback.
      */
-    catch<TResult = never>(
-      onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null
-    ): $Utils.JsPromise<T | TResult>
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
     /**
      * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
      * resolved value cannot be modified from the callback.
@@ -16218,26 +14246,28 @@ export namespace Prisma {
     finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
   }
 
+
+
+
   /**
    * Fields of the Project model
    */
   interface ProjectFieldRefs {
-    readonly id: FieldRef<'Project', 'String'>
-    readonly userId: FieldRef<'Project', 'String'>
-    readonly name: FieldRef<'Project', 'String'>
-    readonly description: FieldRef<'Project', 'String'>
-    readonly color: FieldRef<'Project', 'String'>
-    readonly createdAt: FieldRef<'Project', 'DateTime'>
-    readonly updatedAt: FieldRef<'Project', 'DateTime'>
+    readonly id: FieldRef<"Project", 'String'>
+    readonly userId: FieldRef<"Project", 'String'>
+    readonly name: FieldRef<"Project", 'String'>
+    readonly description: FieldRef<"Project", 'String'>
+    readonly color: FieldRef<"Project", 'String'>
+    readonly createdAt: FieldRef<"Project", 'DateTime'>
+    readonly updatedAt: FieldRef<"Project", 'DateTime'>
   }
+    
 
   // Custom InputTypes
   /**
    * Project findUnique
    */
-  export type ProjectFindUniqueArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type ProjectFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Project
      */
@@ -16259,9 +14289,7 @@ export namespace Prisma {
   /**
    * Project findUniqueOrThrow
    */
-  export type ProjectFindUniqueOrThrowArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type ProjectFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Project
      */
@@ -16283,9 +14311,7 @@ export namespace Prisma {
   /**
    * Project findFirst
    */
-  export type ProjectFindFirstArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type ProjectFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Project
      */
@@ -16304,31 +14330,31 @@ export namespace Prisma {
     where?: ProjectWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     *
+     * 
      * Determine the order of Projects to fetch.
      */
     orderBy?: ProjectOrderByWithRelationInput | ProjectOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     *
+     * 
      * Sets the position for searching for Projects.
      */
     cursor?: ProjectWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Take `±n` Projects from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Skip the first `n` Projects.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     *
+     * 
      * Filter by unique combinations of Projects.
      */
     distinct?: ProjectScalarFieldEnum | ProjectScalarFieldEnum[]
@@ -16337,9 +14363,7 @@ export namespace Prisma {
   /**
    * Project findFirstOrThrow
    */
-  export type ProjectFindFirstOrThrowArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type ProjectFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Project
      */
@@ -16358,31 +14382,31 @@ export namespace Prisma {
     where?: ProjectWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     *
+     * 
      * Determine the order of Projects to fetch.
      */
     orderBy?: ProjectOrderByWithRelationInput | ProjectOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     *
+     * 
      * Sets the position for searching for Projects.
      */
     cursor?: ProjectWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Take `±n` Projects from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Skip the first `n` Projects.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     *
+     * 
      * Filter by unique combinations of Projects.
      */
     distinct?: ProjectScalarFieldEnum | ProjectScalarFieldEnum[]
@@ -16391,9 +14415,7 @@ export namespace Prisma {
   /**
    * Project findMany
    */
-  export type ProjectFindManyArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type ProjectFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Project
      */
@@ -16412,31 +14434,31 @@ export namespace Prisma {
     where?: ProjectWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     *
+     * 
      * Determine the order of Projects to fetch.
      */
     orderBy?: ProjectOrderByWithRelationInput | ProjectOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     *
+     * 
      * Sets the position for listing Projects.
      */
     cursor?: ProjectWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Take `±n` Projects from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Skip the first `n` Projects.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     *
+     * 
      * Filter by unique combinations of Projects.
      */
     distinct?: ProjectScalarFieldEnum | ProjectScalarFieldEnum[]
@@ -16445,9 +14467,7 @@ export namespace Prisma {
   /**
    * Project create
    */
-  export type ProjectCreateArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type ProjectCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Project
      */
@@ -16469,9 +14489,7 @@ export namespace Prisma {
   /**
    * Project createMany
    */
-  export type ProjectCreateManyArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type ProjectCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * The data used to create many Projects.
      */
@@ -16482,9 +14500,7 @@ export namespace Prisma {
   /**
    * Project createManyAndReturn
    */
-  export type ProjectCreateManyAndReturnArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type ProjectCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Project
      */
@@ -16503,9 +14519,7 @@ export namespace Prisma {
   /**
    * Project update
    */
-  export type ProjectUpdateArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type ProjectUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Project
      */
@@ -16531,9 +14545,7 @@ export namespace Prisma {
   /**
    * Project updateMany
    */
-  export type ProjectUpdateManyArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type ProjectUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * The data used to update Projects.
      */
@@ -16551,9 +14563,7 @@ export namespace Prisma {
   /**
    * Project updateManyAndReturn
    */
-  export type ProjectUpdateManyAndReturnArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type ProjectUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Project
      */
@@ -16579,9 +14589,7 @@ export namespace Prisma {
   /**
    * Project upsert
    */
-  export type ProjectUpsertArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type ProjectUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Project
      */
@@ -16611,9 +14619,7 @@ export namespace Prisma {
   /**
    * Project delete
    */
-  export type ProjectDeleteArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type ProjectDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Project
      */
@@ -16635,9 +14641,7 @@ export namespace Prisma {
   /**
    * Project deleteMany
    */
-  export type ProjectDeleteManyArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type ProjectDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Filter which Projects to delete
      */
@@ -16651,9 +14655,7 @@ export namespace Prisma {
   /**
    * Project.columns
    */
-  export type Project$columnsArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type Project$columnsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Column
      */
@@ -16677,9 +14679,7 @@ export namespace Prisma {
   /**
    * Project.tasks
    */
-  export type Project$tasksArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type Project$tasksArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Task
      */
@@ -16703,9 +14703,7 @@ export namespace Prisma {
   /**
    * Project without action
    */
-  export type ProjectDefaultArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type ProjectDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Project
      */
@@ -16719,6 +14717,7 @@ export namespace Prisma {
      */
     include?: ProjectInclude<ExtArgs> | null
   }
+
 
   /**
    * Model Column
@@ -16768,6 +14767,7 @@ export namespace Prisma {
     _all: number
   }
 
+
   export type ColumnAvgAggregateInputType = {
     position?: true
   }
@@ -16804,80 +14804,79 @@ export namespace Prisma {
     _all?: true
   }
 
-  export type ColumnAggregateArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type ColumnAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Filter which Column to aggregate.
      */
     where?: ColumnWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     *
+     * 
      * Determine the order of Columns to fetch.
      */
     orderBy?: ColumnOrderByWithRelationInput | ColumnOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     *
+     * 
      * Sets the start position
      */
     cursor?: ColumnWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Take `±n` Columns from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Skip the first `n` Columns.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     *
+     * 
      * Count returned Columns
-     **/
+    **/
     _count?: true | ColumnCountAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     *
+     * 
      * Select which fields to average
-     **/
+    **/
     _avg?: ColumnAvgAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     *
+     * 
      * Select which fields to sum
-     **/
+    **/
     _sum?: ColumnSumAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     *
+     * 
      * Select which fields to find the minimum value
-     **/
+    **/
     _min?: ColumnMinAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     *
+     * 
      * Select which fields to find the maximum value
-     **/
+    **/
     _max?: ColumnMaxAggregateInputType
   }
 
   export type GetColumnAggregateType<T extends ColumnAggregateArgs> = {
-    [P in keyof T & keyof AggregateColumn]: P extends '_count' | 'count'
+        [P in keyof T & keyof AggregateColumn]: P extends '_count' | 'count'
       ? T[P] extends true
         ? number
         : GetScalarType<T[P], AggregateColumn[P]>
       : GetScalarType<T[P], AggregateColumn[P]>
   }
 
-  export type ColumnGroupByArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+
+
+
+  export type ColumnGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: ColumnWhereInput
     orderBy?: ColumnOrderByWithAggregationInput | ColumnOrderByWithAggregationInput[]
     by: ColumnScalarFieldEnum[] | ColumnScalarFieldEnum
@@ -16907,61 +14906,49 @@ export namespace Prisma {
 
   type GetColumnGroupByPayload<T extends ColumnGroupByArgs> = Prisma.PrismaPromise<
     Array<
-      PickEnumerable<ColumnGroupByOutputType, T['by']> & {
-        [P in keyof T & keyof ColumnGroupByOutputType]: P extends '_count'
-          ? T[P] extends boolean
-            ? number
+      PickEnumerable<ColumnGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof ColumnGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], ColumnGroupByOutputType[P]>
             : GetScalarType<T[P], ColumnGroupByOutputType[P]>
-          : GetScalarType<T[P], ColumnGroupByOutputType[P]>
-      }
-    >
-  >
-
-  export type ColumnSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
-    $Extensions.GetSelect<
-      {
-        id?: boolean
-        projectId?: boolean
-        name?: boolean
-        color?: boolean
-        position?: boolean
-        createdAt?: boolean
-        project?: boolean | ProjectDefaultArgs<ExtArgs>
-        tasks?: boolean | Column$tasksArgs<ExtArgs>
-        _count?: boolean | ColumnCountOutputTypeDefaultArgs<ExtArgs>
-      },
-      ExtArgs['result']['column']
+        }
+      >
     >
 
-  export type ColumnSelectCreateManyAndReturn<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = $Extensions.GetSelect<
-    {
-      id?: boolean
-      projectId?: boolean
-      name?: boolean
-      color?: boolean
-      position?: boolean
-      createdAt?: boolean
-      project?: boolean | ProjectDefaultArgs<ExtArgs>
-    },
-    ExtArgs['result']['column']
-  >
 
-  export type ColumnSelectUpdateManyAndReturn<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = $Extensions.GetSelect<
-    {
-      id?: boolean
-      projectId?: boolean
-      name?: boolean
-      color?: boolean
-      position?: boolean
-      createdAt?: boolean
-      project?: boolean | ProjectDefaultArgs<ExtArgs>
-    },
-    ExtArgs['result']['column']
-  >
+  export type ColumnSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    projectId?: boolean
+    name?: boolean
+    color?: boolean
+    position?: boolean
+    createdAt?: boolean
+    project?: boolean | ProjectDefaultArgs<ExtArgs>
+    tasks?: boolean | Column$tasksArgs<ExtArgs>
+    _count?: boolean | ColumnCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["column"]>
+
+  export type ColumnSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    projectId?: boolean
+    name?: boolean
+    color?: boolean
+    position?: boolean
+    createdAt?: boolean
+    project?: boolean | ProjectDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["column"]>
+
+  export type ColumnSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    projectId?: boolean
+    name?: boolean
+    color?: boolean
+    position?: boolean
+    createdAt?: boolean
+    project?: boolean | ProjectDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["column"]>
 
   export type ColumnSelectScalar = {
     id?: boolean
@@ -16972,62 +14959,45 @@ export namespace Prisma {
     createdAt?: boolean
   }
 
-  export type ColumnOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
-    $Extensions.GetOmit<
-      'id' | 'projectId' | 'name' | 'color' | 'position' | 'createdAt',
-      ExtArgs['result']['column']
-    >
+  export type ColumnOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "projectId" | "name" | "color" | "position" | "createdAt", ExtArgs["result"]["column"]>
   export type ColumnInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     project?: boolean | ProjectDefaultArgs<ExtArgs>
     tasks?: boolean | Column$tasksArgs<ExtArgs>
     _count?: boolean | ColumnCountOutputTypeDefaultArgs<ExtArgs>
   }
-  export type ColumnIncludeCreateManyAndReturn<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type ColumnIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     project?: boolean | ProjectDefaultArgs<ExtArgs>
   }
-  export type ColumnIncludeUpdateManyAndReturn<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type ColumnIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     project?: boolean | ProjectDefaultArgs<ExtArgs>
   }
 
   export type $ColumnPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    name: 'Column'
+    name: "Column"
     objects: {
       project: Prisma.$ProjectPayload<ExtArgs>
       tasks: Prisma.$TaskPayload<ExtArgs>[]
     }
-    scalars: $Extensions.GetPayloadResult<
-      {
-        id: string
-        projectId: string
-        name: string
-        color: string | null
-        position: number
-        createdAt: Date
-      },
-      ExtArgs['result']['column']
-    >
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      projectId: string
+      name: string
+      color: string | null
+      position: number
+      createdAt: Date
+    }, ExtArgs["result"]["column"]>
     composites: {}
   }
 
-  type ColumnGetPayload<S extends boolean | null | undefined | ColumnDefaultArgs> =
-    $Result.GetResult<Prisma.$ColumnPayload, S>
+  type ColumnGetPayload<S extends boolean | null | undefined | ColumnDefaultArgs> = $Result.GetResult<Prisma.$ColumnPayload, S>
 
-  type ColumnCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = Omit<
-    ColumnFindManyArgs,
-    'select' | 'include' | 'distinct' | 'omit'
-  > & {
-    select?: ColumnCountAggregateInputType | true
-  }
+  type ColumnCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<ColumnFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: ColumnCountAggregateInputType | true
+    }
 
-  export interface ColumnDelegate<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs,
-    GlobalOmitOptions = {}
-  > {
-    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['Column']; meta: { name: 'Column' } }
+  export interface ColumnDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['Column'], meta: { name: 'Column' } }
     /**
      * Find zero or one Column that matches the filter.
      * @param {ColumnFindUniqueArgs} args - Arguments to find a Column
@@ -17039,14 +15009,7 @@ export namespace Prisma {
      *   }
      * })
      */
-    findUnique<T extends ColumnFindUniqueArgs>(
-      args: SelectSubset<T, ColumnFindUniqueArgs<ExtArgs>>
-    ): Prisma__ColumnClient<
-      $Result.GetResult<Prisma.$ColumnPayload<ExtArgs>, T, 'findUnique', GlobalOmitOptions> | null,
-      null,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    findUnique<T extends ColumnFindUniqueArgs>(args: SelectSubset<T, ColumnFindUniqueArgs<ExtArgs>>): Prisma__ColumnClient<$Result.GetResult<Prisma.$ColumnPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
 
     /**
      * Find one Column that matches the filter or throw an error with `error.code='P2025'`
@@ -17060,14 +15023,7 @@ export namespace Prisma {
      *   }
      * })
      */
-    findUniqueOrThrow<T extends ColumnFindUniqueOrThrowArgs>(
-      args: SelectSubset<T, ColumnFindUniqueOrThrowArgs<ExtArgs>>
-    ): Prisma__ColumnClient<
-      $Result.GetResult<Prisma.$ColumnPayload<ExtArgs>, T, 'findUniqueOrThrow', GlobalOmitOptions>,
-      never,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    findUniqueOrThrow<T extends ColumnFindUniqueOrThrowArgs>(args: SelectSubset<T, ColumnFindUniqueOrThrowArgs<ExtArgs>>): Prisma__ColumnClient<$Result.GetResult<Prisma.$ColumnPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Find the first Column that matches the filter.
@@ -17082,14 +15038,7 @@ export namespace Prisma {
      *   }
      * })
      */
-    findFirst<T extends ColumnFindFirstArgs>(
-      args?: SelectSubset<T, ColumnFindFirstArgs<ExtArgs>>
-    ): Prisma__ColumnClient<
-      $Result.GetResult<Prisma.$ColumnPayload<ExtArgs>, T, 'findFirst', GlobalOmitOptions> | null,
-      null,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    findFirst<T extends ColumnFindFirstArgs>(args?: SelectSubset<T, ColumnFindFirstArgs<ExtArgs>>): Prisma__ColumnClient<$Result.GetResult<Prisma.$ColumnPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
 
     /**
      * Find the first Column that matches the filter or
@@ -17105,14 +15054,7 @@ export namespace Prisma {
      *   }
      * })
      */
-    findFirstOrThrow<T extends ColumnFindFirstOrThrowArgs>(
-      args?: SelectSubset<T, ColumnFindFirstOrThrowArgs<ExtArgs>>
-    ): Prisma__ColumnClient<
-      $Result.GetResult<Prisma.$ColumnPayload<ExtArgs>, T, 'findFirstOrThrow', GlobalOmitOptions>,
-      never,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    findFirstOrThrow<T extends ColumnFindFirstOrThrowArgs>(args?: SelectSubset<T, ColumnFindFirstOrThrowArgs<ExtArgs>>): Prisma__ColumnClient<$Result.GetResult<Prisma.$ColumnPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Find zero or more Columns that matches the filter.
@@ -17122,19 +15064,15 @@ export namespace Prisma {
      * @example
      * // Get all Columns
      * const columns = await prisma.column.findMany()
-     *
+     * 
      * // Get first 10 Columns
      * const columns = await prisma.column.findMany({ take: 10 })
-     *
+     * 
      * // Only select the `id`
      * const columnWithIdOnly = await prisma.column.findMany({ select: { id: true } })
-     *
+     * 
      */
-    findMany<T extends ColumnFindManyArgs>(
-      args?: SelectSubset<T, ColumnFindManyArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<
-      $Result.GetResult<Prisma.$ColumnPayload<ExtArgs>, T, 'findMany', GlobalOmitOptions>
-    >
+    findMany<T extends ColumnFindManyArgs>(args?: SelectSubset<T, ColumnFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ColumnPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
 
     /**
      * Create a Column.
@@ -17146,16 +15084,9 @@ export namespace Prisma {
      *     // ... data to create a Column
      *   }
      * })
-     *
+     * 
      */
-    create<T extends ColumnCreateArgs>(
-      args: SelectSubset<T, ColumnCreateArgs<ExtArgs>>
-    ): Prisma__ColumnClient<
-      $Result.GetResult<Prisma.$ColumnPayload<ExtArgs>, T, 'create', GlobalOmitOptions>,
-      never,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    create<T extends ColumnCreateArgs>(args: SelectSubset<T, ColumnCreateArgs<ExtArgs>>): Prisma__ColumnClient<$Result.GetResult<Prisma.$ColumnPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Create many Columns.
@@ -17167,11 +15098,9 @@ export namespace Prisma {
      *     // ... provide data here
      *   ]
      * })
-     *
+     *     
      */
-    createMany<T extends ColumnCreateManyArgs>(
-      args?: SelectSubset<T, ColumnCreateManyArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<BatchPayload>
+    createMany<T extends ColumnCreateManyArgs>(args?: SelectSubset<T, ColumnCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
     /**
      * Create many Columns and returns the data saved in the database.
@@ -17183,7 +15112,7 @@ export namespace Prisma {
      *     // ... provide data here
      *   ]
      * })
-     *
+     * 
      * // Create many Columns and only return the `id`
      * const columnWithIdOnly = await prisma.column.createManyAndReturn({
      *   select: { id: true },
@@ -17193,13 +15122,9 @@ export namespace Prisma {
      * })
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     *
+     * 
      */
-    createManyAndReturn<T extends ColumnCreateManyAndReturnArgs>(
-      args?: SelectSubset<T, ColumnCreateManyAndReturnArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<
-      $Result.GetResult<Prisma.$ColumnPayload<ExtArgs>, T, 'createManyAndReturn', GlobalOmitOptions>
-    >
+    createManyAndReturn<T extends ColumnCreateManyAndReturnArgs>(args?: SelectSubset<T, ColumnCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ColumnPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
 
     /**
      * Delete a Column.
@@ -17211,16 +15136,9 @@ export namespace Prisma {
      *     // ... filter to delete one Column
      *   }
      * })
-     *
+     * 
      */
-    delete<T extends ColumnDeleteArgs>(
-      args: SelectSubset<T, ColumnDeleteArgs<ExtArgs>>
-    ): Prisma__ColumnClient<
-      $Result.GetResult<Prisma.$ColumnPayload<ExtArgs>, T, 'delete', GlobalOmitOptions>,
-      never,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    delete<T extends ColumnDeleteArgs>(args: SelectSubset<T, ColumnDeleteArgs<ExtArgs>>): Prisma__ColumnClient<$Result.GetResult<Prisma.$ColumnPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Update one Column.
@@ -17235,16 +15153,9 @@ export namespace Prisma {
      *     // ... provide data here
      *   }
      * })
-     *
+     * 
      */
-    update<T extends ColumnUpdateArgs>(
-      args: SelectSubset<T, ColumnUpdateArgs<ExtArgs>>
-    ): Prisma__ColumnClient<
-      $Result.GetResult<Prisma.$ColumnPayload<ExtArgs>, T, 'update', GlobalOmitOptions>,
-      never,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    update<T extends ColumnUpdateArgs>(args: SelectSubset<T, ColumnUpdateArgs<ExtArgs>>): Prisma__ColumnClient<$Result.GetResult<Prisma.$ColumnPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Delete zero or more Columns.
@@ -17256,11 +15167,9 @@ export namespace Prisma {
      *     // ... provide filter here
      *   }
      * })
-     *
+     * 
      */
-    deleteMany<T extends ColumnDeleteManyArgs>(
-      args?: SelectSubset<T, ColumnDeleteManyArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<BatchPayload>
+    deleteMany<T extends ColumnDeleteManyArgs>(args?: SelectSubset<T, ColumnDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
     /**
      * Update zero or more Columns.
@@ -17277,11 +15186,9 @@ export namespace Prisma {
      *     // ... provide data here
      *   }
      * })
-     *
+     * 
      */
-    updateMany<T extends ColumnUpdateManyArgs>(
-      args: SelectSubset<T, ColumnUpdateManyArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<BatchPayload>
+    updateMany<T extends ColumnUpdateManyArgs>(args: SelectSubset<T, ColumnUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
     /**
      * Update zero or more Columns and returns the data updated in the database.
@@ -17296,7 +15203,7 @@ export namespace Prisma {
      *     // ... provide data here
      *   ]
      * })
-     *
+     * 
      * // Update zero or more Columns and only return the `id`
      * const columnWithIdOnly = await prisma.column.updateManyAndReturn({
      *   select: { id: true },
@@ -17309,13 +15216,9 @@ export namespace Prisma {
      * })
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     *
+     * 
      */
-    updateManyAndReturn<T extends ColumnUpdateManyAndReturnArgs>(
-      args: SelectSubset<T, ColumnUpdateManyAndReturnArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<
-      $Result.GetResult<Prisma.$ColumnPayload<ExtArgs>, T, 'updateManyAndReturn', GlobalOmitOptions>
-    >
+    updateManyAndReturn<T extends ColumnUpdateManyAndReturnArgs>(args: SelectSubset<T, ColumnUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ColumnPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
     /**
      * Create or update one Column.
@@ -17334,14 +15237,8 @@ export namespace Prisma {
      *   }
      * })
      */
-    upsert<T extends ColumnUpsertArgs>(
-      args: SelectSubset<T, ColumnUpsertArgs<ExtArgs>>
-    ): Prisma__ColumnClient<
-      $Result.GetResult<Prisma.$ColumnPayload<ExtArgs>, T, 'upsert', GlobalOmitOptions>,
-      never,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    upsert<T extends ColumnUpsertArgs>(args: SelectSubset<T, ColumnUpsertArgs<ExtArgs>>): Prisma__ColumnClient<$Result.GetResult<Prisma.$ColumnPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
 
     /**
      * Count the number of Columns.
@@ -17355,9 +15252,9 @@ export namespace Prisma {
      *     // ... the filter for the Columns we want to count
      *   }
      * })
-     **/
+    **/
     count<T extends ColumnCountArgs>(
-      args?: Subset<T, ColumnCountArgs>
+      args?: Subset<T, ColumnCountArgs>,
     ): Prisma.PrismaPromise<
       T extends $Utils.Record<'select', any>
         ? T['select'] extends true
@@ -17389,10 +15286,8 @@ export namespace Prisma {
      *   },
      *   take: 10,
      * })
-     **/
-    aggregate<T extends ColumnAggregateArgs>(
-      args: Subset<T, ColumnAggregateArgs>
-    ): Prisma.PrismaPromise<GetColumnAggregateType<T>>
+    **/
+    aggregate<T extends ColumnAggregateArgs>(args: Subset<T, ColumnAggregateArgs>): Prisma.PrismaPromise<GetColumnAggregateType<T>>
 
     /**
      * Group by Column.
@@ -17410,11 +15305,14 @@ export namespace Prisma {
      *     _all: true
      *   },
      * })
-     *
-     **/
+     * 
+    **/
     groupBy<
       T extends ColumnGroupByArgs,
-      HasSelectOrTake extends Or<Extends<'skip', Keys<T>>, Extends<'take', Keys<T>>>,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
       OrderByArg extends True extends HasSelectOrTake
         ? { orderBy: ColumnGroupByArgs['orderBy'] }
         : { orderBy?: ColumnGroupByArgs['orderBy'] },
@@ -17425,49 +15323,52 @@ export namespace Prisma {
       HavingValid extends Has<ByFields, HavingFields>,
       ByEmpty extends T['by'] extends never[] ? True : False,
       InputErrors extends ByEmpty extends True
-        ? `Error: "by" must not be empty.`
-        : HavingValid extends False
-          ? {
-              [P in HavingFields]: P extends ByFields
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
                 ? never
-                : P extends string
-                  ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
-                  : [Error, 'Field ', P, ` in "having" needs to be provided in "by"`]
-            }[HavingFields]
-          : 'take' extends Keys<T>
-            ? 'orderBy' extends Keys<T>
-              ? ByValid extends True
-                ? {}
-                : {
-                    [P in OrderFields]: P extends ByFields
-                      ? never
-                      : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-                  }[OrderFields]
-              : 'Error: If you provide "take", you also need to provide "orderBy"'
-            : 'skip' extends Keys<T>
-              ? 'orderBy' extends Keys<T>
-                ? ByValid extends True
-                  ? {}
-                  : {
-                      [P in OrderFields]: P extends ByFields
-                        ? never
-                        : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-                    }[OrderFields]
-                : 'Error: If you provide "skip", you also need to provide "orderBy"'
-              : ByValid extends True
-                ? {}
-                : {
-                    [P in OrderFields]: P extends ByFields
-                      ? never
-                      : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-                  }[OrderFields]
-    >(
-      args: SubsetIntersection<T, ColumnGroupByArgs, OrderByArg> & InputErrors
-    ): {} extends InputErrors ? GetColumnGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
-    /**
-     * Fields of the Column model
-     */
-    readonly fields: ColumnFieldRefs
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, ColumnGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetColumnGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the Column model
+   */
+  readonly fields: ColumnFieldRefs;
   }
 
   /**
@@ -17476,50 +15377,23 @@ export namespace Prisma {
    * Because we want to prevent naming conflicts as mentioned in
    * https://github.com/prisma/prisma-client-js/issues/707
    */
-  export interface Prisma__ColumnClient<
-    T,
-    Null = never,
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs,
-    GlobalOmitOptions = {}
-  > extends Prisma.PrismaPromise<T> {
-    readonly [Symbol.toStringTag]: 'PrismaPromise'
-    project<T extends ProjectDefaultArgs<ExtArgs> = {}>(
-      args?: Subset<T, ProjectDefaultArgs<ExtArgs>>
-    ): Prisma__ProjectClient<
-      | $Result.GetResult<
-          Prisma.$ProjectPayload<ExtArgs>,
-          T,
-          'findUniqueOrThrow',
-          GlobalOmitOptions
-        >
-      | Null,
-      Null,
-      ExtArgs,
-      GlobalOmitOptions
-    >
-    tasks<T extends Column$tasksArgs<ExtArgs> = {}>(
-      args?: Subset<T, Column$tasksArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<
-      $Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, 'findMany', GlobalOmitOptions> | Null
-    >
+  export interface Prisma__ColumnClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    project<T extends ProjectDefaultArgs<ExtArgs> = {}>(args?: Subset<T, ProjectDefaultArgs<ExtArgs>>): Prisma__ProjectClient<$Result.GetResult<Prisma.$ProjectPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    tasks<T extends Column$tasksArgs<ExtArgs> = {}>(args?: Subset<T, Column$tasksArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
      * @param onrejected The callback to execute when the Promise is rejected.
      * @returns A Promise for the completion of which ever callback is executed.
      */
-    then<TResult1 = T, TResult2 = never>(
-      onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null,
-      onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null
-    ): $Utils.JsPromise<TResult1 | TResult2>
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
     /**
      * Attaches a callback for only the rejection of the Promise.
      * @param onrejected The callback to execute when the Promise is rejected.
      * @returns A Promise for the completion of the callback.
      */
-    catch<TResult = never>(
-      onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null
-    ): $Utils.JsPromise<T | TResult>
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
     /**
      * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
      * resolved value cannot be modified from the callback.
@@ -17529,25 +15403,27 @@ export namespace Prisma {
     finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
   }
 
+
+
+
   /**
    * Fields of the Column model
    */
   interface ColumnFieldRefs {
-    readonly id: FieldRef<'Column', 'String'>
-    readonly projectId: FieldRef<'Column', 'String'>
-    readonly name: FieldRef<'Column', 'String'>
-    readonly color: FieldRef<'Column', 'String'>
-    readonly position: FieldRef<'Column', 'Int'>
-    readonly createdAt: FieldRef<'Column', 'DateTime'>
+    readonly id: FieldRef<"Column", 'String'>
+    readonly projectId: FieldRef<"Column", 'String'>
+    readonly name: FieldRef<"Column", 'String'>
+    readonly color: FieldRef<"Column", 'String'>
+    readonly position: FieldRef<"Column", 'Int'>
+    readonly createdAt: FieldRef<"Column", 'DateTime'>
   }
+    
 
   // Custom InputTypes
   /**
    * Column findUnique
    */
-  export type ColumnFindUniqueArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type ColumnFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Column
      */
@@ -17569,9 +15445,7 @@ export namespace Prisma {
   /**
    * Column findUniqueOrThrow
    */
-  export type ColumnFindUniqueOrThrowArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type ColumnFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Column
      */
@@ -17593,9 +15467,7 @@ export namespace Prisma {
   /**
    * Column findFirst
    */
-  export type ColumnFindFirstArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type ColumnFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Column
      */
@@ -17614,31 +15486,31 @@ export namespace Prisma {
     where?: ColumnWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     *
+     * 
      * Determine the order of Columns to fetch.
      */
     orderBy?: ColumnOrderByWithRelationInput | ColumnOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     *
+     * 
      * Sets the position for searching for Columns.
      */
     cursor?: ColumnWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Take `±n` Columns from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Skip the first `n` Columns.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     *
+     * 
      * Filter by unique combinations of Columns.
      */
     distinct?: ColumnScalarFieldEnum | ColumnScalarFieldEnum[]
@@ -17647,9 +15519,7 @@ export namespace Prisma {
   /**
    * Column findFirstOrThrow
    */
-  export type ColumnFindFirstOrThrowArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type ColumnFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Column
      */
@@ -17668,31 +15538,31 @@ export namespace Prisma {
     where?: ColumnWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     *
+     * 
      * Determine the order of Columns to fetch.
      */
     orderBy?: ColumnOrderByWithRelationInput | ColumnOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     *
+     * 
      * Sets the position for searching for Columns.
      */
     cursor?: ColumnWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Take `±n` Columns from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Skip the first `n` Columns.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     *
+     * 
      * Filter by unique combinations of Columns.
      */
     distinct?: ColumnScalarFieldEnum | ColumnScalarFieldEnum[]
@@ -17701,9 +15571,7 @@ export namespace Prisma {
   /**
    * Column findMany
    */
-  export type ColumnFindManyArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type ColumnFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Column
      */
@@ -17722,31 +15590,31 @@ export namespace Prisma {
     where?: ColumnWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     *
+     * 
      * Determine the order of Columns to fetch.
      */
     orderBy?: ColumnOrderByWithRelationInput | ColumnOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     *
+     * 
      * Sets the position for listing Columns.
      */
     cursor?: ColumnWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Take `±n` Columns from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Skip the first `n` Columns.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     *
+     * 
      * Filter by unique combinations of Columns.
      */
     distinct?: ColumnScalarFieldEnum | ColumnScalarFieldEnum[]
@@ -17755,32 +15623,29 @@ export namespace Prisma {
   /**
    * Column create
    */
-  export type ColumnCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
-    {
-      /**
-       * Select specific fields to fetch from the Column
-       */
-      select?: ColumnSelect<ExtArgs> | null
-      /**
-       * Omit specific fields from the Column
-       */
-      omit?: ColumnOmit<ExtArgs> | null
-      /**
-       * Choose, which related nodes to fetch as well
-       */
-      include?: ColumnInclude<ExtArgs> | null
-      /**
-       * The data needed to create a Column.
-       */
-      data: XOR<ColumnCreateInput, ColumnUncheckedCreateInput>
-    }
+  export type ColumnCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Column
+     */
+    select?: ColumnSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Column
+     */
+    omit?: ColumnOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ColumnInclude<ExtArgs> | null
+    /**
+     * The data needed to create a Column.
+     */
+    data: XOR<ColumnCreateInput, ColumnUncheckedCreateInput>
+  }
 
   /**
    * Column createMany
    */
-  export type ColumnCreateManyArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type ColumnCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * The data used to create many Columns.
      */
@@ -17791,9 +15656,7 @@ export namespace Prisma {
   /**
    * Column createManyAndReturn
    */
-  export type ColumnCreateManyAndReturnArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type ColumnCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Column
      */
@@ -17816,36 +15679,33 @@ export namespace Prisma {
   /**
    * Column update
    */
-  export type ColumnUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
-    {
-      /**
-       * Select specific fields to fetch from the Column
-       */
-      select?: ColumnSelect<ExtArgs> | null
-      /**
-       * Omit specific fields from the Column
-       */
-      omit?: ColumnOmit<ExtArgs> | null
-      /**
-       * Choose, which related nodes to fetch as well
-       */
-      include?: ColumnInclude<ExtArgs> | null
-      /**
-       * The data needed to update a Column.
-       */
-      data: XOR<ColumnUpdateInput, ColumnUncheckedUpdateInput>
-      /**
-       * Choose, which Column to update.
-       */
-      where: ColumnWhereUniqueInput
-    }
+  export type ColumnUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Column
+     */
+    select?: ColumnSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Column
+     */
+    omit?: ColumnOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ColumnInclude<ExtArgs> | null
+    /**
+     * The data needed to update a Column.
+     */
+    data: XOR<ColumnUpdateInput, ColumnUncheckedUpdateInput>
+    /**
+     * Choose, which Column to update.
+     */
+    where: ColumnWhereUniqueInput
+  }
 
   /**
    * Column updateMany
    */
-  export type ColumnUpdateManyArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type ColumnUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * The data used to update Columns.
      */
@@ -17863,9 +15723,7 @@ export namespace Prisma {
   /**
    * Column updateManyAndReturn
    */
-  export type ColumnUpdateManyAndReturnArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type ColumnUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Column
      */
@@ -17895,63 +15753,59 @@ export namespace Prisma {
   /**
    * Column upsert
    */
-  export type ColumnUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
-    {
-      /**
-       * Select specific fields to fetch from the Column
-       */
-      select?: ColumnSelect<ExtArgs> | null
-      /**
-       * Omit specific fields from the Column
-       */
-      omit?: ColumnOmit<ExtArgs> | null
-      /**
-       * Choose, which related nodes to fetch as well
-       */
-      include?: ColumnInclude<ExtArgs> | null
-      /**
-       * The filter to search for the Column to update in case it exists.
-       */
-      where: ColumnWhereUniqueInput
-      /**
-       * In case the Column found by the `where` argument doesn't exist, create a new Column with this data.
-       */
-      create: XOR<ColumnCreateInput, ColumnUncheckedCreateInput>
-      /**
-       * In case the Column was found with the provided `where` argument, update it with this data.
-       */
-      update: XOR<ColumnUpdateInput, ColumnUncheckedUpdateInput>
-    }
+  export type ColumnUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Column
+     */
+    select?: ColumnSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Column
+     */
+    omit?: ColumnOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ColumnInclude<ExtArgs> | null
+    /**
+     * The filter to search for the Column to update in case it exists.
+     */
+    where: ColumnWhereUniqueInput
+    /**
+     * In case the Column found by the `where` argument doesn't exist, create a new Column with this data.
+     */
+    create: XOR<ColumnCreateInput, ColumnUncheckedCreateInput>
+    /**
+     * In case the Column was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<ColumnUpdateInput, ColumnUncheckedUpdateInput>
+  }
 
   /**
    * Column delete
    */
-  export type ColumnDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
-    {
-      /**
-       * Select specific fields to fetch from the Column
-       */
-      select?: ColumnSelect<ExtArgs> | null
-      /**
-       * Omit specific fields from the Column
-       */
-      omit?: ColumnOmit<ExtArgs> | null
-      /**
-       * Choose, which related nodes to fetch as well
-       */
-      include?: ColumnInclude<ExtArgs> | null
-      /**
-       * Filter which Column to delete.
-       */
-      where: ColumnWhereUniqueInput
-    }
+  export type ColumnDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Column
+     */
+    select?: ColumnSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Column
+     */
+    omit?: ColumnOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ColumnInclude<ExtArgs> | null
+    /**
+     * Filter which Column to delete.
+     */
+    where: ColumnWhereUniqueInput
+  }
 
   /**
    * Column deleteMany
    */
-  export type ColumnDeleteManyArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type ColumnDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Filter which Columns to delete
      */
@@ -17965,34 +15819,31 @@ export namespace Prisma {
   /**
    * Column.tasks
    */
-  export type Column$tasksArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
-    {
-      /**
-       * Select specific fields to fetch from the Task
-       */
-      select?: TaskSelect<ExtArgs> | null
-      /**
-       * Omit specific fields from the Task
-       */
-      omit?: TaskOmit<ExtArgs> | null
-      /**
-       * Choose, which related nodes to fetch as well
-       */
-      include?: TaskInclude<ExtArgs> | null
-      where?: TaskWhereInput
-      orderBy?: TaskOrderByWithRelationInput | TaskOrderByWithRelationInput[]
-      cursor?: TaskWhereUniqueInput
-      take?: number
-      skip?: number
-      distinct?: TaskScalarFieldEnum | TaskScalarFieldEnum[]
-    }
+  export type Column$tasksArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Task
+     */
+    select?: TaskSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Task
+     */
+    omit?: TaskOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TaskInclude<ExtArgs> | null
+    where?: TaskWhereInput
+    orderBy?: TaskOrderByWithRelationInput | TaskOrderByWithRelationInput[]
+    cursor?: TaskWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: TaskScalarFieldEnum | TaskScalarFieldEnum[]
+  }
 
   /**
    * Column without action
    */
-  export type ColumnDefaultArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type ColumnDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Column
      */
@@ -18006,6 +15857,7 @@ export namespace Prisma {
      */
     include?: ColumnInclude<ExtArgs> | null
   }
+
 
   /**
    * Model Task
@@ -18093,6 +15945,7 @@ export namespace Prisma {
     _all: number
   }
 
+
   export type TaskAvgAggregateInputType = {
     position?: true
   }
@@ -18167,91 +16020,91 @@ export namespace Prisma {
     _all?: true
   }
 
-  export type TaskAggregateArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type TaskAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Filter which Task to aggregate.
      */
     where?: TaskWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     *
+     * 
      * Determine the order of Tasks to fetch.
      */
     orderBy?: TaskOrderByWithRelationInput | TaskOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     *
+     * 
      * Sets the start position
      */
     cursor?: TaskWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Take `±n` Tasks from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Skip the first `n` Tasks.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     *
+     * 
      * Count returned Tasks
-     **/
+    **/
     _count?: true | TaskCountAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     *
+     * 
      * Select which fields to average
-     **/
+    **/
     _avg?: TaskAvgAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     *
+     * 
      * Select which fields to sum
-     **/
+    **/
     _sum?: TaskSumAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     *
+     * 
      * Select which fields to find the minimum value
-     **/
+    **/
     _min?: TaskMinAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     *
+     * 
      * Select which fields to find the maximum value
-     **/
+    **/
     _max?: TaskMaxAggregateInputType
   }
 
   export type GetTaskAggregateType<T extends TaskAggregateArgs> = {
-    [P in keyof T & keyof AggregateTask]: P extends '_count' | 'count'
+        [P in keyof T & keyof AggregateTask]: P extends '_count' | 'count'
       ? T[P] extends true
         ? number
         : GetScalarType<T[P], AggregateTask[P]>
       : GetScalarType<T[P], AggregateTask[P]>
   }
 
-  export type TaskGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
-    {
-      where?: TaskWhereInput
-      orderBy?: TaskOrderByWithAggregationInput | TaskOrderByWithAggregationInput[]
-      by: TaskScalarFieldEnum[] | TaskScalarFieldEnum
-      having?: TaskScalarWhereWithAggregatesInput
-      take?: number
-      skip?: number
-      _count?: TaskCountAggregateInputType | true
-      _avg?: TaskAvgAggregateInputType
-      _sum?: TaskSumAggregateInputType
-      _min?: TaskMinAggregateInputType
-      _max?: TaskMaxAggregateInputType
-    }
+
+
+
+  export type TaskGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: TaskWhereInput
+    orderBy?: TaskOrderByWithAggregationInput | TaskOrderByWithAggregationInput[]
+    by: TaskScalarFieldEnum[] | TaskScalarFieldEnum
+    having?: TaskScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: TaskCountAggregateInputType | true
+    _avg?: TaskAvgAggregateInputType
+    _sum?: TaskSumAggregateInputType
+    _min?: TaskMinAggregateInputType
+    _max?: TaskMaxAggregateInputType
+  }
 
   export type TaskGroupByOutputType = {
     id: string
@@ -18283,109 +16136,97 @@ export namespace Prisma {
 
   type GetTaskGroupByPayload<T extends TaskGroupByArgs> = Prisma.PrismaPromise<
     Array<
-      PickEnumerable<TaskGroupByOutputType, T['by']> & {
-        [P in keyof T & keyof TaskGroupByOutputType]: P extends '_count'
-          ? T[P] extends boolean
-            ? number
+      PickEnumerable<TaskGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof TaskGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], TaskGroupByOutputType[P]>
             : GetScalarType<T[P], TaskGroupByOutputType[P]>
-          : GetScalarType<T[P], TaskGroupByOutputType[P]>
-      }
-    >
-  >
-
-  export type TaskSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
-    $Extensions.GetSelect<
-      {
-        id?: boolean
-        projectId?: boolean
-        columnId?: boolean
-        userId?: boolean
-        title?: boolean
-        description?: boolean
-        priority?: boolean
-        dueDate?: boolean
-        position?: boolean
-        labels?: boolean
-        createdAt?: boolean
-        updatedAt?: boolean
-        notes?: boolean
-        completedAt?: boolean
-        isImportant?: boolean
-        isRecurring?: boolean
-        isUrgent?: boolean
-        myDayDate?: boolean
-        recurrenceParentId?: boolean
-        recurrenceRule?: boolean
-        column?: boolean | ColumnDefaultArgs<ExtArgs>
-        project?: boolean | ProjectDefaultArgs<ExtArgs>
-        recurrenceParent?: boolean | Task$recurrenceParentArgs<ExtArgs>
-        recurrenceInstances?: boolean | Task$recurrenceInstancesArgs<ExtArgs>
-        _count?: boolean | TaskCountOutputTypeDefaultArgs<ExtArgs>
-      },
-      ExtArgs['result']['task']
+        }
+      >
     >
 
-  export type TaskSelectCreateManyAndReturn<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = $Extensions.GetSelect<
-    {
-      id?: boolean
-      projectId?: boolean
-      columnId?: boolean
-      userId?: boolean
-      title?: boolean
-      description?: boolean
-      priority?: boolean
-      dueDate?: boolean
-      position?: boolean
-      labels?: boolean
-      createdAt?: boolean
-      updatedAt?: boolean
-      notes?: boolean
-      completedAt?: boolean
-      isImportant?: boolean
-      isRecurring?: boolean
-      isUrgent?: boolean
-      myDayDate?: boolean
-      recurrenceParentId?: boolean
-      recurrenceRule?: boolean
-      column?: boolean | ColumnDefaultArgs<ExtArgs>
-      project?: boolean | ProjectDefaultArgs<ExtArgs>
-      recurrenceParent?: boolean | Task$recurrenceParentArgs<ExtArgs>
-    },
-    ExtArgs['result']['task']
-  >
 
-  export type TaskSelectUpdateManyAndReturn<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = $Extensions.GetSelect<
-    {
-      id?: boolean
-      projectId?: boolean
-      columnId?: boolean
-      userId?: boolean
-      title?: boolean
-      description?: boolean
-      priority?: boolean
-      dueDate?: boolean
-      position?: boolean
-      labels?: boolean
-      createdAt?: boolean
-      updatedAt?: boolean
-      notes?: boolean
-      completedAt?: boolean
-      isImportant?: boolean
-      isRecurring?: boolean
-      isUrgent?: boolean
-      myDayDate?: boolean
-      recurrenceParentId?: boolean
-      recurrenceRule?: boolean
-      column?: boolean | ColumnDefaultArgs<ExtArgs>
-      project?: boolean | ProjectDefaultArgs<ExtArgs>
-      recurrenceParent?: boolean | Task$recurrenceParentArgs<ExtArgs>
-    },
-    ExtArgs['result']['task']
-  >
+  export type TaskSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    projectId?: boolean
+    columnId?: boolean
+    userId?: boolean
+    title?: boolean
+    description?: boolean
+    priority?: boolean
+    dueDate?: boolean
+    position?: boolean
+    labels?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    notes?: boolean
+    completedAt?: boolean
+    isImportant?: boolean
+    isRecurring?: boolean
+    isUrgent?: boolean
+    myDayDate?: boolean
+    recurrenceParentId?: boolean
+    recurrenceRule?: boolean
+    column?: boolean | ColumnDefaultArgs<ExtArgs>
+    project?: boolean | ProjectDefaultArgs<ExtArgs>
+    recurrenceParent?: boolean | Task$recurrenceParentArgs<ExtArgs>
+    recurrenceInstances?: boolean | Task$recurrenceInstancesArgs<ExtArgs>
+    _count?: boolean | TaskCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["task"]>
+
+  export type TaskSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    projectId?: boolean
+    columnId?: boolean
+    userId?: boolean
+    title?: boolean
+    description?: boolean
+    priority?: boolean
+    dueDate?: boolean
+    position?: boolean
+    labels?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    notes?: boolean
+    completedAt?: boolean
+    isImportant?: boolean
+    isRecurring?: boolean
+    isUrgent?: boolean
+    myDayDate?: boolean
+    recurrenceParentId?: boolean
+    recurrenceRule?: boolean
+    column?: boolean | ColumnDefaultArgs<ExtArgs>
+    project?: boolean | ProjectDefaultArgs<ExtArgs>
+    recurrenceParent?: boolean | Task$recurrenceParentArgs<ExtArgs>
+  }, ExtArgs["result"]["task"]>
+
+  export type TaskSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    projectId?: boolean
+    columnId?: boolean
+    userId?: boolean
+    title?: boolean
+    description?: boolean
+    priority?: boolean
+    dueDate?: boolean
+    position?: boolean
+    labels?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    notes?: boolean
+    completedAt?: boolean
+    isImportant?: boolean
+    isRecurring?: boolean
+    isUrgent?: boolean
+    myDayDate?: boolean
+    recurrenceParentId?: boolean
+    recurrenceRule?: boolean
+    column?: boolean | ColumnDefaultArgs<ExtArgs>
+    project?: boolean | ProjectDefaultArgs<ExtArgs>
+    recurrenceParent?: boolean | Task$recurrenceParentArgs<ExtArgs>
+  }, ExtArgs["result"]["task"]>
 
   export type TaskSelectScalar = {
     id?: boolean
@@ -18410,30 +16251,7 @@ export namespace Prisma {
     recurrenceRule?: boolean
   }
 
-  export type TaskOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
-    $Extensions.GetOmit<
-      | 'id'
-      | 'projectId'
-      | 'columnId'
-      | 'userId'
-      | 'title'
-      | 'description'
-      | 'priority'
-      | 'dueDate'
-      | 'position'
-      | 'labels'
-      | 'createdAt'
-      | 'updatedAt'
-      | 'notes'
-      | 'completedAt'
-      | 'isImportant'
-      | 'isRecurring'
-      | 'isUrgent'
-      | 'myDayDate'
-      | 'recurrenceParentId'
-      | 'recurrenceRule',
-      ExtArgs['result']['task']
-    >
+  export type TaskOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "projectId" | "columnId" | "userId" | "title" | "description" | "priority" | "dueDate" | "position" | "labels" | "createdAt" | "updatedAt" | "notes" | "completedAt" | "isImportant" | "isRecurring" | "isUrgent" | "myDayDate" | "recurrenceParentId" | "recurrenceRule", ExtArgs["result"]["task"]>
   export type TaskInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     column?: boolean | ColumnDefaultArgs<ExtArgs>
     project?: boolean | ProjectDefaultArgs<ExtArgs>
@@ -18441,74 +16259,59 @@ export namespace Prisma {
     recurrenceInstances?: boolean | Task$recurrenceInstancesArgs<ExtArgs>
     _count?: boolean | TaskCountOutputTypeDefaultArgs<ExtArgs>
   }
-  export type TaskIncludeCreateManyAndReturn<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type TaskIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     column?: boolean | ColumnDefaultArgs<ExtArgs>
     project?: boolean | ProjectDefaultArgs<ExtArgs>
     recurrenceParent?: boolean | Task$recurrenceParentArgs<ExtArgs>
   }
-  export type TaskIncludeUpdateManyAndReturn<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type TaskIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     column?: boolean | ColumnDefaultArgs<ExtArgs>
     project?: boolean | ProjectDefaultArgs<ExtArgs>
     recurrenceParent?: boolean | Task$recurrenceParentArgs<ExtArgs>
   }
 
   export type $TaskPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    name: 'Task'
+    name: "Task"
     objects: {
       column: Prisma.$ColumnPayload<ExtArgs>
       project: Prisma.$ProjectPayload<ExtArgs>
       recurrenceParent: Prisma.$TaskPayload<ExtArgs> | null
       recurrenceInstances: Prisma.$TaskPayload<ExtArgs>[]
     }
-    scalars: $Extensions.GetPayloadResult<
-      {
-        id: string
-        projectId: string
-        columnId: string
-        userId: string
-        title: string
-        description: string | null
-        priority: string
-        dueDate: Date | null
-        position: number
-        labels: string[]
-        createdAt: Date
-        updatedAt: Date
-        notes: string | null
-        completedAt: Date | null
-        isImportant: boolean
-        isRecurring: boolean
-        isUrgent: boolean
-        myDayDate: Date | null
-        recurrenceParentId: string | null
-        recurrenceRule: Prisma.JsonValue | null
-      },
-      ExtArgs['result']['task']
-    >
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      projectId: string
+      columnId: string
+      userId: string
+      title: string
+      description: string | null
+      priority: string
+      dueDate: Date | null
+      position: number
+      labels: string[]
+      createdAt: Date
+      updatedAt: Date
+      notes: string | null
+      completedAt: Date | null
+      isImportant: boolean
+      isRecurring: boolean
+      isUrgent: boolean
+      myDayDate: Date | null
+      recurrenceParentId: string | null
+      recurrenceRule: Prisma.JsonValue | null
+    }, ExtArgs["result"]["task"]>
     composites: {}
   }
 
-  type TaskGetPayload<S extends boolean | null | undefined | TaskDefaultArgs> = $Result.GetResult<
-    Prisma.$TaskPayload,
-    S
-  >
+  type TaskGetPayload<S extends boolean | null | undefined | TaskDefaultArgs> = $Result.GetResult<Prisma.$TaskPayload, S>
 
-  type TaskCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = Omit<
-    TaskFindManyArgs,
-    'select' | 'include' | 'distinct' | 'omit'
-  > & {
-    select?: TaskCountAggregateInputType | true
-  }
+  type TaskCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<TaskFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: TaskCountAggregateInputType | true
+    }
 
-  export interface TaskDelegate<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs,
-    GlobalOmitOptions = {}
-  > {
-    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['Task']; meta: { name: 'Task' } }
+  export interface TaskDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['Task'], meta: { name: 'Task' } }
     /**
      * Find zero or one Task that matches the filter.
      * @param {TaskFindUniqueArgs} args - Arguments to find a Task
@@ -18520,14 +16323,7 @@ export namespace Prisma {
      *   }
      * })
      */
-    findUnique<T extends TaskFindUniqueArgs>(
-      args: SelectSubset<T, TaskFindUniqueArgs<ExtArgs>>
-    ): Prisma__TaskClient<
-      $Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, 'findUnique', GlobalOmitOptions> | null,
-      null,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    findUnique<T extends TaskFindUniqueArgs>(args: SelectSubset<T, TaskFindUniqueArgs<ExtArgs>>): Prisma__TaskClient<$Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
 
     /**
      * Find one Task that matches the filter or throw an error with `error.code='P2025'`
@@ -18541,14 +16337,7 @@ export namespace Prisma {
      *   }
      * })
      */
-    findUniqueOrThrow<T extends TaskFindUniqueOrThrowArgs>(
-      args: SelectSubset<T, TaskFindUniqueOrThrowArgs<ExtArgs>>
-    ): Prisma__TaskClient<
-      $Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, 'findUniqueOrThrow', GlobalOmitOptions>,
-      never,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    findUniqueOrThrow<T extends TaskFindUniqueOrThrowArgs>(args: SelectSubset<T, TaskFindUniqueOrThrowArgs<ExtArgs>>): Prisma__TaskClient<$Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Find the first Task that matches the filter.
@@ -18563,14 +16352,7 @@ export namespace Prisma {
      *   }
      * })
      */
-    findFirst<T extends TaskFindFirstArgs>(
-      args?: SelectSubset<T, TaskFindFirstArgs<ExtArgs>>
-    ): Prisma__TaskClient<
-      $Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, 'findFirst', GlobalOmitOptions> | null,
-      null,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    findFirst<T extends TaskFindFirstArgs>(args?: SelectSubset<T, TaskFindFirstArgs<ExtArgs>>): Prisma__TaskClient<$Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
 
     /**
      * Find the first Task that matches the filter or
@@ -18586,14 +16368,7 @@ export namespace Prisma {
      *   }
      * })
      */
-    findFirstOrThrow<T extends TaskFindFirstOrThrowArgs>(
-      args?: SelectSubset<T, TaskFindFirstOrThrowArgs<ExtArgs>>
-    ): Prisma__TaskClient<
-      $Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, 'findFirstOrThrow', GlobalOmitOptions>,
-      never,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    findFirstOrThrow<T extends TaskFindFirstOrThrowArgs>(args?: SelectSubset<T, TaskFindFirstOrThrowArgs<ExtArgs>>): Prisma__TaskClient<$Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Find zero or more Tasks that matches the filter.
@@ -18603,19 +16378,15 @@ export namespace Prisma {
      * @example
      * // Get all Tasks
      * const tasks = await prisma.task.findMany()
-     *
+     * 
      * // Get first 10 Tasks
      * const tasks = await prisma.task.findMany({ take: 10 })
-     *
+     * 
      * // Only select the `id`
      * const taskWithIdOnly = await prisma.task.findMany({ select: { id: true } })
-     *
+     * 
      */
-    findMany<T extends TaskFindManyArgs>(
-      args?: SelectSubset<T, TaskFindManyArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<
-      $Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, 'findMany', GlobalOmitOptions>
-    >
+    findMany<T extends TaskFindManyArgs>(args?: SelectSubset<T, TaskFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
 
     /**
      * Create a Task.
@@ -18627,16 +16398,9 @@ export namespace Prisma {
      *     // ... data to create a Task
      *   }
      * })
-     *
+     * 
      */
-    create<T extends TaskCreateArgs>(
-      args: SelectSubset<T, TaskCreateArgs<ExtArgs>>
-    ): Prisma__TaskClient<
-      $Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, 'create', GlobalOmitOptions>,
-      never,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    create<T extends TaskCreateArgs>(args: SelectSubset<T, TaskCreateArgs<ExtArgs>>): Prisma__TaskClient<$Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Create many Tasks.
@@ -18648,11 +16412,9 @@ export namespace Prisma {
      *     // ... provide data here
      *   ]
      * })
-     *
+     *     
      */
-    createMany<T extends TaskCreateManyArgs>(
-      args?: SelectSubset<T, TaskCreateManyArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<BatchPayload>
+    createMany<T extends TaskCreateManyArgs>(args?: SelectSubset<T, TaskCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
     /**
      * Create many Tasks and returns the data saved in the database.
@@ -18664,7 +16426,7 @@ export namespace Prisma {
      *     // ... provide data here
      *   ]
      * })
-     *
+     * 
      * // Create many Tasks and only return the `id`
      * const taskWithIdOnly = await prisma.task.createManyAndReturn({
      *   select: { id: true },
@@ -18674,13 +16436,9 @@ export namespace Prisma {
      * })
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     *
+     * 
      */
-    createManyAndReturn<T extends TaskCreateManyAndReturnArgs>(
-      args?: SelectSubset<T, TaskCreateManyAndReturnArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<
-      $Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, 'createManyAndReturn', GlobalOmitOptions>
-    >
+    createManyAndReturn<T extends TaskCreateManyAndReturnArgs>(args?: SelectSubset<T, TaskCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
 
     /**
      * Delete a Task.
@@ -18692,16 +16450,9 @@ export namespace Prisma {
      *     // ... filter to delete one Task
      *   }
      * })
-     *
+     * 
      */
-    delete<T extends TaskDeleteArgs>(
-      args: SelectSubset<T, TaskDeleteArgs<ExtArgs>>
-    ): Prisma__TaskClient<
-      $Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, 'delete', GlobalOmitOptions>,
-      never,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    delete<T extends TaskDeleteArgs>(args: SelectSubset<T, TaskDeleteArgs<ExtArgs>>): Prisma__TaskClient<$Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Update one Task.
@@ -18716,16 +16467,9 @@ export namespace Prisma {
      *     // ... provide data here
      *   }
      * })
-     *
+     * 
      */
-    update<T extends TaskUpdateArgs>(
-      args: SelectSubset<T, TaskUpdateArgs<ExtArgs>>
-    ): Prisma__TaskClient<
-      $Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, 'update', GlobalOmitOptions>,
-      never,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    update<T extends TaskUpdateArgs>(args: SelectSubset<T, TaskUpdateArgs<ExtArgs>>): Prisma__TaskClient<$Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
     /**
      * Delete zero or more Tasks.
@@ -18737,11 +16481,9 @@ export namespace Prisma {
      *     // ... provide filter here
      *   }
      * })
-     *
+     * 
      */
-    deleteMany<T extends TaskDeleteManyArgs>(
-      args?: SelectSubset<T, TaskDeleteManyArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<BatchPayload>
+    deleteMany<T extends TaskDeleteManyArgs>(args?: SelectSubset<T, TaskDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
     /**
      * Update zero or more Tasks.
@@ -18758,11 +16500,9 @@ export namespace Prisma {
      *     // ... provide data here
      *   }
      * })
-     *
+     * 
      */
-    updateMany<T extends TaskUpdateManyArgs>(
-      args: SelectSubset<T, TaskUpdateManyArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<BatchPayload>
+    updateMany<T extends TaskUpdateManyArgs>(args: SelectSubset<T, TaskUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
     /**
      * Update zero or more Tasks and returns the data updated in the database.
@@ -18777,7 +16517,7 @@ export namespace Prisma {
      *     // ... provide data here
      *   ]
      * })
-     *
+     * 
      * // Update zero or more Tasks and only return the `id`
      * const taskWithIdOnly = await prisma.task.updateManyAndReturn({
      *   select: { id: true },
@@ -18790,13 +16530,9 @@ export namespace Prisma {
      * })
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     *
+     * 
      */
-    updateManyAndReturn<T extends TaskUpdateManyAndReturnArgs>(
-      args: SelectSubset<T, TaskUpdateManyAndReturnArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<
-      $Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, 'updateManyAndReturn', GlobalOmitOptions>
-    >
+    updateManyAndReturn<T extends TaskUpdateManyAndReturnArgs>(args: SelectSubset<T, TaskUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
     /**
      * Create or update one Task.
@@ -18815,14 +16551,8 @@ export namespace Prisma {
      *   }
      * })
      */
-    upsert<T extends TaskUpsertArgs>(
-      args: SelectSubset<T, TaskUpsertArgs<ExtArgs>>
-    ): Prisma__TaskClient<
-      $Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, 'upsert', GlobalOmitOptions>,
-      never,
-      ExtArgs,
-      GlobalOmitOptions
-    >
+    upsert<T extends TaskUpsertArgs>(args: SelectSubset<T, TaskUpsertArgs<ExtArgs>>): Prisma__TaskClient<$Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
 
     /**
      * Count the number of Tasks.
@@ -18836,9 +16566,9 @@ export namespace Prisma {
      *     // ... the filter for the Tasks we want to count
      *   }
      * })
-     **/
+    **/
     count<T extends TaskCountArgs>(
-      args?: Subset<T, TaskCountArgs>
+      args?: Subset<T, TaskCountArgs>,
     ): Prisma.PrismaPromise<
       T extends $Utils.Record<'select', any>
         ? T['select'] extends true
@@ -18870,10 +16600,8 @@ export namespace Prisma {
      *   },
      *   take: 10,
      * })
-     **/
-    aggregate<T extends TaskAggregateArgs>(
-      args: Subset<T, TaskAggregateArgs>
-    ): Prisma.PrismaPromise<GetTaskAggregateType<T>>
+    **/
+    aggregate<T extends TaskAggregateArgs>(args: Subset<T, TaskAggregateArgs>): Prisma.PrismaPromise<GetTaskAggregateType<T>>
 
     /**
      * Group by Task.
@@ -18891,11 +16619,14 @@ export namespace Prisma {
      *     _all: true
      *   },
      * })
-     *
-     **/
+     * 
+    **/
     groupBy<
       T extends TaskGroupByArgs,
-      HasSelectOrTake extends Or<Extends<'skip', Keys<T>>, Extends<'take', Keys<T>>>,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
       OrderByArg extends True extends HasSelectOrTake
         ? { orderBy: TaskGroupByArgs['orderBy'] }
         : { orderBy?: TaskGroupByArgs['orderBy'] },
@@ -18906,49 +16637,52 @@ export namespace Prisma {
       HavingValid extends Has<ByFields, HavingFields>,
       ByEmpty extends T['by'] extends never[] ? True : False,
       InputErrors extends ByEmpty extends True
-        ? `Error: "by" must not be empty.`
-        : HavingValid extends False
-          ? {
-              [P in HavingFields]: P extends ByFields
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
                 ? never
-                : P extends string
-                  ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
-                  : [Error, 'Field ', P, ` in "having" needs to be provided in "by"`]
-            }[HavingFields]
-          : 'take' extends Keys<T>
-            ? 'orderBy' extends Keys<T>
-              ? ByValid extends True
-                ? {}
-                : {
-                    [P in OrderFields]: P extends ByFields
-                      ? never
-                      : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-                  }[OrderFields]
-              : 'Error: If you provide "take", you also need to provide "orderBy"'
-            : 'skip' extends Keys<T>
-              ? 'orderBy' extends Keys<T>
-                ? ByValid extends True
-                  ? {}
-                  : {
-                      [P in OrderFields]: P extends ByFields
-                        ? never
-                        : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-                    }[OrderFields]
-                : 'Error: If you provide "skip", you also need to provide "orderBy"'
-              : ByValid extends True
-                ? {}
-                : {
-                    [P in OrderFields]: P extends ByFields
-                      ? never
-                      : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-                  }[OrderFields]
-    >(
-      args: SubsetIntersection<T, TaskGroupByArgs, OrderByArg> & InputErrors
-    ): {} extends InputErrors ? GetTaskGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
-    /**
-     * Fields of the Task model
-     */
-    readonly fields: TaskFieldRefs
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, TaskGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetTaskGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the Task model
+   */
+  readonly fields: TaskFieldRefs;
   }
 
   /**
@@ -18957,72 +16691,25 @@ export namespace Prisma {
    * Because we want to prevent naming conflicts as mentioned in
    * https://github.com/prisma/prisma-client-js/issues/707
    */
-  export interface Prisma__TaskClient<
-    T,
-    Null = never,
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs,
-    GlobalOmitOptions = {}
-  > extends Prisma.PrismaPromise<T> {
-    readonly [Symbol.toStringTag]: 'PrismaPromise'
-    column<T extends ColumnDefaultArgs<ExtArgs> = {}>(
-      args?: Subset<T, ColumnDefaultArgs<ExtArgs>>
-    ): Prisma__ColumnClient<
-      | $Result.GetResult<Prisma.$ColumnPayload<ExtArgs>, T, 'findUniqueOrThrow', GlobalOmitOptions>
-      | Null,
-      Null,
-      ExtArgs,
-      GlobalOmitOptions
-    >
-    project<T extends ProjectDefaultArgs<ExtArgs> = {}>(
-      args?: Subset<T, ProjectDefaultArgs<ExtArgs>>
-    ): Prisma__ProjectClient<
-      | $Result.GetResult<
-          Prisma.$ProjectPayload<ExtArgs>,
-          T,
-          'findUniqueOrThrow',
-          GlobalOmitOptions
-        >
-      | Null,
-      Null,
-      ExtArgs,
-      GlobalOmitOptions
-    >
-    recurrenceParent<T extends Task$recurrenceParentArgs<ExtArgs> = {}>(
-      args?: Subset<T, Task$recurrenceParentArgs<ExtArgs>>
-    ): Prisma__TaskClient<
-      $Result.GetResult<
-        Prisma.$TaskPayload<ExtArgs>,
-        T,
-        'findUniqueOrThrow',
-        GlobalOmitOptions
-      > | null,
-      null,
-      ExtArgs,
-      GlobalOmitOptions
-    >
-    recurrenceInstances<T extends Task$recurrenceInstancesArgs<ExtArgs> = {}>(
-      args?: Subset<T, Task$recurrenceInstancesArgs<ExtArgs>>
-    ): Prisma.PrismaPromise<
-      $Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, 'findMany', GlobalOmitOptions> | Null
-    >
+  export interface Prisma__TaskClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    column<T extends ColumnDefaultArgs<ExtArgs> = {}>(args?: Subset<T, ColumnDefaultArgs<ExtArgs>>): Prisma__ColumnClient<$Result.GetResult<Prisma.$ColumnPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    project<T extends ProjectDefaultArgs<ExtArgs> = {}>(args?: Subset<T, ProjectDefaultArgs<ExtArgs>>): Prisma__ProjectClient<$Result.GetResult<Prisma.$ProjectPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    recurrenceParent<T extends Task$recurrenceParentArgs<ExtArgs> = {}>(args?: Subset<T, Task$recurrenceParentArgs<ExtArgs>>): Prisma__TaskClient<$Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    recurrenceInstances<T extends Task$recurrenceInstancesArgs<ExtArgs> = {}>(args?: Subset<T, Task$recurrenceInstancesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
      * @param onrejected The callback to execute when the Promise is rejected.
      * @returns A Promise for the completion of which ever callback is executed.
      */
-    then<TResult1 = T, TResult2 = never>(
-      onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null,
-      onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null
-    ): $Utils.JsPromise<TResult1 | TResult2>
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
     /**
      * Attaches a callback for only the rejection of the Promise.
      * @param onrejected The callback to execute when the Promise is rejected.
      * @returns A Promise for the completion of the callback.
      */
-    catch<TResult = never>(
-      onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null
-    ): $Utils.JsPromise<T | TResult>
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
     /**
      * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
      * resolved value cannot be modified from the callback.
@@ -19032,39 +16719,41 @@ export namespace Prisma {
     finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
   }
 
+
+
+
   /**
    * Fields of the Task model
    */
   interface TaskFieldRefs {
-    readonly id: FieldRef<'Task', 'String'>
-    readonly projectId: FieldRef<'Task', 'String'>
-    readonly columnId: FieldRef<'Task', 'String'>
-    readonly userId: FieldRef<'Task', 'String'>
-    readonly title: FieldRef<'Task', 'String'>
-    readonly description: FieldRef<'Task', 'String'>
-    readonly priority: FieldRef<'Task', 'String'>
-    readonly dueDate: FieldRef<'Task', 'DateTime'>
-    readonly position: FieldRef<'Task', 'Int'>
-    readonly labels: FieldRef<'Task', 'String[]'>
-    readonly createdAt: FieldRef<'Task', 'DateTime'>
-    readonly updatedAt: FieldRef<'Task', 'DateTime'>
-    readonly notes: FieldRef<'Task', 'String'>
-    readonly completedAt: FieldRef<'Task', 'DateTime'>
-    readonly isImportant: FieldRef<'Task', 'Boolean'>
-    readonly isRecurring: FieldRef<'Task', 'Boolean'>
-    readonly isUrgent: FieldRef<'Task', 'Boolean'>
-    readonly myDayDate: FieldRef<'Task', 'DateTime'>
-    readonly recurrenceParentId: FieldRef<'Task', 'String'>
-    readonly recurrenceRule: FieldRef<'Task', 'Json'>
+    readonly id: FieldRef<"Task", 'String'>
+    readonly projectId: FieldRef<"Task", 'String'>
+    readonly columnId: FieldRef<"Task", 'String'>
+    readonly userId: FieldRef<"Task", 'String'>
+    readonly title: FieldRef<"Task", 'String'>
+    readonly description: FieldRef<"Task", 'String'>
+    readonly priority: FieldRef<"Task", 'String'>
+    readonly dueDate: FieldRef<"Task", 'DateTime'>
+    readonly position: FieldRef<"Task", 'Int'>
+    readonly labels: FieldRef<"Task", 'String[]'>
+    readonly createdAt: FieldRef<"Task", 'DateTime'>
+    readonly updatedAt: FieldRef<"Task", 'DateTime'>
+    readonly notes: FieldRef<"Task", 'String'>
+    readonly completedAt: FieldRef<"Task", 'DateTime'>
+    readonly isImportant: FieldRef<"Task", 'Boolean'>
+    readonly isRecurring: FieldRef<"Task", 'Boolean'>
+    readonly isUrgent: FieldRef<"Task", 'Boolean'>
+    readonly myDayDate: FieldRef<"Task", 'DateTime'>
+    readonly recurrenceParentId: FieldRef<"Task", 'String'>
+    readonly recurrenceRule: FieldRef<"Task", 'Json'>
   }
+    
 
   // Custom InputTypes
   /**
    * Task findUnique
    */
-  export type TaskFindUniqueArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type TaskFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Task
      */
@@ -19086,9 +16775,7 @@ export namespace Prisma {
   /**
    * Task findUniqueOrThrow
    */
-  export type TaskFindUniqueOrThrowArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type TaskFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Task
      */
@@ -19110,9 +16797,7 @@ export namespace Prisma {
   /**
    * Task findFirst
    */
-  export type TaskFindFirstArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type TaskFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Task
      */
@@ -19131,31 +16816,31 @@ export namespace Prisma {
     where?: TaskWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     *
+     * 
      * Determine the order of Tasks to fetch.
      */
     orderBy?: TaskOrderByWithRelationInput | TaskOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     *
+     * 
      * Sets the position for searching for Tasks.
      */
     cursor?: TaskWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Take `±n` Tasks from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Skip the first `n` Tasks.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     *
+     * 
      * Filter by unique combinations of Tasks.
      */
     distinct?: TaskScalarFieldEnum | TaskScalarFieldEnum[]
@@ -19164,9 +16849,7 @@ export namespace Prisma {
   /**
    * Task findFirstOrThrow
    */
-  export type TaskFindFirstOrThrowArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type TaskFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Task
      */
@@ -19185,31 +16868,31 @@ export namespace Prisma {
     where?: TaskWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     *
+     * 
      * Determine the order of Tasks to fetch.
      */
     orderBy?: TaskOrderByWithRelationInput | TaskOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     *
+     * 
      * Sets the position for searching for Tasks.
      */
     cursor?: TaskWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Take `±n` Tasks from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Skip the first `n` Tasks.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     *
+     * 
      * Filter by unique combinations of Tasks.
      */
     distinct?: TaskScalarFieldEnum | TaskScalarFieldEnum[]
@@ -19218,55 +16901,54 @@ export namespace Prisma {
   /**
    * Task findMany
    */
-  export type TaskFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
-    {
-      /**
-       * Select specific fields to fetch from the Task
-       */
-      select?: TaskSelect<ExtArgs> | null
-      /**
-       * Omit specific fields from the Task
-       */
-      omit?: TaskOmit<ExtArgs> | null
-      /**
-       * Choose, which related nodes to fetch as well
-       */
-      include?: TaskInclude<ExtArgs> | null
-      /**
-       * Filter, which Tasks to fetch.
-       */
-      where?: TaskWhereInput
-      /**
-       * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-       *
-       * Determine the order of Tasks to fetch.
-       */
-      orderBy?: TaskOrderByWithRelationInput | TaskOrderByWithRelationInput[]
-      /**
-       * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-       *
-       * Sets the position for listing Tasks.
-       */
-      cursor?: TaskWhereUniqueInput
-      /**
-       * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-       *
-       * Take `±n` Tasks from the position of the cursor.
-       */
-      take?: number
-      /**
-       * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-       *
-       * Skip the first `n` Tasks.
-       */
-      skip?: number
-      /**
-       * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-       *
-       * Filter by unique combinations of Tasks.
-       */
-      distinct?: TaskScalarFieldEnum | TaskScalarFieldEnum[]
-    }
+  export type TaskFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Task
+     */
+    select?: TaskSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Task
+     */
+    omit?: TaskOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TaskInclude<ExtArgs> | null
+    /**
+     * Filter, which Tasks to fetch.
+     */
+    where?: TaskWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Tasks to fetch.
+     */
+    orderBy?: TaskOrderByWithRelationInput | TaskOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing Tasks.
+     */
+    cursor?: TaskWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Tasks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Tasks.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of Tasks.
+     */
+    distinct?: TaskScalarFieldEnum | TaskScalarFieldEnum[]
+  }
 
   /**
    * Task create
@@ -19293,9 +16975,7 @@ export namespace Prisma {
   /**
    * Task createMany
    */
-  export type TaskCreateManyArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type TaskCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * The data used to create many Tasks.
      */
@@ -19306,9 +16986,7 @@ export namespace Prisma {
   /**
    * Task createManyAndReturn
    */
-  export type TaskCreateManyAndReturnArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type TaskCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Task
      */
@@ -19357,9 +17035,7 @@ export namespace Prisma {
   /**
    * Task updateMany
    */
-  export type TaskUpdateManyArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type TaskUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * The data used to update Tasks.
      */
@@ -19377,9 +17053,7 @@ export namespace Prisma {
   /**
    * Task updateManyAndReturn
    */
-  export type TaskUpdateManyAndReturnArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type TaskUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Task
      */
@@ -19461,9 +17135,7 @@ export namespace Prisma {
   /**
    * Task deleteMany
    */
-  export type TaskDeleteManyArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type TaskDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Filter which Tasks to delete
      */
@@ -19477,9 +17149,7 @@ export namespace Prisma {
   /**
    * Task.recurrenceParent
    */
-  export type Task$recurrenceParentArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type Task$recurrenceParentArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Task
      */
@@ -19498,9 +17168,7 @@ export namespace Prisma {
   /**
    * Task.recurrenceInstances
    */
-  export type Task$recurrenceInstancesArgs<
-    ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs
-  > = {
+  export type Task$recurrenceInstancesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Task
      */
@@ -19524,381 +17192,403 @@ export namespace Prisma {
   /**
    * Task without action
    */
-  export type TaskDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
-    {
-      /**
-       * Select specific fields to fetch from the Task
-       */
-      select?: TaskSelect<ExtArgs> | null
-      /**
-       * Omit specific fields from the Task
-       */
-      omit?: TaskOmit<ExtArgs> | null
-      /**
-       * Choose, which related nodes to fetch as well
-       */
-      include?: TaskInclude<ExtArgs> | null
-    }
+  export type TaskDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Task
+     */
+    select?: TaskSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Task
+     */
+    omit?: TaskOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TaskInclude<ExtArgs> | null
+  }
+
 
   /**
    * Enums
    */
 
   export const TransactionIsolationLevel: {
-    ReadUncommitted: 'ReadUncommitted'
-    ReadCommitted: 'ReadCommitted'
-    RepeatableRead: 'RepeatableRead'
+    ReadUncommitted: 'ReadUncommitted',
+    ReadCommitted: 'ReadCommitted',
+    RepeatableRead: 'RepeatableRead',
     Serializable: 'Serializable'
-  }
+  };
 
-  export type TransactionIsolationLevel =
-    (typeof TransactionIsolationLevel)[keyof typeof TransactionIsolationLevel]
+  export type TransactionIsolationLevel = (typeof TransactionIsolationLevel)[keyof typeof TransactionIsolationLevel]
+
 
   export const UserScalarFieldEnum: {
-    id: 'id'
-    name: 'name'
-    email: 'email'
-    emailVerified: 'emailVerified'
-    image: 'image'
-    createdAt: 'createdAt'
+    id: 'id',
+    name: 'name',
+    email: 'email',
+    emailVerified: 'emailVerified',
+    image: 'image',
+    createdAt: 'createdAt',
     updatedAt: 'updatedAt'
-  }
+  };
 
   export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
 
-  export const SessionScalarFieldEnum: {
-    id: 'id'
-    expiresAt: 'expiresAt'
-    token: 'token'
-    createdAt: 'createdAt'
-    updatedAt: 'updatedAt'
-    ipAddress: 'ipAddress'
-    userAgent: 'userAgent'
-    userId: 'userId'
-  }
 
-  export type SessionScalarFieldEnum =
-    (typeof SessionScalarFieldEnum)[keyof typeof SessionScalarFieldEnum]
+  export const SessionScalarFieldEnum: {
+    id: 'id',
+    expiresAt: 'expiresAt',
+    token: 'token',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt',
+    ipAddress: 'ipAddress',
+    userAgent: 'userAgent',
+    userId: 'userId'
+  };
+
+  export type SessionScalarFieldEnum = (typeof SessionScalarFieldEnum)[keyof typeof SessionScalarFieldEnum]
+
 
   export const AccountScalarFieldEnum: {
-    id: 'id'
-    accountId: 'accountId'
-    providerId: 'providerId'
-    userId: 'userId'
-    accessToken: 'accessToken'
-    refreshToken: 'refreshToken'
-    idToken: 'idToken'
-    accessTokenExpiresAt: 'accessTokenExpiresAt'
-    refreshTokenExpiresAt: 'refreshTokenExpiresAt'
-    scope: 'scope'
-    password: 'password'
-    createdAt: 'createdAt'
+    id: 'id',
+    accountId: 'accountId',
+    providerId: 'providerId',
+    userId: 'userId',
+    accessToken: 'accessToken',
+    refreshToken: 'refreshToken',
+    idToken: 'idToken',
+    accessTokenExpiresAt: 'accessTokenExpiresAt',
+    refreshTokenExpiresAt: 'refreshTokenExpiresAt',
+    scope: 'scope',
+    password: 'password',
+    createdAt: 'createdAt',
     updatedAt: 'updatedAt'
-  }
+  };
 
-  export type AccountScalarFieldEnum =
-    (typeof AccountScalarFieldEnum)[keyof typeof AccountScalarFieldEnum]
+  export type AccountScalarFieldEnum = (typeof AccountScalarFieldEnum)[keyof typeof AccountScalarFieldEnum]
+
 
   export const VerificationScalarFieldEnum: {
-    id: 'id'
-    identifier: 'identifier'
-    value: 'value'
-    expiresAt: 'expiresAt'
-    createdAt: 'createdAt'
+    id: 'id',
+    identifier: 'identifier',
+    value: 'value',
+    expiresAt: 'expiresAt',
+    createdAt: 'createdAt',
     updatedAt: 'updatedAt'
-  }
+  };
 
-  export type VerificationScalarFieldEnum =
-    (typeof VerificationScalarFieldEnum)[keyof typeof VerificationScalarFieldEnum]
+  export type VerificationScalarFieldEnum = (typeof VerificationScalarFieldEnum)[keyof typeof VerificationScalarFieldEnum]
+
 
   export const PasskeyScalarFieldEnum: {
-    id: 'id'
-    name: 'name'
-    publicKey: 'publicKey'
-    userId: 'userId'
-    credentialID: 'credentialID'
-    counter: 'counter'
-    deviceType: 'deviceType'
-    backedUp: 'backedUp'
-    transports: 'transports'
-    createdAt: 'createdAt'
+    id: 'id',
+    name: 'name',
+    publicKey: 'publicKey',
+    userId: 'userId',
+    credentialID: 'credentialID',
+    counter: 'counter',
+    deviceType: 'deviceType',
+    backedUp: 'backedUp',
+    transports: 'transports',
+    createdAt: 'createdAt',
     aaguid: 'aaguid'
-  }
+  };
 
-  export type PasskeyScalarFieldEnum =
-    (typeof PasskeyScalarFieldEnum)[keyof typeof PasskeyScalarFieldEnum]
+  export type PasskeyScalarFieldEnum = (typeof PasskeyScalarFieldEnum)[keyof typeof PasskeyScalarFieldEnum]
+
 
   export const WatchlistScalarFieldEnum: {
-    id: 'id'
-    userId: 'userId'
-    name: 'name'
-    createdAt: 'createdAt'
+    id: 'id',
+    userId: 'userId',
+    name: 'name',
+    createdAt: 'createdAt',
     updatedAt: 'updatedAt'
-  }
+  };
 
-  export type WatchlistScalarFieldEnum =
-    (typeof WatchlistScalarFieldEnum)[keyof typeof WatchlistScalarFieldEnum]
+  export type WatchlistScalarFieldEnum = (typeof WatchlistScalarFieldEnum)[keyof typeof WatchlistScalarFieldEnum]
+
 
   export const WatchlistItemScalarFieldEnum: {
-    id: 'id'
-    watchlistId: 'watchlistId'
-    tmdbId: 'tmdbId'
-    mediaType: 'mediaType'
-    title: 'title'
-    overview: 'overview'
-    posterUrl: 'posterUrl'
-    backdropUrl: 'backdropUrl'
-    voteAverage: 'voteAverage'
-    voteCount: 'voteCount'
-    popularity: 'popularity'
-    releaseDate: 'releaseDate'
-    originalLanguage: 'originalLanguage'
-    adult: 'adult'
-    userId: 'userId'
-    genreIds: 'genreIds'
+    id: 'id',
+    watchlistId: 'watchlistId',
+    tmdbId: 'tmdbId',
+    mediaType: 'mediaType',
+    title: 'title',
+    overview: 'overview',
+    posterUrl: 'posterUrl',
+    backdropUrl: 'backdropUrl',
+    voteAverage: 'voteAverage',
+    voteCount: 'voteCount',
+    popularity: 'popularity',
+    releaseDate: 'releaseDate',
+    originalLanguage: 'originalLanguage',
+    adult: 'adult',
+    userId: 'userId',
+    genreIds: 'genreIds',
     createdAt: 'createdAt'
-  }
+  };
 
-  export type WatchlistItemScalarFieldEnum =
-    (typeof WatchlistItemScalarFieldEnum)[keyof typeof WatchlistItemScalarFieldEnum]
+  export type WatchlistItemScalarFieldEnum = (typeof WatchlistItemScalarFieldEnum)[keyof typeof WatchlistItemScalarFieldEnum]
+
 
   export const WatchlistInvitationScalarFieldEnum: {
-    id: 'id'
-    watchlistId: 'watchlistId'
-    senderId: 'senderId'
-    receiverId: 'receiverId'
-    status: 'status'
-    createdAt: 'createdAt'
+    id: 'id',
+    watchlistId: 'watchlistId',
+    senderId: 'senderId',
+    receiverId: 'receiverId',
+    status: 'status',
+    createdAt: 'createdAt',
     updatedAt: 'updatedAt'
-  }
+  };
 
-  export type WatchlistInvitationScalarFieldEnum =
-    (typeof WatchlistInvitationScalarFieldEnum)[keyof typeof WatchlistInvitationScalarFieldEnum]
+  export type WatchlistInvitationScalarFieldEnum = (typeof WatchlistInvitationScalarFieldEnum)[keyof typeof WatchlistInvitationScalarFieldEnum]
+
 
   export const NoteScalarFieldEnum: {
-    id: 'id'
-    title: 'title'
-    userId: 'userId'
-    content: 'content'
-    createdAt: 'createdAt'
-    updatedAt: 'updatedAt'
+    id: 'id',
+    title: 'title',
+    userId: 'userId',
+    content: 'content',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt',
     tags: 'tags'
-  }
+  };
 
   export type NoteScalarFieldEnum = (typeof NoteScalarFieldEnum)[keyof typeof NoteScalarFieldEnum]
 
-  export const EmailCacheScalarFieldEnum: {
-    id: 'id'
-    userId: 'userId'
-    threadId: 'threadId'
-    messageId: 'messageId'
-    subject: 'subject'
-    fromEmail: 'fromEmail'
-    fromName: 'fromName'
-    toEmail: 'toEmail'
-    snippet: 'snippet'
-    date: 'date'
-    isRead: 'isRead'
-    isStarred: 'isStarred'
-    labels: 'labels'
-    urgency: 'urgency'
-    aiCategory: 'aiCategory'
-    aiReason: 'aiReason'
-    cachedAt: 'cachedAt'
-  }
 
-  export type EmailCacheScalarFieldEnum =
-    (typeof EmailCacheScalarFieldEnum)[keyof typeof EmailCacheScalarFieldEnum]
+  export const EmailCacheScalarFieldEnum: {
+    id: 'id',
+    userId: 'userId',
+    threadId: 'threadId',
+    messageId: 'messageId',
+    subject: 'subject',
+    fromEmail: 'fromEmail',
+    fromName: 'fromName',
+    toEmail: 'toEmail',
+    snippet: 'snippet',
+    date: 'date',
+    isRead: 'isRead',
+    isStarred: 'isStarred',
+    labels: 'labels',
+    urgency: 'urgency',
+    aiCategory: 'aiCategory',
+    aiReason: 'aiReason',
+    cachedAt: 'cachedAt'
+  };
+
+  export type EmailCacheScalarFieldEnum = (typeof EmailCacheScalarFieldEnum)[keyof typeof EmailCacheScalarFieldEnum]
+
 
   export const ProjectScalarFieldEnum: {
-    id: 'id'
-    userId: 'userId'
-    name: 'name'
-    description: 'description'
-    color: 'color'
-    createdAt: 'createdAt'
+    id: 'id',
+    userId: 'userId',
+    name: 'name',
+    description: 'description',
+    color: 'color',
+    createdAt: 'createdAt',
     updatedAt: 'updatedAt'
-  }
+  };
 
-  export type ProjectScalarFieldEnum =
-    (typeof ProjectScalarFieldEnum)[keyof typeof ProjectScalarFieldEnum]
+  export type ProjectScalarFieldEnum = (typeof ProjectScalarFieldEnum)[keyof typeof ProjectScalarFieldEnum]
+
 
   export const ColumnScalarFieldEnum: {
-    id: 'id'
-    projectId: 'projectId'
-    name: 'name'
-    color: 'color'
-    position: 'position'
+    id: 'id',
+    projectId: 'projectId',
+    name: 'name',
+    color: 'color',
+    position: 'position',
     createdAt: 'createdAt'
-  }
+  };
 
-  export type ColumnScalarFieldEnum =
-    (typeof ColumnScalarFieldEnum)[keyof typeof ColumnScalarFieldEnum]
+  export type ColumnScalarFieldEnum = (typeof ColumnScalarFieldEnum)[keyof typeof ColumnScalarFieldEnum]
+
 
   export const TaskScalarFieldEnum: {
-    id: 'id'
-    projectId: 'projectId'
-    columnId: 'columnId'
-    userId: 'userId'
-    title: 'title'
-    description: 'description'
-    priority: 'priority'
-    dueDate: 'dueDate'
-    position: 'position'
-    labels: 'labels'
-    createdAt: 'createdAt'
-    updatedAt: 'updatedAt'
-    notes: 'notes'
-    completedAt: 'completedAt'
-    isImportant: 'isImportant'
-    isRecurring: 'isRecurring'
-    isUrgent: 'isUrgent'
-    myDayDate: 'myDayDate'
-    recurrenceParentId: 'recurrenceParentId'
+    id: 'id',
+    projectId: 'projectId',
+    columnId: 'columnId',
+    userId: 'userId',
+    title: 'title',
+    description: 'description',
+    priority: 'priority',
+    dueDate: 'dueDate',
+    position: 'position',
+    labels: 'labels',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt',
+    notes: 'notes',
+    completedAt: 'completedAt',
+    isImportant: 'isImportant',
+    isRecurring: 'isRecurring',
+    isUrgent: 'isUrgent',
+    myDayDate: 'myDayDate',
+    recurrenceParentId: 'recurrenceParentId',
     recurrenceRule: 'recurrenceRule'
-  }
+  };
 
   export type TaskScalarFieldEnum = (typeof TaskScalarFieldEnum)[keyof typeof TaskScalarFieldEnum]
 
+
   export const SortOrder: {
-    asc: 'asc'
+    asc: 'asc',
     desc: 'desc'
-  }
+  };
 
   export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
 
+
   export const JsonNullValueInput: {
     JsonNull: typeof JsonNull
-  }
+  };
 
   export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
 
-  export const NullableJsonNullValueInput: {
-    DbNull: typeof DbNull
-    JsonNull: typeof JsonNull
-  }
 
-  export type NullableJsonNullValueInput =
-    (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
+  export const NullableJsonNullValueInput: {
+    DbNull: typeof DbNull,
+    JsonNull: typeof JsonNull
+  };
+
+  export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
+
 
   export const QueryMode: {
-    default: 'default'
+    default: 'default',
     insensitive: 'insensitive'
-  }
+  };
 
   export type QueryMode = (typeof QueryMode)[keyof typeof QueryMode]
 
+
   export const NullsOrder: {
-    first: 'first'
+    first: 'first',
     last: 'last'
-  }
+  };
 
   export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
 
+
   export const JsonNullValueFilter: {
-    DbNull: typeof DbNull
-    JsonNull: typeof JsonNull
+    DbNull: typeof DbNull,
+    JsonNull: typeof JsonNull,
     AnyNull: typeof AnyNull
-  }
+  };
 
   export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
+
 
   /**
    * Field references
    */
 
+
   /**
    * Reference to a field of type 'String'
    */
   export type StringFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'String'>
+    
+
 
   /**
    * Reference to a field of type 'String[]'
    */
   export type ListStringFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'String[]'>
+    
+
 
   /**
    * Reference to a field of type 'Boolean'
    */
   export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
+    
+
 
   /**
    * Reference to a field of type 'DateTime'
    */
   export type DateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DateTime'>
+    
+
 
   /**
    * Reference to a field of type 'DateTime[]'
    */
-  export type ListDateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<
-    $PrismaModel,
-    'DateTime[]'
-  >
+  export type ListDateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DateTime[]'>
+    
+
 
   /**
    * Reference to a field of type 'Int'
    */
   export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int'>
+    
+
 
   /**
    * Reference to a field of type 'Int[]'
    */
   export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int[]'>
+    
+
 
   /**
    * Reference to a field of type 'Float'
    */
   export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
+    
+
 
   /**
    * Reference to a field of type 'Float[]'
    */
   export type ListFloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float[]'>
+    
+
 
   /**
    * Reference to a field of type 'InvitationStatus'
    */
-  export type EnumInvitationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<
-    $PrismaModel,
-    'InvitationStatus'
-  >
+  export type EnumInvitationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'InvitationStatus'>
+    
+
 
   /**
    * Reference to a field of type 'InvitationStatus[]'
    */
-  export type ListEnumInvitationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<
-    $PrismaModel,
-    'InvitationStatus[]'
-  >
+  export type ListEnumInvitationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'InvitationStatus[]'>
+    
+
 
   /**
    * Reference to a field of type 'Json'
    */
   export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Json'>
+    
+
 
   /**
    * Reference to a field of type 'QueryMode'
    */
-  export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<
-    $PrismaModel,
-    'QueryMode'
-  >
-
+  export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QueryMode'>
+    
   /**
    * Deep Input Types
    */
+
 
   export type UserWhereInput = {
     AND?: UserWhereInput | UserWhereInput[]
     OR?: UserWhereInput[]
     NOT?: UserWhereInput | UserWhereInput[]
-    id?: StringFilter<'User'> | string
-    name?: StringFilter<'User'> | string
-    email?: StringFilter<'User'> | string
-    emailVerified?: BoolFilter<'User'> | boolean
-    image?: StringNullableFilter<'User'> | string | null
-    createdAt?: DateTimeFilter<'User'> | Date | string
-    updatedAt?: DateTimeFilter<'User'> | Date | string
+    id?: StringFilter<"User"> | string
+    name?: StringFilter<"User"> | string
+    email?: StringFilter<"User"> | string
+    emailVerified?: BoolFilter<"User"> | boolean
+    image?: StringNullableFilter<"User"> | string | null
+    createdAt?: DateTimeFilter<"User"> | Date | string
+    updatedAt?: DateTimeFilter<"User"> | Date | string
     accounts?: AccountListRelationFilter
     passkeys?: PasskeyListRelationFilter
     sessions?: SessionListRelationFilter
@@ -19923,27 +17613,24 @@ export namespace Prisma {
     receivedInvitations?: WatchlistInvitationOrderByRelationAggregateInput
   }
 
-  export type UserWhereUniqueInput = Prisma.AtLeast<
-    {
-      id?: string
-      email?: string
-      AND?: UserWhereInput | UserWhereInput[]
-      OR?: UserWhereInput[]
-      NOT?: UserWhereInput | UserWhereInput[]
-      name?: StringFilter<'User'> | string
-      emailVerified?: BoolFilter<'User'> | boolean
-      image?: StringNullableFilter<'User'> | string | null
-      createdAt?: DateTimeFilter<'User'> | Date | string
-      updatedAt?: DateTimeFilter<'User'> | Date | string
-      accounts?: AccountListRelationFilter
-      passkeys?: PasskeyListRelationFilter
-      sessions?: SessionListRelationFilter
-      watchlists?: WatchlistListRelationFilter
-      sentInvitations?: WatchlistInvitationListRelationFilter
-      receivedInvitations?: WatchlistInvitationListRelationFilter
-    },
-    'id' | 'email'
-  >
+  export type UserWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    email?: string
+    AND?: UserWhereInput | UserWhereInput[]
+    OR?: UserWhereInput[]
+    NOT?: UserWhereInput | UserWhereInput[]
+    name?: StringFilter<"User"> | string
+    emailVerified?: BoolFilter<"User"> | boolean
+    image?: StringNullableFilter<"User"> | string | null
+    createdAt?: DateTimeFilter<"User"> | Date | string
+    updatedAt?: DateTimeFilter<"User"> | Date | string
+    accounts?: AccountListRelationFilter
+    passkeys?: PasskeyListRelationFilter
+    sessions?: SessionListRelationFilter
+    watchlists?: WatchlistListRelationFilter
+    sentInvitations?: WatchlistInvitationListRelationFilter
+    receivedInvitations?: WatchlistInvitationListRelationFilter
+  }, "id" | "email">
 
   export type UserOrderByWithAggregationInput = {
     id?: SortOrder
@@ -19962,27 +17649,27 @@ export namespace Prisma {
     AND?: UserScalarWhereWithAggregatesInput | UserScalarWhereWithAggregatesInput[]
     OR?: UserScalarWhereWithAggregatesInput[]
     NOT?: UserScalarWhereWithAggregatesInput | UserScalarWhereWithAggregatesInput[]
-    id?: StringWithAggregatesFilter<'User'> | string
-    name?: StringWithAggregatesFilter<'User'> | string
-    email?: StringWithAggregatesFilter<'User'> | string
-    emailVerified?: BoolWithAggregatesFilter<'User'> | boolean
-    image?: StringNullableWithAggregatesFilter<'User'> | string | null
-    createdAt?: DateTimeWithAggregatesFilter<'User'> | Date | string
-    updatedAt?: DateTimeWithAggregatesFilter<'User'> | Date | string
+    id?: StringWithAggregatesFilter<"User"> | string
+    name?: StringWithAggregatesFilter<"User"> | string
+    email?: StringWithAggregatesFilter<"User"> | string
+    emailVerified?: BoolWithAggregatesFilter<"User"> | boolean
+    image?: StringNullableWithAggregatesFilter<"User"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"User"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"User"> | Date | string
   }
 
   export type SessionWhereInput = {
     AND?: SessionWhereInput | SessionWhereInput[]
     OR?: SessionWhereInput[]
     NOT?: SessionWhereInput | SessionWhereInput[]
-    id?: StringFilter<'Session'> | string
-    expiresAt?: DateTimeFilter<'Session'> | Date | string
-    token?: StringFilter<'Session'> | string
-    createdAt?: DateTimeFilter<'Session'> | Date | string
-    updatedAt?: DateTimeFilter<'Session'> | Date | string
-    ipAddress?: StringNullableFilter<'Session'> | string | null
-    userAgent?: StringNullableFilter<'Session'> | string | null
-    userId?: StringFilter<'Session'> | string
+    id?: StringFilter<"Session"> | string
+    expiresAt?: DateTimeFilter<"Session"> | Date | string
+    token?: StringFilter<"Session"> | string
+    createdAt?: DateTimeFilter<"Session"> | Date | string
+    updatedAt?: DateTimeFilter<"Session"> | Date | string
+    ipAddress?: StringNullableFilter<"Session"> | string | null
+    userAgent?: StringNullableFilter<"Session"> | string | null
+    userId?: StringFilter<"Session"> | string
     user?: XOR<UserScalarRelationFilter, UserWhereInput>
   }
 
@@ -19998,23 +17685,20 @@ export namespace Prisma {
     user?: UserOrderByWithRelationInput
   }
 
-  export type SessionWhereUniqueInput = Prisma.AtLeast<
-    {
-      id?: string
-      token?: string
-      AND?: SessionWhereInput | SessionWhereInput[]
-      OR?: SessionWhereInput[]
-      NOT?: SessionWhereInput | SessionWhereInput[]
-      expiresAt?: DateTimeFilter<'Session'> | Date | string
-      createdAt?: DateTimeFilter<'Session'> | Date | string
-      updatedAt?: DateTimeFilter<'Session'> | Date | string
-      ipAddress?: StringNullableFilter<'Session'> | string | null
-      userAgent?: StringNullableFilter<'Session'> | string | null
-      userId?: StringFilter<'Session'> | string
-      user?: XOR<UserScalarRelationFilter, UserWhereInput>
-    },
-    'id' | 'token'
-  >
+  export type SessionWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    token?: string
+    AND?: SessionWhereInput | SessionWhereInput[]
+    OR?: SessionWhereInput[]
+    NOT?: SessionWhereInput | SessionWhereInput[]
+    expiresAt?: DateTimeFilter<"Session"> | Date | string
+    createdAt?: DateTimeFilter<"Session"> | Date | string
+    updatedAt?: DateTimeFilter<"Session"> | Date | string
+    ipAddress?: StringNullableFilter<"Session"> | string | null
+    userAgent?: StringNullableFilter<"Session"> | string | null
+    userId?: StringFilter<"Session"> | string
+    user?: XOR<UserScalarRelationFilter, UserWhereInput>
+  }, "id" | "token">
 
   export type SessionOrderByWithAggregationInput = {
     id?: SortOrder
@@ -20034,33 +17718,33 @@ export namespace Prisma {
     AND?: SessionScalarWhereWithAggregatesInput | SessionScalarWhereWithAggregatesInput[]
     OR?: SessionScalarWhereWithAggregatesInput[]
     NOT?: SessionScalarWhereWithAggregatesInput | SessionScalarWhereWithAggregatesInput[]
-    id?: StringWithAggregatesFilter<'Session'> | string
-    expiresAt?: DateTimeWithAggregatesFilter<'Session'> | Date | string
-    token?: StringWithAggregatesFilter<'Session'> | string
-    createdAt?: DateTimeWithAggregatesFilter<'Session'> | Date | string
-    updatedAt?: DateTimeWithAggregatesFilter<'Session'> | Date | string
-    ipAddress?: StringNullableWithAggregatesFilter<'Session'> | string | null
-    userAgent?: StringNullableWithAggregatesFilter<'Session'> | string | null
-    userId?: StringWithAggregatesFilter<'Session'> | string
+    id?: StringWithAggregatesFilter<"Session"> | string
+    expiresAt?: DateTimeWithAggregatesFilter<"Session"> | Date | string
+    token?: StringWithAggregatesFilter<"Session"> | string
+    createdAt?: DateTimeWithAggregatesFilter<"Session"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"Session"> | Date | string
+    ipAddress?: StringNullableWithAggregatesFilter<"Session"> | string | null
+    userAgent?: StringNullableWithAggregatesFilter<"Session"> | string | null
+    userId?: StringWithAggregatesFilter<"Session"> | string
   }
 
   export type AccountWhereInput = {
     AND?: AccountWhereInput | AccountWhereInput[]
     OR?: AccountWhereInput[]
     NOT?: AccountWhereInput | AccountWhereInput[]
-    id?: StringFilter<'Account'> | string
-    accountId?: StringFilter<'Account'> | string
-    providerId?: StringFilter<'Account'> | string
-    userId?: StringFilter<'Account'> | string
-    accessToken?: StringNullableFilter<'Account'> | string | null
-    refreshToken?: StringNullableFilter<'Account'> | string | null
-    idToken?: StringNullableFilter<'Account'> | string | null
-    accessTokenExpiresAt?: DateTimeNullableFilter<'Account'> | Date | string | null
-    refreshTokenExpiresAt?: DateTimeNullableFilter<'Account'> | Date | string | null
-    scope?: StringNullableFilter<'Account'> | string | null
-    password?: StringNullableFilter<'Account'> | string | null
-    createdAt?: DateTimeFilter<'Account'> | Date | string
-    updatedAt?: DateTimeFilter<'Account'> | Date | string
+    id?: StringFilter<"Account"> | string
+    accountId?: StringFilter<"Account"> | string
+    providerId?: StringFilter<"Account"> | string
+    userId?: StringFilter<"Account"> | string
+    accessToken?: StringNullableFilter<"Account"> | string | null
+    refreshToken?: StringNullableFilter<"Account"> | string | null
+    idToken?: StringNullableFilter<"Account"> | string | null
+    accessTokenExpiresAt?: DateTimeNullableFilter<"Account"> | Date | string | null
+    refreshTokenExpiresAt?: DateTimeNullableFilter<"Account"> | Date | string | null
+    scope?: StringNullableFilter<"Account"> | string | null
+    password?: StringNullableFilter<"Account"> | string | null
+    createdAt?: DateTimeFilter<"Account"> | Date | string
+    updatedAt?: DateTimeFilter<"Account"> | Date | string
     user?: XOR<UserScalarRelationFilter, UserWhereInput>
   }
 
@@ -20081,28 +17765,25 @@ export namespace Prisma {
     user?: UserOrderByWithRelationInput
   }
 
-  export type AccountWhereUniqueInput = Prisma.AtLeast<
-    {
-      id?: string
-      AND?: AccountWhereInput | AccountWhereInput[]
-      OR?: AccountWhereInput[]
-      NOT?: AccountWhereInput | AccountWhereInput[]
-      accountId?: StringFilter<'Account'> | string
-      providerId?: StringFilter<'Account'> | string
-      userId?: StringFilter<'Account'> | string
-      accessToken?: StringNullableFilter<'Account'> | string | null
-      refreshToken?: StringNullableFilter<'Account'> | string | null
-      idToken?: StringNullableFilter<'Account'> | string | null
-      accessTokenExpiresAt?: DateTimeNullableFilter<'Account'> | Date | string | null
-      refreshTokenExpiresAt?: DateTimeNullableFilter<'Account'> | Date | string | null
-      scope?: StringNullableFilter<'Account'> | string | null
-      password?: StringNullableFilter<'Account'> | string | null
-      createdAt?: DateTimeFilter<'Account'> | Date | string
-      updatedAt?: DateTimeFilter<'Account'> | Date | string
-      user?: XOR<UserScalarRelationFilter, UserWhereInput>
-    },
-    'id'
-  >
+  export type AccountWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: AccountWhereInput | AccountWhereInput[]
+    OR?: AccountWhereInput[]
+    NOT?: AccountWhereInput | AccountWhereInput[]
+    accountId?: StringFilter<"Account"> | string
+    providerId?: StringFilter<"Account"> | string
+    userId?: StringFilter<"Account"> | string
+    accessToken?: StringNullableFilter<"Account"> | string | null
+    refreshToken?: StringNullableFilter<"Account"> | string | null
+    idToken?: StringNullableFilter<"Account"> | string | null
+    accessTokenExpiresAt?: DateTimeNullableFilter<"Account"> | Date | string | null
+    refreshTokenExpiresAt?: DateTimeNullableFilter<"Account"> | Date | string | null
+    scope?: StringNullableFilter<"Account"> | string | null
+    password?: StringNullableFilter<"Account"> | string | null
+    createdAt?: DateTimeFilter<"Account"> | Date | string
+    updatedAt?: DateTimeFilter<"Account"> | Date | string
+    user?: XOR<UserScalarRelationFilter, UserWhereInput>
+  }, "id">
 
   export type AccountOrderByWithAggregationInput = {
     id?: SortOrder
@@ -20127,31 +17808,31 @@ export namespace Prisma {
     AND?: AccountScalarWhereWithAggregatesInput | AccountScalarWhereWithAggregatesInput[]
     OR?: AccountScalarWhereWithAggregatesInput[]
     NOT?: AccountScalarWhereWithAggregatesInput | AccountScalarWhereWithAggregatesInput[]
-    id?: StringWithAggregatesFilter<'Account'> | string
-    accountId?: StringWithAggregatesFilter<'Account'> | string
-    providerId?: StringWithAggregatesFilter<'Account'> | string
-    userId?: StringWithAggregatesFilter<'Account'> | string
-    accessToken?: StringNullableWithAggregatesFilter<'Account'> | string | null
-    refreshToken?: StringNullableWithAggregatesFilter<'Account'> | string | null
-    idToken?: StringNullableWithAggregatesFilter<'Account'> | string | null
-    accessTokenExpiresAt?: DateTimeNullableWithAggregatesFilter<'Account'> | Date | string | null
-    refreshTokenExpiresAt?: DateTimeNullableWithAggregatesFilter<'Account'> | Date | string | null
-    scope?: StringNullableWithAggregatesFilter<'Account'> | string | null
-    password?: StringNullableWithAggregatesFilter<'Account'> | string | null
-    createdAt?: DateTimeWithAggregatesFilter<'Account'> | Date | string
-    updatedAt?: DateTimeWithAggregatesFilter<'Account'> | Date | string
+    id?: StringWithAggregatesFilter<"Account"> | string
+    accountId?: StringWithAggregatesFilter<"Account"> | string
+    providerId?: StringWithAggregatesFilter<"Account"> | string
+    userId?: StringWithAggregatesFilter<"Account"> | string
+    accessToken?: StringNullableWithAggregatesFilter<"Account"> | string | null
+    refreshToken?: StringNullableWithAggregatesFilter<"Account"> | string | null
+    idToken?: StringNullableWithAggregatesFilter<"Account"> | string | null
+    accessTokenExpiresAt?: DateTimeNullableWithAggregatesFilter<"Account"> | Date | string | null
+    refreshTokenExpiresAt?: DateTimeNullableWithAggregatesFilter<"Account"> | Date | string | null
+    scope?: StringNullableWithAggregatesFilter<"Account"> | string | null
+    password?: StringNullableWithAggregatesFilter<"Account"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"Account"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"Account"> | Date | string
   }
 
   export type VerificationWhereInput = {
     AND?: VerificationWhereInput | VerificationWhereInput[]
     OR?: VerificationWhereInput[]
     NOT?: VerificationWhereInput | VerificationWhereInput[]
-    id?: StringFilter<'Verification'> | string
-    identifier?: StringFilter<'Verification'> | string
-    value?: StringFilter<'Verification'> | string
-    expiresAt?: DateTimeFilter<'Verification'> | Date | string
-    createdAt?: DateTimeFilter<'Verification'> | Date | string
-    updatedAt?: DateTimeFilter<'Verification'> | Date | string
+    id?: StringFilter<"Verification"> | string
+    identifier?: StringFilter<"Verification"> | string
+    value?: StringFilter<"Verification"> | string
+    expiresAt?: DateTimeFilter<"Verification"> | Date | string
+    createdAt?: DateTimeFilter<"Verification"> | Date | string
+    updatedAt?: DateTimeFilter<"Verification"> | Date | string
   }
 
   export type VerificationOrderByWithRelationInput = {
@@ -20163,21 +17844,18 @@ export namespace Prisma {
     updatedAt?: SortOrder
   }
 
-  export type VerificationWhereUniqueInput = Prisma.AtLeast<
-    {
-      id?: string
-      identifier_value?: VerificationIdentifierValueCompoundUniqueInput
-      AND?: VerificationWhereInput | VerificationWhereInput[]
-      OR?: VerificationWhereInput[]
-      NOT?: VerificationWhereInput | VerificationWhereInput[]
-      identifier?: StringFilter<'Verification'> | string
-      value?: StringFilter<'Verification'> | string
-      expiresAt?: DateTimeFilter<'Verification'> | Date | string
-      createdAt?: DateTimeFilter<'Verification'> | Date | string
-      updatedAt?: DateTimeFilter<'Verification'> | Date | string
-    },
-    'id' | 'identifier_value'
-  >
+  export type VerificationWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    identifier_value?: VerificationIdentifierValueCompoundUniqueInput
+    AND?: VerificationWhereInput | VerificationWhereInput[]
+    OR?: VerificationWhereInput[]
+    NOT?: VerificationWhereInput | VerificationWhereInput[]
+    identifier?: StringFilter<"Verification"> | string
+    value?: StringFilter<"Verification"> | string
+    expiresAt?: DateTimeFilter<"Verification"> | Date | string
+    createdAt?: DateTimeFilter<"Verification"> | Date | string
+    updatedAt?: DateTimeFilter<"Verification"> | Date | string
+  }, "id" | "identifier_value">
 
   export type VerificationOrderByWithAggregationInput = {
     id?: SortOrder
@@ -20195,29 +17873,29 @@ export namespace Prisma {
     AND?: VerificationScalarWhereWithAggregatesInput | VerificationScalarWhereWithAggregatesInput[]
     OR?: VerificationScalarWhereWithAggregatesInput[]
     NOT?: VerificationScalarWhereWithAggregatesInput | VerificationScalarWhereWithAggregatesInput[]
-    id?: StringWithAggregatesFilter<'Verification'> | string
-    identifier?: StringWithAggregatesFilter<'Verification'> | string
-    value?: StringWithAggregatesFilter<'Verification'> | string
-    expiresAt?: DateTimeWithAggregatesFilter<'Verification'> | Date | string
-    createdAt?: DateTimeWithAggregatesFilter<'Verification'> | Date | string
-    updatedAt?: DateTimeWithAggregatesFilter<'Verification'> | Date | string
+    id?: StringWithAggregatesFilter<"Verification"> | string
+    identifier?: StringWithAggregatesFilter<"Verification"> | string
+    value?: StringWithAggregatesFilter<"Verification"> | string
+    expiresAt?: DateTimeWithAggregatesFilter<"Verification"> | Date | string
+    createdAt?: DateTimeWithAggregatesFilter<"Verification"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"Verification"> | Date | string
   }
 
   export type PasskeyWhereInput = {
     AND?: PasskeyWhereInput | PasskeyWhereInput[]
     OR?: PasskeyWhereInput[]
     NOT?: PasskeyWhereInput | PasskeyWhereInput[]
-    id?: StringFilter<'Passkey'> | string
-    name?: StringNullableFilter<'Passkey'> | string | null
-    publicKey?: StringFilter<'Passkey'> | string
-    userId?: StringFilter<'Passkey'> | string
-    credentialID?: StringFilter<'Passkey'> | string
-    counter?: IntFilter<'Passkey'> | number
-    deviceType?: StringFilter<'Passkey'> | string
-    backedUp?: BoolFilter<'Passkey'> | boolean
-    transports?: StringNullableFilter<'Passkey'> | string | null
-    createdAt?: DateTimeNullableFilter<'Passkey'> | Date | string | null
-    aaguid?: StringNullableFilter<'Passkey'> | string | null
+    id?: StringFilter<"Passkey"> | string
+    name?: StringNullableFilter<"Passkey"> | string | null
+    publicKey?: StringFilter<"Passkey"> | string
+    userId?: StringFilter<"Passkey"> | string
+    credentialID?: StringFilter<"Passkey"> | string
+    counter?: IntFilter<"Passkey"> | number
+    deviceType?: StringFilter<"Passkey"> | string
+    backedUp?: BoolFilter<"Passkey"> | boolean
+    transports?: StringNullableFilter<"Passkey"> | string | null
+    createdAt?: DateTimeNullableFilter<"Passkey"> | Date | string | null
+    aaguid?: StringNullableFilter<"Passkey"> | string | null
     user?: XOR<UserScalarRelationFilter, UserWhereInput>
   }
 
@@ -20236,26 +17914,23 @@ export namespace Prisma {
     user?: UserOrderByWithRelationInput
   }
 
-  export type PasskeyWhereUniqueInput = Prisma.AtLeast<
-    {
-      id?: string
-      AND?: PasskeyWhereInput | PasskeyWhereInput[]
-      OR?: PasskeyWhereInput[]
-      NOT?: PasskeyWhereInput | PasskeyWhereInput[]
-      name?: StringNullableFilter<'Passkey'> | string | null
-      publicKey?: StringFilter<'Passkey'> | string
-      userId?: StringFilter<'Passkey'> | string
-      credentialID?: StringFilter<'Passkey'> | string
-      counter?: IntFilter<'Passkey'> | number
-      deviceType?: StringFilter<'Passkey'> | string
-      backedUp?: BoolFilter<'Passkey'> | boolean
-      transports?: StringNullableFilter<'Passkey'> | string | null
-      createdAt?: DateTimeNullableFilter<'Passkey'> | Date | string | null
-      aaguid?: StringNullableFilter<'Passkey'> | string | null
-      user?: XOR<UserScalarRelationFilter, UserWhereInput>
-    },
-    'id'
-  >
+  export type PasskeyWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: PasskeyWhereInput | PasskeyWhereInput[]
+    OR?: PasskeyWhereInput[]
+    NOT?: PasskeyWhereInput | PasskeyWhereInput[]
+    name?: StringNullableFilter<"Passkey"> | string | null
+    publicKey?: StringFilter<"Passkey"> | string
+    userId?: StringFilter<"Passkey"> | string
+    credentialID?: StringFilter<"Passkey"> | string
+    counter?: IntFilter<"Passkey"> | number
+    deviceType?: StringFilter<"Passkey"> | string
+    backedUp?: BoolFilter<"Passkey"> | boolean
+    transports?: StringNullableFilter<"Passkey"> | string | null
+    createdAt?: DateTimeNullableFilter<"Passkey"> | Date | string | null
+    aaguid?: StringNullableFilter<"Passkey"> | string | null
+    user?: XOR<UserScalarRelationFilter, UserWhereInput>
+  }, "id">
 
   export type PasskeyOrderByWithAggregationInput = {
     id?: SortOrder
@@ -20280,28 +17955,28 @@ export namespace Prisma {
     AND?: PasskeyScalarWhereWithAggregatesInput | PasskeyScalarWhereWithAggregatesInput[]
     OR?: PasskeyScalarWhereWithAggregatesInput[]
     NOT?: PasskeyScalarWhereWithAggregatesInput | PasskeyScalarWhereWithAggregatesInput[]
-    id?: StringWithAggregatesFilter<'Passkey'> | string
-    name?: StringNullableWithAggregatesFilter<'Passkey'> | string | null
-    publicKey?: StringWithAggregatesFilter<'Passkey'> | string
-    userId?: StringWithAggregatesFilter<'Passkey'> | string
-    credentialID?: StringWithAggregatesFilter<'Passkey'> | string
-    counter?: IntWithAggregatesFilter<'Passkey'> | number
-    deviceType?: StringWithAggregatesFilter<'Passkey'> | string
-    backedUp?: BoolWithAggregatesFilter<'Passkey'> | boolean
-    transports?: StringNullableWithAggregatesFilter<'Passkey'> | string | null
-    createdAt?: DateTimeNullableWithAggregatesFilter<'Passkey'> | Date | string | null
-    aaguid?: StringNullableWithAggregatesFilter<'Passkey'> | string | null
+    id?: StringWithAggregatesFilter<"Passkey"> | string
+    name?: StringNullableWithAggregatesFilter<"Passkey"> | string | null
+    publicKey?: StringWithAggregatesFilter<"Passkey"> | string
+    userId?: StringWithAggregatesFilter<"Passkey"> | string
+    credentialID?: StringWithAggregatesFilter<"Passkey"> | string
+    counter?: IntWithAggregatesFilter<"Passkey"> | number
+    deviceType?: StringWithAggregatesFilter<"Passkey"> | string
+    backedUp?: BoolWithAggregatesFilter<"Passkey"> | boolean
+    transports?: StringNullableWithAggregatesFilter<"Passkey"> | string | null
+    createdAt?: DateTimeNullableWithAggregatesFilter<"Passkey"> | Date | string | null
+    aaguid?: StringNullableWithAggregatesFilter<"Passkey"> | string | null
   }
 
   export type WatchlistWhereInput = {
     AND?: WatchlistWhereInput | WatchlistWhereInput[]
     OR?: WatchlistWhereInput[]
     NOT?: WatchlistWhereInput | WatchlistWhereInput[]
-    id?: StringFilter<'Watchlist'> | string
-    userId?: StringFilter<'Watchlist'> | string
-    name?: StringFilter<'Watchlist'> | string
-    createdAt?: DateTimeFilter<'Watchlist'> | Date | string
-    updatedAt?: DateTimeFilter<'Watchlist'> | Date | string
+    id?: StringFilter<"Watchlist"> | string
+    userId?: StringFilter<"Watchlist"> | string
+    name?: StringFilter<"Watchlist"> | string
+    createdAt?: DateTimeFilter<"Watchlist"> | Date | string
+    updatedAt?: DateTimeFilter<"Watchlist"> | Date | string
     user?: XOR<UserScalarRelationFilter, UserWhereInput>
     items?: WatchlistItemListRelationFilter
     invitations?: WatchlistInvitationListRelationFilter
@@ -20318,22 +17993,19 @@ export namespace Prisma {
     invitations?: WatchlistInvitationOrderByRelationAggregateInput
   }
 
-  export type WatchlistWhereUniqueInput = Prisma.AtLeast<
-    {
-      id?: string
-      AND?: WatchlistWhereInput | WatchlistWhereInput[]
-      OR?: WatchlistWhereInput[]
-      NOT?: WatchlistWhereInput | WatchlistWhereInput[]
-      userId?: StringFilter<'Watchlist'> | string
-      name?: StringFilter<'Watchlist'> | string
-      createdAt?: DateTimeFilter<'Watchlist'> | Date | string
-      updatedAt?: DateTimeFilter<'Watchlist'> | Date | string
-      user?: XOR<UserScalarRelationFilter, UserWhereInput>
-      items?: WatchlistItemListRelationFilter
-      invitations?: WatchlistInvitationListRelationFilter
-    },
-    'id'
-  >
+  export type WatchlistWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: WatchlistWhereInput | WatchlistWhereInput[]
+    OR?: WatchlistWhereInput[]
+    NOT?: WatchlistWhereInput | WatchlistWhereInput[]
+    userId?: StringFilter<"Watchlist"> | string
+    name?: StringFilter<"Watchlist"> | string
+    createdAt?: DateTimeFilter<"Watchlist"> | Date | string
+    updatedAt?: DateTimeFilter<"Watchlist"> | Date | string
+    user?: XOR<UserScalarRelationFilter, UserWhereInput>
+    items?: WatchlistItemListRelationFilter
+    invitations?: WatchlistInvitationListRelationFilter
+  }, "id">
 
   export type WatchlistOrderByWithAggregationInput = {
     id?: SortOrder
@@ -20350,34 +18022,34 @@ export namespace Prisma {
     AND?: WatchlistScalarWhereWithAggregatesInput | WatchlistScalarWhereWithAggregatesInput[]
     OR?: WatchlistScalarWhereWithAggregatesInput[]
     NOT?: WatchlistScalarWhereWithAggregatesInput | WatchlistScalarWhereWithAggregatesInput[]
-    id?: StringWithAggregatesFilter<'Watchlist'> | string
-    userId?: StringWithAggregatesFilter<'Watchlist'> | string
-    name?: StringWithAggregatesFilter<'Watchlist'> | string
-    createdAt?: DateTimeWithAggregatesFilter<'Watchlist'> | Date | string
-    updatedAt?: DateTimeWithAggregatesFilter<'Watchlist'> | Date | string
+    id?: StringWithAggregatesFilter<"Watchlist"> | string
+    userId?: StringWithAggregatesFilter<"Watchlist"> | string
+    name?: StringWithAggregatesFilter<"Watchlist"> | string
+    createdAt?: DateTimeWithAggregatesFilter<"Watchlist"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"Watchlist"> | Date | string
   }
 
   export type WatchlistItemWhereInput = {
     AND?: WatchlistItemWhereInput | WatchlistItemWhereInput[]
     OR?: WatchlistItemWhereInput[]
     NOT?: WatchlistItemWhereInput | WatchlistItemWhereInput[]
-    id?: IntFilter<'WatchlistItem'> | number
-    watchlistId?: StringFilter<'WatchlistItem'> | string
-    tmdbId?: IntFilter<'WatchlistItem'> | number
-    mediaType?: StringFilter<'WatchlistItem'> | string
-    title?: StringFilter<'WatchlistItem'> | string
-    overview?: StringFilter<'WatchlistItem'> | string
-    posterUrl?: StringNullableFilter<'WatchlistItem'> | string | null
-    backdropUrl?: StringNullableFilter<'WatchlistItem'> | string | null
-    voteAverage?: FloatFilter<'WatchlistItem'> | number
-    voteCount?: IntFilter<'WatchlistItem'> | number
-    popularity?: FloatFilter<'WatchlistItem'> | number
-    releaseDate?: StringNullableFilter<'WatchlistItem'> | string | null
-    originalLanguage?: StringFilter<'WatchlistItem'> | string
-    adult?: BoolFilter<'WatchlistItem'> | boolean
-    userId?: StringFilter<'WatchlistItem'> | string
-    genreIds?: IntNullableListFilter<'WatchlistItem'>
-    createdAt?: DateTimeFilter<'WatchlistItem'> | Date | string
+    id?: IntFilter<"WatchlistItem"> | number
+    watchlistId?: StringFilter<"WatchlistItem"> | string
+    tmdbId?: IntFilter<"WatchlistItem"> | number
+    mediaType?: StringFilter<"WatchlistItem"> | string
+    title?: StringFilter<"WatchlistItem"> | string
+    overview?: StringFilter<"WatchlistItem"> | string
+    posterUrl?: StringNullableFilter<"WatchlistItem"> | string | null
+    backdropUrl?: StringNullableFilter<"WatchlistItem"> | string | null
+    voteAverage?: FloatFilter<"WatchlistItem"> | number
+    voteCount?: IntFilter<"WatchlistItem"> | number
+    popularity?: FloatFilter<"WatchlistItem"> | number
+    releaseDate?: StringNullableFilter<"WatchlistItem"> | string | null
+    originalLanguage?: StringFilter<"WatchlistItem"> | string
+    adult?: BoolFilter<"WatchlistItem"> | boolean
+    userId?: StringFilter<"WatchlistItem"> | string
+    genreIds?: IntNullableListFilter<"WatchlistItem">
+    createdAt?: DateTimeFilter<"WatchlistItem"> | Date | string
     watchlist?: XOR<WatchlistScalarRelationFilter, WatchlistWhereInput>
   }
 
@@ -20402,33 +18074,30 @@ export namespace Prisma {
     watchlist?: WatchlistOrderByWithRelationInput
   }
 
-  export type WatchlistItemWhereUniqueInput = Prisma.AtLeast<
-    {
-      id?: number
-      watchlistId_tmdbId_mediaType?: WatchlistItemWatchlistIdTmdbIdMediaTypeCompoundUniqueInput
-      AND?: WatchlistItemWhereInput | WatchlistItemWhereInput[]
-      OR?: WatchlistItemWhereInput[]
-      NOT?: WatchlistItemWhereInput | WatchlistItemWhereInput[]
-      watchlistId?: StringFilter<'WatchlistItem'> | string
-      tmdbId?: IntFilter<'WatchlistItem'> | number
-      mediaType?: StringFilter<'WatchlistItem'> | string
-      title?: StringFilter<'WatchlistItem'> | string
-      overview?: StringFilter<'WatchlistItem'> | string
-      posterUrl?: StringNullableFilter<'WatchlistItem'> | string | null
-      backdropUrl?: StringNullableFilter<'WatchlistItem'> | string | null
-      voteAverage?: FloatFilter<'WatchlistItem'> | number
-      voteCount?: IntFilter<'WatchlistItem'> | number
-      popularity?: FloatFilter<'WatchlistItem'> | number
-      releaseDate?: StringNullableFilter<'WatchlistItem'> | string | null
-      originalLanguage?: StringFilter<'WatchlistItem'> | string
-      adult?: BoolFilter<'WatchlistItem'> | boolean
-      userId?: StringFilter<'WatchlistItem'> | string
-      genreIds?: IntNullableListFilter<'WatchlistItem'>
-      createdAt?: DateTimeFilter<'WatchlistItem'> | Date | string
-      watchlist?: XOR<WatchlistScalarRelationFilter, WatchlistWhereInput>
-    },
-    'id' | 'watchlistId_tmdbId_mediaType'
-  >
+  export type WatchlistItemWhereUniqueInput = Prisma.AtLeast<{
+    id?: number
+    watchlistId_tmdbId_mediaType?: WatchlistItemWatchlistIdTmdbIdMediaTypeCompoundUniqueInput
+    AND?: WatchlistItemWhereInput | WatchlistItemWhereInput[]
+    OR?: WatchlistItemWhereInput[]
+    NOT?: WatchlistItemWhereInput | WatchlistItemWhereInput[]
+    watchlistId?: StringFilter<"WatchlistItem"> | string
+    tmdbId?: IntFilter<"WatchlistItem"> | number
+    mediaType?: StringFilter<"WatchlistItem"> | string
+    title?: StringFilter<"WatchlistItem"> | string
+    overview?: StringFilter<"WatchlistItem"> | string
+    posterUrl?: StringNullableFilter<"WatchlistItem"> | string | null
+    backdropUrl?: StringNullableFilter<"WatchlistItem"> | string | null
+    voteAverage?: FloatFilter<"WatchlistItem"> | number
+    voteCount?: IntFilter<"WatchlistItem"> | number
+    popularity?: FloatFilter<"WatchlistItem"> | number
+    releaseDate?: StringNullableFilter<"WatchlistItem"> | string | null
+    originalLanguage?: StringFilter<"WatchlistItem"> | string
+    adult?: BoolFilter<"WatchlistItem"> | boolean
+    userId?: StringFilter<"WatchlistItem"> | string
+    genreIds?: IntNullableListFilter<"WatchlistItem">
+    createdAt?: DateTimeFilter<"WatchlistItem"> | Date | string
+    watchlist?: XOR<WatchlistScalarRelationFilter, WatchlistWhereInput>
+  }, "id" | "watchlistId_tmdbId_mediaType">
 
   export type WatchlistItemOrderByWithAggregationInput = {
     id?: SortOrder
@@ -20456,43 +18125,39 @@ export namespace Prisma {
   }
 
   export type WatchlistItemScalarWhereWithAggregatesInput = {
-    AND?:
-      | WatchlistItemScalarWhereWithAggregatesInput
-      | WatchlistItemScalarWhereWithAggregatesInput[]
+    AND?: WatchlistItemScalarWhereWithAggregatesInput | WatchlistItemScalarWhereWithAggregatesInput[]
     OR?: WatchlistItemScalarWhereWithAggregatesInput[]
-    NOT?:
-      | WatchlistItemScalarWhereWithAggregatesInput
-      | WatchlistItemScalarWhereWithAggregatesInput[]
-    id?: IntWithAggregatesFilter<'WatchlistItem'> | number
-    watchlistId?: StringWithAggregatesFilter<'WatchlistItem'> | string
-    tmdbId?: IntWithAggregatesFilter<'WatchlistItem'> | number
-    mediaType?: StringWithAggregatesFilter<'WatchlistItem'> | string
-    title?: StringWithAggregatesFilter<'WatchlistItem'> | string
-    overview?: StringWithAggregatesFilter<'WatchlistItem'> | string
-    posterUrl?: StringNullableWithAggregatesFilter<'WatchlistItem'> | string | null
-    backdropUrl?: StringNullableWithAggregatesFilter<'WatchlistItem'> | string | null
-    voteAverage?: FloatWithAggregatesFilter<'WatchlistItem'> | number
-    voteCount?: IntWithAggregatesFilter<'WatchlistItem'> | number
-    popularity?: FloatWithAggregatesFilter<'WatchlistItem'> | number
-    releaseDate?: StringNullableWithAggregatesFilter<'WatchlistItem'> | string | null
-    originalLanguage?: StringWithAggregatesFilter<'WatchlistItem'> | string
-    adult?: BoolWithAggregatesFilter<'WatchlistItem'> | boolean
-    userId?: StringWithAggregatesFilter<'WatchlistItem'> | string
-    genreIds?: IntNullableListFilter<'WatchlistItem'>
-    createdAt?: DateTimeWithAggregatesFilter<'WatchlistItem'> | Date | string
+    NOT?: WatchlistItemScalarWhereWithAggregatesInput | WatchlistItemScalarWhereWithAggregatesInput[]
+    id?: IntWithAggregatesFilter<"WatchlistItem"> | number
+    watchlistId?: StringWithAggregatesFilter<"WatchlistItem"> | string
+    tmdbId?: IntWithAggregatesFilter<"WatchlistItem"> | number
+    mediaType?: StringWithAggregatesFilter<"WatchlistItem"> | string
+    title?: StringWithAggregatesFilter<"WatchlistItem"> | string
+    overview?: StringWithAggregatesFilter<"WatchlistItem"> | string
+    posterUrl?: StringNullableWithAggregatesFilter<"WatchlistItem"> | string | null
+    backdropUrl?: StringNullableWithAggregatesFilter<"WatchlistItem"> | string | null
+    voteAverage?: FloatWithAggregatesFilter<"WatchlistItem"> | number
+    voteCount?: IntWithAggregatesFilter<"WatchlistItem"> | number
+    popularity?: FloatWithAggregatesFilter<"WatchlistItem"> | number
+    releaseDate?: StringNullableWithAggregatesFilter<"WatchlistItem"> | string | null
+    originalLanguage?: StringWithAggregatesFilter<"WatchlistItem"> | string
+    adult?: BoolWithAggregatesFilter<"WatchlistItem"> | boolean
+    userId?: StringWithAggregatesFilter<"WatchlistItem"> | string
+    genreIds?: IntNullableListFilter<"WatchlistItem">
+    createdAt?: DateTimeWithAggregatesFilter<"WatchlistItem"> | Date | string
   }
 
   export type WatchlistInvitationWhereInput = {
     AND?: WatchlistInvitationWhereInput | WatchlistInvitationWhereInput[]
     OR?: WatchlistInvitationWhereInput[]
     NOT?: WatchlistInvitationWhereInput | WatchlistInvitationWhereInput[]
-    id?: StringFilter<'WatchlistInvitation'> | string
-    watchlistId?: StringFilter<'WatchlistInvitation'> | string
-    senderId?: StringFilter<'WatchlistInvitation'> | string
-    receiverId?: StringFilter<'WatchlistInvitation'> | string
-    status?: EnumInvitationStatusFilter<'WatchlistInvitation'> | $Enums.InvitationStatus
-    createdAt?: DateTimeFilter<'WatchlistInvitation'> | Date | string
-    updatedAt?: DateTimeFilter<'WatchlistInvitation'> | Date | string
+    id?: StringFilter<"WatchlistInvitation"> | string
+    watchlistId?: StringFilter<"WatchlistInvitation"> | string
+    senderId?: StringFilter<"WatchlistInvitation"> | string
+    receiverId?: StringFilter<"WatchlistInvitation"> | string
+    status?: EnumInvitationStatusFilter<"WatchlistInvitation"> | $Enums.InvitationStatus
+    createdAt?: DateTimeFilter<"WatchlistInvitation"> | Date | string
+    updatedAt?: DateTimeFilter<"WatchlistInvitation"> | Date | string
     watchlist?: XOR<WatchlistScalarRelationFilter, WatchlistWhereInput>
     sender?: XOR<UserScalarRelationFilter, UserWhereInput>
     receiver?: XOR<UserScalarRelationFilter, UserWhereInput>
@@ -20511,25 +18176,22 @@ export namespace Prisma {
     receiver?: UserOrderByWithRelationInput
   }
 
-  export type WatchlistInvitationWhereUniqueInput = Prisma.AtLeast<
-    {
-      id?: string
-      watchlistId_receiverId?: WatchlistInvitationWatchlistIdReceiverIdCompoundUniqueInput
-      AND?: WatchlistInvitationWhereInput | WatchlistInvitationWhereInput[]
-      OR?: WatchlistInvitationWhereInput[]
-      NOT?: WatchlistInvitationWhereInput | WatchlistInvitationWhereInput[]
-      watchlistId?: StringFilter<'WatchlistInvitation'> | string
-      senderId?: StringFilter<'WatchlistInvitation'> | string
-      receiverId?: StringFilter<'WatchlistInvitation'> | string
-      status?: EnumInvitationStatusFilter<'WatchlistInvitation'> | $Enums.InvitationStatus
-      createdAt?: DateTimeFilter<'WatchlistInvitation'> | Date | string
-      updatedAt?: DateTimeFilter<'WatchlistInvitation'> | Date | string
-      watchlist?: XOR<WatchlistScalarRelationFilter, WatchlistWhereInput>
-      sender?: XOR<UserScalarRelationFilter, UserWhereInput>
-      receiver?: XOR<UserScalarRelationFilter, UserWhereInput>
-    },
-    'id' | 'watchlistId_receiverId'
-  >
+  export type WatchlistInvitationWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    watchlistId_receiverId?: WatchlistInvitationWatchlistIdReceiverIdCompoundUniqueInput
+    AND?: WatchlistInvitationWhereInput | WatchlistInvitationWhereInput[]
+    OR?: WatchlistInvitationWhereInput[]
+    NOT?: WatchlistInvitationWhereInput | WatchlistInvitationWhereInput[]
+    watchlistId?: StringFilter<"WatchlistInvitation"> | string
+    senderId?: StringFilter<"WatchlistInvitation"> | string
+    receiverId?: StringFilter<"WatchlistInvitation"> | string
+    status?: EnumInvitationStatusFilter<"WatchlistInvitation"> | $Enums.InvitationStatus
+    createdAt?: DateTimeFilter<"WatchlistInvitation"> | Date | string
+    updatedAt?: DateTimeFilter<"WatchlistInvitation"> | Date | string
+    watchlist?: XOR<WatchlistScalarRelationFilter, WatchlistWhereInput>
+    sender?: XOR<UserScalarRelationFilter, UserWhereInput>
+    receiver?: XOR<UserScalarRelationFilter, UserWhereInput>
+  }, "id" | "watchlistId_receiverId">
 
   export type WatchlistInvitationOrderByWithAggregationInput = {
     id?: SortOrder
@@ -20545,35 +18207,29 @@ export namespace Prisma {
   }
 
   export type WatchlistInvitationScalarWhereWithAggregatesInput = {
-    AND?:
-      | WatchlistInvitationScalarWhereWithAggregatesInput
-      | WatchlistInvitationScalarWhereWithAggregatesInput[]
+    AND?: WatchlistInvitationScalarWhereWithAggregatesInput | WatchlistInvitationScalarWhereWithAggregatesInput[]
     OR?: WatchlistInvitationScalarWhereWithAggregatesInput[]
-    NOT?:
-      | WatchlistInvitationScalarWhereWithAggregatesInput
-      | WatchlistInvitationScalarWhereWithAggregatesInput[]
-    id?: StringWithAggregatesFilter<'WatchlistInvitation'> | string
-    watchlistId?: StringWithAggregatesFilter<'WatchlistInvitation'> | string
-    senderId?: StringWithAggregatesFilter<'WatchlistInvitation'> | string
-    receiverId?: StringWithAggregatesFilter<'WatchlistInvitation'> | string
-    status?:
-      | EnumInvitationStatusWithAggregatesFilter<'WatchlistInvitation'>
-      | $Enums.InvitationStatus
-    createdAt?: DateTimeWithAggregatesFilter<'WatchlistInvitation'> | Date | string
-    updatedAt?: DateTimeWithAggregatesFilter<'WatchlistInvitation'> | Date | string
+    NOT?: WatchlistInvitationScalarWhereWithAggregatesInput | WatchlistInvitationScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"WatchlistInvitation"> | string
+    watchlistId?: StringWithAggregatesFilter<"WatchlistInvitation"> | string
+    senderId?: StringWithAggregatesFilter<"WatchlistInvitation"> | string
+    receiverId?: StringWithAggregatesFilter<"WatchlistInvitation"> | string
+    status?: EnumInvitationStatusWithAggregatesFilter<"WatchlistInvitation"> | $Enums.InvitationStatus
+    createdAt?: DateTimeWithAggregatesFilter<"WatchlistInvitation"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"WatchlistInvitation"> | Date | string
   }
 
   export type NoteWhereInput = {
     AND?: NoteWhereInput | NoteWhereInput[]
     OR?: NoteWhereInput[]
     NOT?: NoteWhereInput | NoteWhereInput[]
-    id?: IntFilter<'Note'> | number
-    title?: StringFilter<'Note'> | string
-    userId?: StringFilter<'Note'> | string
-    content?: JsonFilter<'Note'>
-    createdAt?: DateTimeFilter<'Note'> | Date | string
-    updatedAt?: DateTimeFilter<'Note'> | Date | string
-    tags?: StringNullableListFilter<'Note'>
+    id?: IntFilter<"Note"> | number
+    title?: StringFilter<"Note"> | string
+    userId?: StringFilter<"Note"> | string
+    content?: JsonFilter<"Note">
+    createdAt?: DateTimeFilter<"Note"> | Date | string
+    updatedAt?: DateTimeFilter<"Note"> | Date | string
+    tags?: StringNullableListFilter<"Note">
   }
 
   export type NoteOrderByWithRelationInput = {
@@ -20586,21 +18242,18 @@ export namespace Prisma {
     tags?: SortOrder
   }
 
-  export type NoteWhereUniqueInput = Prisma.AtLeast<
-    {
-      id?: number
-      AND?: NoteWhereInput | NoteWhereInput[]
-      OR?: NoteWhereInput[]
-      NOT?: NoteWhereInput | NoteWhereInput[]
-      title?: StringFilter<'Note'> | string
-      userId?: StringFilter<'Note'> | string
-      content?: JsonFilter<'Note'>
-      createdAt?: DateTimeFilter<'Note'> | Date | string
-      updatedAt?: DateTimeFilter<'Note'> | Date | string
-      tags?: StringNullableListFilter<'Note'>
-    },
-    'id' | 'id'
-  >
+  export type NoteWhereUniqueInput = Prisma.AtLeast<{
+    id?: number
+    AND?: NoteWhereInput | NoteWhereInput[]
+    OR?: NoteWhereInput[]
+    NOT?: NoteWhereInput | NoteWhereInput[]
+    title?: StringFilter<"Note"> | string
+    userId?: StringFilter<"Note"> | string
+    content?: JsonFilter<"Note">
+    createdAt?: DateTimeFilter<"Note"> | Date | string
+    updatedAt?: DateTimeFilter<"Note"> | Date | string
+    tags?: StringNullableListFilter<"Note">
+  }, "id" | "id">
 
   export type NoteOrderByWithAggregationInput = {
     id?: SortOrder
@@ -20621,36 +18274,36 @@ export namespace Prisma {
     AND?: NoteScalarWhereWithAggregatesInput | NoteScalarWhereWithAggregatesInput[]
     OR?: NoteScalarWhereWithAggregatesInput[]
     NOT?: NoteScalarWhereWithAggregatesInput | NoteScalarWhereWithAggregatesInput[]
-    id?: IntWithAggregatesFilter<'Note'> | number
-    title?: StringWithAggregatesFilter<'Note'> | string
-    userId?: StringWithAggregatesFilter<'Note'> | string
-    content?: JsonWithAggregatesFilter<'Note'>
-    createdAt?: DateTimeWithAggregatesFilter<'Note'> | Date | string
-    updatedAt?: DateTimeWithAggregatesFilter<'Note'> | Date | string
-    tags?: StringNullableListFilter<'Note'>
+    id?: IntWithAggregatesFilter<"Note"> | number
+    title?: StringWithAggregatesFilter<"Note"> | string
+    userId?: StringWithAggregatesFilter<"Note"> | string
+    content?: JsonWithAggregatesFilter<"Note">
+    createdAt?: DateTimeWithAggregatesFilter<"Note"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"Note"> | Date | string
+    tags?: StringNullableListFilter<"Note">
   }
 
   export type EmailCacheWhereInput = {
     AND?: EmailCacheWhereInput | EmailCacheWhereInput[]
     OR?: EmailCacheWhereInput[]
     NOT?: EmailCacheWhereInput | EmailCacheWhereInput[]
-    id?: StringFilter<'EmailCache'> | string
-    userId?: StringFilter<'EmailCache'> | string
-    threadId?: StringFilter<'EmailCache'> | string
-    messageId?: StringFilter<'EmailCache'> | string
-    subject?: StringFilter<'EmailCache'> | string
-    fromEmail?: StringFilter<'EmailCache'> | string
-    fromName?: StringNullableFilter<'EmailCache'> | string | null
-    toEmail?: StringNullableFilter<'EmailCache'> | string | null
-    snippet?: StringFilter<'EmailCache'> | string
-    date?: DateTimeFilter<'EmailCache'> | Date | string
-    isRead?: BoolFilter<'EmailCache'> | boolean
-    isStarred?: BoolFilter<'EmailCache'> | boolean
-    labels?: StringNullableListFilter<'EmailCache'>
-    urgency?: StringNullableFilter<'EmailCache'> | string | null
-    aiCategory?: StringNullableFilter<'EmailCache'> | string | null
-    aiReason?: StringNullableFilter<'EmailCache'> | string | null
-    cachedAt?: DateTimeFilter<'EmailCache'> | Date | string
+    id?: StringFilter<"EmailCache"> | string
+    userId?: StringFilter<"EmailCache"> | string
+    threadId?: StringFilter<"EmailCache"> | string
+    messageId?: StringFilter<"EmailCache"> | string
+    subject?: StringFilter<"EmailCache"> | string
+    fromEmail?: StringFilter<"EmailCache"> | string
+    fromName?: StringNullableFilter<"EmailCache"> | string | null
+    toEmail?: StringNullableFilter<"EmailCache"> | string | null
+    snippet?: StringFilter<"EmailCache"> | string
+    date?: DateTimeFilter<"EmailCache"> | Date | string
+    isRead?: BoolFilter<"EmailCache"> | boolean
+    isStarred?: BoolFilter<"EmailCache"> | boolean
+    labels?: StringNullableListFilter<"EmailCache">
+    urgency?: StringNullableFilter<"EmailCache"> | string | null
+    aiCategory?: StringNullableFilter<"EmailCache"> | string | null
+    aiReason?: StringNullableFilter<"EmailCache"> | string | null
+    cachedAt?: DateTimeFilter<"EmailCache"> | Date | string
   }
 
   export type EmailCacheOrderByWithRelationInput = {
@@ -20673,31 +18326,28 @@ export namespace Prisma {
     cachedAt?: SortOrder
   }
 
-  export type EmailCacheWhereUniqueInput = Prisma.AtLeast<
-    {
-      id?: string
-      messageId?: string
-      AND?: EmailCacheWhereInput | EmailCacheWhereInput[]
-      OR?: EmailCacheWhereInput[]
-      NOT?: EmailCacheWhereInput | EmailCacheWhereInput[]
-      userId?: StringFilter<'EmailCache'> | string
-      threadId?: StringFilter<'EmailCache'> | string
-      subject?: StringFilter<'EmailCache'> | string
-      fromEmail?: StringFilter<'EmailCache'> | string
-      fromName?: StringNullableFilter<'EmailCache'> | string | null
-      toEmail?: StringNullableFilter<'EmailCache'> | string | null
-      snippet?: StringFilter<'EmailCache'> | string
-      date?: DateTimeFilter<'EmailCache'> | Date | string
-      isRead?: BoolFilter<'EmailCache'> | boolean
-      isStarred?: BoolFilter<'EmailCache'> | boolean
-      labels?: StringNullableListFilter<'EmailCache'>
-      urgency?: StringNullableFilter<'EmailCache'> | string | null
-      aiCategory?: StringNullableFilter<'EmailCache'> | string | null
-      aiReason?: StringNullableFilter<'EmailCache'> | string | null
-      cachedAt?: DateTimeFilter<'EmailCache'> | Date | string
-    },
-    'id' | 'messageId'
-  >
+  export type EmailCacheWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    messageId?: string
+    AND?: EmailCacheWhereInput | EmailCacheWhereInput[]
+    OR?: EmailCacheWhereInput[]
+    NOT?: EmailCacheWhereInput | EmailCacheWhereInput[]
+    userId?: StringFilter<"EmailCache"> | string
+    threadId?: StringFilter<"EmailCache"> | string
+    subject?: StringFilter<"EmailCache"> | string
+    fromEmail?: StringFilter<"EmailCache"> | string
+    fromName?: StringNullableFilter<"EmailCache"> | string | null
+    toEmail?: StringNullableFilter<"EmailCache"> | string | null
+    snippet?: StringFilter<"EmailCache"> | string
+    date?: DateTimeFilter<"EmailCache"> | Date | string
+    isRead?: BoolFilter<"EmailCache"> | boolean
+    isStarred?: BoolFilter<"EmailCache"> | boolean
+    labels?: StringNullableListFilter<"EmailCache">
+    urgency?: StringNullableFilter<"EmailCache"> | string | null
+    aiCategory?: StringNullableFilter<"EmailCache"> | string | null
+    aiReason?: StringNullableFilter<"EmailCache"> | string | null
+    cachedAt?: DateTimeFilter<"EmailCache"> | Date | string
+  }, "id" | "messageId">
 
   export type EmailCacheOrderByWithAggregationInput = {
     id?: SortOrder
@@ -20726,36 +18376,36 @@ export namespace Prisma {
     AND?: EmailCacheScalarWhereWithAggregatesInput | EmailCacheScalarWhereWithAggregatesInput[]
     OR?: EmailCacheScalarWhereWithAggregatesInput[]
     NOT?: EmailCacheScalarWhereWithAggregatesInput | EmailCacheScalarWhereWithAggregatesInput[]
-    id?: StringWithAggregatesFilter<'EmailCache'> | string
-    userId?: StringWithAggregatesFilter<'EmailCache'> | string
-    threadId?: StringWithAggregatesFilter<'EmailCache'> | string
-    messageId?: StringWithAggregatesFilter<'EmailCache'> | string
-    subject?: StringWithAggregatesFilter<'EmailCache'> | string
-    fromEmail?: StringWithAggregatesFilter<'EmailCache'> | string
-    fromName?: StringNullableWithAggregatesFilter<'EmailCache'> | string | null
-    toEmail?: StringNullableWithAggregatesFilter<'EmailCache'> | string | null
-    snippet?: StringWithAggregatesFilter<'EmailCache'> | string
-    date?: DateTimeWithAggregatesFilter<'EmailCache'> | Date | string
-    isRead?: BoolWithAggregatesFilter<'EmailCache'> | boolean
-    isStarred?: BoolWithAggregatesFilter<'EmailCache'> | boolean
-    labels?: StringNullableListFilter<'EmailCache'>
-    urgency?: StringNullableWithAggregatesFilter<'EmailCache'> | string | null
-    aiCategory?: StringNullableWithAggregatesFilter<'EmailCache'> | string | null
-    aiReason?: StringNullableWithAggregatesFilter<'EmailCache'> | string | null
-    cachedAt?: DateTimeWithAggregatesFilter<'EmailCache'> | Date | string
+    id?: StringWithAggregatesFilter<"EmailCache"> | string
+    userId?: StringWithAggregatesFilter<"EmailCache"> | string
+    threadId?: StringWithAggregatesFilter<"EmailCache"> | string
+    messageId?: StringWithAggregatesFilter<"EmailCache"> | string
+    subject?: StringWithAggregatesFilter<"EmailCache"> | string
+    fromEmail?: StringWithAggregatesFilter<"EmailCache"> | string
+    fromName?: StringNullableWithAggregatesFilter<"EmailCache"> | string | null
+    toEmail?: StringNullableWithAggregatesFilter<"EmailCache"> | string | null
+    snippet?: StringWithAggregatesFilter<"EmailCache"> | string
+    date?: DateTimeWithAggregatesFilter<"EmailCache"> | Date | string
+    isRead?: BoolWithAggregatesFilter<"EmailCache"> | boolean
+    isStarred?: BoolWithAggregatesFilter<"EmailCache"> | boolean
+    labels?: StringNullableListFilter<"EmailCache">
+    urgency?: StringNullableWithAggregatesFilter<"EmailCache"> | string | null
+    aiCategory?: StringNullableWithAggregatesFilter<"EmailCache"> | string | null
+    aiReason?: StringNullableWithAggregatesFilter<"EmailCache"> | string | null
+    cachedAt?: DateTimeWithAggregatesFilter<"EmailCache"> | Date | string
   }
 
   export type ProjectWhereInput = {
     AND?: ProjectWhereInput | ProjectWhereInput[]
     OR?: ProjectWhereInput[]
     NOT?: ProjectWhereInput | ProjectWhereInput[]
-    id?: StringFilter<'Project'> | string
-    userId?: StringFilter<'Project'> | string
-    name?: StringFilter<'Project'> | string
-    description?: StringNullableFilter<'Project'> | string | null
-    color?: StringFilter<'Project'> | string
-    createdAt?: DateTimeFilter<'Project'> | Date | string
-    updatedAt?: DateTimeFilter<'Project'> | Date | string
+    id?: StringFilter<"Project"> | string
+    userId?: StringFilter<"Project"> | string
+    name?: StringFilter<"Project"> | string
+    description?: StringNullableFilter<"Project"> | string | null
+    color?: StringFilter<"Project"> | string
+    createdAt?: DateTimeFilter<"Project"> | Date | string
+    updatedAt?: DateTimeFilter<"Project"> | Date | string
     columns?: ColumnListRelationFilter
     tasks?: TaskListRelationFilter
   }
@@ -20772,23 +18422,20 @@ export namespace Prisma {
     tasks?: TaskOrderByRelationAggregateInput
   }
 
-  export type ProjectWhereUniqueInput = Prisma.AtLeast<
-    {
-      id?: string
-      AND?: ProjectWhereInput | ProjectWhereInput[]
-      OR?: ProjectWhereInput[]
-      NOT?: ProjectWhereInput | ProjectWhereInput[]
-      userId?: StringFilter<'Project'> | string
-      name?: StringFilter<'Project'> | string
-      description?: StringNullableFilter<'Project'> | string | null
-      color?: StringFilter<'Project'> | string
-      createdAt?: DateTimeFilter<'Project'> | Date | string
-      updatedAt?: DateTimeFilter<'Project'> | Date | string
-      columns?: ColumnListRelationFilter
-      tasks?: TaskListRelationFilter
-    },
-    'id'
-  >
+  export type ProjectWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: ProjectWhereInput | ProjectWhereInput[]
+    OR?: ProjectWhereInput[]
+    NOT?: ProjectWhereInput | ProjectWhereInput[]
+    userId?: StringFilter<"Project"> | string
+    name?: StringFilter<"Project"> | string
+    description?: StringNullableFilter<"Project"> | string | null
+    color?: StringFilter<"Project"> | string
+    createdAt?: DateTimeFilter<"Project"> | Date | string
+    updatedAt?: DateTimeFilter<"Project"> | Date | string
+    columns?: ColumnListRelationFilter
+    tasks?: TaskListRelationFilter
+  }, "id">
 
   export type ProjectOrderByWithAggregationInput = {
     id?: SortOrder
@@ -20807,25 +18454,25 @@ export namespace Prisma {
     AND?: ProjectScalarWhereWithAggregatesInput | ProjectScalarWhereWithAggregatesInput[]
     OR?: ProjectScalarWhereWithAggregatesInput[]
     NOT?: ProjectScalarWhereWithAggregatesInput | ProjectScalarWhereWithAggregatesInput[]
-    id?: StringWithAggregatesFilter<'Project'> | string
-    userId?: StringWithAggregatesFilter<'Project'> | string
-    name?: StringWithAggregatesFilter<'Project'> | string
-    description?: StringNullableWithAggregatesFilter<'Project'> | string | null
-    color?: StringWithAggregatesFilter<'Project'> | string
-    createdAt?: DateTimeWithAggregatesFilter<'Project'> | Date | string
-    updatedAt?: DateTimeWithAggregatesFilter<'Project'> | Date | string
+    id?: StringWithAggregatesFilter<"Project"> | string
+    userId?: StringWithAggregatesFilter<"Project"> | string
+    name?: StringWithAggregatesFilter<"Project"> | string
+    description?: StringNullableWithAggregatesFilter<"Project"> | string | null
+    color?: StringWithAggregatesFilter<"Project"> | string
+    createdAt?: DateTimeWithAggregatesFilter<"Project"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"Project"> | Date | string
   }
 
   export type ColumnWhereInput = {
     AND?: ColumnWhereInput | ColumnWhereInput[]
     OR?: ColumnWhereInput[]
     NOT?: ColumnWhereInput | ColumnWhereInput[]
-    id?: StringFilter<'Column'> | string
-    projectId?: StringFilter<'Column'> | string
-    name?: StringFilter<'Column'> | string
-    color?: StringNullableFilter<'Column'> | string | null
-    position?: IntFilter<'Column'> | number
-    createdAt?: DateTimeFilter<'Column'> | Date | string
+    id?: StringFilter<"Column"> | string
+    projectId?: StringFilter<"Column"> | string
+    name?: StringFilter<"Column"> | string
+    color?: StringNullableFilter<"Column"> | string | null
+    position?: IntFilter<"Column"> | number
+    createdAt?: DateTimeFilter<"Column"> | Date | string
     project?: XOR<ProjectScalarRelationFilter, ProjectWhereInput>
     tasks?: TaskListRelationFilter
   }
@@ -20841,22 +18488,19 @@ export namespace Prisma {
     tasks?: TaskOrderByRelationAggregateInput
   }
 
-  export type ColumnWhereUniqueInput = Prisma.AtLeast<
-    {
-      id?: string
-      AND?: ColumnWhereInput | ColumnWhereInput[]
-      OR?: ColumnWhereInput[]
-      NOT?: ColumnWhereInput | ColumnWhereInput[]
-      projectId?: StringFilter<'Column'> | string
-      name?: StringFilter<'Column'> | string
-      color?: StringNullableFilter<'Column'> | string | null
-      position?: IntFilter<'Column'> | number
-      createdAt?: DateTimeFilter<'Column'> | Date | string
-      project?: XOR<ProjectScalarRelationFilter, ProjectWhereInput>
-      tasks?: TaskListRelationFilter
-    },
-    'id'
-  >
+  export type ColumnWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: ColumnWhereInput | ColumnWhereInput[]
+    OR?: ColumnWhereInput[]
+    NOT?: ColumnWhereInput | ColumnWhereInput[]
+    projectId?: StringFilter<"Column"> | string
+    name?: StringFilter<"Column"> | string
+    color?: StringNullableFilter<"Column"> | string | null
+    position?: IntFilter<"Column"> | number
+    createdAt?: DateTimeFilter<"Column"> | Date | string
+    project?: XOR<ProjectScalarRelationFilter, ProjectWhereInput>
+    tasks?: TaskListRelationFilter
+  }, "id">
 
   export type ColumnOrderByWithAggregationInput = {
     id?: SortOrder
@@ -20876,38 +18520,38 @@ export namespace Prisma {
     AND?: ColumnScalarWhereWithAggregatesInput | ColumnScalarWhereWithAggregatesInput[]
     OR?: ColumnScalarWhereWithAggregatesInput[]
     NOT?: ColumnScalarWhereWithAggregatesInput | ColumnScalarWhereWithAggregatesInput[]
-    id?: StringWithAggregatesFilter<'Column'> | string
-    projectId?: StringWithAggregatesFilter<'Column'> | string
-    name?: StringWithAggregatesFilter<'Column'> | string
-    color?: StringNullableWithAggregatesFilter<'Column'> | string | null
-    position?: IntWithAggregatesFilter<'Column'> | number
-    createdAt?: DateTimeWithAggregatesFilter<'Column'> | Date | string
+    id?: StringWithAggregatesFilter<"Column"> | string
+    projectId?: StringWithAggregatesFilter<"Column"> | string
+    name?: StringWithAggregatesFilter<"Column"> | string
+    color?: StringNullableWithAggregatesFilter<"Column"> | string | null
+    position?: IntWithAggregatesFilter<"Column"> | number
+    createdAt?: DateTimeWithAggregatesFilter<"Column"> | Date | string
   }
 
   export type TaskWhereInput = {
     AND?: TaskWhereInput | TaskWhereInput[]
     OR?: TaskWhereInput[]
     NOT?: TaskWhereInput | TaskWhereInput[]
-    id?: StringFilter<'Task'> | string
-    projectId?: StringFilter<'Task'> | string
-    columnId?: StringFilter<'Task'> | string
-    userId?: StringFilter<'Task'> | string
-    title?: StringFilter<'Task'> | string
-    description?: StringNullableFilter<'Task'> | string | null
-    priority?: StringFilter<'Task'> | string
-    dueDate?: DateTimeNullableFilter<'Task'> | Date | string | null
-    position?: IntFilter<'Task'> | number
-    labels?: StringNullableListFilter<'Task'>
-    createdAt?: DateTimeFilter<'Task'> | Date | string
-    updatedAt?: DateTimeFilter<'Task'> | Date | string
-    notes?: StringNullableFilter<'Task'> | string | null
-    completedAt?: DateTimeNullableFilter<'Task'> | Date | string | null
-    isImportant?: BoolFilter<'Task'> | boolean
-    isRecurring?: BoolFilter<'Task'> | boolean
-    isUrgent?: BoolFilter<'Task'> | boolean
-    myDayDate?: DateTimeNullableFilter<'Task'> | Date | string | null
-    recurrenceParentId?: StringNullableFilter<'Task'> | string | null
-    recurrenceRule?: JsonNullableFilter<'Task'>
+    id?: StringFilter<"Task"> | string
+    projectId?: StringFilter<"Task"> | string
+    columnId?: StringFilter<"Task"> | string
+    userId?: StringFilter<"Task"> | string
+    title?: StringFilter<"Task"> | string
+    description?: StringNullableFilter<"Task"> | string | null
+    priority?: StringFilter<"Task"> | string
+    dueDate?: DateTimeNullableFilter<"Task"> | Date | string | null
+    position?: IntFilter<"Task"> | number
+    labels?: StringNullableListFilter<"Task">
+    createdAt?: DateTimeFilter<"Task"> | Date | string
+    updatedAt?: DateTimeFilter<"Task"> | Date | string
+    notes?: StringNullableFilter<"Task"> | string | null
+    completedAt?: DateTimeNullableFilter<"Task"> | Date | string | null
+    isImportant?: BoolFilter<"Task"> | boolean
+    isRecurring?: BoolFilter<"Task"> | boolean
+    isUrgent?: BoolFilter<"Task"> | boolean
+    myDayDate?: DateTimeNullableFilter<"Task"> | Date | string | null
+    recurrenceParentId?: StringNullableFilter<"Task"> | string | null
+    recurrenceRule?: JsonNullableFilter<"Task">
     column?: XOR<ColumnScalarRelationFilter, ColumnWhereInput>
     project?: XOR<ProjectScalarRelationFilter, ProjectWhereInput>
     recurrenceParent?: XOR<TaskNullableScalarRelationFilter, TaskWhereInput> | null
@@ -20941,38 +18585,35 @@ export namespace Prisma {
     recurrenceInstances?: TaskOrderByRelationAggregateInput
   }
 
-  export type TaskWhereUniqueInput = Prisma.AtLeast<
-    {
-      id?: string
-      AND?: TaskWhereInput | TaskWhereInput[]
-      OR?: TaskWhereInput[]
-      NOT?: TaskWhereInput | TaskWhereInput[]
-      projectId?: StringFilter<'Task'> | string
-      columnId?: StringFilter<'Task'> | string
-      userId?: StringFilter<'Task'> | string
-      title?: StringFilter<'Task'> | string
-      description?: StringNullableFilter<'Task'> | string | null
-      priority?: StringFilter<'Task'> | string
-      dueDate?: DateTimeNullableFilter<'Task'> | Date | string | null
-      position?: IntFilter<'Task'> | number
-      labels?: StringNullableListFilter<'Task'>
-      createdAt?: DateTimeFilter<'Task'> | Date | string
-      updatedAt?: DateTimeFilter<'Task'> | Date | string
-      notes?: StringNullableFilter<'Task'> | string | null
-      completedAt?: DateTimeNullableFilter<'Task'> | Date | string | null
-      isImportant?: BoolFilter<'Task'> | boolean
-      isRecurring?: BoolFilter<'Task'> | boolean
-      isUrgent?: BoolFilter<'Task'> | boolean
-      myDayDate?: DateTimeNullableFilter<'Task'> | Date | string | null
-      recurrenceParentId?: StringNullableFilter<'Task'> | string | null
-      recurrenceRule?: JsonNullableFilter<'Task'>
-      column?: XOR<ColumnScalarRelationFilter, ColumnWhereInput>
-      project?: XOR<ProjectScalarRelationFilter, ProjectWhereInput>
-      recurrenceParent?: XOR<TaskNullableScalarRelationFilter, TaskWhereInput> | null
-      recurrenceInstances?: TaskListRelationFilter
-    },
-    'id'
-  >
+  export type TaskWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: TaskWhereInput | TaskWhereInput[]
+    OR?: TaskWhereInput[]
+    NOT?: TaskWhereInput | TaskWhereInput[]
+    projectId?: StringFilter<"Task"> | string
+    columnId?: StringFilter<"Task"> | string
+    userId?: StringFilter<"Task"> | string
+    title?: StringFilter<"Task"> | string
+    description?: StringNullableFilter<"Task"> | string | null
+    priority?: StringFilter<"Task"> | string
+    dueDate?: DateTimeNullableFilter<"Task"> | Date | string | null
+    position?: IntFilter<"Task"> | number
+    labels?: StringNullableListFilter<"Task">
+    createdAt?: DateTimeFilter<"Task"> | Date | string
+    updatedAt?: DateTimeFilter<"Task"> | Date | string
+    notes?: StringNullableFilter<"Task"> | string | null
+    completedAt?: DateTimeNullableFilter<"Task"> | Date | string | null
+    isImportant?: BoolFilter<"Task"> | boolean
+    isRecurring?: BoolFilter<"Task"> | boolean
+    isUrgent?: BoolFilter<"Task"> | boolean
+    myDayDate?: DateTimeNullableFilter<"Task"> | Date | string | null
+    recurrenceParentId?: StringNullableFilter<"Task"> | string | null
+    recurrenceRule?: JsonNullableFilter<"Task">
+    column?: XOR<ColumnScalarRelationFilter, ColumnWhereInput>
+    project?: XOR<ProjectScalarRelationFilter, ProjectWhereInput>
+    recurrenceParent?: XOR<TaskNullableScalarRelationFilter, TaskWhereInput> | null
+    recurrenceInstances?: TaskListRelationFilter
+  }, "id">
 
   export type TaskOrderByWithAggregationInput = {
     id?: SortOrder
@@ -21006,26 +18647,26 @@ export namespace Prisma {
     AND?: TaskScalarWhereWithAggregatesInput | TaskScalarWhereWithAggregatesInput[]
     OR?: TaskScalarWhereWithAggregatesInput[]
     NOT?: TaskScalarWhereWithAggregatesInput | TaskScalarWhereWithAggregatesInput[]
-    id?: StringWithAggregatesFilter<'Task'> | string
-    projectId?: StringWithAggregatesFilter<'Task'> | string
-    columnId?: StringWithAggregatesFilter<'Task'> | string
-    userId?: StringWithAggregatesFilter<'Task'> | string
-    title?: StringWithAggregatesFilter<'Task'> | string
-    description?: StringNullableWithAggregatesFilter<'Task'> | string | null
-    priority?: StringWithAggregatesFilter<'Task'> | string
-    dueDate?: DateTimeNullableWithAggregatesFilter<'Task'> | Date | string | null
-    position?: IntWithAggregatesFilter<'Task'> | number
-    labels?: StringNullableListFilter<'Task'>
-    createdAt?: DateTimeWithAggregatesFilter<'Task'> | Date | string
-    updatedAt?: DateTimeWithAggregatesFilter<'Task'> | Date | string
-    notes?: StringNullableWithAggregatesFilter<'Task'> | string | null
-    completedAt?: DateTimeNullableWithAggregatesFilter<'Task'> | Date | string | null
-    isImportant?: BoolWithAggregatesFilter<'Task'> | boolean
-    isRecurring?: BoolWithAggregatesFilter<'Task'> | boolean
-    isUrgent?: BoolWithAggregatesFilter<'Task'> | boolean
-    myDayDate?: DateTimeNullableWithAggregatesFilter<'Task'> | Date | string | null
-    recurrenceParentId?: StringNullableWithAggregatesFilter<'Task'> | string | null
-    recurrenceRule?: JsonNullableWithAggregatesFilter<'Task'>
+    id?: StringWithAggregatesFilter<"Task"> | string
+    projectId?: StringWithAggregatesFilter<"Task"> | string
+    columnId?: StringWithAggregatesFilter<"Task"> | string
+    userId?: StringWithAggregatesFilter<"Task"> | string
+    title?: StringWithAggregatesFilter<"Task"> | string
+    description?: StringNullableWithAggregatesFilter<"Task"> | string | null
+    priority?: StringWithAggregatesFilter<"Task"> | string
+    dueDate?: DateTimeNullableWithAggregatesFilter<"Task"> | Date | string | null
+    position?: IntWithAggregatesFilter<"Task"> | number
+    labels?: StringNullableListFilter<"Task">
+    createdAt?: DateTimeWithAggregatesFilter<"Task"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"Task"> | Date | string
+    notes?: StringNullableWithAggregatesFilter<"Task"> | string | null
+    completedAt?: DateTimeNullableWithAggregatesFilter<"Task"> | Date | string | null
+    isImportant?: BoolWithAggregatesFilter<"Task"> | boolean
+    isRecurring?: BoolWithAggregatesFilter<"Task"> | boolean
+    isUrgent?: BoolWithAggregatesFilter<"Task"> | boolean
+    myDayDate?: DateTimeNullableWithAggregatesFilter<"Task"> | Date | string | null
+    recurrenceParentId?: StringNullableWithAggregatesFilter<"Task"> | string | null
+    recurrenceRule?: JsonNullableWithAggregatesFilter<"Task">
   }
 
   export type UserCreateInput = {
@@ -22866,10 +20507,7 @@ export namespace Prisma {
   }
   export type JsonFilter<$PrismaModel = never> =
     | PatchUndefined<
-        Either<
-          Required<JsonFilterBase<$PrismaModel>>,
-          Exclude<keyof Required<JsonFilterBase<$PrismaModel>>, 'path'>
-        >,
+        Either<Required<JsonFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonFilterBase<$PrismaModel>>, 'path'>>,
         Required<JsonFilterBase<$PrismaModel>>
       >
     | OptionalFlat<Omit<Required<JsonFilterBase<$PrismaModel>>, 'path'>>
@@ -22934,10 +20572,7 @@ export namespace Prisma {
   }
   export type JsonWithAggregatesFilter<$PrismaModel = never> =
     | PatchUndefined<
-        Either<
-          Required<JsonWithAggregatesFilterBase<$PrismaModel>>,
-          Exclude<keyof Required<JsonWithAggregatesFilterBase<$PrismaModel>>, 'path'>
-        >,
+        Either<Required<JsonWithAggregatesFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonWithAggregatesFilterBase<$PrismaModel>>, 'path'>>,
         Required<JsonWithAggregatesFilterBase<$PrismaModel>>
       >
     | OptionalFlat<Omit<Required<JsonWithAggregatesFilterBase<$PrismaModel>>, 'path'>>
@@ -23111,10 +20746,7 @@ export namespace Prisma {
   }
   export type JsonNullableFilter<$PrismaModel = never> =
     | PatchUndefined<
-        Either<
-          Required<JsonNullableFilterBase<$PrismaModel>>,
-          Exclude<keyof Required<JsonNullableFilterBase<$PrismaModel>>, 'path'>
-        >,
+        Either<Required<JsonNullableFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonNullableFilterBase<$PrismaModel>>, 'path'>>,
         Required<JsonNullableFilterBase<$PrismaModel>>
       >
     | OptionalFlat<Omit<Required<JsonNullableFilterBase<$PrismaModel>>, 'path'>>
@@ -23220,10 +20852,7 @@ export namespace Prisma {
   }
   export type JsonNullableWithAggregatesFilter<$PrismaModel = never> =
     | PatchUndefined<
-        Either<
-          Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>,
-          Exclude<keyof Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>, 'path'>
-        >,
+        Either<Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>, 'path'>>,
         Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>
       >
     | OptionalFlat<Omit<Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>, 'path'>>
@@ -23249,157 +20878,85 @@ export namespace Prisma {
   }
 
   export type AccountCreateNestedManyWithoutUserInput = {
-    create?:
-      | XOR<AccountCreateWithoutUserInput, AccountUncheckedCreateWithoutUserInput>
-      | AccountCreateWithoutUserInput[]
-      | AccountUncheckedCreateWithoutUserInput[]
-    connectOrCreate?:
-      | AccountCreateOrConnectWithoutUserInput
-      | AccountCreateOrConnectWithoutUserInput[]
+    create?: XOR<AccountCreateWithoutUserInput, AccountUncheckedCreateWithoutUserInput> | AccountCreateWithoutUserInput[] | AccountUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: AccountCreateOrConnectWithoutUserInput | AccountCreateOrConnectWithoutUserInput[]
     createMany?: AccountCreateManyUserInputEnvelope
     connect?: AccountWhereUniqueInput | AccountWhereUniqueInput[]
   }
 
   export type PasskeyCreateNestedManyWithoutUserInput = {
-    create?:
-      | XOR<PasskeyCreateWithoutUserInput, PasskeyUncheckedCreateWithoutUserInput>
-      | PasskeyCreateWithoutUserInput[]
-      | PasskeyUncheckedCreateWithoutUserInput[]
-    connectOrCreate?:
-      | PasskeyCreateOrConnectWithoutUserInput
-      | PasskeyCreateOrConnectWithoutUserInput[]
+    create?: XOR<PasskeyCreateWithoutUserInput, PasskeyUncheckedCreateWithoutUserInput> | PasskeyCreateWithoutUserInput[] | PasskeyUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: PasskeyCreateOrConnectWithoutUserInput | PasskeyCreateOrConnectWithoutUserInput[]
     createMany?: PasskeyCreateManyUserInputEnvelope
     connect?: PasskeyWhereUniqueInput | PasskeyWhereUniqueInput[]
   }
 
   export type SessionCreateNestedManyWithoutUserInput = {
-    create?:
-      | XOR<SessionCreateWithoutUserInput, SessionUncheckedCreateWithoutUserInput>
-      | SessionCreateWithoutUserInput[]
-      | SessionUncheckedCreateWithoutUserInput[]
-    connectOrCreate?:
-      | SessionCreateOrConnectWithoutUserInput
-      | SessionCreateOrConnectWithoutUserInput[]
+    create?: XOR<SessionCreateWithoutUserInput, SessionUncheckedCreateWithoutUserInput> | SessionCreateWithoutUserInput[] | SessionUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: SessionCreateOrConnectWithoutUserInput | SessionCreateOrConnectWithoutUserInput[]
     createMany?: SessionCreateManyUserInputEnvelope
     connect?: SessionWhereUniqueInput | SessionWhereUniqueInput[]
   }
 
   export type WatchlistCreateNestedManyWithoutUserInput = {
-    create?:
-      | XOR<WatchlistCreateWithoutUserInput, WatchlistUncheckedCreateWithoutUserInput>
-      | WatchlistCreateWithoutUserInput[]
-      | WatchlistUncheckedCreateWithoutUserInput[]
-    connectOrCreate?:
-      | WatchlistCreateOrConnectWithoutUserInput
-      | WatchlistCreateOrConnectWithoutUserInput[]
+    create?: XOR<WatchlistCreateWithoutUserInput, WatchlistUncheckedCreateWithoutUserInput> | WatchlistCreateWithoutUserInput[] | WatchlistUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: WatchlistCreateOrConnectWithoutUserInput | WatchlistCreateOrConnectWithoutUserInput[]
     createMany?: WatchlistCreateManyUserInputEnvelope
     connect?: WatchlistWhereUniqueInput | WatchlistWhereUniqueInput[]
   }
 
   export type WatchlistInvitationCreateNestedManyWithoutSenderInput = {
-    create?:
-      | XOR<
-          WatchlistInvitationCreateWithoutSenderInput,
-          WatchlistInvitationUncheckedCreateWithoutSenderInput
-        >
-      | WatchlistInvitationCreateWithoutSenderInput[]
-      | WatchlistInvitationUncheckedCreateWithoutSenderInput[]
-    connectOrCreate?:
-      | WatchlistInvitationCreateOrConnectWithoutSenderInput
-      | WatchlistInvitationCreateOrConnectWithoutSenderInput[]
+    create?: XOR<WatchlistInvitationCreateWithoutSenderInput, WatchlistInvitationUncheckedCreateWithoutSenderInput> | WatchlistInvitationCreateWithoutSenderInput[] | WatchlistInvitationUncheckedCreateWithoutSenderInput[]
+    connectOrCreate?: WatchlistInvitationCreateOrConnectWithoutSenderInput | WatchlistInvitationCreateOrConnectWithoutSenderInput[]
     createMany?: WatchlistInvitationCreateManySenderInputEnvelope
     connect?: WatchlistInvitationWhereUniqueInput | WatchlistInvitationWhereUniqueInput[]
   }
 
   export type WatchlistInvitationCreateNestedManyWithoutReceiverInput = {
-    create?:
-      | XOR<
-          WatchlistInvitationCreateWithoutReceiverInput,
-          WatchlistInvitationUncheckedCreateWithoutReceiverInput
-        >
-      | WatchlistInvitationCreateWithoutReceiverInput[]
-      | WatchlistInvitationUncheckedCreateWithoutReceiverInput[]
-    connectOrCreate?:
-      | WatchlistInvitationCreateOrConnectWithoutReceiverInput
-      | WatchlistInvitationCreateOrConnectWithoutReceiverInput[]
+    create?: XOR<WatchlistInvitationCreateWithoutReceiverInput, WatchlistInvitationUncheckedCreateWithoutReceiverInput> | WatchlistInvitationCreateWithoutReceiverInput[] | WatchlistInvitationUncheckedCreateWithoutReceiverInput[]
+    connectOrCreate?: WatchlistInvitationCreateOrConnectWithoutReceiverInput | WatchlistInvitationCreateOrConnectWithoutReceiverInput[]
     createMany?: WatchlistInvitationCreateManyReceiverInputEnvelope
     connect?: WatchlistInvitationWhereUniqueInput | WatchlistInvitationWhereUniqueInput[]
   }
 
   export type AccountUncheckedCreateNestedManyWithoutUserInput = {
-    create?:
-      | XOR<AccountCreateWithoutUserInput, AccountUncheckedCreateWithoutUserInput>
-      | AccountCreateWithoutUserInput[]
-      | AccountUncheckedCreateWithoutUserInput[]
-    connectOrCreate?:
-      | AccountCreateOrConnectWithoutUserInput
-      | AccountCreateOrConnectWithoutUserInput[]
+    create?: XOR<AccountCreateWithoutUserInput, AccountUncheckedCreateWithoutUserInput> | AccountCreateWithoutUserInput[] | AccountUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: AccountCreateOrConnectWithoutUserInput | AccountCreateOrConnectWithoutUserInput[]
     createMany?: AccountCreateManyUserInputEnvelope
     connect?: AccountWhereUniqueInput | AccountWhereUniqueInput[]
   }
 
   export type PasskeyUncheckedCreateNestedManyWithoutUserInput = {
-    create?:
-      | XOR<PasskeyCreateWithoutUserInput, PasskeyUncheckedCreateWithoutUserInput>
-      | PasskeyCreateWithoutUserInput[]
-      | PasskeyUncheckedCreateWithoutUserInput[]
-    connectOrCreate?:
-      | PasskeyCreateOrConnectWithoutUserInput
-      | PasskeyCreateOrConnectWithoutUserInput[]
+    create?: XOR<PasskeyCreateWithoutUserInput, PasskeyUncheckedCreateWithoutUserInput> | PasskeyCreateWithoutUserInput[] | PasskeyUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: PasskeyCreateOrConnectWithoutUserInput | PasskeyCreateOrConnectWithoutUserInput[]
     createMany?: PasskeyCreateManyUserInputEnvelope
     connect?: PasskeyWhereUniqueInput | PasskeyWhereUniqueInput[]
   }
 
   export type SessionUncheckedCreateNestedManyWithoutUserInput = {
-    create?:
-      | XOR<SessionCreateWithoutUserInput, SessionUncheckedCreateWithoutUserInput>
-      | SessionCreateWithoutUserInput[]
-      | SessionUncheckedCreateWithoutUserInput[]
-    connectOrCreate?:
-      | SessionCreateOrConnectWithoutUserInput
-      | SessionCreateOrConnectWithoutUserInput[]
+    create?: XOR<SessionCreateWithoutUserInput, SessionUncheckedCreateWithoutUserInput> | SessionCreateWithoutUserInput[] | SessionUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: SessionCreateOrConnectWithoutUserInput | SessionCreateOrConnectWithoutUserInput[]
     createMany?: SessionCreateManyUserInputEnvelope
     connect?: SessionWhereUniqueInput | SessionWhereUniqueInput[]
   }
 
   export type WatchlistUncheckedCreateNestedManyWithoutUserInput = {
-    create?:
-      | XOR<WatchlistCreateWithoutUserInput, WatchlistUncheckedCreateWithoutUserInput>
-      | WatchlistCreateWithoutUserInput[]
-      | WatchlistUncheckedCreateWithoutUserInput[]
-    connectOrCreate?:
-      | WatchlistCreateOrConnectWithoutUserInput
-      | WatchlistCreateOrConnectWithoutUserInput[]
+    create?: XOR<WatchlistCreateWithoutUserInput, WatchlistUncheckedCreateWithoutUserInput> | WatchlistCreateWithoutUserInput[] | WatchlistUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: WatchlistCreateOrConnectWithoutUserInput | WatchlistCreateOrConnectWithoutUserInput[]
     createMany?: WatchlistCreateManyUserInputEnvelope
     connect?: WatchlistWhereUniqueInput | WatchlistWhereUniqueInput[]
   }
 
   export type WatchlistInvitationUncheckedCreateNestedManyWithoutSenderInput = {
-    create?:
-      | XOR<
-          WatchlistInvitationCreateWithoutSenderInput,
-          WatchlistInvitationUncheckedCreateWithoutSenderInput
-        >
-      | WatchlistInvitationCreateWithoutSenderInput[]
-      | WatchlistInvitationUncheckedCreateWithoutSenderInput[]
-    connectOrCreate?:
-      | WatchlistInvitationCreateOrConnectWithoutSenderInput
-      | WatchlistInvitationCreateOrConnectWithoutSenderInput[]
+    create?: XOR<WatchlistInvitationCreateWithoutSenderInput, WatchlistInvitationUncheckedCreateWithoutSenderInput> | WatchlistInvitationCreateWithoutSenderInput[] | WatchlistInvitationUncheckedCreateWithoutSenderInput[]
+    connectOrCreate?: WatchlistInvitationCreateOrConnectWithoutSenderInput | WatchlistInvitationCreateOrConnectWithoutSenderInput[]
     createMany?: WatchlistInvitationCreateManySenderInputEnvelope
     connect?: WatchlistInvitationWhereUniqueInput | WatchlistInvitationWhereUniqueInput[]
   }
 
   export type WatchlistInvitationUncheckedCreateNestedManyWithoutReceiverInput = {
-    create?:
-      | XOR<
-          WatchlistInvitationCreateWithoutReceiverInput,
-          WatchlistInvitationUncheckedCreateWithoutReceiverInput
-        >
-      | WatchlistInvitationCreateWithoutReceiverInput[]
-      | WatchlistInvitationUncheckedCreateWithoutReceiverInput[]
-    connectOrCreate?:
-      | WatchlistInvitationCreateOrConnectWithoutReceiverInput
-      | WatchlistInvitationCreateOrConnectWithoutReceiverInput[]
+    create?: XOR<WatchlistInvitationCreateWithoutReceiverInput, WatchlistInvitationUncheckedCreateWithoutReceiverInput> | WatchlistInvitationCreateWithoutReceiverInput[] | WatchlistInvitationUncheckedCreateWithoutReceiverInput[]
+    connectOrCreate?: WatchlistInvitationCreateOrConnectWithoutReceiverInput | WatchlistInvitationCreateOrConnectWithoutReceiverInput[]
     createMany?: WatchlistInvitationCreateManyReceiverInputEnvelope
     connect?: WatchlistInvitationWhereUniqueInput | WatchlistInvitationWhereUniqueInput[]
   }
@@ -23421,314 +20978,170 @@ export namespace Prisma {
   }
 
   export type AccountUpdateManyWithoutUserNestedInput = {
-    create?:
-      | XOR<AccountCreateWithoutUserInput, AccountUncheckedCreateWithoutUserInput>
-      | AccountCreateWithoutUserInput[]
-      | AccountUncheckedCreateWithoutUserInput[]
-    connectOrCreate?:
-      | AccountCreateOrConnectWithoutUserInput
-      | AccountCreateOrConnectWithoutUserInput[]
-    upsert?:
-      | AccountUpsertWithWhereUniqueWithoutUserInput
-      | AccountUpsertWithWhereUniqueWithoutUserInput[]
+    create?: XOR<AccountCreateWithoutUserInput, AccountUncheckedCreateWithoutUserInput> | AccountCreateWithoutUserInput[] | AccountUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: AccountCreateOrConnectWithoutUserInput | AccountCreateOrConnectWithoutUserInput[]
+    upsert?: AccountUpsertWithWhereUniqueWithoutUserInput | AccountUpsertWithWhereUniqueWithoutUserInput[]
     createMany?: AccountCreateManyUserInputEnvelope
     set?: AccountWhereUniqueInput | AccountWhereUniqueInput[]
     disconnect?: AccountWhereUniqueInput | AccountWhereUniqueInput[]
     delete?: AccountWhereUniqueInput | AccountWhereUniqueInput[]
     connect?: AccountWhereUniqueInput | AccountWhereUniqueInput[]
-    update?:
-      | AccountUpdateWithWhereUniqueWithoutUserInput
-      | AccountUpdateWithWhereUniqueWithoutUserInput[]
-    updateMany?:
-      | AccountUpdateManyWithWhereWithoutUserInput
-      | AccountUpdateManyWithWhereWithoutUserInput[]
+    update?: AccountUpdateWithWhereUniqueWithoutUserInput | AccountUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: AccountUpdateManyWithWhereWithoutUserInput | AccountUpdateManyWithWhereWithoutUserInput[]
     deleteMany?: AccountScalarWhereInput | AccountScalarWhereInput[]
   }
 
   export type PasskeyUpdateManyWithoutUserNestedInput = {
-    create?:
-      | XOR<PasskeyCreateWithoutUserInput, PasskeyUncheckedCreateWithoutUserInput>
-      | PasskeyCreateWithoutUserInput[]
-      | PasskeyUncheckedCreateWithoutUserInput[]
-    connectOrCreate?:
-      | PasskeyCreateOrConnectWithoutUserInput
-      | PasskeyCreateOrConnectWithoutUserInput[]
-    upsert?:
-      | PasskeyUpsertWithWhereUniqueWithoutUserInput
-      | PasskeyUpsertWithWhereUniqueWithoutUserInput[]
+    create?: XOR<PasskeyCreateWithoutUserInput, PasskeyUncheckedCreateWithoutUserInput> | PasskeyCreateWithoutUserInput[] | PasskeyUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: PasskeyCreateOrConnectWithoutUserInput | PasskeyCreateOrConnectWithoutUserInput[]
+    upsert?: PasskeyUpsertWithWhereUniqueWithoutUserInput | PasskeyUpsertWithWhereUniqueWithoutUserInput[]
     createMany?: PasskeyCreateManyUserInputEnvelope
     set?: PasskeyWhereUniqueInput | PasskeyWhereUniqueInput[]
     disconnect?: PasskeyWhereUniqueInput | PasskeyWhereUniqueInput[]
     delete?: PasskeyWhereUniqueInput | PasskeyWhereUniqueInput[]
     connect?: PasskeyWhereUniqueInput | PasskeyWhereUniqueInput[]
-    update?:
-      | PasskeyUpdateWithWhereUniqueWithoutUserInput
-      | PasskeyUpdateWithWhereUniqueWithoutUserInput[]
-    updateMany?:
-      | PasskeyUpdateManyWithWhereWithoutUserInput
-      | PasskeyUpdateManyWithWhereWithoutUserInput[]
+    update?: PasskeyUpdateWithWhereUniqueWithoutUserInput | PasskeyUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: PasskeyUpdateManyWithWhereWithoutUserInput | PasskeyUpdateManyWithWhereWithoutUserInput[]
     deleteMany?: PasskeyScalarWhereInput | PasskeyScalarWhereInput[]
   }
 
   export type SessionUpdateManyWithoutUserNestedInput = {
-    create?:
-      | XOR<SessionCreateWithoutUserInput, SessionUncheckedCreateWithoutUserInput>
-      | SessionCreateWithoutUserInput[]
-      | SessionUncheckedCreateWithoutUserInput[]
-    connectOrCreate?:
-      | SessionCreateOrConnectWithoutUserInput
-      | SessionCreateOrConnectWithoutUserInput[]
-    upsert?:
-      | SessionUpsertWithWhereUniqueWithoutUserInput
-      | SessionUpsertWithWhereUniqueWithoutUserInput[]
+    create?: XOR<SessionCreateWithoutUserInput, SessionUncheckedCreateWithoutUserInput> | SessionCreateWithoutUserInput[] | SessionUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: SessionCreateOrConnectWithoutUserInput | SessionCreateOrConnectWithoutUserInput[]
+    upsert?: SessionUpsertWithWhereUniqueWithoutUserInput | SessionUpsertWithWhereUniqueWithoutUserInput[]
     createMany?: SessionCreateManyUserInputEnvelope
     set?: SessionWhereUniqueInput | SessionWhereUniqueInput[]
     disconnect?: SessionWhereUniqueInput | SessionWhereUniqueInput[]
     delete?: SessionWhereUniqueInput | SessionWhereUniqueInput[]
     connect?: SessionWhereUniqueInput | SessionWhereUniqueInput[]
-    update?:
-      | SessionUpdateWithWhereUniqueWithoutUserInput
-      | SessionUpdateWithWhereUniqueWithoutUserInput[]
-    updateMany?:
-      | SessionUpdateManyWithWhereWithoutUserInput
-      | SessionUpdateManyWithWhereWithoutUserInput[]
+    update?: SessionUpdateWithWhereUniqueWithoutUserInput | SessionUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: SessionUpdateManyWithWhereWithoutUserInput | SessionUpdateManyWithWhereWithoutUserInput[]
     deleteMany?: SessionScalarWhereInput | SessionScalarWhereInput[]
   }
 
   export type WatchlistUpdateManyWithoutUserNestedInput = {
-    create?:
-      | XOR<WatchlistCreateWithoutUserInput, WatchlistUncheckedCreateWithoutUserInput>
-      | WatchlistCreateWithoutUserInput[]
-      | WatchlistUncheckedCreateWithoutUserInput[]
-    connectOrCreate?:
-      | WatchlistCreateOrConnectWithoutUserInput
-      | WatchlistCreateOrConnectWithoutUserInput[]
-    upsert?:
-      | WatchlistUpsertWithWhereUniqueWithoutUserInput
-      | WatchlistUpsertWithWhereUniqueWithoutUserInput[]
+    create?: XOR<WatchlistCreateWithoutUserInput, WatchlistUncheckedCreateWithoutUserInput> | WatchlistCreateWithoutUserInput[] | WatchlistUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: WatchlistCreateOrConnectWithoutUserInput | WatchlistCreateOrConnectWithoutUserInput[]
+    upsert?: WatchlistUpsertWithWhereUniqueWithoutUserInput | WatchlistUpsertWithWhereUniqueWithoutUserInput[]
     createMany?: WatchlistCreateManyUserInputEnvelope
     set?: WatchlistWhereUniqueInput | WatchlistWhereUniqueInput[]
     disconnect?: WatchlistWhereUniqueInput | WatchlistWhereUniqueInput[]
     delete?: WatchlistWhereUniqueInput | WatchlistWhereUniqueInput[]
     connect?: WatchlistWhereUniqueInput | WatchlistWhereUniqueInput[]
-    update?:
-      | WatchlistUpdateWithWhereUniqueWithoutUserInput
-      | WatchlistUpdateWithWhereUniqueWithoutUserInput[]
-    updateMany?:
-      | WatchlistUpdateManyWithWhereWithoutUserInput
-      | WatchlistUpdateManyWithWhereWithoutUserInput[]
+    update?: WatchlistUpdateWithWhereUniqueWithoutUserInput | WatchlistUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: WatchlistUpdateManyWithWhereWithoutUserInput | WatchlistUpdateManyWithWhereWithoutUserInput[]
     deleteMany?: WatchlistScalarWhereInput | WatchlistScalarWhereInput[]
   }
 
   export type WatchlistInvitationUpdateManyWithoutSenderNestedInput = {
-    create?:
-      | XOR<
-          WatchlistInvitationCreateWithoutSenderInput,
-          WatchlistInvitationUncheckedCreateWithoutSenderInput
-        >
-      | WatchlistInvitationCreateWithoutSenderInput[]
-      | WatchlistInvitationUncheckedCreateWithoutSenderInput[]
-    connectOrCreate?:
-      | WatchlistInvitationCreateOrConnectWithoutSenderInput
-      | WatchlistInvitationCreateOrConnectWithoutSenderInput[]
-    upsert?:
-      | WatchlistInvitationUpsertWithWhereUniqueWithoutSenderInput
-      | WatchlistInvitationUpsertWithWhereUniqueWithoutSenderInput[]
+    create?: XOR<WatchlistInvitationCreateWithoutSenderInput, WatchlistInvitationUncheckedCreateWithoutSenderInput> | WatchlistInvitationCreateWithoutSenderInput[] | WatchlistInvitationUncheckedCreateWithoutSenderInput[]
+    connectOrCreate?: WatchlistInvitationCreateOrConnectWithoutSenderInput | WatchlistInvitationCreateOrConnectWithoutSenderInput[]
+    upsert?: WatchlistInvitationUpsertWithWhereUniqueWithoutSenderInput | WatchlistInvitationUpsertWithWhereUniqueWithoutSenderInput[]
     createMany?: WatchlistInvitationCreateManySenderInputEnvelope
     set?: WatchlistInvitationWhereUniqueInput | WatchlistInvitationWhereUniqueInput[]
     disconnect?: WatchlistInvitationWhereUniqueInput | WatchlistInvitationWhereUniqueInput[]
     delete?: WatchlistInvitationWhereUniqueInput | WatchlistInvitationWhereUniqueInput[]
     connect?: WatchlistInvitationWhereUniqueInput | WatchlistInvitationWhereUniqueInput[]
-    update?:
-      | WatchlistInvitationUpdateWithWhereUniqueWithoutSenderInput
-      | WatchlistInvitationUpdateWithWhereUniqueWithoutSenderInput[]
-    updateMany?:
-      | WatchlistInvitationUpdateManyWithWhereWithoutSenderInput
-      | WatchlistInvitationUpdateManyWithWhereWithoutSenderInput[]
+    update?: WatchlistInvitationUpdateWithWhereUniqueWithoutSenderInput | WatchlistInvitationUpdateWithWhereUniqueWithoutSenderInput[]
+    updateMany?: WatchlistInvitationUpdateManyWithWhereWithoutSenderInput | WatchlistInvitationUpdateManyWithWhereWithoutSenderInput[]
     deleteMany?: WatchlistInvitationScalarWhereInput | WatchlistInvitationScalarWhereInput[]
   }
 
   export type WatchlistInvitationUpdateManyWithoutReceiverNestedInput = {
-    create?:
-      | XOR<
-          WatchlistInvitationCreateWithoutReceiverInput,
-          WatchlistInvitationUncheckedCreateWithoutReceiverInput
-        >
-      | WatchlistInvitationCreateWithoutReceiverInput[]
-      | WatchlistInvitationUncheckedCreateWithoutReceiverInput[]
-    connectOrCreate?:
-      | WatchlistInvitationCreateOrConnectWithoutReceiverInput
-      | WatchlistInvitationCreateOrConnectWithoutReceiverInput[]
-    upsert?:
-      | WatchlistInvitationUpsertWithWhereUniqueWithoutReceiverInput
-      | WatchlistInvitationUpsertWithWhereUniqueWithoutReceiverInput[]
+    create?: XOR<WatchlistInvitationCreateWithoutReceiverInput, WatchlistInvitationUncheckedCreateWithoutReceiverInput> | WatchlistInvitationCreateWithoutReceiverInput[] | WatchlistInvitationUncheckedCreateWithoutReceiverInput[]
+    connectOrCreate?: WatchlistInvitationCreateOrConnectWithoutReceiverInput | WatchlistInvitationCreateOrConnectWithoutReceiverInput[]
+    upsert?: WatchlistInvitationUpsertWithWhereUniqueWithoutReceiverInput | WatchlistInvitationUpsertWithWhereUniqueWithoutReceiverInput[]
     createMany?: WatchlistInvitationCreateManyReceiverInputEnvelope
     set?: WatchlistInvitationWhereUniqueInput | WatchlistInvitationWhereUniqueInput[]
     disconnect?: WatchlistInvitationWhereUniqueInput | WatchlistInvitationWhereUniqueInput[]
     delete?: WatchlistInvitationWhereUniqueInput | WatchlistInvitationWhereUniqueInput[]
     connect?: WatchlistInvitationWhereUniqueInput | WatchlistInvitationWhereUniqueInput[]
-    update?:
-      | WatchlistInvitationUpdateWithWhereUniqueWithoutReceiverInput
-      | WatchlistInvitationUpdateWithWhereUniqueWithoutReceiverInput[]
-    updateMany?:
-      | WatchlistInvitationUpdateManyWithWhereWithoutReceiverInput
-      | WatchlistInvitationUpdateManyWithWhereWithoutReceiverInput[]
+    update?: WatchlistInvitationUpdateWithWhereUniqueWithoutReceiverInput | WatchlistInvitationUpdateWithWhereUniqueWithoutReceiverInput[]
+    updateMany?: WatchlistInvitationUpdateManyWithWhereWithoutReceiverInput | WatchlistInvitationUpdateManyWithWhereWithoutReceiverInput[]
     deleteMany?: WatchlistInvitationScalarWhereInput | WatchlistInvitationScalarWhereInput[]
   }
 
   export type AccountUncheckedUpdateManyWithoutUserNestedInput = {
-    create?:
-      | XOR<AccountCreateWithoutUserInput, AccountUncheckedCreateWithoutUserInput>
-      | AccountCreateWithoutUserInput[]
-      | AccountUncheckedCreateWithoutUserInput[]
-    connectOrCreate?:
-      | AccountCreateOrConnectWithoutUserInput
-      | AccountCreateOrConnectWithoutUserInput[]
-    upsert?:
-      | AccountUpsertWithWhereUniqueWithoutUserInput
-      | AccountUpsertWithWhereUniqueWithoutUserInput[]
+    create?: XOR<AccountCreateWithoutUserInput, AccountUncheckedCreateWithoutUserInput> | AccountCreateWithoutUserInput[] | AccountUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: AccountCreateOrConnectWithoutUserInput | AccountCreateOrConnectWithoutUserInput[]
+    upsert?: AccountUpsertWithWhereUniqueWithoutUserInput | AccountUpsertWithWhereUniqueWithoutUserInput[]
     createMany?: AccountCreateManyUserInputEnvelope
     set?: AccountWhereUniqueInput | AccountWhereUniqueInput[]
     disconnect?: AccountWhereUniqueInput | AccountWhereUniqueInput[]
     delete?: AccountWhereUniqueInput | AccountWhereUniqueInput[]
     connect?: AccountWhereUniqueInput | AccountWhereUniqueInput[]
-    update?:
-      | AccountUpdateWithWhereUniqueWithoutUserInput
-      | AccountUpdateWithWhereUniqueWithoutUserInput[]
-    updateMany?:
-      | AccountUpdateManyWithWhereWithoutUserInput
-      | AccountUpdateManyWithWhereWithoutUserInput[]
+    update?: AccountUpdateWithWhereUniqueWithoutUserInput | AccountUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: AccountUpdateManyWithWhereWithoutUserInput | AccountUpdateManyWithWhereWithoutUserInput[]
     deleteMany?: AccountScalarWhereInput | AccountScalarWhereInput[]
   }
 
   export type PasskeyUncheckedUpdateManyWithoutUserNestedInput = {
-    create?:
-      | XOR<PasskeyCreateWithoutUserInput, PasskeyUncheckedCreateWithoutUserInput>
-      | PasskeyCreateWithoutUserInput[]
-      | PasskeyUncheckedCreateWithoutUserInput[]
-    connectOrCreate?:
-      | PasskeyCreateOrConnectWithoutUserInput
-      | PasskeyCreateOrConnectWithoutUserInput[]
-    upsert?:
-      | PasskeyUpsertWithWhereUniqueWithoutUserInput
-      | PasskeyUpsertWithWhereUniqueWithoutUserInput[]
+    create?: XOR<PasskeyCreateWithoutUserInput, PasskeyUncheckedCreateWithoutUserInput> | PasskeyCreateWithoutUserInput[] | PasskeyUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: PasskeyCreateOrConnectWithoutUserInput | PasskeyCreateOrConnectWithoutUserInput[]
+    upsert?: PasskeyUpsertWithWhereUniqueWithoutUserInput | PasskeyUpsertWithWhereUniqueWithoutUserInput[]
     createMany?: PasskeyCreateManyUserInputEnvelope
     set?: PasskeyWhereUniqueInput | PasskeyWhereUniqueInput[]
     disconnect?: PasskeyWhereUniqueInput | PasskeyWhereUniqueInput[]
     delete?: PasskeyWhereUniqueInput | PasskeyWhereUniqueInput[]
     connect?: PasskeyWhereUniqueInput | PasskeyWhereUniqueInput[]
-    update?:
-      | PasskeyUpdateWithWhereUniqueWithoutUserInput
-      | PasskeyUpdateWithWhereUniqueWithoutUserInput[]
-    updateMany?:
-      | PasskeyUpdateManyWithWhereWithoutUserInput
-      | PasskeyUpdateManyWithWhereWithoutUserInput[]
+    update?: PasskeyUpdateWithWhereUniqueWithoutUserInput | PasskeyUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: PasskeyUpdateManyWithWhereWithoutUserInput | PasskeyUpdateManyWithWhereWithoutUserInput[]
     deleteMany?: PasskeyScalarWhereInput | PasskeyScalarWhereInput[]
   }
 
   export type SessionUncheckedUpdateManyWithoutUserNestedInput = {
-    create?:
-      | XOR<SessionCreateWithoutUserInput, SessionUncheckedCreateWithoutUserInput>
-      | SessionCreateWithoutUserInput[]
-      | SessionUncheckedCreateWithoutUserInput[]
-    connectOrCreate?:
-      | SessionCreateOrConnectWithoutUserInput
-      | SessionCreateOrConnectWithoutUserInput[]
-    upsert?:
-      | SessionUpsertWithWhereUniqueWithoutUserInput
-      | SessionUpsertWithWhereUniqueWithoutUserInput[]
+    create?: XOR<SessionCreateWithoutUserInput, SessionUncheckedCreateWithoutUserInput> | SessionCreateWithoutUserInput[] | SessionUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: SessionCreateOrConnectWithoutUserInput | SessionCreateOrConnectWithoutUserInput[]
+    upsert?: SessionUpsertWithWhereUniqueWithoutUserInput | SessionUpsertWithWhereUniqueWithoutUserInput[]
     createMany?: SessionCreateManyUserInputEnvelope
     set?: SessionWhereUniqueInput | SessionWhereUniqueInput[]
     disconnect?: SessionWhereUniqueInput | SessionWhereUniqueInput[]
     delete?: SessionWhereUniqueInput | SessionWhereUniqueInput[]
     connect?: SessionWhereUniqueInput | SessionWhereUniqueInput[]
-    update?:
-      | SessionUpdateWithWhereUniqueWithoutUserInput
-      | SessionUpdateWithWhereUniqueWithoutUserInput[]
-    updateMany?:
-      | SessionUpdateManyWithWhereWithoutUserInput
-      | SessionUpdateManyWithWhereWithoutUserInput[]
+    update?: SessionUpdateWithWhereUniqueWithoutUserInput | SessionUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: SessionUpdateManyWithWhereWithoutUserInput | SessionUpdateManyWithWhereWithoutUserInput[]
     deleteMany?: SessionScalarWhereInput | SessionScalarWhereInput[]
   }
 
   export type WatchlistUncheckedUpdateManyWithoutUserNestedInput = {
-    create?:
-      | XOR<WatchlistCreateWithoutUserInput, WatchlistUncheckedCreateWithoutUserInput>
-      | WatchlistCreateWithoutUserInput[]
-      | WatchlistUncheckedCreateWithoutUserInput[]
-    connectOrCreate?:
-      | WatchlistCreateOrConnectWithoutUserInput
-      | WatchlistCreateOrConnectWithoutUserInput[]
-    upsert?:
-      | WatchlistUpsertWithWhereUniqueWithoutUserInput
-      | WatchlistUpsertWithWhereUniqueWithoutUserInput[]
+    create?: XOR<WatchlistCreateWithoutUserInput, WatchlistUncheckedCreateWithoutUserInput> | WatchlistCreateWithoutUserInput[] | WatchlistUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: WatchlistCreateOrConnectWithoutUserInput | WatchlistCreateOrConnectWithoutUserInput[]
+    upsert?: WatchlistUpsertWithWhereUniqueWithoutUserInput | WatchlistUpsertWithWhereUniqueWithoutUserInput[]
     createMany?: WatchlistCreateManyUserInputEnvelope
     set?: WatchlistWhereUniqueInput | WatchlistWhereUniqueInput[]
     disconnect?: WatchlistWhereUniqueInput | WatchlistWhereUniqueInput[]
     delete?: WatchlistWhereUniqueInput | WatchlistWhereUniqueInput[]
     connect?: WatchlistWhereUniqueInput | WatchlistWhereUniqueInput[]
-    update?:
-      | WatchlistUpdateWithWhereUniqueWithoutUserInput
-      | WatchlistUpdateWithWhereUniqueWithoutUserInput[]
-    updateMany?:
-      | WatchlistUpdateManyWithWhereWithoutUserInput
-      | WatchlistUpdateManyWithWhereWithoutUserInput[]
+    update?: WatchlistUpdateWithWhereUniqueWithoutUserInput | WatchlistUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: WatchlistUpdateManyWithWhereWithoutUserInput | WatchlistUpdateManyWithWhereWithoutUserInput[]
     deleteMany?: WatchlistScalarWhereInput | WatchlistScalarWhereInput[]
   }
 
   export type WatchlistInvitationUncheckedUpdateManyWithoutSenderNestedInput = {
-    create?:
-      | XOR<
-          WatchlistInvitationCreateWithoutSenderInput,
-          WatchlistInvitationUncheckedCreateWithoutSenderInput
-        >
-      | WatchlistInvitationCreateWithoutSenderInput[]
-      | WatchlistInvitationUncheckedCreateWithoutSenderInput[]
-    connectOrCreate?:
-      | WatchlistInvitationCreateOrConnectWithoutSenderInput
-      | WatchlistInvitationCreateOrConnectWithoutSenderInput[]
-    upsert?:
-      | WatchlistInvitationUpsertWithWhereUniqueWithoutSenderInput
-      | WatchlistInvitationUpsertWithWhereUniqueWithoutSenderInput[]
+    create?: XOR<WatchlistInvitationCreateWithoutSenderInput, WatchlistInvitationUncheckedCreateWithoutSenderInput> | WatchlistInvitationCreateWithoutSenderInput[] | WatchlistInvitationUncheckedCreateWithoutSenderInput[]
+    connectOrCreate?: WatchlistInvitationCreateOrConnectWithoutSenderInput | WatchlistInvitationCreateOrConnectWithoutSenderInput[]
+    upsert?: WatchlistInvitationUpsertWithWhereUniqueWithoutSenderInput | WatchlistInvitationUpsertWithWhereUniqueWithoutSenderInput[]
     createMany?: WatchlistInvitationCreateManySenderInputEnvelope
     set?: WatchlistInvitationWhereUniqueInput | WatchlistInvitationWhereUniqueInput[]
     disconnect?: WatchlistInvitationWhereUniqueInput | WatchlistInvitationWhereUniqueInput[]
     delete?: WatchlistInvitationWhereUniqueInput | WatchlistInvitationWhereUniqueInput[]
     connect?: WatchlistInvitationWhereUniqueInput | WatchlistInvitationWhereUniqueInput[]
-    update?:
-      | WatchlistInvitationUpdateWithWhereUniqueWithoutSenderInput
-      | WatchlistInvitationUpdateWithWhereUniqueWithoutSenderInput[]
-    updateMany?:
-      | WatchlistInvitationUpdateManyWithWhereWithoutSenderInput
-      | WatchlistInvitationUpdateManyWithWhereWithoutSenderInput[]
+    update?: WatchlistInvitationUpdateWithWhereUniqueWithoutSenderInput | WatchlistInvitationUpdateWithWhereUniqueWithoutSenderInput[]
+    updateMany?: WatchlistInvitationUpdateManyWithWhereWithoutSenderInput | WatchlistInvitationUpdateManyWithWhereWithoutSenderInput[]
     deleteMany?: WatchlistInvitationScalarWhereInput | WatchlistInvitationScalarWhereInput[]
   }
 
   export type WatchlistInvitationUncheckedUpdateManyWithoutReceiverNestedInput = {
-    create?:
-      | XOR<
-          WatchlistInvitationCreateWithoutReceiverInput,
-          WatchlistInvitationUncheckedCreateWithoutReceiverInput
-        >
-      | WatchlistInvitationCreateWithoutReceiverInput[]
-      | WatchlistInvitationUncheckedCreateWithoutReceiverInput[]
-    connectOrCreate?:
-      | WatchlistInvitationCreateOrConnectWithoutReceiverInput
-      | WatchlistInvitationCreateOrConnectWithoutReceiverInput[]
-    upsert?:
-      | WatchlistInvitationUpsertWithWhereUniqueWithoutReceiverInput
-      | WatchlistInvitationUpsertWithWhereUniqueWithoutReceiverInput[]
+    create?: XOR<WatchlistInvitationCreateWithoutReceiverInput, WatchlistInvitationUncheckedCreateWithoutReceiverInput> | WatchlistInvitationCreateWithoutReceiverInput[] | WatchlistInvitationUncheckedCreateWithoutReceiverInput[]
+    connectOrCreate?: WatchlistInvitationCreateOrConnectWithoutReceiverInput | WatchlistInvitationCreateOrConnectWithoutReceiverInput[]
+    upsert?: WatchlistInvitationUpsertWithWhereUniqueWithoutReceiverInput | WatchlistInvitationUpsertWithWhereUniqueWithoutReceiverInput[]
     createMany?: WatchlistInvitationCreateManyReceiverInputEnvelope
     set?: WatchlistInvitationWhereUniqueInput | WatchlistInvitationWhereUniqueInput[]
     disconnect?: WatchlistInvitationWhereUniqueInput | WatchlistInvitationWhereUniqueInput[]
     delete?: WatchlistInvitationWhereUniqueInput | WatchlistInvitationWhereUniqueInput[]
     connect?: WatchlistInvitationWhereUniqueInput | WatchlistInvitationWhereUniqueInput[]
-    update?:
-      | WatchlistInvitationUpdateWithWhereUniqueWithoutReceiverInput
-      | WatchlistInvitationUpdateWithWhereUniqueWithoutReceiverInput[]
-    updateMany?:
-      | WatchlistInvitationUpdateManyWithWhereWithoutReceiverInput
-      | WatchlistInvitationUpdateManyWithWhereWithoutReceiverInput[]
+    update?: WatchlistInvitationUpdateWithWhereUniqueWithoutReceiverInput | WatchlistInvitationUpdateWithWhereUniqueWithoutReceiverInput[]
+    updateMany?: WatchlistInvitationUpdateManyWithWhereWithoutReceiverInput | WatchlistInvitationUpdateManyWithWhereWithoutReceiverInput[]
     deleteMany?: WatchlistInvitationScalarWhereInput | WatchlistInvitationScalarWhereInput[]
   }
 
@@ -23743,10 +21156,7 @@ export namespace Prisma {
     connectOrCreate?: UserCreateOrConnectWithoutSessionsInput
     upsert?: UserUpsertWithoutSessionsInput
     connect?: UserWhereUniqueInput
-    update?: XOR<
-      XOR<UserUpdateToOneWithWhereWithoutSessionsInput, UserUpdateWithoutSessionsInput>,
-      UserUncheckedUpdateWithoutSessionsInput
-    >
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutSessionsInput, UserUpdateWithoutSessionsInput>, UserUncheckedUpdateWithoutSessionsInput>
   }
 
   export type UserCreateNestedOneWithoutAccountsInput = {
@@ -23764,10 +21174,7 @@ export namespace Prisma {
     connectOrCreate?: UserCreateOrConnectWithoutAccountsInput
     upsert?: UserUpsertWithoutAccountsInput
     connect?: UserWhereUniqueInput
-    update?: XOR<
-      XOR<UserUpdateToOneWithWhereWithoutAccountsInput, UserUpdateWithoutAccountsInput>,
-      UserUncheckedUpdateWithoutAccountsInput
-    >
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutAccountsInput, UserUpdateWithoutAccountsInput>, UserUncheckedUpdateWithoutAccountsInput>
   }
 
   export type UserCreateNestedOneWithoutPasskeysInput = {
@@ -23789,10 +21196,7 @@ export namespace Prisma {
     connectOrCreate?: UserCreateOrConnectWithoutPasskeysInput
     upsert?: UserUpsertWithoutPasskeysInput
     connect?: UserWhereUniqueInput
-    update?: XOR<
-      XOR<UserUpdateToOneWithWhereWithoutPasskeysInput, UserUpdateWithoutPasskeysInput>,
-      UserUncheckedUpdateWithoutPasskeysInput
-    >
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutPasskeysInput, UserUpdateWithoutPasskeysInput>, UserUncheckedUpdateWithoutPasskeysInput>
   }
 
   export type UserCreateNestedOneWithoutWatchlistsInput = {
@@ -23802,61 +21206,29 @@ export namespace Prisma {
   }
 
   export type WatchlistItemCreateNestedManyWithoutWatchlistInput = {
-    create?:
-      | XOR<
-          WatchlistItemCreateWithoutWatchlistInput,
-          WatchlistItemUncheckedCreateWithoutWatchlistInput
-        >
-      | WatchlistItemCreateWithoutWatchlistInput[]
-      | WatchlistItemUncheckedCreateWithoutWatchlistInput[]
-    connectOrCreate?:
-      | WatchlistItemCreateOrConnectWithoutWatchlistInput
-      | WatchlistItemCreateOrConnectWithoutWatchlistInput[]
+    create?: XOR<WatchlistItemCreateWithoutWatchlistInput, WatchlistItemUncheckedCreateWithoutWatchlistInput> | WatchlistItemCreateWithoutWatchlistInput[] | WatchlistItemUncheckedCreateWithoutWatchlistInput[]
+    connectOrCreate?: WatchlistItemCreateOrConnectWithoutWatchlistInput | WatchlistItemCreateOrConnectWithoutWatchlistInput[]
     createMany?: WatchlistItemCreateManyWatchlistInputEnvelope
     connect?: WatchlistItemWhereUniqueInput | WatchlistItemWhereUniqueInput[]
   }
 
   export type WatchlistInvitationCreateNestedManyWithoutWatchlistInput = {
-    create?:
-      | XOR<
-          WatchlistInvitationCreateWithoutWatchlistInput,
-          WatchlistInvitationUncheckedCreateWithoutWatchlistInput
-        >
-      | WatchlistInvitationCreateWithoutWatchlistInput[]
-      | WatchlistInvitationUncheckedCreateWithoutWatchlistInput[]
-    connectOrCreate?:
-      | WatchlistInvitationCreateOrConnectWithoutWatchlistInput
-      | WatchlistInvitationCreateOrConnectWithoutWatchlistInput[]
+    create?: XOR<WatchlistInvitationCreateWithoutWatchlistInput, WatchlistInvitationUncheckedCreateWithoutWatchlistInput> | WatchlistInvitationCreateWithoutWatchlistInput[] | WatchlistInvitationUncheckedCreateWithoutWatchlistInput[]
+    connectOrCreate?: WatchlistInvitationCreateOrConnectWithoutWatchlistInput | WatchlistInvitationCreateOrConnectWithoutWatchlistInput[]
     createMany?: WatchlistInvitationCreateManyWatchlistInputEnvelope
     connect?: WatchlistInvitationWhereUniqueInput | WatchlistInvitationWhereUniqueInput[]
   }
 
   export type WatchlistItemUncheckedCreateNestedManyWithoutWatchlistInput = {
-    create?:
-      | XOR<
-          WatchlistItemCreateWithoutWatchlistInput,
-          WatchlistItemUncheckedCreateWithoutWatchlistInput
-        >
-      | WatchlistItemCreateWithoutWatchlistInput[]
-      | WatchlistItemUncheckedCreateWithoutWatchlistInput[]
-    connectOrCreate?:
-      | WatchlistItemCreateOrConnectWithoutWatchlistInput
-      | WatchlistItemCreateOrConnectWithoutWatchlistInput[]
+    create?: XOR<WatchlistItemCreateWithoutWatchlistInput, WatchlistItemUncheckedCreateWithoutWatchlistInput> | WatchlistItemCreateWithoutWatchlistInput[] | WatchlistItemUncheckedCreateWithoutWatchlistInput[]
+    connectOrCreate?: WatchlistItemCreateOrConnectWithoutWatchlistInput | WatchlistItemCreateOrConnectWithoutWatchlistInput[]
     createMany?: WatchlistItemCreateManyWatchlistInputEnvelope
     connect?: WatchlistItemWhereUniqueInput | WatchlistItemWhereUniqueInput[]
   }
 
   export type WatchlistInvitationUncheckedCreateNestedManyWithoutWatchlistInput = {
-    create?:
-      | XOR<
-          WatchlistInvitationCreateWithoutWatchlistInput,
-          WatchlistInvitationUncheckedCreateWithoutWatchlistInput
-        >
-      | WatchlistInvitationCreateWithoutWatchlistInput[]
-      | WatchlistInvitationUncheckedCreateWithoutWatchlistInput[]
-    connectOrCreate?:
-      | WatchlistInvitationCreateOrConnectWithoutWatchlistInput
-      | WatchlistInvitationCreateOrConnectWithoutWatchlistInput[]
+    create?: XOR<WatchlistInvitationCreateWithoutWatchlistInput, WatchlistInvitationUncheckedCreateWithoutWatchlistInput> | WatchlistInvitationCreateWithoutWatchlistInput[] | WatchlistInvitationUncheckedCreateWithoutWatchlistInput[]
+    connectOrCreate?: WatchlistInvitationCreateOrConnectWithoutWatchlistInput | WatchlistInvitationCreateOrConnectWithoutWatchlistInput[]
     createMany?: WatchlistInvitationCreateManyWatchlistInputEnvelope
     connect?: WatchlistInvitationWhereUniqueInput | WatchlistInvitationWhereUniqueInput[]
   }
@@ -23866,121 +21238,62 @@ export namespace Prisma {
     connectOrCreate?: UserCreateOrConnectWithoutWatchlistsInput
     upsert?: UserUpsertWithoutWatchlistsInput
     connect?: UserWhereUniqueInput
-    update?: XOR<
-      XOR<UserUpdateToOneWithWhereWithoutWatchlistsInput, UserUpdateWithoutWatchlistsInput>,
-      UserUncheckedUpdateWithoutWatchlistsInput
-    >
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutWatchlistsInput, UserUpdateWithoutWatchlistsInput>, UserUncheckedUpdateWithoutWatchlistsInput>
   }
 
   export type WatchlistItemUpdateManyWithoutWatchlistNestedInput = {
-    create?:
-      | XOR<
-          WatchlistItemCreateWithoutWatchlistInput,
-          WatchlistItemUncheckedCreateWithoutWatchlistInput
-        >
-      | WatchlistItemCreateWithoutWatchlistInput[]
-      | WatchlistItemUncheckedCreateWithoutWatchlistInput[]
-    connectOrCreate?:
-      | WatchlistItemCreateOrConnectWithoutWatchlistInput
-      | WatchlistItemCreateOrConnectWithoutWatchlistInput[]
-    upsert?:
-      | WatchlistItemUpsertWithWhereUniqueWithoutWatchlistInput
-      | WatchlistItemUpsertWithWhereUniqueWithoutWatchlistInput[]
+    create?: XOR<WatchlistItemCreateWithoutWatchlistInput, WatchlistItemUncheckedCreateWithoutWatchlistInput> | WatchlistItemCreateWithoutWatchlistInput[] | WatchlistItemUncheckedCreateWithoutWatchlistInput[]
+    connectOrCreate?: WatchlistItemCreateOrConnectWithoutWatchlistInput | WatchlistItemCreateOrConnectWithoutWatchlistInput[]
+    upsert?: WatchlistItemUpsertWithWhereUniqueWithoutWatchlistInput | WatchlistItemUpsertWithWhereUniqueWithoutWatchlistInput[]
     createMany?: WatchlistItemCreateManyWatchlistInputEnvelope
     set?: WatchlistItemWhereUniqueInput | WatchlistItemWhereUniqueInput[]
     disconnect?: WatchlistItemWhereUniqueInput | WatchlistItemWhereUniqueInput[]
     delete?: WatchlistItemWhereUniqueInput | WatchlistItemWhereUniqueInput[]
     connect?: WatchlistItemWhereUniqueInput | WatchlistItemWhereUniqueInput[]
-    update?:
-      | WatchlistItemUpdateWithWhereUniqueWithoutWatchlistInput
-      | WatchlistItemUpdateWithWhereUniqueWithoutWatchlistInput[]
-    updateMany?:
-      | WatchlistItemUpdateManyWithWhereWithoutWatchlistInput
-      | WatchlistItemUpdateManyWithWhereWithoutWatchlistInput[]
+    update?: WatchlistItemUpdateWithWhereUniqueWithoutWatchlistInput | WatchlistItemUpdateWithWhereUniqueWithoutWatchlistInput[]
+    updateMany?: WatchlistItemUpdateManyWithWhereWithoutWatchlistInput | WatchlistItemUpdateManyWithWhereWithoutWatchlistInput[]
     deleteMany?: WatchlistItemScalarWhereInput | WatchlistItemScalarWhereInput[]
   }
 
   export type WatchlistInvitationUpdateManyWithoutWatchlistNestedInput = {
-    create?:
-      | XOR<
-          WatchlistInvitationCreateWithoutWatchlistInput,
-          WatchlistInvitationUncheckedCreateWithoutWatchlistInput
-        >
-      | WatchlistInvitationCreateWithoutWatchlistInput[]
-      | WatchlistInvitationUncheckedCreateWithoutWatchlistInput[]
-    connectOrCreate?:
-      | WatchlistInvitationCreateOrConnectWithoutWatchlistInput
-      | WatchlistInvitationCreateOrConnectWithoutWatchlistInput[]
-    upsert?:
-      | WatchlistInvitationUpsertWithWhereUniqueWithoutWatchlistInput
-      | WatchlistInvitationUpsertWithWhereUniqueWithoutWatchlistInput[]
+    create?: XOR<WatchlistInvitationCreateWithoutWatchlistInput, WatchlistInvitationUncheckedCreateWithoutWatchlistInput> | WatchlistInvitationCreateWithoutWatchlistInput[] | WatchlistInvitationUncheckedCreateWithoutWatchlistInput[]
+    connectOrCreate?: WatchlistInvitationCreateOrConnectWithoutWatchlistInput | WatchlistInvitationCreateOrConnectWithoutWatchlistInput[]
+    upsert?: WatchlistInvitationUpsertWithWhereUniqueWithoutWatchlistInput | WatchlistInvitationUpsertWithWhereUniqueWithoutWatchlistInput[]
     createMany?: WatchlistInvitationCreateManyWatchlistInputEnvelope
     set?: WatchlistInvitationWhereUniqueInput | WatchlistInvitationWhereUniqueInput[]
     disconnect?: WatchlistInvitationWhereUniqueInput | WatchlistInvitationWhereUniqueInput[]
     delete?: WatchlistInvitationWhereUniqueInput | WatchlistInvitationWhereUniqueInput[]
     connect?: WatchlistInvitationWhereUniqueInput | WatchlistInvitationWhereUniqueInput[]
-    update?:
-      | WatchlistInvitationUpdateWithWhereUniqueWithoutWatchlistInput
-      | WatchlistInvitationUpdateWithWhereUniqueWithoutWatchlistInput[]
-    updateMany?:
-      | WatchlistInvitationUpdateManyWithWhereWithoutWatchlistInput
-      | WatchlistInvitationUpdateManyWithWhereWithoutWatchlistInput[]
+    update?: WatchlistInvitationUpdateWithWhereUniqueWithoutWatchlistInput | WatchlistInvitationUpdateWithWhereUniqueWithoutWatchlistInput[]
+    updateMany?: WatchlistInvitationUpdateManyWithWhereWithoutWatchlistInput | WatchlistInvitationUpdateManyWithWhereWithoutWatchlistInput[]
     deleteMany?: WatchlistInvitationScalarWhereInput | WatchlistInvitationScalarWhereInput[]
   }
 
   export type WatchlistItemUncheckedUpdateManyWithoutWatchlistNestedInput = {
-    create?:
-      | XOR<
-          WatchlistItemCreateWithoutWatchlistInput,
-          WatchlistItemUncheckedCreateWithoutWatchlistInput
-        >
-      | WatchlistItemCreateWithoutWatchlistInput[]
-      | WatchlistItemUncheckedCreateWithoutWatchlistInput[]
-    connectOrCreate?:
-      | WatchlistItemCreateOrConnectWithoutWatchlistInput
-      | WatchlistItemCreateOrConnectWithoutWatchlistInput[]
-    upsert?:
-      | WatchlistItemUpsertWithWhereUniqueWithoutWatchlistInput
-      | WatchlistItemUpsertWithWhereUniqueWithoutWatchlistInput[]
+    create?: XOR<WatchlistItemCreateWithoutWatchlistInput, WatchlistItemUncheckedCreateWithoutWatchlistInput> | WatchlistItemCreateWithoutWatchlistInput[] | WatchlistItemUncheckedCreateWithoutWatchlistInput[]
+    connectOrCreate?: WatchlistItemCreateOrConnectWithoutWatchlistInput | WatchlistItemCreateOrConnectWithoutWatchlistInput[]
+    upsert?: WatchlistItemUpsertWithWhereUniqueWithoutWatchlistInput | WatchlistItemUpsertWithWhereUniqueWithoutWatchlistInput[]
     createMany?: WatchlistItemCreateManyWatchlistInputEnvelope
     set?: WatchlistItemWhereUniqueInput | WatchlistItemWhereUniqueInput[]
     disconnect?: WatchlistItemWhereUniqueInput | WatchlistItemWhereUniqueInput[]
     delete?: WatchlistItemWhereUniqueInput | WatchlistItemWhereUniqueInput[]
     connect?: WatchlistItemWhereUniqueInput | WatchlistItemWhereUniqueInput[]
-    update?:
-      | WatchlistItemUpdateWithWhereUniqueWithoutWatchlistInput
-      | WatchlistItemUpdateWithWhereUniqueWithoutWatchlistInput[]
-    updateMany?:
-      | WatchlistItemUpdateManyWithWhereWithoutWatchlistInput
-      | WatchlistItemUpdateManyWithWhereWithoutWatchlistInput[]
+    update?: WatchlistItemUpdateWithWhereUniqueWithoutWatchlistInput | WatchlistItemUpdateWithWhereUniqueWithoutWatchlistInput[]
+    updateMany?: WatchlistItemUpdateManyWithWhereWithoutWatchlistInput | WatchlistItemUpdateManyWithWhereWithoutWatchlistInput[]
     deleteMany?: WatchlistItemScalarWhereInput | WatchlistItemScalarWhereInput[]
   }
 
   export type WatchlistInvitationUncheckedUpdateManyWithoutWatchlistNestedInput = {
-    create?:
-      | XOR<
-          WatchlistInvitationCreateWithoutWatchlistInput,
-          WatchlistInvitationUncheckedCreateWithoutWatchlistInput
-        >
-      | WatchlistInvitationCreateWithoutWatchlistInput[]
-      | WatchlistInvitationUncheckedCreateWithoutWatchlistInput[]
-    connectOrCreate?:
-      | WatchlistInvitationCreateOrConnectWithoutWatchlistInput
-      | WatchlistInvitationCreateOrConnectWithoutWatchlistInput[]
-    upsert?:
-      | WatchlistInvitationUpsertWithWhereUniqueWithoutWatchlistInput
-      | WatchlistInvitationUpsertWithWhereUniqueWithoutWatchlistInput[]
+    create?: XOR<WatchlistInvitationCreateWithoutWatchlistInput, WatchlistInvitationUncheckedCreateWithoutWatchlistInput> | WatchlistInvitationCreateWithoutWatchlistInput[] | WatchlistInvitationUncheckedCreateWithoutWatchlistInput[]
+    connectOrCreate?: WatchlistInvitationCreateOrConnectWithoutWatchlistInput | WatchlistInvitationCreateOrConnectWithoutWatchlistInput[]
+    upsert?: WatchlistInvitationUpsertWithWhereUniqueWithoutWatchlistInput | WatchlistInvitationUpsertWithWhereUniqueWithoutWatchlistInput[]
     createMany?: WatchlistInvitationCreateManyWatchlistInputEnvelope
     set?: WatchlistInvitationWhereUniqueInput | WatchlistInvitationWhereUniqueInput[]
     disconnect?: WatchlistInvitationWhereUniqueInput | WatchlistInvitationWhereUniqueInput[]
     delete?: WatchlistInvitationWhereUniqueInput | WatchlistInvitationWhereUniqueInput[]
     connect?: WatchlistInvitationWhereUniqueInput | WatchlistInvitationWhereUniqueInput[]
-    update?:
-      | WatchlistInvitationUpdateWithWhereUniqueWithoutWatchlistInput
-      | WatchlistInvitationUpdateWithWhereUniqueWithoutWatchlistInput[]
-    updateMany?:
-      | WatchlistInvitationUpdateManyWithWhereWithoutWatchlistInput
-      | WatchlistInvitationUpdateManyWithWhereWithoutWatchlistInput[]
+    update?: WatchlistInvitationUpdateWithWhereUniqueWithoutWatchlistInput | WatchlistInvitationUpdateWithWhereUniqueWithoutWatchlistInput[]
+    updateMany?: WatchlistInvitationUpdateManyWithWhereWithoutWatchlistInput | WatchlistInvitationUpdateManyWithWhereWithoutWatchlistInput[]
     deleteMany?: WatchlistInvitationScalarWhereInput | WatchlistInvitationScalarWhereInput[]
   }
 
@@ -24012,35 +21325,23 @@ export namespace Prisma {
     connectOrCreate?: WatchlistCreateOrConnectWithoutItemsInput
     upsert?: WatchlistUpsertWithoutItemsInput
     connect?: WatchlistWhereUniqueInput
-    update?: XOR<
-      XOR<WatchlistUpdateToOneWithWhereWithoutItemsInput, WatchlistUpdateWithoutItemsInput>,
-      WatchlistUncheckedUpdateWithoutItemsInput
-    >
+    update?: XOR<XOR<WatchlistUpdateToOneWithWhereWithoutItemsInput, WatchlistUpdateWithoutItemsInput>, WatchlistUncheckedUpdateWithoutItemsInput>
   }
 
   export type WatchlistCreateNestedOneWithoutInvitationsInput = {
-    create?: XOR<
-      WatchlistCreateWithoutInvitationsInput,
-      WatchlistUncheckedCreateWithoutInvitationsInput
-    >
+    create?: XOR<WatchlistCreateWithoutInvitationsInput, WatchlistUncheckedCreateWithoutInvitationsInput>
     connectOrCreate?: WatchlistCreateOrConnectWithoutInvitationsInput
     connect?: WatchlistWhereUniqueInput
   }
 
   export type UserCreateNestedOneWithoutSentInvitationsInput = {
-    create?: XOR<
-      UserCreateWithoutSentInvitationsInput,
-      UserUncheckedCreateWithoutSentInvitationsInput
-    >
+    create?: XOR<UserCreateWithoutSentInvitationsInput, UserUncheckedCreateWithoutSentInvitationsInput>
     connectOrCreate?: UserCreateOrConnectWithoutSentInvitationsInput
     connect?: UserWhereUniqueInput
   }
 
   export type UserCreateNestedOneWithoutReceivedInvitationsInput = {
-    create?: XOR<
-      UserCreateWithoutReceivedInvitationsInput,
-      UserUncheckedCreateWithoutReceivedInvitationsInput
-    >
+    create?: XOR<UserCreateWithoutReceivedInvitationsInput, UserUncheckedCreateWithoutReceivedInvitationsInput>
     connectOrCreate?: UserCreateOrConnectWithoutReceivedInvitationsInput
     connect?: UserWhereUniqueInput
   }
@@ -24050,54 +21351,27 @@ export namespace Prisma {
   }
 
   export type WatchlistUpdateOneRequiredWithoutInvitationsNestedInput = {
-    create?: XOR<
-      WatchlistCreateWithoutInvitationsInput,
-      WatchlistUncheckedCreateWithoutInvitationsInput
-    >
+    create?: XOR<WatchlistCreateWithoutInvitationsInput, WatchlistUncheckedCreateWithoutInvitationsInput>
     connectOrCreate?: WatchlistCreateOrConnectWithoutInvitationsInput
     upsert?: WatchlistUpsertWithoutInvitationsInput
     connect?: WatchlistWhereUniqueInput
-    update?: XOR<
-      XOR<
-        WatchlistUpdateToOneWithWhereWithoutInvitationsInput,
-        WatchlistUpdateWithoutInvitationsInput
-      >,
-      WatchlistUncheckedUpdateWithoutInvitationsInput
-    >
+    update?: XOR<XOR<WatchlistUpdateToOneWithWhereWithoutInvitationsInput, WatchlistUpdateWithoutInvitationsInput>, WatchlistUncheckedUpdateWithoutInvitationsInput>
   }
 
   export type UserUpdateOneRequiredWithoutSentInvitationsNestedInput = {
-    create?: XOR<
-      UserCreateWithoutSentInvitationsInput,
-      UserUncheckedCreateWithoutSentInvitationsInput
-    >
+    create?: XOR<UserCreateWithoutSentInvitationsInput, UserUncheckedCreateWithoutSentInvitationsInput>
     connectOrCreate?: UserCreateOrConnectWithoutSentInvitationsInput
     upsert?: UserUpsertWithoutSentInvitationsInput
     connect?: UserWhereUniqueInput
-    update?: XOR<
-      XOR<
-        UserUpdateToOneWithWhereWithoutSentInvitationsInput,
-        UserUpdateWithoutSentInvitationsInput
-      >,
-      UserUncheckedUpdateWithoutSentInvitationsInput
-    >
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutSentInvitationsInput, UserUpdateWithoutSentInvitationsInput>, UserUncheckedUpdateWithoutSentInvitationsInput>
   }
 
   export type UserUpdateOneRequiredWithoutReceivedInvitationsNestedInput = {
-    create?: XOR<
-      UserCreateWithoutReceivedInvitationsInput,
-      UserUncheckedCreateWithoutReceivedInvitationsInput
-    >
+    create?: XOR<UserCreateWithoutReceivedInvitationsInput, UserUncheckedCreateWithoutReceivedInvitationsInput>
     connectOrCreate?: UserCreateOrConnectWithoutReceivedInvitationsInput
     upsert?: UserUpsertWithoutReceivedInvitationsInput
     connect?: UserWhereUniqueInput
-    update?: XOR<
-      XOR<
-        UserUpdateToOneWithWhereWithoutReceivedInvitationsInput,
-        UserUpdateWithoutReceivedInvitationsInput
-      >,
-      UserUncheckedUpdateWithoutReceivedInvitationsInput
-    >
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutReceivedInvitationsInput, UserUpdateWithoutReceivedInvitationsInput>, UserUncheckedUpdateWithoutReceivedInvitationsInput>
   }
 
   export type NoteCreatetagsInput = {
@@ -24119,150 +21393,86 @@ export namespace Prisma {
   }
 
   export type ColumnCreateNestedManyWithoutProjectInput = {
-    create?:
-      | XOR<ColumnCreateWithoutProjectInput, ColumnUncheckedCreateWithoutProjectInput>
-      | ColumnCreateWithoutProjectInput[]
-      | ColumnUncheckedCreateWithoutProjectInput[]
-    connectOrCreate?:
-      | ColumnCreateOrConnectWithoutProjectInput
-      | ColumnCreateOrConnectWithoutProjectInput[]
+    create?: XOR<ColumnCreateWithoutProjectInput, ColumnUncheckedCreateWithoutProjectInput> | ColumnCreateWithoutProjectInput[] | ColumnUncheckedCreateWithoutProjectInput[]
+    connectOrCreate?: ColumnCreateOrConnectWithoutProjectInput | ColumnCreateOrConnectWithoutProjectInput[]
     createMany?: ColumnCreateManyProjectInputEnvelope
     connect?: ColumnWhereUniqueInput | ColumnWhereUniqueInput[]
   }
 
   export type TaskCreateNestedManyWithoutProjectInput = {
-    create?:
-      | XOR<TaskCreateWithoutProjectInput, TaskUncheckedCreateWithoutProjectInput>
-      | TaskCreateWithoutProjectInput[]
-      | TaskUncheckedCreateWithoutProjectInput[]
-    connectOrCreate?:
-      | TaskCreateOrConnectWithoutProjectInput
-      | TaskCreateOrConnectWithoutProjectInput[]
+    create?: XOR<TaskCreateWithoutProjectInput, TaskUncheckedCreateWithoutProjectInput> | TaskCreateWithoutProjectInput[] | TaskUncheckedCreateWithoutProjectInput[]
+    connectOrCreate?: TaskCreateOrConnectWithoutProjectInput | TaskCreateOrConnectWithoutProjectInput[]
     createMany?: TaskCreateManyProjectInputEnvelope
     connect?: TaskWhereUniqueInput | TaskWhereUniqueInput[]
   }
 
   export type ColumnUncheckedCreateNestedManyWithoutProjectInput = {
-    create?:
-      | XOR<ColumnCreateWithoutProjectInput, ColumnUncheckedCreateWithoutProjectInput>
-      | ColumnCreateWithoutProjectInput[]
-      | ColumnUncheckedCreateWithoutProjectInput[]
-    connectOrCreate?:
-      | ColumnCreateOrConnectWithoutProjectInput
-      | ColumnCreateOrConnectWithoutProjectInput[]
+    create?: XOR<ColumnCreateWithoutProjectInput, ColumnUncheckedCreateWithoutProjectInput> | ColumnCreateWithoutProjectInput[] | ColumnUncheckedCreateWithoutProjectInput[]
+    connectOrCreate?: ColumnCreateOrConnectWithoutProjectInput | ColumnCreateOrConnectWithoutProjectInput[]
     createMany?: ColumnCreateManyProjectInputEnvelope
     connect?: ColumnWhereUniqueInput | ColumnWhereUniqueInput[]
   }
 
   export type TaskUncheckedCreateNestedManyWithoutProjectInput = {
-    create?:
-      | XOR<TaskCreateWithoutProjectInput, TaskUncheckedCreateWithoutProjectInput>
-      | TaskCreateWithoutProjectInput[]
-      | TaskUncheckedCreateWithoutProjectInput[]
-    connectOrCreate?:
-      | TaskCreateOrConnectWithoutProjectInput
-      | TaskCreateOrConnectWithoutProjectInput[]
+    create?: XOR<TaskCreateWithoutProjectInput, TaskUncheckedCreateWithoutProjectInput> | TaskCreateWithoutProjectInput[] | TaskUncheckedCreateWithoutProjectInput[]
+    connectOrCreate?: TaskCreateOrConnectWithoutProjectInput | TaskCreateOrConnectWithoutProjectInput[]
     createMany?: TaskCreateManyProjectInputEnvelope
     connect?: TaskWhereUniqueInput | TaskWhereUniqueInput[]
   }
 
   export type ColumnUpdateManyWithoutProjectNestedInput = {
-    create?:
-      | XOR<ColumnCreateWithoutProjectInput, ColumnUncheckedCreateWithoutProjectInput>
-      | ColumnCreateWithoutProjectInput[]
-      | ColumnUncheckedCreateWithoutProjectInput[]
-    connectOrCreate?:
-      | ColumnCreateOrConnectWithoutProjectInput
-      | ColumnCreateOrConnectWithoutProjectInput[]
-    upsert?:
-      | ColumnUpsertWithWhereUniqueWithoutProjectInput
-      | ColumnUpsertWithWhereUniqueWithoutProjectInput[]
+    create?: XOR<ColumnCreateWithoutProjectInput, ColumnUncheckedCreateWithoutProjectInput> | ColumnCreateWithoutProjectInput[] | ColumnUncheckedCreateWithoutProjectInput[]
+    connectOrCreate?: ColumnCreateOrConnectWithoutProjectInput | ColumnCreateOrConnectWithoutProjectInput[]
+    upsert?: ColumnUpsertWithWhereUniqueWithoutProjectInput | ColumnUpsertWithWhereUniqueWithoutProjectInput[]
     createMany?: ColumnCreateManyProjectInputEnvelope
     set?: ColumnWhereUniqueInput | ColumnWhereUniqueInput[]
     disconnect?: ColumnWhereUniqueInput | ColumnWhereUniqueInput[]
     delete?: ColumnWhereUniqueInput | ColumnWhereUniqueInput[]
     connect?: ColumnWhereUniqueInput | ColumnWhereUniqueInput[]
-    update?:
-      | ColumnUpdateWithWhereUniqueWithoutProjectInput
-      | ColumnUpdateWithWhereUniqueWithoutProjectInput[]
-    updateMany?:
-      | ColumnUpdateManyWithWhereWithoutProjectInput
-      | ColumnUpdateManyWithWhereWithoutProjectInput[]
+    update?: ColumnUpdateWithWhereUniqueWithoutProjectInput | ColumnUpdateWithWhereUniqueWithoutProjectInput[]
+    updateMany?: ColumnUpdateManyWithWhereWithoutProjectInput | ColumnUpdateManyWithWhereWithoutProjectInput[]
     deleteMany?: ColumnScalarWhereInput | ColumnScalarWhereInput[]
   }
 
   export type TaskUpdateManyWithoutProjectNestedInput = {
-    create?:
-      | XOR<TaskCreateWithoutProjectInput, TaskUncheckedCreateWithoutProjectInput>
-      | TaskCreateWithoutProjectInput[]
-      | TaskUncheckedCreateWithoutProjectInput[]
-    connectOrCreate?:
-      | TaskCreateOrConnectWithoutProjectInput
-      | TaskCreateOrConnectWithoutProjectInput[]
-    upsert?:
-      | TaskUpsertWithWhereUniqueWithoutProjectInput
-      | TaskUpsertWithWhereUniqueWithoutProjectInput[]
+    create?: XOR<TaskCreateWithoutProjectInput, TaskUncheckedCreateWithoutProjectInput> | TaskCreateWithoutProjectInput[] | TaskUncheckedCreateWithoutProjectInput[]
+    connectOrCreate?: TaskCreateOrConnectWithoutProjectInput | TaskCreateOrConnectWithoutProjectInput[]
+    upsert?: TaskUpsertWithWhereUniqueWithoutProjectInput | TaskUpsertWithWhereUniqueWithoutProjectInput[]
     createMany?: TaskCreateManyProjectInputEnvelope
     set?: TaskWhereUniqueInput | TaskWhereUniqueInput[]
     disconnect?: TaskWhereUniqueInput | TaskWhereUniqueInput[]
     delete?: TaskWhereUniqueInput | TaskWhereUniqueInput[]
     connect?: TaskWhereUniqueInput | TaskWhereUniqueInput[]
-    update?:
-      | TaskUpdateWithWhereUniqueWithoutProjectInput
-      | TaskUpdateWithWhereUniqueWithoutProjectInput[]
-    updateMany?:
-      | TaskUpdateManyWithWhereWithoutProjectInput
-      | TaskUpdateManyWithWhereWithoutProjectInput[]
+    update?: TaskUpdateWithWhereUniqueWithoutProjectInput | TaskUpdateWithWhereUniqueWithoutProjectInput[]
+    updateMany?: TaskUpdateManyWithWhereWithoutProjectInput | TaskUpdateManyWithWhereWithoutProjectInput[]
     deleteMany?: TaskScalarWhereInput | TaskScalarWhereInput[]
   }
 
   export type ColumnUncheckedUpdateManyWithoutProjectNestedInput = {
-    create?:
-      | XOR<ColumnCreateWithoutProjectInput, ColumnUncheckedCreateWithoutProjectInput>
-      | ColumnCreateWithoutProjectInput[]
-      | ColumnUncheckedCreateWithoutProjectInput[]
-    connectOrCreate?:
-      | ColumnCreateOrConnectWithoutProjectInput
-      | ColumnCreateOrConnectWithoutProjectInput[]
-    upsert?:
-      | ColumnUpsertWithWhereUniqueWithoutProjectInput
-      | ColumnUpsertWithWhereUniqueWithoutProjectInput[]
+    create?: XOR<ColumnCreateWithoutProjectInput, ColumnUncheckedCreateWithoutProjectInput> | ColumnCreateWithoutProjectInput[] | ColumnUncheckedCreateWithoutProjectInput[]
+    connectOrCreate?: ColumnCreateOrConnectWithoutProjectInput | ColumnCreateOrConnectWithoutProjectInput[]
+    upsert?: ColumnUpsertWithWhereUniqueWithoutProjectInput | ColumnUpsertWithWhereUniqueWithoutProjectInput[]
     createMany?: ColumnCreateManyProjectInputEnvelope
     set?: ColumnWhereUniqueInput | ColumnWhereUniqueInput[]
     disconnect?: ColumnWhereUniqueInput | ColumnWhereUniqueInput[]
     delete?: ColumnWhereUniqueInput | ColumnWhereUniqueInput[]
     connect?: ColumnWhereUniqueInput | ColumnWhereUniqueInput[]
-    update?:
-      | ColumnUpdateWithWhereUniqueWithoutProjectInput
-      | ColumnUpdateWithWhereUniqueWithoutProjectInput[]
-    updateMany?:
-      | ColumnUpdateManyWithWhereWithoutProjectInput
-      | ColumnUpdateManyWithWhereWithoutProjectInput[]
+    update?: ColumnUpdateWithWhereUniqueWithoutProjectInput | ColumnUpdateWithWhereUniqueWithoutProjectInput[]
+    updateMany?: ColumnUpdateManyWithWhereWithoutProjectInput | ColumnUpdateManyWithWhereWithoutProjectInput[]
     deleteMany?: ColumnScalarWhereInput | ColumnScalarWhereInput[]
   }
 
   export type TaskUncheckedUpdateManyWithoutProjectNestedInput = {
-    create?:
-      | XOR<TaskCreateWithoutProjectInput, TaskUncheckedCreateWithoutProjectInput>
-      | TaskCreateWithoutProjectInput[]
-      | TaskUncheckedCreateWithoutProjectInput[]
-    connectOrCreate?:
-      | TaskCreateOrConnectWithoutProjectInput
-      | TaskCreateOrConnectWithoutProjectInput[]
-    upsert?:
-      | TaskUpsertWithWhereUniqueWithoutProjectInput
-      | TaskUpsertWithWhereUniqueWithoutProjectInput[]
+    create?: XOR<TaskCreateWithoutProjectInput, TaskUncheckedCreateWithoutProjectInput> | TaskCreateWithoutProjectInput[] | TaskUncheckedCreateWithoutProjectInput[]
+    connectOrCreate?: TaskCreateOrConnectWithoutProjectInput | TaskCreateOrConnectWithoutProjectInput[]
+    upsert?: TaskUpsertWithWhereUniqueWithoutProjectInput | TaskUpsertWithWhereUniqueWithoutProjectInput[]
     createMany?: TaskCreateManyProjectInputEnvelope
     set?: TaskWhereUniqueInput | TaskWhereUniqueInput[]
     disconnect?: TaskWhereUniqueInput | TaskWhereUniqueInput[]
     delete?: TaskWhereUniqueInput | TaskWhereUniqueInput[]
     connect?: TaskWhereUniqueInput | TaskWhereUniqueInput[]
-    update?:
-      | TaskUpdateWithWhereUniqueWithoutProjectInput
-      | TaskUpdateWithWhereUniqueWithoutProjectInput[]
-    updateMany?:
-      | TaskUpdateManyWithWhereWithoutProjectInput
-      | TaskUpdateManyWithWhereWithoutProjectInput[]
+    update?: TaskUpdateWithWhereUniqueWithoutProjectInput | TaskUpdateWithWhereUniqueWithoutProjectInput[]
+    updateMany?: TaskUpdateManyWithWhereWithoutProjectInput | TaskUpdateManyWithWhereWithoutProjectInput[]
     deleteMany?: TaskScalarWhereInput | TaskScalarWhereInput[]
   }
 
@@ -24273,25 +21483,15 @@ export namespace Prisma {
   }
 
   export type TaskCreateNestedManyWithoutColumnInput = {
-    create?:
-      | XOR<TaskCreateWithoutColumnInput, TaskUncheckedCreateWithoutColumnInput>
-      | TaskCreateWithoutColumnInput[]
-      | TaskUncheckedCreateWithoutColumnInput[]
-    connectOrCreate?:
-      | TaskCreateOrConnectWithoutColumnInput
-      | TaskCreateOrConnectWithoutColumnInput[]
+    create?: XOR<TaskCreateWithoutColumnInput, TaskUncheckedCreateWithoutColumnInput> | TaskCreateWithoutColumnInput[] | TaskUncheckedCreateWithoutColumnInput[]
+    connectOrCreate?: TaskCreateOrConnectWithoutColumnInput | TaskCreateOrConnectWithoutColumnInput[]
     createMany?: TaskCreateManyColumnInputEnvelope
     connect?: TaskWhereUniqueInput | TaskWhereUniqueInput[]
   }
 
   export type TaskUncheckedCreateNestedManyWithoutColumnInput = {
-    create?:
-      | XOR<TaskCreateWithoutColumnInput, TaskUncheckedCreateWithoutColumnInput>
-      | TaskCreateWithoutColumnInput[]
-      | TaskUncheckedCreateWithoutColumnInput[]
-    connectOrCreate?:
-      | TaskCreateOrConnectWithoutColumnInput
-      | TaskCreateOrConnectWithoutColumnInput[]
+    create?: XOR<TaskCreateWithoutColumnInput, TaskUncheckedCreateWithoutColumnInput> | TaskCreateWithoutColumnInput[] | TaskUncheckedCreateWithoutColumnInput[]
+    connectOrCreate?: TaskCreateOrConnectWithoutColumnInput | TaskCreateOrConnectWithoutColumnInput[]
     createMany?: TaskCreateManyColumnInputEnvelope
     connect?: TaskWhereUniqueInput | TaskWhereUniqueInput[]
   }
@@ -24301,59 +21501,34 @@ export namespace Prisma {
     connectOrCreate?: ProjectCreateOrConnectWithoutColumnsInput
     upsert?: ProjectUpsertWithoutColumnsInput
     connect?: ProjectWhereUniqueInput
-    update?: XOR<
-      XOR<ProjectUpdateToOneWithWhereWithoutColumnsInput, ProjectUpdateWithoutColumnsInput>,
-      ProjectUncheckedUpdateWithoutColumnsInput
-    >
+    update?: XOR<XOR<ProjectUpdateToOneWithWhereWithoutColumnsInput, ProjectUpdateWithoutColumnsInput>, ProjectUncheckedUpdateWithoutColumnsInput>
   }
 
   export type TaskUpdateManyWithoutColumnNestedInput = {
-    create?:
-      | XOR<TaskCreateWithoutColumnInput, TaskUncheckedCreateWithoutColumnInput>
-      | TaskCreateWithoutColumnInput[]
-      | TaskUncheckedCreateWithoutColumnInput[]
-    connectOrCreate?:
-      | TaskCreateOrConnectWithoutColumnInput
-      | TaskCreateOrConnectWithoutColumnInput[]
-    upsert?:
-      | TaskUpsertWithWhereUniqueWithoutColumnInput
-      | TaskUpsertWithWhereUniqueWithoutColumnInput[]
+    create?: XOR<TaskCreateWithoutColumnInput, TaskUncheckedCreateWithoutColumnInput> | TaskCreateWithoutColumnInput[] | TaskUncheckedCreateWithoutColumnInput[]
+    connectOrCreate?: TaskCreateOrConnectWithoutColumnInput | TaskCreateOrConnectWithoutColumnInput[]
+    upsert?: TaskUpsertWithWhereUniqueWithoutColumnInput | TaskUpsertWithWhereUniqueWithoutColumnInput[]
     createMany?: TaskCreateManyColumnInputEnvelope
     set?: TaskWhereUniqueInput | TaskWhereUniqueInput[]
     disconnect?: TaskWhereUniqueInput | TaskWhereUniqueInput[]
     delete?: TaskWhereUniqueInput | TaskWhereUniqueInput[]
     connect?: TaskWhereUniqueInput | TaskWhereUniqueInput[]
-    update?:
-      | TaskUpdateWithWhereUniqueWithoutColumnInput
-      | TaskUpdateWithWhereUniqueWithoutColumnInput[]
-    updateMany?:
-      | TaskUpdateManyWithWhereWithoutColumnInput
-      | TaskUpdateManyWithWhereWithoutColumnInput[]
+    update?: TaskUpdateWithWhereUniqueWithoutColumnInput | TaskUpdateWithWhereUniqueWithoutColumnInput[]
+    updateMany?: TaskUpdateManyWithWhereWithoutColumnInput | TaskUpdateManyWithWhereWithoutColumnInput[]
     deleteMany?: TaskScalarWhereInput | TaskScalarWhereInput[]
   }
 
   export type TaskUncheckedUpdateManyWithoutColumnNestedInput = {
-    create?:
-      | XOR<TaskCreateWithoutColumnInput, TaskUncheckedCreateWithoutColumnInput>
-      | TaskCreateWithoutColumnInput[]
-      | TaskUncheckedCreateWithoutColumnInput[]
-    connectOrCreate?:
-      | TaskCreateOrConnectWithoutColumnInput
-      | TaskCreateOrConnectWithoutColumnInput[]
-    upsert?:
-      | TaskUpsertWithWhereUniqueWithoutColumnInput
-      | TaskUpsertWithWhereUniqueWithoutColumnInput[]
+    create?: XOR<TaskCreateWithoutColumnInput, TaskUncheckedCreateWithoutColumnInput> | TaskCreateWithoutColumnInput[] | TaskUncheckedCreateWithoutColumnInput[]
+    connectOrCreate?: TaskCreateOrConnectWithoutColumnInput | TaskCreateOrConnectWithoutColumnInput[]
+    upsert?: TaskUpsertWithWhereUniqueWithoutColumnInput | TaskUpsertWithWhereUniqueWithoutColumnInput[]
     createMany?: TaskCreateManyColumnInputEnvelope
     set?: TaskWhereUniqueInput | TaskWhereUniqueInput[]
     disconnect?: TaskWhereUniqueInput | TaskWhereUniqueInput[]
     delete?: TaskWhereUniqueInput | TaskWhereUniqueInput[]
     connect?: TaskWhereUniqueInput | TaskWhereUniqueInput[]
-    update?:
-      | TaskUpdateWithWhereUniqueWithoutColumnInput
-      | TaskUpdateWithWhereUniqueWithoutColumnInput[]
-    updateMany?:
-      | TaskUpdateManyWithWhereWithoutColumnInput
-      | TaskUpdateManyWithWhereWithoutColumnInput[]
+    update?: TaskUpdateWithWhereUniqueWithoutColumnInput | TaskUpdateWithWhereUniqueWithoutColumnInput[]
+    updateMany?: TaskUpdateManyWithWhereWithoutColumnInput | TaskUpdateManyWithWhereWithoutColumnInput[]
     deleteMany?: TaskScalarWhereInput | TaskScalarWhereInput[]
   }
 
@@ -24374,34 +21549,21 @@ export namespace Prisma {
   }
 
   export type TaskCreateNestedOneWithoutRecurrenceInstancesInput = {
-    create?: XOR<
-      TaskCreateWithoutRecurrenceInstancesInput,
-      TaskUncheckedCreateWithoutRecurrenceInstancesInput
-    >
+    create?: XOR<TaskCreateWithoutRecurrenceInstancesInput, TaskUncheckedCreateWithoutRecurrenceInstancesInput>
     connectOrCreate?: TaskCreateOrConnectWithoutRecurrenceInstancesInput
     connect?: TaskWhereUniqueInput
   }
 
   export type TaskCreateNestedManyWithoutRecurrenceParentInput = {
-    create?:
-      | XOR<TaskCreateWithoutRecurrenceParentInput, TaskUncheckedCreateWithoutRecurrenceParentInput>
-      | TaskCreateWithoutRecurrenceParentInput[]
-      | TaskUncheckedCreateWithoutRecurrenceParentInput[]
-    connectOrCreate?:
-      | TaskCreateOrConnectWithoutRecurrenceParentInput
-      | TaskCreateOrConnectWithoutRecurrenceParentInput[]
+    create?: XOR<TaskCreateWithoutRecurrenceParentInput, TaskUncheckedCreateWithoutRecurrenceParentInput> | TaskCreateWithoutRecurrenceParentInput[] | TaskUncheckedCreateWithoutRecurrenceParentInput[]
+    connectOrCreate?: TaskCreateOrConnectWithoutRecurrenceParentInput | TaskCreateOrConnectWithoutRecurrenceParentInput[]
     createMany?: TaskCreateManyRecurrenceParentInputEnvelope
     connect?: TaskWhereUniqueInput | TaskWhereUniqueInput[]
   }
 
   export type TaskUncheckedCreateNestedManyWithoutRecurrenceParentInput = {
-    create?:
-      | XOR<TaskCreateWithoutRecurrenceParentInput, TaskUncheckedCreateWithoutRecurrenceParentInput>
-      | TaskCreateWithoutRecurrenceParentInput[]
-      | TaskUncheckedCreateWithoutRecurrenceParentInput[]
-    connectOrCreate?:
-      | TaskCreateOrConnectWithoutRecurrenceParentInput
-      | TaskCreateOrConnectWithoutRecurrenceParentInput[]
+    create?: XOR<TaskCreateWithoutRecurrenceParentInput, TaskUncheckedCreateWithoutRecurrenceParentInput> | TaskCreateWithoutRecurrenceParentInput[] | TaskUncheckedCreateWithoutRecurrenceParentInput[]
+    connectOrCreate?: TaskCreateOrConnectWithoutRecurrenceParentInput | TaskCreateOrConnectWithoutRecurrenceParentInput[]
     createMany?: TaskCreateManyRecurrenceParentInputEnvelope
     connect?: TaskWhereUniqueInput | TaskWhereUniqueInput[]
   }
@@ -24416,10 +21578,7 @@ export namespace Prisma {
     connectOrCreate?: ColumnCreateOrConnectWithoutTasksInput
     upsert?: ColumnUpsertWithoutTasksInput
     connect?: ColumnWhereUniqueInput
-    update?: XOR<
-      XOR<ColumnUpdateToOneWithWhereWithoutTasksInput, ColumnUpdateWithoutTasksInput>,
-      ColumnUncheckedUpdateWithoutTasksInput
-    >
+    update?: XOR<XOR<ColumnUpdateToOneWithWhereWithoutTasksInput, ColumnUpdateWithoutTasksInput>, ColumnUncheckedUpdateWithoutTasksInput>
   }
 
   export type ProjectUpdateOneRequiredWithoutTasksNestedInput = {
@@ -24427,78 +21586,44 @@ export namespace Prisma {
     connectOrCreate?: ProjectCreateOrConnectWithoutTasksInput
     upsert?: ProjectUpsertWithoutTasksInput
     connect?: ProjectWhereUniqueInput
-    update?: XOR<
-      XOR<ProjectUpdateToOneWithWhereWithoutTasksInput, ProjectUpdateWithoutTasksInput>,
-      ProjectUncheckedUpdateWithoutTasksInput
-    >
+    update?: XOR<XOR<ProjectUpdateToOneWithWhereWithoutTasksInput, ProjectUpdateWithoutTasksInput>, ProjectUncheckedUpdateWithoutTasksInput>
   }
 
   export type TaskUpdateOneWithoutRecurrenceInstancesNestedInput = {
-    create?: XOR<
-      TaskCreateWithoutRecurrenceInstancesInput,
-      TaskUncheckedCreateWithoutRecurrenceInstancesInput
-    >
+    create?: XOR<TaskCreateWithoutRecurrenceInstancesInput, TaskUncheckedCreateWithoutRecurrenceInstancesInput>
     connectOrCreate?: TaskCreateOrConnectWithoutRecurrenceInstancesInput
     upsert?: TaskUpsertWithoutRecurrenceInstancesInput
     disconnect?: TaskWhereInput | boolean
     delete?: TaskWhereInput | boolean
     connect?: TaskWhereUniqueInput
-    update?: XOR<
-      XOR<
-        TaskUpdateToOneWithWhereWithoutRecurrenceInstancesInput,
-        TaskUpdateWithoutRecurrenceInstancesInput
-      >,
-      TaskUncheckedUpdateWithoutRecurrenceInstancesInput
-    >
+    update?: XOR<XOR<TaskUpdateToOneWithWhereWithoutRecurrenceInstancesInput, TaskUpdateWithoutRecurrenceInstancesInput>, TaskUncheckedUpdateWithoutRecurrenceInstancesInput>
   }
 
   export type TaskUpdateManyWithoutRecurrenceParentNestedInput = {
-    create?:
-      | XOR<TaskCreateWithoutRecurrenceParentInput, TaskUncheckedCreateWithoutRecurrenceParentInput>
-      | TaskCreateWithoutRecurrenceParentInput[]
-      | TaskUncheckedCreateWithoutRecurrenceParentInput[]
-    connectOrCreate?:
-      | TaskCreateOrConnectWithoutRecurrenceParentInput
-      | TaskCreateOrConnectWithoutRecurrenceParentInput[]
-    upsert?:
-      | TaskUpsertWithWhereUniqueWithoutRecurrenceParentInput
-      | TaskUpsertWithWhereUniqueWithoutRecurrenceParentInput[]
+    create?: XOR<TaskCreateWithoutRecurrenceParentInput, TaskUncheckedCreateWithoutRecurrenceParentInput> | TaskCreateWithoutRecurrenceParentInput[] | TaskUncheckedCreateWithoutRecurrenceParentInput[]
+    connectOrCreate?: TaskCreateOrConnectWithoutRecurrenceParentInput | TaskCreateOrConnectWithoutRecurrenceParentInput[]
+    upsert?: TaskUpsertWithWhereUniqueWithoutRecurrenceParentInput | TaskUpsertWithWhereUniqueWithoutRecurrenceParentInput[]
     createMany?: TaskCreateManyRecurrenceParentInputEnvelope
     set?: TaskWhereUniqueInput | TaskWhereUniqueInput[]
     disconnect?: TaskWhereUniqueInput | TaskWhereUniqueInput[]
     delete?: TaskWhereUniqueInput | TaskWhereUniqueInput[]
     connect?: TaskWhereUniqueInput | TaskWhereUniqueInput[]
-    update?:
-      | TaskUpdateWithWhereUniqueWithoutRecurrenceParentInput
-      | TaskUpdateWithWhereUniqueWithoutRecurrenceParentInput[]
-    updateMany?:
-      | TaskUpdateManyWithWhereWithoutRecurrenceParentInput
-      | TaskUpdateManyWithWhereWithoutRecurrenceParentInput[]
+    update?: TaskUpdateWithWhereUniqueWithoutRecurrenceParentInput | TaskUpdateWithWhereUniqueWithoutRecurrenceParentInput[]
+    updateMany?: TaskUpdateManyWithWhereWithoutRecurrenceParentInput | TaskUpdateManyWithWhereWithoutRecurrenceParentInput[]
     deleteMany?: TaskScalarWhereInput | TaskScalarWhereInput[]
   }
 
   export type TaskUncheckedUpdateManyWithoutRecurrenceParentNestedInput = {
-    create?:
-      | XOR<TaskCreateWithoutRecurrenceParentInput, TaskUncheckedCreateWithoutRecurrenceParentInput>
-      | TaskCreateWithoutRecurrenceParentInput[]
-      | TaskUncheckedCreateWithoutRecurrenceParentInput[]
-    connectOrCreate?:
-      | TaskCreateOrConnectWithoutRecurrenceParentInput
-      | TaskCreateOrConnectWithoutRecurrenceParentInput[]
-    upsert?:
-      | TaskUpsertWithWhereUniqueWithoutRecurrenceParentInput
-      | TaskUpsertWithWhereUniqueWithoutRecurrenceParentInput[]
+    create?: XOR<TaskCreateWithoutRecurrenceParentInput, TaskUncheckedCreateWithoutRecurrenceParentInput> | TaskCreateWithoutRecurrenceParentInput[] | TaskUncheckedCreateWithoutRecurrenceParentInput[]
+    connectOrCreate?: TaskCreateOrConnectWithoutRecurrenceParentInput | TaskCreateOrConnectWithoutRecurrenceParentInput[]
+    upsert?: TaskUpsertWithWhereUniqueWithoutRecurrenceParentInput | TaskUpsertWithWhereUniqueWithoutRecurrenceParentInput[]
     createMany?: TaskCreateManyRecurrenceParentInputEnvelope
     set?: TaskWhereUniqueInput | TaskWhereUniqueInput[]
     disconnect?: TaskWhereUniqueInput | TaskWhereUniqueInput[]
     delete?: TaskWhereUniqueInput | TaskWhereUniqueInput[]
     connect?: TaskWhereUniqueInput | TaskWhereUniqueInput[]
-    update?:
-      | TaskUpdateWithWhereUniqueWithoutRecurrenceParentInput
-      | TaskUpdateWithWhereUniqueWithoutRecurrenceParentInput[]
-    updateMany?:
-      | TaskUpdateManyWithWhereWithoutRecurrenceParentInput
-      | TaskUpdateManyWithWhereWithoutRecurrenceParentInput[]
+    update?: TaskUpdateWithWhereUniqueWithoutRecurrenceParentInput | TaskUpdateWithWhereUniqueWithoutRecurrenceParentInput[]
+    updateMany?: TaskUpdateManyWithWhereWithoutRecurrenceParentInput | TaskUpdateManyWithWhereWithoutRecurrenceParentInput[]
     deleteMany?: TaskScalarWhereInput | TaskScalarWhereInput[]
   }
 
@@ -24710,10 +21835,7 @@ export namespace Prisma {
   }
   export type NestedJsonFilter<$PrismaModel = never> =
     | PatchUndefined<
-        Either<
-          Required<NestedJsonFilterBase<$PrismaModel>>,
-          Exclude<keyof Required<NestedJsonFilterBase<$PrismaModel>>, 'path'>
-        >,
+        Either<Required<NestedJsonFilterBase<$PrismaModel>>, Exclude<keyof Required<NestedJsonFilterBase<$PrismaModel>>, 'path'>>,
         Required<NestedJsonFilterBase<$PrismaModel>>
       >
     | OptionalFlat<Omit<Required<NestedJsonFilterBase<$PrismaModel>>, 'path'>>
@@ -24736,10 +21858,7 @@ export namespace Prisma {
   }
   export type NestedJsonNullableFilter<$PrismaModel = never> =
     | PatchUndefined<
-        Either<
-          Required<NestedJsonNullableFilterBase<$PrismaModel>>,
-          Exclude<keyof Required<NestedJsonNullableFilterBase<$PrismaModel>>, 'path'>
-        >,
+        Either<Required<NestedJsonNullableFilterBase<$PrismaModel>>, Exclude<keyof Required<NestedJsonNullableFilterBase<$PrismaModel>>, 'path'>>,
         Required<NestedJsonNullableFilterBase<$PrismaModel>>
       >
     | OptionalFlat<Omit<Required<NestedJsonNullableFilterBase<$PrismaModel>>, 'path'>>
@@ -24915,10 +22034,7 @@ export namespace Prisma {
 
   export type WatchlistInvitationCreateOrConnectWithoutSenderInput = {
     where: WatchlistInvitationWhereUniqueInput
-    create: XOR<
-      WatchlistInvitationCreateWithoutSenderInput,
-      WatchlistInvitationUncheckedCreateWithoutSenderInput
-    >
+    create: XOR<WatchlistInvitationCreateWithoutSenderInput, WatchlistInvitationUncheckedCreateWithoutSenderInput>
   }
 
   export type WatchlistInvitationCreateManySenderInputEnvelope = {
@@ -24946,10 +22062,7 @@ export namespace Prisma {
 
   export type WatchlistInvitationCreateOrConnectWithoutReceiverInput = {
     where: WatchlistInvitationWhereUniqueInput
-    create: XOR<
-      WatchlistInvitationCreateWithoutReceiverInput,
-      WatchlistInvitationUncheckedCreateWithoutReceiverInput
-    >
+    create: XOR<WatchlistInvitationCreateWithoutReceiverInput, WatchlistInvitationUncheckedCreateWithoutReceiverInput>
   }
 
   export type WatchlistInvitationCreateManyReceiverInputEnvelope = {
@@ -24977,19 +22090,19 @@ export namespace Prisma {
     AND?: AccountScalarWhereInput | AccountScalarWhereInput[]
     OR?: AccountScalarWhereInput[]
     NOT?: AccountScalarWhereInput | AccountScalarWhereInput[]
-    id?: StringFilter<'Account'> | string
-    accountId?: StringFilter<'Account'> | string
-    providerId?: StringFilter<'Account'> | string
-    userId?: StringFilter<'Account'> | string
-    accessToken?: StringNullableFilter<'Account'> | string | null
-    refreshToken?: StringNullableFilter<'Account'> | string | null
-    idToken?: StringNullableFilter<'Account'> | string | null
-    accessTokenExpiresAt?: DateTimeNullableFilter<'Account'> | Date | string | null
-    refreshTokenExpiresAt?: DateTimeNullableFilter<'Account'> | Date | string | null
-    scope?: StringNullableFilter<'Account'> | string | null
-    password?: StringNullableFilter<'Account'> | string | null
-    createdAt?: DateTimeFilter<'Account'> | Date | string
-    updatedAt?: DateTimeFilter<'Account'> | Date | string
+    id?: StringFilter<"Account"> | string
+    accountId?: StringFilter<"Account"> | string
+    providerId?: StringFilter<"Account"> | string
+    userId?: StringFilter<"Account"> | string
+    accessToken?: StringNullableFilter<"Account"> | string | null
+    refreshToken?: StringNullableFilter<"Account"> | string | null
+    idToken?: StringNullableFilter<"Account"> | string | null
+    accessTokenExpiresAt?: DateTimeNullableFilter<"Account"> | Date | string | null
+    refreshTokenExpiresAt?: DateTimeNullableFilter<"Account"> | Date | string | null
+    scope?: StringNullableFilter<"Account"> | string | null
+    password?: StringNullableFilter<"Account"> | string | null
+    createdAt?: DateTimeFilter<"Account"> | Date | string
+    updatedAt?: DateTimeFilter<"Account"> | Date | string
   }
 
   export type PasskeyUpsertWithWhereUniqueWithoutUserInput = {
@@ -25012,17 +22125,17 @@ export namespace Prisma {
     AND?: PasskeyScalarWhereInput | PasskeyScalarWhereInput[]
     OR?: PasskeyScalarWhereInput[]
     NOT?: PasskeyScalarWhereInput | PasskeyScalarWhereInput[]
-    id?: StringFilter<'Passkey'> | string
-    name?: StringNullableFilter<'Passkey'> | string | null
-    publicKey?: StringFilter<'Passkey'> | string
-    userId?: StringFilter<'Passkey'> | string
-    credentialID?: StringFilter<'Passkey'> | string
-    counter?: IntFilter<'Passkey'> | number
-    deviceType?: StringFilter<'Passkey'> | string
-    backedUp?: BoolFilter<'Passkey'> | boolean
-    transports?: StringNullableFilter<'Passkey'> | string | null
-    createdAt?: DateTimeNullableFilter<'Passkey'> | Date | string | null
-    aaguid?: StringNullableFilter<'Passkey'> | string | null
+    id?: StringFilter<"Passkey"> | string
+    name?: StringNullableFilter<"Passkey"> | string | null
+    publicKey?: StringFilter<"Passkey"> | string
+    userId?: StringFilter<"Passkey"> | string
+    credentialID?: StringFilter<"Passkey"> | string
+    counter?: IntFilter<"Passkey"> | number
+    deviceType?: StringFilter<"Passkey"> | string
+    backedUp?: BoolFilter<"Passkey"> | boolean
+    transports?: StringNullableFilter<"Passkey"> | string | null
+    createdAt?: DateTimeNullableFilter<"Passkey"> | Date | string | null
+    aaguid?: StringNullableFilter<"Passkey"> | string | null
   }
 
   export type SessionUpsertWithWhereUniqueWithoutUserInput = {
@@ -25045,14 +22158,14 @@ export namespace Prisma {
     AND?: SessionScalarWhereInput | SessionScalarWhereInput[]
     OR?: SessionScalarWhereInput[]
     NOT?: SessionScalarWhereInput | SessionScalarWhereInput[]
-    id?: StringFilter<'Session'> | string
-    expiresAt?: DateTimeFilter<'Session'> | Date | string
-    token?: StringFilter<'Session'> | string
-    createdAt?: DateTimeFilter<'Session'> | Date | string
-    updatedAt?: DateTimeFilter<'Session'> | Date | string
-    ipAddress?: StringNullableFilter<'Session'> | string | null
-    userAgent?: StringNullableFilter<'Session'> | string | null
-    userId?: StringFilter<'Session'> | string
+    id?: StringFilter<"Session"> | string
+    expiresAt?: DateTimeFilter<"Session"> | Date | string
+    token?: StringFilter<"Session"> | string
+    createdAt?: DateTimeFilter<"Session"> | Date | string
+    updatedAt?: DateTimeFilter<"Session"> | Date | string
+    ipAddress?: StringNullableFilter<"Session"> | string | null
+    userAgent?: StringNullableFilter<"Session"> | string | null
+    userId?: StringFilter<"Session"> | string
   }
 
   export type WatchlistUpsertWithWhereUniqueWithoutUserInput = {
@@ -25075,80 +22188,56 @@ export namespace Prisma {
     AND?: WatchlistScalarWhereInput | WatchlistScalarWhereInput[]
     OR?: WatchlistScalarWhereInput[]
     NOT?: WatchlistScalarWhereInput | WatchlistScalarWhereInput[]
-    id?: StringFilter<'Watchlist'> | string
-    userId?: StringFilter<'Watchlist'> | string
-    name?: StringFilter<'Watchlist'> | string
-    createdAt?: DateTimeFilter<'Watchlist'> | Date | string
-    updatedAt?: DateTimeFilter<'Watchlist'> | Date | string
+    id?: StringFilter<"Watchlist"> | string
+    userId?: StringFilter<"Watchlist"> | string
+    name?: StringFilter<"Watchlist"> | string
+    createdAt?: DateTimeFilter<"Watchlist"> | Date | string
+    updatedAt?: DateTimeFilter<"Watchlist"> | Date | string
   }
 
   export type WatchlistInvitationUpsertWithWhereUniqueWithoutSenderInput = {
     where: WatchlistInvitationWhereUniqueInput
-    update: XOR<
-      WatchlistInvitationUpdateWithoutSenderInput,
-      WatchlistInvitationUncheckedUpdateWithoutSenderInput
-    >
-    create: XOR<
-      WatchlistInvitationCreateWithoutSenderInput,
-      WatchlistInvitationUncheckedCreateWithoutSenderInput
-    >
+    update: XOR<WatchlistInvitationUpdateWithoutSenderInput, WatchlistInvitationUncheckedUpdateWithoutSenderInput>
+    create: XOR<WatchlistInvitationCreateWithoutSenderInput, WatchlistInvitationUncheckedCreateWithoutSenderInput>
   }
 
   export type WatchlistInvitationUpdateWithWhereUniqueWithoutSenderInput = {
     where: WatchlistInvitationWhereUniqueInput
-    data: XOR<
-      WatchlistInvitationUpdateWithoutSenderInput,
-      WatchlistInvitationUncheckedUpdateWithoutSenderInput
-    >
+    data: XOR<WatchlistInvitationUpdateWithoutSenderInput, WatchlistInvitationUncheckedUpdateWithoutSenderInput>
   }
 
   export type WatchlistInvitationUpdateManyWithWhereWithoutSenderInput = {
     where: WatchlistInvitationScalarWhereInput
-    data: XOR<
-      WatchlistInvitationUpdateManyMutationInput,
-      WatchlistInvitationUncheckedUpdateManyWithoutSenderInput
-    >
+    data: XOR<WatchlistInvitationUpdateManyMutationInput, WatchlistInvitationUncheckedUpdateManyWithoutSenderInput>
   }
 
   export type WatchlistInvitationScalarWhereInput = {
     AND?: WatchlistInvitationScalarWhereInput | WatchlistInvitationScalarWhereInput[]
     OR?: WatchlistInvitationScalarWhereInput[]
     NOT?: WatchlistInvitationScalarWhereInput | WatchlistInvitationScalarWhereInput[]
-    id?: StringFilter<'WatchlistInvitation'> | string
-    watchlistId?: StringFilter<'WatchlistInvitation'> | string
-    senderId?: StringFilter<'WatchlistInvitation'> | string
-    receiverId?: StringFilter<'WatchlistInvitation'> | string
-    status?: EnumInvitationStatusFilter<'WatchlistInvitation'> | $Enums.InvitationStatus
-    createdAt?: DateTimeFilter<'WatchlistInvitation'> | Date | string
-    updatedAt?: DateTimeFilter<'WatchlistInvitation'> | Date | string
+    id?: StringFilter<"WatchlistInvitation"> | string
+    watchlistId?: StringFilter<"WatchlistInvitation"> | string
+    senderId?: StringFilter<"WatchlistInvitation"> | string
+    receiverId?: StringFilter<"WatchlistInvitation"> | string
+    status?: EnumInvitationStatusFilter<"WatchlistInvitation"> | $Enums.InvitationStatus
+    createdAt?: DateTimeFilter<"WatchlistInvitation"> | Date | string
+    updatedAt?: DateTimeFilter<"WatchlistInvitation"> | Date | string
   }
 
   export type WatchlistInvitationUpsertWithWhereUniqueWithoutReceiverInput = {
     where: WatchlistInvitationWhereUniqueInput
-    update: XOR<
-      WatchlistInvitationUpdateWithoutReceiverInput,
-      WatchlistInvitationUncheckedUpdateWithoutReceiverInput
-    >
-    create: XOR<
-      WatchlistInvitationCreateWithoutReceiverInput,
-      WatchlistInvitationUncheckedCreateWithoutReceiverInput
-    >
+    update: XOR<WatchlistInvitationUpdateWithoutReceiverInput, WatchlistInvitationUncheckedUpdateWithoutReceiverInput>
+    create: XOR<WatchlistInvitationCreateWithoutReceiverInput, WatchlistInvitationUncheckedCreateWithoutReceiverInput>
   }
 
   export type WatchlistInvitationUpdateWithWhereUniqueWithoutReceiverInput = {
     where: WatchlistInvitationWhereUniqueInput
-    data: XOR<
-      WatchlistInvitationUpdateWithoutReceiverInput,
-      WatchlistInvitationUncheckedUpdateWithoutReceiverInput
-    >
+    data: XOR<WatchlistInvitationUpdateWithoutReceiverInput, WatchlistInvitationUncheckedUpdateWithoutReceiverInput>
   }
 
   export type WatchlistInvitationUpdateManyWithWhereWithoutReceiverInput = {
     where: WatchlistInvitationScalarWhereInput
-    data: XOR<
-      WatchlistInvitationUpdateManyMutationInput,
-      WatchlistInvitationUncheckedUpdateManyWithoutReceiverInput
-    >
+    data: XOR<WatchlistInvitationUpdateManyMutationInput, WatchlistInvitationUncheckedUpdateManyWithoutReceiverInput>
   }
 
   export type UserCreateWithoutSessionsInput = {
@@ -25453,10 +22542,7 @@ export namespace Prisma {
 
   export type WatchlistItemCreateOrConnectWithoutWatchlistInput = {
     where: WatchlistItemWhereUniqueInput
-    create: XOR<
-      WatchlistItemCreateWithoutWatchlistInput,
-      WatchlistItemUncheckedCreateWithoutWatchlistInput
-    >
+    create: XOR<WatchlistItemCreateWithoutWatchlistInput, WatchlistItemUncheckedCreateWithoutWatchlistInput>
   }
 
   export type WatchlistItemCreateManyWatchlistInputEnvelope = {
@@ -25484,16 +22570,11 @@ export namespace Prisma {
 
   export type WatchlistInvitationCreateOrConnectWithoutWatchlistInput = {
     where: WatchlistInvitationWhereUniqueInput
-    create: XOR<
-      WatchlistInvitationCreateWithoutWatchlistInput,
-      WatchlistInvitationUncheckedCreateWithoutWatchlistInput
-    >
+    create: XOR<WatchlistInvitationCreateWithoutWatchlistInput, WatchlistInvitationUncheckedCreateWithoutWatchlistInput>
   }
 
   export type WatchlistInvitationCreateManyWatchlistInputEnvelope = {
-    data:
-      | WatchlistInvitationCreateManyWatchlistInput
-      | WatchlistInvitationCreateManyWatchlistInput[]
+    data: WatchlistInvitationCreateManyWatchlistInput | WatchlistInvitationCreateManyWatchlistInput[]
     skipDuplicates?: boolean
   }
 
@@ -25540,81 +22621,57 @@ export namespace Prisma {
 
   export type WatchlistItemUpsertWithWhereUniqueWithoutWatchlistInput = {
     where: WatchlistItemWhereUniqueInput
-    update: XOR<
-      WatchlistItemUpdateWithoutWatchlistInput,
-      WatchlistItemUncheckedUpdateWithoutWatchlistInput
-    >
-    create: XOR<
-      WatchlistItemCreateWithoutWatchlistInput,
-      WatchlistItemUncheckedCreateWithoutWatchlistInput
-    >
+    update: XOR<WatchlistItemUpdateWithoutWatchlistInput, WatchlistItemUncheckedUpdateWithoutWatchlistInput>
+    create: XOR<WatchlistItemCreateWithoutWatchlistInput, WatchlistItemUncheckedCreateWithoutWatchlistInput>
   }
 
   export type WatchlistItemUpdateWithWhereUniqueWithoutWatchlistInput = {
     where: WatchlistItemWhereUniqueInput
-    data: XOR<
-      WatchlistItemUpdateWithoutWatchlistInput,
-      WatchlistItemUncheckedUpdateWithoutWatchlistInput
-    >
+    data: XOR<WatchlistItemUpdateWithoutWatchlistInput, WatchlistItemUncheckedUpdateWithoutWatchlistInput>
   }
 
   export type WatchlistItemUpdateManyWithWhereWithoutWatchlistInput = {
     where: WatchlistItemScalarWhereInput
-    data: XOR<
-      WatchlistItemUpdateManyMutationInput,
-      WatchlistItemUncheckedUpdateManyWithoutWatchlistInput
-    >
+    data: XOR<WatchlistItemUpdateManyMutationInput, WatchlistItemUncheckedUpdateManyWithoutWatchlistInput>
   }
 
   export type WatchlistItemScalarWhereInput = {
     AND?: WatchlistItemScalarWhereInput | WatchlistItemScalarWhereInput[]
     OR?: WatchlistItemScalarWhereInput[]
     NOT?: WatchlistItemScalarWhereInput | WatchlistItemScalarWhereInput[]
-    id?: IntFilter<'WatchlistItem'> | number
-    watchlistId?: StringFilter<'WatchlistItem'> | string
-    tmdbId?: IntFilter<'WatchlistItem'> | number
-    mediaType?: StringFilter<'WatchlistItem'> | string
-    title?: StringFilter<'WatchlistItem'> | string
-    overview?: StringFilter<'WatchlistItem'> | string
-    posterUrl?: StringNullableFilter<'WatchlistItem'> | string | null
-    backdropUrl?: StringNullableFilter<'WatchlistItem'> | string | null
-    voteAverage?: FloatFilter<'WatchlistItem'> | number
-    voteCount?: IntFilter<'WatchlistItem'> | number
-    popularity?: FloatFilter<'WatchlistItem'> | number
-    releaseDate?: StringNullableFilter<'WatchlistItem'> | string | null
-    originalLanguage?: StringFilter<'WatchlistItem'> | string
-    adult?: BoolFilter<'WatchlistItem'> | boolean
-    userId?: StringFilter<'WatchlistItem'> | string
-    genreIds?: IntNullableListFilter<'WatchlistItem'>
-    createdAt?: DateTimeFilter<'WatchlistItem'> | Date | string
+    id?: IntFilter<"WatchlistItem"> | number
+    watchlistId?: StringFilter<"WatchlistItem"> | string
+    tmdbId?: IntFilter<"WatchlistItem"> | number
+    mediaType?: StringFilter<"WatchlistItem"> | string
+    title?: StringFilter<"WatchlistItem"> | string
+    overview?: StringFilter<"WatchlistItem"> | string
+    posterUrl?: StringNullableFilter<"WatchlistItem"> | string | null
+    backdropUrl?: StringNullableFilter<"WatchlistItem"> | string | null
+    voteAverage?: FloatFilter<"WatchlistItem"> | number
+    voteCount?: IntFilter<"WatchlistItem"> | number
+    popularity?: FloatFilter<"WatchlistItem"> | number
+    releaseDate?: StringNullableFilter<"WatchlistItem"> | string | null
+    originalLanguage?: StringFilter<"WatchlistItem"> | string
+    adult?: BoolFilter<"WatchlistItem"> | boolean
+    userId?: StringFilter<"WatchlistItem"> | string
+    genreIds?: IntNullableListFilter<"WatchlistItem">
+    createdAt?: DateTimeFilter<"WatchlistItem"> | Date | string
   }
 
   export type WatchlistInvitationUpsertWithWhereUniqueWithoutWatchlistInput = {
     where: WatchlistInvitationWhereUniqueInput
-    update: XOR<
-      WatchlistInvitationUpdateWithoutWatchlistInput,
-      WatchlistInvitationUncheckedUpdateWithoutWatchlistInput
-    >
-    create: XOR<
-      WatchlistInvitationCreateWithoutWatchlistInput,
-      WatchlistInvitationUncheckedCreateWithoutWatchlistInput
-    >
+    update: XOR<WatchlistInvitationUpdateWithoutWatchlistInput, WatchlistInvitationUncheckedUpdateWithoutWatchlistInput>
+    create: XOR<WatchlistInvitationCreateWithoutWatchlistInput, WatchlistInvitationUncheckedCreateWithoutWatchlistInput>
   }
 
   export type WatchlistInvitationUpdateWithWhereUniqueWithoutWatchlistInput = {
     where: WatchlistInvitationWhereUniqueInput
-    data: XOR<
-      WatchlistInvitationUpdateWithoutWatchlistInput,
-      WatchlistInvitationUncheckedUpdateWithoutWatchlistInput
-    >
+    data: XOR<WatchlistInvitationUpdateWithoutWatchlistInput, WatchlistInvitationUncheckedUpdateWithoutWatchlistInput>
   }
 
   export type WatchlistInvitationUpdateManyWithWhereWithoutWatchlistInput = {
     where: WatchlistInvitationScalarWhereInput
-    data: XOR<
-      WatchlistInvitationUpdateManyMutationInput,
-      WatchlistInvitationUncheckedUpdateManyWithoutWatchlistInput
-    >
+    data: XOR<WatchlistInvitationUpdateManyMutationInput, WatchlistInvitationUncheckedUpdateManyWithoutWatchlistInput>
   }
 
   export type WatchlistCreateWithoutItemsInput = {
@@ -25689,10 +22746,7 @@ export namespace Prisma {
 
   export type WatchlistCreateOrConnectWithoutInvitationsInput = {
     where: WatchlistWhereUniqueInput
-    create: XOR<
-      WatchlistCreateWithoutInvitationsInput,
-      WatchlistUncheckedCreateWithoutInvitationsInput
-    >
+    create: XOR<WatchlistCreateWithoutInvitationsInput, WatchlistUncheckedCreateWithoutInvitationsInput>
   }
 
   export type UserCreateWithoutSentInvitationsInput = {
@@ -25727,10 +22781,7 @@ export namespace Prisma {
 
   export type UserCreateOrConnectWithoutSentInvitationsInput = {
     where: UserWhereUniqueInput
-    create: XOR<
-      UserCreateWithoutSentInvitationsInput,
-      UserUncheckedCreateWithoutSentInvitationsInput
-    >
+    create: XOR<UserCreateWithoutSentInvitationsInput, UserUncheckedCreateWithoutSentInvitationsInput>
   }
 
   export type UserCreateWithoutReceivedInvitationsInput = {
@@ -25765,30 +22816,18 @@ export namespace Prisma {
 
   export type UserCreateOrConnectWithoutReceivedInvitationsInput = {
     where: UserWhereUniqueInput
-    create: XOR<
-      UserCreateWithoutReceivedInvitationsInput,
-      UserUncheckedCreateWithoutReceivedInvitationsInput
-    >
+    create: XOR<UserCreateWithoutReceivedInvitationsInput, UserUncheckedCreateWithoutReceivedInvitationsInput>
   }
 
   export type WatchlistUpsertWithoutInvitationsInput = {
-    update: XOR<
-      WatchlistUpdateWithoutInvitationsInput,
-      WatchlistUncheckedUpdateWithoutInvitationsInput
-    >
-    create: XOR<
-      WatchlistCreateWithoutInvitationsInput,
-      WatchlistUncheckedCreateWithoutInvitationsInput
-    >
+    update: XOR<WatchlistUpdateWithoutInvitationsInput, WatchlistUncheckedUpdateWithoutInvitationsInput>
+    create: XOR<WatchlistCreateWithoutInvitationsInput, WatchlistUncheckedCreateWithoutInvitationsInput>
     where?: WatchlistWhereInput
   }
 
   export type WatchlistUpdateToOneWithWhereWithoutInvitationsInput = {
     where?: WatchlistWhereInput
-    data: XOR<
-      WatchlistUpdateWithoutInvitationsInput,
-      WatchlistUncheckedUpdateWithoutInvitationsInput
-    >
+    data: XOR<WatchlistUpdateWithoutInvitationsInput, WatchlistUncheckedUpdateWithoutInvitationsInput>
   }
 
   export type WatchlistUpdateWithoutInvitationsInput = {
@@ -25810,14 +22849,8 @@ export namespace Prisma {
   }
 
   export type UserUpsertWithoutSentInvitationsInput = {
-    update: XOR<
-      UserUpdateWithoutSentInvitationsInput,
-      UserUncheckedUpdateWithoutSentInvitationsInput
-    >
-    create: XOR<
-      UserCreateWithoutSentInvitationsInput,
-      UserUncheckedCreateWithoutSentInvitationsInput
-    >
+    update: XOR<UserUpdateWithoutSentInvitationsInput, UserUncheckedUpdateWithoutSentInvitationsInput>
+    create: XOR<UserCreateWithoutSentInvitationsInput, UserUncheckedCreateWithoutSentInvitationsInput>
     where?: UserWhereInput
   }
 
@@ -25857,23 +22890,14 @@ export namespace Prisma {
   }
 
   export type UserUpsertWithoutReceivedInvitationsInput = {
-    update: XOR<
-      UserUpdateWithoutReceivedInvitationsInput,
-      UserUncheckedUpdateWithoutReceivedInvitationsInput
-    >
-    create: XOR<
-      UserCreateWithoutReceivedInvitationsInput,
-      UserUncheckedCreateWithoutReceivedInvitationsInput
-    >
+    update: XOR<UserUpdateWithoutReceivedInvitationsInput, UserUncheckedUpdateWithoutReceivedInvitationsInput>
+    create: XOR<UserCreateWithoutReceivedInvitationsInput, UserUncheckedCreateWithoutReceivedInvitationsInput>
     where?: UserWhereInput
   }
 
   export type UserUpdateToOneWithWhereWithoutReceivedInvitationsInput = {
     where?: UserWhereInput
-    data: XOR<
-      UserUpdateWithoutReceivedInvitationsInput,
-      UserUncheckedUpdateWithoutReceivedInvitationsInput
-    >
+    data: XOR<UserUpdateWithoutReceivedInvitationsInput, UserUncheckedUpdateWithoutReceivedInvitationsInput>
   }
 
   export type UserUpdateWithoutReceivedInvitationsInput = {
@@ -26010,12 +23034,12 @@ export namespace Prisma {
     AND?: ColumnScalarWhereInput | ColumnScalarWhereInput[]
     OR?: ColumnScalarWhereInput[]
     NOT?: ColumnScalarWhereInput | ColumnScalarWhereInput[]
-    id?: StringFilter<'Column'> | string
-    projectId?: StringFilter<'Column'> | string
-    name?: StringFilter<'Column'> | string
-    color?: StringNullableFilter<'Column'> | string | null
-    position?: IntFilter<'Column'> | number
-    createdAt?: DateTimeFilter<'Column'> | Date | string
+    id?: StringFilter<"Column"> | string
+    projectId?: StringFilter<"Column"> | string
+    name?: StringFilter<"Column"> | string
+    color?: StringNullableFilter<"Column"> | string | null
+    position?: IntFilter<"Column"> | number
+    createdAt?: DateTimeFilter<"Column"> | Date | string
   }
 
   export type TaskUpsertWithWhereUniqueWithoutProjectInput = {
@@ -26038,26 +23062,26 @@ export namespace Prisma {
     AND?: TaskScalarWhereInput | TaskScalarWhereInput[]
     OR?: TaskScalarWhereInput[]
     NOT?: TaskScalarWhereInput | TaskScalarWhereInput[]
-    id?: StringFilter<'Task'> | string
-    projectId?: StringFilter<'Task'> | string
-    columnId?: StringFilter<'Task'> | string
-    userId?: StringFilter<'Task'> | string
-    title?: StringFilter<'Task'> | string
-    description?: StringNullableFilter<'Task'> | string | null
-    priority?: StringFilter<'Task'> | string
-    dueDate?: DateTimeNullableFilter<'Task'> | Date | string | null
-    position?: IntFilter<'Task'> | number
-    labels?: StringNullableListFilter<'Task'>
-    createdAt?: DateTimeFilter<'Task'> | Date | string
-    updatedAt?: DateTimeFilter<'Task'> | Date | string
-    notes?: StringNullableFilter<'Task'> | string | null
-    completedAt?: DateTimeNullableFilter<'Task'> | Date | string | null
-    isImportant?: BoolFilter<'Task'> | boolean
-    isRecurring?: BoolFilter<'Task'> | boolean
-    isUrgent?: BoolFilter<'Task'> | boolean
-    myDayDate?: DateTimeNullableFilter<'Task'> | Date | string | null
-    recurrenceParentId?: StringNullableFilter<'Task'> | string | null
-    recurrenceRule?: JsonNullableFilter<'Task'>
+    id?: StringFilter<"Task"> | string
+    projectId?: StringFilter<"Task"> | string
+    columnId?: StringFilter<"Task"> | string
+    userId?: StringFilter<"Task"> | string
+    title?: StringFilter<"Task"> | string
+    description?: StringNullableFilter<"Task"> | string | null
+    priority?: StringFilter<"Task"> | string
+    dueDate?: DateTimeNullableFilter<"Task"> | Date | string | null
+    position?: IntFilter<"Task"> | number
+    labels?: StringNullableListFilter<"Task">
+    createdAt?: DateTimeFilter<"Task"> | Date | string
+    updatedAt?: DateTimeFilter<"Task"> | Date | string
+    notes?: StringNullableFilter<"Task"> | string | null
+    completedAt?: DateTimeNullableFilter<"Task"> | Date | string | null
+    isImportant?: BoolFilter<"Task"> | boolean
+    isRecurring?: BoolFilter<"Task"> | boolean
+    isUrgent?: BoolFilter<"Task"> | boolean
+    myDayDate?: DateTimeNullableFilter<"Task"> | Date | string | null
+    recurrenceParentId?: StringNullableFilter<"Task"> | string | null
+    recurrenceRule?: JsonNullableFilter<"Task">
   }
 
   export type ProjectCreateWithoutColumnsInput = {
@@ -26290,10 +23314,7 @@ export namespace Prisma {
 
   export type TaskCreateOrConnectWithoutRecurrenceInstancesInput = {
     where: TaskWhereUniqueInput
-    create: XOR<
-      TaskCreateWithoutRecurrenceInstancesInput,
-      TaskUncheckedCreateWithoutRecurrenceInstancesInput
-    >
+    create: XOR<TaskCreateWithoutRecurrenceInstancesInput, TaskUncheckedCreateWithoutRecurrenceInstancesInput>
   }
 
   export type TaskCreateWithoutRecurrenceParentInput = {
@@ -26344,10 +23365,7 @@ export namespace Prisma {
 
   export type TaskCreateOrConnectWithoutRecurrenceParentInput = {
     where: TaskWhereUniqueInput
-    create: XOR<
-      TaskCreateWithoutRecurrenceParentInput,
-      TaskUncheckedCreateWithoutRecurrenceParentInput
-    >
+    create: XOR<TaskCreateWithoutRecurrenceParentInput, TaskUncheckedCreateWithoutRecurrenceParentInput>
   }
 
   export type TaskCreateManyRecurrenceParentInputEnvelope = {
@@ -26418,23 +23436,14 @@ export namespace Prisma {
   }
 
   export type TaskUpsertWithoutRecurrenceInstancesInput = {
-    update: XOR<
-      TaskUpdateWithoutRecurrenceInstancesInput,
-      TaskUncheckedUpdateWithoutRecurrenceInstancesInput
-    >
-    create: XOR<
-      TaskCreateWithoutRecurrenceInstancesInput,
-      TaskUncheckedCreateWithoutRecurrenceInstancesInput
-    >
+    update: XOR<TaskUpdateWithoutRecurrenceInstancesInput, TaskUncheckedUpdateWithoutRecurrenceInstancesInput>
+    create: XOR<TaskCreateWithoutRecurrenceInstancesInput, TaskUncheckedCreateWithoutRecurrenceInstancesInput>
     where?: TaskWhereInput
   }
 
   export type TaskUpdateToOneWithWhereWithoutRecurrenceInstancesInput = {
     where?: TaskWhereInput
-    data: XOR<
-      TaskUpdateWithoutRecurrenceInstancesInput,
-      TaskUncheckedUpdateWithoutRecurrenceInstancesInput
-    >
+    data: XOR<TaskUpdateWithoutRecurrenceInstancesInput, TaskUncheckedUpdateWithoutRecurrenceInstancesInput>
   }
 
   export type TaskUpdateWithoutRecurrenceInstancesInput = {
@@ -26485,22 +23494,13 @@ export namespace Prisma {
 
   export type TaskUpsertWithWhereUniqueWithoutRecurrenceParentInput = {
     where: TaskWhereUniqueInput
-    update: XOR<
-      TaskUpdateWithoutRecurrenceParentInput,
-      TaskUncheckedUpdateWithoutRecurrenceParentInput
-    >
-    create: XOR<
-      TaskCreateWithoutRecurrenceParentInput,
-      TaskUncheckedCreateWithoutRecurrenceParentInput
-    >
+    update: XOR<TaskUpdateWithoutRecurrenceParentInput, TaskUncheckedUpdateWithoutRecurrenceParentInput>
+    create: XOR<TaskCreateWithoutRecurrenceParentInput, TaskUncheckedCreateWithoutRecurrenceParentInput>
   }
 
   export type TaskUpdateWithWhereUniqueWithoutRecurrenceParentInput = {
     where: TaskWhereUniqueInput
-    data: XOR<
-      TaskUpdateWithoutRecurrenceParentInput,
-      TaskUncheckedUpdateWithoutRecurrenceParentInput
-    >
+    data: XOR<TaskUpdateWithoutRecurrenceParentInput, TaskUncheckedUpdateWithoutRecurrenceParentInput>
   }
 
   export type TaskUpdateManyWithWhereWithoutRecurrenceParentInput = {
@@ -27178,6 +24178,8 @@ export namespace Prisma {
     myDayDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     recurrenceRule?: NullableJsonNullValueInput | InputJsonValue
   }
+
+
 
   /**
    * Batch Payload for updateMany & deleteMany & createMany

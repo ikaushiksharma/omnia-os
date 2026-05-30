@@ -12,7 +12,7 @@ export default function LegalLayout({ children }: { children: React.ReactNode })
             className="flex items-center gap-2 text-sm font-semibold hover:opacity-80 transition-opacity"
           >
             <Radar className="size-5" />
-            Everything OS
+            Omnia OS
           </Link>
           <Link
             href="/"
@@ -25,7 +25,7 @@ export default function LegalLayout({ children }: { children: React.ReactNode })
       <main className="max-w-4xl mx-auto px-6 py-12">{children}</main>
       <footer className="border-t border-border/40 mt-16">
         <div className="max-w-4xl mx-auto px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-muted-foreground">
-          <span>© 2026 Everything OS. All rights reserved.</span>
+          <span>© 2026 Omnia OS. All rights reserved.</span>
           <div className="flex items-center gap-4">
             <Link href="/privacy-policy" className="hover:text-foreground transition-colors">
               Privacy Policy

@@ -2,8 +2,8 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 
 export const metadata: Metadata = {
-  title: 'Privacy Policy – Everything OS',
-  description: 'Learn how Everything OS collects, uses, and protects your personal information.'
+  title: 'Privacy Policy – Omnia OS',
+  description: 'Learn how Omnia OS collects, uses, and protects your personal information.'
 }
 
 export default function PrivacyPolicyPage() {
@@ -15,10 +15,9 @@ export default function PrivacyPolicyPage() {
       <section className="space-y-4 mb-8">
         <h2 className="text-xl font-semibold">1. Introduction</h2>
         <p className="text-muted-foreground leading-relaxed">
-          Welcome to <strong>Everything OS</strong> ("we", "us", or "our"). This Privacy Policy
-          explains how we collect, use, disclose, and safeguard your information when you use our
-          platform. By accessing or using Everything OS, you agree to the practices described in
-          this policy.
+          Welcome to <strong>Omnia OS</strong> ("we", "us", or "our"). This Privacy Policy explains
+          how we collect, use, disclose, and safeguard your information when you use our platform.
+          By accessing or using Omnia OS, you agree to the practices described in this policy.
         </p>
       </section>
 
@@ -57,7 +56,7 @@ export default function PrivacyPolicyPage() {
           We use the information we collect to:
         </p>
         <ul className="list-disc list-inside space-y-2 text-muted-foreground">
-          <li>Provide, operate, and maintain the Everything OS platform.</li>
+          <li>Provide, operate, and maintain the Omnia OS platform.</li>
           <li>Authenticate your identity and secure your account.</li>
           <li>Send transactional emails such as email verification and password reset links.</li>
           <li>Improve and personalise your experience over time.</li>
@@ -131,7 +130,7 @@ export default function PrivacyPolicyPage() {
       <section className="space-y-4 mb-8">
         <h2 className="text-xl font-semibold">9. Children's Privacy</h2>
         <p className="text-muted-foreground leading-relaxed">
-          Everything OS is not directed at children under the age of 13. We do not knowingly collect
+          Omnia OS is not directed at children under the age of 13. We do not knowingly collect
           personal information from children. If you believe a child has provided us with personal
           data, please contact us and we will promptly delete it.
         </p>

@@ -1,13 +1,13 @@
 import 'dotenv/config'
+import { passkey } from '@better-auth/passkey'
+import { PrismaPg } from '@prisma/adapter-pg'
 import { betterAuth } from 'better-auth'
 import { prismaAdapter } from 'better-auth/adapters/prisma'
-import { passkey } from '@better-auth/passkey'
 import { magicLink } from 'better-auth/plugins'
-import { PrismaPg } from '@prisma/adapter-pg'
 import { Resend } from 'resend'
 import { PrismaClient } from '../generated/prisma/client'
 
-const FROM_EMAIL = process.env.AUTH_EMAIL_FROM ?? 'noreply@everything-os.com'
+const FROM_EMAIL = process.env.AUTH_EMAIL_FROM ?? 'noreply@omniaos.com'
 
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null
 const isProduction = process.env.NODE_ENV === 'production'
@@ -71,14 +71,14 @@ export const auth = betterAuth({
   plugins: [
     passkey({
       rpID: process.env.PASSKEY_RP_ID ?? 'localhost',
-      rpName: 'Everything OS',
+      rpName: 'Omnia OS',
       origin: process.env.WEB_URL ?? 'http://localhost:8000'
     }),
     magicLink({
       sendMagicLink: async ({ email, url }) => {
         await sendEmail(
           email,
-          'Your sign-in link for Everything OS',
+          'Your sign-in link for Omnia OS',
           `<p>Click <a href="${url}">here</a> to sign in. This link expires in 5 minutes.</p><p>If you didn't request this, you can ignore this email.</p>`
         )
       }
