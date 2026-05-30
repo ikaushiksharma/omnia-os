@@ -1,8 +1,8 @@
 'use client'
 
-import { useState } from 'react'
 import Link from 'next/link'
-import { signUp, signIn } from '@/lib/auth-client'
+import { useState } from 'react'
+import { signIn, signUp } from '@/lib/auth-client'
 
 export default function SignUpPage() {
   const [name, setName] = useState('')
@@ -174,6 +174,38 @@ export default function SignUpPage() {
             </Link>
           </p>
         )}
+
+        {/* Legal */}
+        <div className="border-t border-border/30 pt-4 space-y-2">
+          <p className="text-center text-xs text-muted-foreground">
+            By creating an account, you agree to our{' '}
+            <Link
+              href="/terms-of-service"
+              className="hover:text-primary hover:underline transition-colors"
+            >
+              Terms of Service
+            </Link>{' '}
+            and{' '}
+            <Link
+              href="/privacy-policy"
+              className="hover:text-primary hover:underline transition-colors"
+            >
+              Privacy Policy
+            </Link>
+            .
+          </p>
+          <p className="text-center text-[10px] text-muted-foreground/50">
+            © 2026 Everything OS. All rights reserved. &nbsp;·&nbsp;{' '}
+            <a
+              href="https://github.com/ikaushiksharma"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-muted-foreground transition-colors"
+            >
+              GitHub
+            </a>
+          </p>
+        </div>
       </div>
     </div>
   )

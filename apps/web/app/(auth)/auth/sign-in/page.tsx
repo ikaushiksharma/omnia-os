@@ -1,8 +1,8 @@
 'use client'
 
-import { useState, useEffect, Suspense } from 'react'
-import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
+import { useRouter, useSearchParams } from 'next/navigation'
+import { Suspense, useEffect, useState } from 'react'
 import { signIn } from '@/lib/auth-client'
 
 type Tab = 'email' | 'magic' | 'passkey'
@@ -261,6 +261,38 @@ function SignInForm() {
             Sign up
           </Link>
         </p>
+
+        {/* Legal */}
+        <div className="border-t border-border/30 pt-4 space-y-2">
+          <p className="text-center text-xs text-muted-foreground">
+            By signing in, you agree to our{' '}
+            <Link
+              href="/terms-of-service"
+              className="hover:text-primary hover:underline transition-colors"
+            >
+              Terms of Service
+            </Link>{' '}
+            and{' '}
+            <Link
+              href="/privacy-policy"
+              className="hover:text-primary hover:underline transition-colors"
+            >
+              Privacy Policy
+            </Link>
+            .
+          </p>
+          <p className="text-center text-[10px] text-muted-foreground/50">
+            © 2026 Everything OS. All rights reserved. &nbsp;·&nbsp;{' '}
+            <a
+              href="https://github.com/ikaushiksharma"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-muted-foreground transition-colors"
+            >
+              GitHub
+            </a>
+          </p>
+        </div>
       </div>
     </div>
   )

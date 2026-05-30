@@ -6,6 +6,8 @@ const AUTH_PATHS = [
   '/auth/forgot-password',
   '/auth/verify-email',
   '/auth/reset-password',
+  '/privacy-policy',
+  '/terms-of-service',
   // Let Better Auth handle its own routes (OAuth callbacks, sign-in, etc.)
   '/api/auth'
 ]
@@ -55,6 +57,8 @@ export const config = {
      * - favicon.ico
      * - public folder assets (png, jpg, svg, etc.)
      */
+    '/privacy-policy',
+    '/terms-of-service',
     '/((?!_next/static|_next/image|favicon\\.ico|.*\\.(?:png|jpg|jpeg|gif|svg|webp|ico|css|js)$).*)'
   ]
 }

@@ -1,4 +1,6 @@
 'use client'
+import { Button } from '@repo/ui/components/button'
+import { ScrollArea } from '@repo/ui/components/scroll-area'
 import {
   Sidebar,
   SidebarContent,
@@ -7,25 +9,24 @@ import {
   SidebarMenu,
   SidebarMenuItem
 } from '@repo/ui/components/sidebar'
-import { ScrollArea } from '@repo/ui/components/scroll-area'
-import { LogOut, Radar } from 'lucide-react'
-import { NavGroup, NavMain } from './nav-main'
 import {
-  PieChart,
-  Notebook,
   Bookmark,
-  ChefHat,
-  LayoutList,
-  Mail,
-  LayoutDashboard,
   CalendarDays,
+  ChefHat,
+  LayoutDashboard,
+  LayoutList,
+  LogOut,
+  Mail,
+  Notebook,
   Palette,
+  PieChart,
+  Radar,
   User
 } from 'lucide-react'
-import { Button } from '@repo/ui/components/button'
 import Link from 'next/link'
-import { signOut } from '@/lib/auth-client'
 import { useRouter } from 'next/navigation'
+import { signOut } from '@/lib/auth-client'
+import { NavGroup, NavMain } from './nav-main'
 
 const navData: NavGroup[] = [
   {
@@ -96,6 +97,31 @@ export function AppSidebar() {
           <LogOut className="size-4" />
           Logout
         </Button>
+
+        {/* Legal links */}
+        <div className="flex items-center justify-center gap-3 text-xs text-muted-foreground pt-1">
+          <Link href="/privacy-policy" className="hover:text-foreground transition-colors">
+            Privacy
+          </Link>
+          <span className="opacity-40">·</span>
+          <Link href="/terms-of-service" className="hover:text-foreground transition-colors">
+            Terms
+          </Link>
+          <span className="opacity-40">·</span>
+          <a
+            href="https://github.com/ikaushiksharma"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-foreground transition-colors"
+          >
+            GitHub
+          </a>
+        </div>
+
+        {/* Copyright */}
+        <p className="text-center text-[10px] text-muted-foreground/60 pb-1">
+          © 2026 Everything OS. All rights reserved.
+        </p>
       </SidebarFooter>
     </Sidebar>
   )
