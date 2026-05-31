@@ -1,16 +1,16 @@
-import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common'
+import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common'
 import { PrismaService } from '../../common/prisma/prisma.service'
+import { calculateNextOccurrence, type RecurrenceRule } from '../../common/utils/recurrence'
+import { Prisma } from '../../generated/prisma/client'
 import { CreateProjectDto, UpdateProjectDto } from './dto/project.dto'
 import {
   CreateColumnDto,
-  UpdateColumnDto,
-  ReorderColumnsDto,
   CreateTaskDto,
-  UpdateTaskDto,
-  MoveTaskDto
+  MoveTaskDto,
+  ReorderColumnsDto,
+  UpdateColumnDto,
+  UpdateTaskDto
 } from './dto/task.dto'
-import { calculateNextOccurrence, type RecurrenceRule } from '../../common/utils/recurrence'
-import { Prisma } from '../../generated/prisma/client'
 
 @Injectable()
 export class ProjectsService {
@@ -176,6 +176,16 @@ export class ProjectsService {
   async updateTask(userId: string, projectId: string, taskId: string, dto: UpdateTaskDto) {
     await this.assertTaskOwner(userId, projectId, taskId)
 
+    const completedColumn = await this.prisma.column.findFirst({
+      where: {
+        projectId,
+        isCompleted: true
+      },
+      select: {
+        id: true
+      }
+    })
+
     const task = await this.prisma.task.update({
       where: { id: taskId },
       data: {
@@ -191,7 +201,8 @@ export class ProjectsService {
           myDayDate: dto.myDayDate ? new Date(dto.myDayDate) : null
         }),
         ...(dto.completedAt !== undefined && {
-          completedAt: dto.completedAt ? new Date(dto.completedAt) : null
+          completedAt: dto.completedAt ? new Date(dto.completedAt) : null,
+          columnId: completedColumn?.id
         }),
         ...(dto.isRecurring !== undefined && { isRecurring: dto.isRecurring }),
         ...(dto.recurrenceRule !== undefined && {
