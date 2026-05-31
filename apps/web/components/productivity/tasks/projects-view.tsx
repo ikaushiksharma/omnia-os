@@ -42,7 +42,6 @@ function NewProjectModal({ onClose }: { onClose: () => void }) {
 
         <div className="space-y-4">
           <input
-            autoFocus
             placeholder="Project name"
             value={name}
             onChange={(e) => setName(e.target.value)}

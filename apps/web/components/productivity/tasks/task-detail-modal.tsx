@@ -1,23 +1,23 @@
 'use client'
 
-import { useState, useEffect, useRef, useCallback } from 'react'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { tasksApi, type Task, type Project } from '@repo/api-client'
-import {
-  X,
-  Flag,
-  CalendarDays,
-  Tag,
-  AlignLeft,
-  FileText,
-  Trash2,
-  Check,
-  Loader2,
-  Sun,
-  AlertCircle,
-  Star
-} from 'lucide-react'
+import { type Project, type Task, tasksApi } from '@repo/api-client'
 import { cn } from '@repo/ui/lib/utils'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import {
+  AlertCircle,
+  AlignLeft,
+  CalendarDays,
+  Check,
+  FileText,
+  Flag,
+  Loader2,
+  Star,
+  Sun,
+  Tag,
+  Trash2,
+  X
+} from 'lucide-react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { RecurrencePicker } from '@/components/productivity/todo/recurrence-picker'
 
 // ─── Constants ────────────────────────────────────────────────────────────────
@@ -49,7 +49,7 @@ const PRIORITY_OPTIONS = [
   }
 ] as const
 
-// ─── Auto-save text field ─────────────────────────────────────────────────────
+// ─── Saveable text field ─────────────────────────────────────────────────────
 
 function AutoSaveTextarea({
   label,
@@ -69,14 +69,15 @@ function AutoSaveTextarea({
   const [local, setLocal] = useState(value)
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
+  const isDirty = local !== value
 
   // Keep in sync if parent updates (e.g. refetch)
   useEffect(() => {
     setLocal(value)
   }, [value])
 
-  async function handleBlur() {
-    if (local === value) return
+  async function handleSave() {
+    if (!isDirty) return
     setSaving(true)
     try {
       await onSave(local)
@@ -94,11 +95,22 @@ function AutoSaveTextarea({
         <span>{label}</span>
         {saving && <Loader2 className="h-3 w-3 animate-spin ml-auto" />}
         {saved && !saving && <Check className="h-3 w-3 text-green-500 ml-auto" />}
+        {isDirty && !saving && !saved && (
+          <button
+            type="button"
+            onClick={handleSave}
+            className="ml-auto flex items-center gap-1 text-[11px] text-primary hover:text-primary/80 font-medium transition-colors"
+          >
+            <Check className="h-3 w-3" /> Save
+          </button>
+        )}
       </div>
       <textarea
         value={local}
         onChange={(e) => setLocal(e.target.value)}
-        onBlur={handleBlur}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) handleSave()
+        }}
         placeholder={placeholder}
         rows={rows ?? 3}
         className="w-full resize-none rounded-lg border border-border/40 bg-muted/20 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50 placeholder:text-muted-foreground/50 transition-colors"
@@ -159,7 +171,7 @@ function LabelInput({
           }}
           onBlur={add}
           placeholder={labels.length ? '+ add label' : 'Type label, press Enter'}
-          className="flex-1 min-w-[120px] bg-transparent text-[11px] placeholder:text-muted-foreground/50 focus:outline-none"
+          className="flex-1 min-w-30 bg-transparent text-[11px] placeholder:text-muted-foreground/50 focus:outline-none"
         />
       </div>
     </div>
@@ -219,9 +231,21 @@ function TaskDetailModalInner({
   onUpdated: (task: Task) => void
 }) {
   const qc = useQueryClient()
+
+  // localTask is the optimistic source of truth for rendering.
+  // It is updated immediately on user interaction; the API call happens in the background.
+  const [localTask, setLocalTask] = useState(task)
+  const localTaskRef = useRef(localTask)
+  localTaskRef.current = localTask // always in sync with latest render
+
   const [editingTitle, setEditingTitle] = useState(false)
   const [titleValue, setTitleValue] = useState(task.title)
   const titleRef = useRef<HTMLInputElement>(null)
+
+  // Sync localTask when the parent pushes a genuine external update (e.g. background refetch)
+  useEffect(() => {
+    setLocalTask(task)
+  }, [task])
 
   // Close on Escape
   useEffect(() => {
@@ -232,15 +256,34 @@ function TaskDetailModalInner({
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
 
-  // Focus title input when editing
+  // Focus title input and reset titleValue to latest when entering edit mode
   useEffect(() => {
-    if (editingTitle) titleRef.current?.focus()
+    if (editingTitle) {
+      setTitleValue(localTaskRef.current.title)
+      titleRef.current?.focus()
+    }
   }, [editingTitle])
 
   const updateMutation = useMutation({
     mutationFn: (data: Parameters<typeof tasksApi.updateTask>[2]) =>
-      tasksApi.updateTask(project.id, task.id, data),
+      tasksApi.updateTask(project.id, localTaskRef.current.id, data),
+    onMutate: (data) => {
+      // Skip optimistic update for long text fields so user edits are preserved on failure
+      if ('description' in (data as object) || 'notes' in (data as object)) return undefined
+      const previous = localTaskRef.current
+      const optimistic = { ...previous, ...(data as object) } as Task
+      setLocalTask(optimistic)
+      onUpdated(optimistic)
+      return { previous }
+    },
+    onError: (_err, _data, context) => {
+      if (context?.previous) {
+        setLocalTask(context.previous)
+        onUpdated(context.previous)
+      }
+    },
     onSuccess: (updated) => {
+      setLocalTask(updated)
       onUpdated(updated)
       qc.invalidateQueries({ queryKey: ['project', project.id] })
       qc.invalidateQueries({ queryKey: ['eisenhower'] })
@@ -252,28 +295,43 @@ function TaskDetailModalInner({
 
   const moveMutation = useMutation({
     mutationFn: (columnId: string) =>
-      tasksApi.moveTask(project.id, task.id, { columnId, position: 9999 }),
+      tasksApi.moveTask(project.id, localTaskRef.current.id, { columnId, position: 9999 }),
+    onMutate: (columnId) => {
+      const previous = localTaskRef.current
+      const optimistic = { ...previous, columnId } as Task
+      setLocalTask(optimistic)
+      onUpdated(optimistic)
+      return { previous }
+    },
+    onError: (_err, _data, context) => {
+      if (context?.previous) {
+        setLocalTask(context.previous)
+        onUpdated(context.previous)
+      }
+    },
     onSuccess: (updated) => {
-      onUpdated(updated as Task)
+      const updatedTask = updated as Task
+      setLocalTask(updatedTask)
+      onUpdated(updatedTask)
       qc.invalidateQueries({ queryKey: ['project', project.id] })
       qc.invalidateQueries({ queryKey: ['eisenhower'] })
     }
   })
 
   const deleteMutation = useMutation({
-    mutationFn: () => tasksApi.deleteTask(project.id, task.id),
+    mutationFn: () => tasksApi.deleteTask(project.id, localTaskRef.current.id),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['project', project.id] })
       qc.invalidateQueries({ queryKey: ['eisenhower'] })
       qc.invalidateQueries({ queryKey: ['my-day'] })
       qc.invalidateQueries({ queryKey: ['my-day-suggestions'] })
       qc.invalidateQueries({ queryKey: ['inbox-tasks'] })
-      onDeleted(task.id)
+      onDeleted(localTaskRef.current.id)
       onClose()
     }
   })
 
-  // Field updaters (immediate for dropdowns, on-blur for text)
+  // Field updaters
   const update = useCallback(
     (data: Parameters<typeof tasksApi.updateTask>[2]) => updateMutation.mutateAsync(data),
     [updateMutation]
@@ -281,14 +339,15 @@ function TaskDetailModalInner({
 
   function saveTitle() {
     const v = titleValue.trim()
-    if (v && v !== task.title) {
+    if (v && v !== localTaskRef.current.title) {
       update({ title: v })
     }
     setEditingTitle(false)
   }
 
-  const col = project.columns.find((c) => c.id === task.columnId)
-  const priority = PRIORITY_OPTIONS.find((p) => p.value === task.priority) ?? PRIORITY_OPTIONS[2]
+  const col = project.columns.find((c) => c.id === localTask.columnId)
+  const priority =
+    PRIORITY_OPTIONS.find((p) => p.value === localTask.priority) ?? PRIORITY_OPTIONS[2]
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
@@ -323,7 +382,7 @@ function TaskDetailModalInner({
                   if (e.key === 'Enter') saveTitle()
                   if (e.key === 'Escape') {
                     setEditingTitle(false)
-                    setTitleValue(task.title)
+                    setTitleValue(localTask.title)
                   }
                 }}
                 className="w-full text-xl font-semibold bg-transparent border-b border-primary/40 focus:outline-none pb-0.5"
@@ -334,7 +393,7 @@ function TaskDetailModalInner({
                 onClick={() => setEditingTitle(true)}
                 className="text-left w-full text-xl font-semibold hover:text-primary/90 transition-colors"
               >
-                {task.title}
+                {localTask.title}
               </button>
             )}
           </div>
@@ -359,7 +418,7 @@ function TaskDetailModalInner({
               </label>
               <select
                 id="task-status"
-                value={task.columnId}
+                value={localTask.columnId}
                 onChange={(e) => moveMutation.mutate(e.target.value)}
                 disabled={moveMutation.isPending}
                 className="w-full rounded-lg border border-border/40 bg-muted/20 px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50 disabled:opacity-60"
@@ -382,7 +441,7 @@ function TaskDetailModalInner({
               </label>
               <select
                 id="task-priority"
-                value={task.priority}
+                value={localTask.priority}
                 onChange={(e) => update({ priority: e.target.value })}
                 className="w-full rounded-lg border border-border/40 bg-muted/20 px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50"
               >
@@ -405,7 +464,7 @@ function TaskDetailModalInner({
               <input
                 id="task-due-date"
                 type="date"
-                value={task.dueDate ? task.dueDate.slice(0, 10) : ''}
+                value={localTask.dueDate ? localTask.dueDate.slice(0, 10) : ''}
                 onChange={(e) => update({ dueDate: e.target.value ? e.target.value : null })}
                 className="w-full rounded-lg border border-border/40 bg-muted/20 px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50"
               />
@@ -414,7 +473,7 @@ function TaskDetailModalInner({
             {/* Status pill display */}
             <div className="space-y-1.5">
               <p className="text-xs font-medium text-muted-foreground">Current status</p>
-              <div className="flex items-center h-[34px]">
+              <div className="flex items-center h-8.5">
                 <span
                   className="inline-flex items-center rounded-full px-3 py-1 text-xs font-medium"
                   style={{
@@ -440,7 +499,7 @@ function TaskDetailModalInner({
           </div>
 
           {/* Labels */}
-          <LabelInput labels={task.labels} onUpdate={(labels) => update({ labels })} />
+          <LabelInput labels={localTask.labels} onUpdate={(labels) => update({ labels })} />
 
           {/* Eisenhower Matrix flags */}
           <div className="space-y-1.5">
@@ -451,10 +510,10 @@ function TaskDetailModalInner({
             <div className="flex gap-2 flex-wrap">
               <button
                 type="button"
-                onClick={() => update({ isUrgent: !task.isUrgent })}
+                onClick={() => update({ isUrgent: !localTask.isUrgent })}
                 className={cn(
                   'flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors',
-                  task.isUrgent
+                  localTask.isUrgent
                     ? 'border-red-500/50 bg-red-500/10 text-red-500'
                     : 'border-border/40 text-muted-foreground hover:border-border/70'
                 )}
@@ -464,10 +523,10 @@ function TaskDetailModalInner({
               </button>
               <button
                 type="button"
-                onClick={() => update({ isImportant: !task.isImportant })}
+                onClick={() => update({ isImportant: !localTask.isImportant })}
                 className={cn(
                   'flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors',
-                  task.isImportant
+                  localTask.isImportant
                     ? 'border-blue-500/50 bg-blue-500/10 text-blue-500'
                     : 'border-border/40 text-muted-foreground hover:border-border/70'
                 )}
@@ -479,12 +538,12 @@ function TaskDetailModalInner({
                 type="button"
                 onClick={() =>
                   update({
-                    myDayDate: task.myDayDate ? null : new Date().toISOString()
+                    myDayDate: localTask.myDayDate ? null : new Date().toISOString()
                   })
                 }
                 className={cn(
                   'flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors',
-                  task.myDayDate
+                  localTask.myDayDate
                     ? 'border-amber-500/50 bg-amber-500/10 text-amber-500'
                     : 'border-border/40 text-muted-foreground hover:border-border/70'
                 )}
@@ -499,7 +558,7 @@ function TaskDetailModalInner({
           <div className="space-y-1.5">
             <p className="text-xs font-medium text-muted-foreground">Recurrence</p>
             <RecurrencePicker
-              value={task.recurrenceRule ?? null}
+              value={localTask.recurrenceRule ?? null}
               onChange={(rule) =>
                 update({
                   recurrenceRule: rule,
@@ -512,7 +571,7 @@ function TaskDetailModalInner({
           {/* Description */}
           <AutoSaveTextarea
             label="Description"
-            value={task.description ?? ''}
+            value={localTask.description ?? ''}
             placeholder="Add a short description…"
             rows={3}
             icon={AlignLeft}
@@ -522,7 +581,7 @@ function TaskDetailModalInner({
           {/* Notes */}
           <AutoSaveTextarea
             label="Notes"
-            value={task.notes ?? ''}
+            value={localTask.notes ?? ''}
             placeholder="Add detailed notes, implementation details, links, or any context…"
             rows={7}
             icon={FileText}
@@ -534,7 +593,7 @@ function TaskDetailModalInner({
             <div className="text-[11px] text-muted-foreground/70 space-y-0.5">
               <p>
                 Created{' '}
-                {new Date(task.createdAt).toLocaleDateString(undefined, {
+                {new Date(localTask.createdAt).toLocaleDateString(undefined, {
                   month: 'short',
                   day: 'numeric',
                   year: 'numeric'
@@ -542,7 +601,7 @@ function TaskDetailModalInner({
               </p>
               <p>
                 Updated{' '}
-                {new Date(task.updatedAt).toLocaleDateString(undefined, {
+                {new Date(localTask.updatedAt).toLocaleDateString(undefined, {
                   month: 'short',
                   day: 'numeric',
                   year: 'numeric',

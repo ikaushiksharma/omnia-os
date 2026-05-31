@@ -1,11 +1,11 @@
 'use client'
 
-import { type Project, tasksApi } from '@repo/api-client'
+import { type Column, type Project, tasksApi } from '@repo/api-client'
 import { cn } from '@repo/ui/lib/utils'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, Check, Folder, LayoutDashboard, List, Pencil, X } from 'lucide-react'
+import { ArrowLeft, Check, Folder, LayoutDashboard, List, Pencil, Plus, X } from 'lucide-react'
 import Link from 'next/link'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { KanbanBoard } from '@/components/productivity/tasks/kanban-board'
 import { TaskListView } from '@/components/productivity/tasks/task-list-view'
 
@@ -20,6 +20,11 @@ function EditableTitle({ project }: { project: Project }) {
   const qc = useQueryClient()
   const [editing, setEditing] = useState(false)
   const [value, setValue] = useState(project.name)
+  const inputRef = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    if (editing) inputRef.current?.focus()
+  }, [editing])
 
   const mutation = useMutation({
     mutationFn: () => tasksApi.updateProject(project.id, { name: value }),
@@ -34,7 +39,7 @@ function EditableTitle({ project }: { project: Project }) {
     return (
       <div className="flex items-center gap-1.5">
         <input
-          autoFocus
+          ref={inputRef}
           value={value}
           onChange={(e) => setValue(e.target.value)}
           onKeyDown={(e) => {
@@ -84,7 +89,24 @@ function EditableTitle({ project }: { project: Project }) {
 function ProjectDetailInner({ project }: { project: Project }) {
   const qc = useQueryClient()
   const [view, setView] = useState<View>('kanban')
+  const [addingColumn, setAddingColumn] = useState(false)
+  const [newColName, setNewColName] = useState('')
+  const columnAddedRef = useRef<((col: Column) => void) | null>(null)
+  const newColInputRef = useRef<HTMLInputElement>(null)
   const allTasks = project.columns.flatMap((c) => c.tasks ?? [])
+
+  useEffect(() => {
+    if (addingColumn) newColInputRef.current?.focus()
+  }, [addingColumn])
+
+  const addColumnMutation = useMutation({
+    mutationFn: () => tasksApi.createColumn(project.id, { name: newColName }),
+    onSuccess: (col) => {
+      columnAddedRef.current?.(col)
+      setNewColName('')
+      setAddingColumn(false)
+    }
+  })
 
   function handleTaskDeleted(_taskId: string) {
     qc.invalidateQueries({ queryKey: ['project', project.id] })
@@ -122,30 +144,84 @@ function ProjectDetailInner({ project }: { project: Project }) {
           </span>
         </div>
 
-        {/* View switcher */}
-        <div className="flex items-center rounded-lg border border-border/40 bg-muted/20 p-0.5">
-          {VIEWS.map(({ id, label, Icon }) => (
-            <button
-              key={id}
-              type="button"
-              onClick={() => setView(id)}
-              className={cn(
-                'flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors',
-                view === id
-                  ? 'bg-background shadow-sm text-foreground'
-                  : 'text-muted-foreground hover:text-foreground'
-              )}
-            >
-              <Icon className="h-3.5 w-3.5" />
-              {label}
-            </button>
-          ))}
+        {/* View switcher + Add Column */}
+        <div className="flex items-center gap-2">
+          {view === 'kanban' &&
+            (addingColumn ? (
+              <div className="flex items-center gap-1">
+                <input
+                  ref={newColInputRef}
+                  value={newColName}
+                  onChange={(e) => setNewColName(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && newColName.trim()) addColumnMutation.mutate()
+                    if (e.key === 'Escape') {
+                      setAddingColumn(false)
+                      setNewColName('')
+                    }
+                  }}
+                  placeholder="Column name"
+                  className="text-xs rounded-lg border border-border/40 bg-muted/20 px-2 py-1 focus:outline-none focus:ring-1 focus:ring-primary/50 w-32"
+                />
+                <button
+                  type="button"
+                  disabled={!newColName.trim() || addColumnMutation.isPending}
+                  onClick={() => addColumnMutation.mutate()}
+                  className="text-xs bg-primary text-primary-foreground px-2 py-1 rounded-lg hover:bg-primary/90 disabled:opacity-50 transition-colors"
+                >
+                  Add
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAddingColumn(false)
+                    setNewColName('')
+                  }}
+                  className="p-1 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-colors"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setAddingColumn(true)}
+                className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground hover:bg-muted/40 rounded-lg px-2 py-1 transition-colors"
+              >
+                <Plus className="h-3.5 w-3.5" /> Add column
+              </button>
+            ))}
+          <div className="flex items-center rounded-lg border border-border/40 bg-muted/20 p-0.5">
+            {VIEWS.map(({ id, label, Icon }) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setView(id)}
+                className={cn(
+                  'flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors',
+                  view === id
+                    ? 'bg-background shadow-sm text-foreground'
+                    : 'text-muted-foreground hover:text-foreground'
+                )}
+              >
+                <Icon className="h-3.5 w-3.5" />
+                {label}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
       {/* View content */}
       <div className="flex-1 overflow-hidden">
-        {view === 'kanban' && <KanbanBoard project={project} />}
+        {view === 'kanban' && (
+          <KanbanBoard
+            project={project}
+            registerColumnAdded={(fn) => {
+              columnAddedRef.current = fn
+            }}
+          />
+        )}
         {view === 'list' && <TaskListView project={project} onTaskDeleted={handleTaskDeleted} />}
       </div>
     </div>

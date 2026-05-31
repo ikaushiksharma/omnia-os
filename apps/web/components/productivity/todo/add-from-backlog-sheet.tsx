@@ -1,15 +1,16 @@
 'use client'
 
-import { useState } from 'react'
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { tasksApi, type ProjectSummary, type Task } from '@repo/api-client'
-import { X, Search, CheckCircle2, Sun } from 'lucide-react'
+import { type Task, tasksApi } from '@repo/api-client'
 import { cn } from '@repo/ui/lib/utils'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { CheckCircle2, Search, Sun, X } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 
 export function AddFromBacklogSheet({ onClose }: { onClose: () => void }) {
   const qc = useQueryClient()
   const [search, setSearch] = useState('')
   const [committedIds, setCommittedIds] = useState<Set<string>>(new Set())
+  const inputRef = useRef<HTMLInputElement | null>(null)
 
   const { data: projects = [] } = useQuery({
     queryKey: ['projects'],
@@ -58,10 +59,20 @@ export function AddFromBacklogSheet({ onClose }: { onClose: () => void }) {
 
   const projectMap = new Map(projects.map((p) => [p.id, p]))
 
+  useEffect(() => {
+    if (filtered.length > 0) {
+      inputRef.current?.focus()
+    }
+  }, [filtered])
+
   return (
     <>
       {/* Backdrop */}
-      <div className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm" onClick={onClose} />
+      <div
+        role="none"
+        className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm"
+        onClick={onClose}
+      />
 
       {/* Sheet */}
       <div className="fixed right-0 top-0 z-50 h-full w-full max-w-sm border-l border-border/50 bg-background shadow-2xl flex flex-col">
@@ -85,7 +96,7 @@ export function AddFromBacklogSheet({ onClose }: { onClose: () => void }) {
           <div className="flex items-center gap-2 rounded-lg border border-border/50 bg-muted/30 px-3 py-2">
             <Search className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
             <input
-              autoFocus
+              ref={inputRef}
               placeholder="Search tasks…"
               value={search}
               onChange={(e) => setSearch(e.target.value)}

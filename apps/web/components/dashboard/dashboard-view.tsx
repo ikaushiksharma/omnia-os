@@ -83,7 +83,6 @@ export function DashboardView() {
   const { data: session } = useSession()
   const firstName = useMemo(
     () => session?.user?.name?.split(' ')[0] ?? 'there',
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [session?.user?.name]
   )
 
@@ -134,7 +133,6 @@ export function DashboardView() {
         value: p.count,
         fill: PRIORITY_CONFIG[p.priority]?.color
       })) || [],
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [taskStats?.priorityBreakdown]
   )
 

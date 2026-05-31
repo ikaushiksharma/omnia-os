@@ -144,7 +144,6 @@ function CreateNoteForm({ onCreated }: { onCreated: (id: number) => void }) {
         id="new-note-title"
         placeholder="Note title"
         value={title}
-        autoFocus
         onChange={(e) => setTitle(e.target.value)}
       />
       <Input

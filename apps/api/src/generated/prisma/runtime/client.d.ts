@@ -3019,9 +3019,7 @@ export declare interface SqlCommenterContext {
  * }
  * ```
  */
-export declare interface SqlCommenterPlugin {
-    (context: SqlCommenterContext): SqlCommenterTags;
-}
+export declare type SqlCommenterPlugin = (context: SqlCommenterContext) => SqlCommenterTags
 
 /**
  * Prisma query type corresponding to this SQL query.
@@ -3382,5 +3380,3 @@ declare function validator<C, M extends Exclude<keyof C, `$${string}`>, O extend
 export { Value }
 
 export declare const warnOnce: (key: string, message: string, ...args: unknown[]) => void;
-
-export { }

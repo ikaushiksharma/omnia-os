@@ -402,7 +402,7 @@ export class ConfigService {
 1. Use NestJS CLI for scaffolding: `nest generate module users`
 2. Follow consistent file organization
 3. Use TypeScript strict mode
-4. Implement comprehensive linting with ESLint
+4. Implement comprehensive linting with Biome
 5. Use Prettier for code formatting
 
 ### **Code Review Checklist**

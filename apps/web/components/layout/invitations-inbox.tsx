@@ -1,16 +1,16 @@
 'use client'
 
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { toast } from 'sonner'
-import { Bell, Check, X } from 'lucide-react'
+import type { InvitationResponse } from '@repo/api-client'
+import { ApiError, invitationsApi } from '@repo/api-client'
 import { Button } from '@repo/ui/components/button'
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuTrigger
 } from '@repo/ui/components/dropdown-menu'
-import { invitationsApi, ApiError } from '@repo/api-client'
-import type { InvitationResponse } from '@repo/api-client'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Bell, Check, X } from 'lucide-react'
+import { toast } from 'sonner'
 
 export function InvitationsInbox() {
   const queryClient = useQueryClient()

@@ -26,7 +26,7 @@
   --accent: rgba(139, 92, 246, 0.2);
   --accent-foreground: #8b5cf6;
   --sidebar: rgba(0, 0, 0, 0.2);
-  --sidebar-foreground: #f8fafc;
+  --sidebar-foreground: #fefefe;
   --sidebar-primary: #8b5cf6;
   --sidebar-accent: rgba(139, 92, 246, 0.2);
   --sidebar-accent-foreground: #8b5cf6;
@@ -66,7 +66,7 @@
   --accent: rgba(234, 88, 12, 0.2);
   --accent-foreground: #ea580c;
   --sidebar: rgba(0, 0, 0, 0.2);
-  --sidebar-foreground: #fdba74;
+  --sidebar-foreground: #fff1e3;
   --sidebar-primary: #ea580c;
   --sidebar-accent: rgba(234, 88, 12, 0.2);
   --sidebar-accent-foreground: #ea580c;
@@ -106,7 +106,7 @@
   --accent: rgba(56, 189, 248, 0.2);
   --accent-foreground: #38bdf8;
   --sidebar: rgba(0, 0, 0, 0.2);
-  --sidebar-foreground: #bae6fd;
+  --sidebar-foreground: #f1faff;
   --sidebar-primary: #38bdf8;
   --sidebar-accent: rgba(56, 189, 248, 0.2);
   --sidebar-accent-foreground: #38bdf8;
@@ -146,7 +146,7 @@
   --accent: rgba(251, 113, 133, 0.2);
   --accent-foreground: #fb7185;
   --sidebar: rgba(0, 0, 0, 0.2);
-  --sidebar-foreground: #fecdd3;
+  --sidebar-foreground: #fff5f6;
   --sidebar-primary: #fb7185;
   --sidebar-accent: rgba(251, 113, 133, 0.2);
   --sidebar-accent-foreground: #fb7185;
@@ -186,7 +186,7 @@
   --accent: rgba(74, 222, 128, 0.2);
   --accent-foreground: #4ade80;
   --sidebar: rgba(0, 0, 0, 0.2);
-  --sidebar-foreground: #bbf7d0;
+  --sidebar-foreground: #f1fdf6;
   --sidebar-primary: #4ade80;
   --sidebar-accent: rgba(74, 222, 128, 0.2);
   --sidebar-accent-foreground: #4ade80;
@@ -226,7 +226,7 @@
   --accent: rgba(240, 171, 252, 0.2);
   --accent-foreground: #f0abfc;
   --sidebar: rgba(0, 0, 0, 0.2);
-  --sidebar-foreground: #f5d0fe;
+  --sidebar-foreground: #fdf6ff;
   --sidebar-primary: #f0abfc;
   --sidebar-accent: rgba(240, 171, 252, 0.2);
   --sidebar-accent-foreground: #f0abfc;
@@ -266,7 +266,7 @@
   --accent: rgba(253, 224, 71, 0.2);
   --accent-foreground: #fde047;
   --sidebar: rgba(0, 0, 0, 0.2);
-  --sidebar-foreground: #fef08a;
+  --sidebar-foreground: #fffce8;
   --sidebar-primary: #fde047;
   --sidebar-accent: rgba(253, 224, 71, 0.2);
   --sidebar-accent-foreground: #fde047;

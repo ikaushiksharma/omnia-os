@@ -12,7 +12,7 @@ import {
 import {
   Bookmark,
   CalendarDays,
-  ChefHat,
+  Infinity as InfinityIcon,
   LayoutDashboard,
   LayoutList,
   LogOut,
@@ -37,7 +37,7 @@ const navData: NavGroup[] = [
     group: 'Lifestyle',
     items: [
       { title: 'Watchlist', icon: Bookmark, href: '/lifestyle/watchlist' },
-      { title: 'Recipes', icon: ChefHat, href: '/lifestyle/recipes' }
+      { title: 'Habit Tracker', icon: InfinityIcon, href: '/lifestyle/habit-tracker' }
     ]
   },
   {

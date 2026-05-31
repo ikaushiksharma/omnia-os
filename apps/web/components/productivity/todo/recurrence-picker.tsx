@@ -1,9 +1,9 @@
 'use client'
 
-import { useState } from 'react'
 import type { RecurrenceRule } from '@repo/api-client'
-import { RotateCcw, X } from 'lucide-react'
 import { cn } from '@repo/ui/lib/utils'
+import { RotateCcw, X } from 'lucide-react'
+import { useState } from 'react'
 
 const DAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa']
 const PRESET_LABELS: Record<string, string> = {
@@ -79,7 +79,7 @@ export function RecurrencePicker({ value, onChange }: RecurrencePickerProps) {
 
       {open && (
         <>
-          <div className="fixed inset-0 z-30" onClick={() => setOpen(false)} />
+          <div role="none" className="fixed inset-0 z-30" onClick={() => setOpen(false)} />
           <div className="absolute left-0 top-full mt-1 z-40 w-64 rounded-xl border border-border/50 bg-popover shadow-xl p-4 space-y-4">
             {/* Type selector */}
             <div className="space-y-1">

@@ -6,7 +6,8 @@
     "useIgnoreFile": true
   },
   "files": {
-    "ignoreUnknown": true
+    "ignoreUnknown": true,
+    "includes": ["**", "!**/*.d.ts", "!**/*.js"]
   },
   "formatter": {
     "enabled": true,
@@ -35,7 +36,8 @@
       },
       "suspicious": {
         "recommended": true,
-        "noExplicitAny": "warn"
+        "noExplicitAny": "error",
+        "noArrayIndexKey": "warn"
       }
     }
   },

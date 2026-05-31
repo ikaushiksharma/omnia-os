@@ -44,8 +44,8 @@ export default function PrivacyPolicyPage() {
             security purposes.
           </li>
           <li>
-            <strong>Content Data:</strong> Notes, tasks, recipes, watchlists, and other content you
-            create within the app.
+            <strong>Content Data:</strong> Notes, tasks, habit tracker, watchlists, and other
+            content you create within the app.
           </li>
         </ul>
       </section>

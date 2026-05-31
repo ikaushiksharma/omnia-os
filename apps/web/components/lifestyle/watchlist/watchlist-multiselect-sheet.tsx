@@ -124,7 +124,6 @@ export function WatchlistMultiSelectSheet({ open, onOpenChange, item, onSuccess 
                 value={newListName}
                 onChange={(e) => setNewListName(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleCreateAndSelect()}
-                autoFocus
                 disabled={createListMutation.isPending}
               />
               <Button

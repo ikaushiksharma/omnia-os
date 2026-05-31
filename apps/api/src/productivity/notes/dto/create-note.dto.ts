@@ -8,7 +8,7 @@ export class CreateNoteDto {
   /** Rich-text / block content stored as JSON (e.g. TipTap / BlockNote document) */
   @IsObject()
   @IsNotEmpty()
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // biome-ignore lint/suspicious/noExplicitAny: note data would be ant type
   declare content: Record<string, any>
 
   @IsArray()

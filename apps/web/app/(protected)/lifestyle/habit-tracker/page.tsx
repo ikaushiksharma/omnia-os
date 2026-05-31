@@ -1,0 +1,5 @@
+const HabitTrackerPage = () => {
+  return <div className="h-full flex items-center justify-center">Coming Soon</div>
+}
+
+export default HabitTrackerPage

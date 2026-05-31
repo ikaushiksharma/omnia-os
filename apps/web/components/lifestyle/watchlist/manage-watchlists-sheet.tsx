@@ -111,7 +111,6 @@ export function ManageWatchlistsSheet({ open, onOpenChange }: Props) {
                         if (e.key === 'Enter') commitRename(list.id)
                         if (e.key === 'Escape') setRenamingId(null)
                       }}
-                      autoFocus
                       disabled={renameMutation.isPending}
                     />
                     <Button
@@ -180,7 +179,6 @@ export function ManageWatchlistsSheet({ open, onOpenChange }: Props) {
                     setNewListName('')
                   }
                 }}
-                autoFocus
                 disabled={createMutation.isPending}
               />
               <Button

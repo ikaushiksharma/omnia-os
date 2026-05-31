@@ -571,13 +571,13 @@ export namespace Prisma {
   /**
    * Is T a Record?
    */
-  type IsObject<T extends any> = T extends Array<any>
+  type IsObject<T> = T extends Array<any>
   ? False
   : T extends Date
   ? False
   : T extends Uint8Array
   ? False
-  : T extends BigInt
+  : T extends bigint
   ? False
   : T extends object
   ? True
@@ -587,7 +587,7 @@ export namespace Prisma {
   /**
    * If it's T[], return T
    */
-  export type UnEnumerate<T extends unknown> = T extends Array<infer U> ? U : T
+  export type UnEnumerate<T> = T extends Array<infer U> ? U : T
 
   /**
    * From ts-toolbelt
@@ -648,7 +648,7 @@ export namespace Prisma {
       0: AtLoose<O, K>;
   }[strict];
 
-  export type ComputeRaw<A extends any> = A extends Function ? A : {
+  export type ComputeRaw<A> = A extends Function ? A : {
     [K in keyof A]: A[K];
   } & {};
 
@@ -697,7 +697,7 @@ export namespace Prisma {
     1: 0
   }[B]
 
-  export type Extends<A1 extends any, A2 extends any> = [A1] extends [never]
+  export type Extends<A1, A2> = [A1] extends [never]
     ? 0 // anything `never` is false
     : A1 extends A2
     ? 1

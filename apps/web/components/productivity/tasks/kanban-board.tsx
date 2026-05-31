@@ -1,29 +1,30 @@
 'use client'
 
-import { useState, useCallback } from 'react'
 import {
+  type CollisionDetection,
+  closestCorners,
   DndContext,
+  type DragEndEvent,
+  type DragOverEvent,
   DragOverlay,
+  type DragStartEvent,
   PointerSensor,
   useSensor,
-  useSensors,
-  closestCorners,
-  type DragStartEvent,
-  type DragOverEvent,
-  type DragEndEvent
+  useSensors
 } from '@dnd-kit/core'
 import {
-  SortableContext,
   arrayMove,
   horizontalListSortingStrategy,
-  verticalListSortingStrategy,
-  useSortable
+  SortableContext,
+  useSortable,
+  verticalListSortingStrategy
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { tasksApi, type Column, type Task, type Project } from '@repo/api-client'
-import { GripVertical, Plus, X, MoreHorizontal, Trash2, Flag } from 'lucide-react'
+import { type Column, type Project, type Task, tasksApi } from '@repo/api-client'
 import { cn } from '@repo/ui/lib/utils'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { Flag, GripVertical, MoreHorizontal, Plus, Trash2, X } from 'lucide-react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { TaskDetailModal } from './task-detail-modal'
 
 // ─── Priority config ──────────────────────────────────────────────────────────
@@ -198,6 +199,11 @@ function AddTaskInline({
   onAdded: (task: Task) => void
 }) {
   const [open, setOpen] = useState(false)
+  const textareaRef = useRef<HTMLTextAreaElement>(null)
+
+  useEffect(() => {
+    if (open) textareaRef.current?.focus()
+  }, [open])
   const [title, setTitle] = useState('')
   const [priority, setPriority] = useState('medium')
 
@@ -225,7 +231,7 @@ function AddTaskInline({
   return (
     <div className="rounded-xl border border-primary/30 bg-card/80 p-2.5 space-y-2">
       <textarea
-        autoFocus
+        ref={textareaRef}
         value={title}
         onChange={(e) => setTitle(e.target.value)}
         onKeyDown={(e) => {
@@ -376,7 +382,7 @@ function KanbanColumn({
       </div>
 
       {/* Tasks */}
-      <div className="flex-1 overflow-y-auto p-2 space-y-2 min-h-[60px]">
+      <div className="flex-1 overflow-y-auto p-2 space-y-2 min-h-15">
         <SortableContext items={taskIds} strategy={verticalListSortingStrategy}>
           {tasks.map((task) => (
             <TaskCard
@@ -404,9 +410,20 @@ function KanbanColumn({
 
 // ─── Add Column Button ────────────────────────────────────────────────────────
 
-function AddColumn({ projectId, onAdded }: { projectId: string; onAdded: (col: Column) => void }) {
+export function AddColumn({
+  projectId,
+  onAdded
+}: {
+  projectId: string
+  onAdded: (col: Column) => void
+}) {
   const [open, setOpen] = useState(false)
   const [name, setName] = useState('')
+  const inputRef = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    if (open) inputRef.current?.focus()
+  }, [open])
 
   const mutation = useMutation({
     mutationFn: () => tasksApi.createColumn(projectId, { name }),
@@ -432,7 +449,7 @@ function AddColumn({ projectId, onAdded }: { projectId: string; onAdded: (col: C
   return (
     <div className="w-72 shrink-0 rounded-2xl border border-primary/30 bg-muted/20 p-3 space-y-2">
       <input
-        autoFocus
+        ref={inputRef}
         placeholder="Column name"
         value={name}
         onChange={(e) => setName(e.target.value)}
@@ -477,7 +494,13 @@ function buildBoardState(columns: Column[]): BoardState {
 
 // ─── Kanban Board (main) ──────────────────────────────────────────────────────
 
-export function KanbanBoard({ project }: { project: Project }) {
+export function KanbanBoard({
+  project,
+  registerColumnAdded
+}: {
+  project: Project
+  registerColumnAdded?: (fn: (col: Column) => void) => void
+}) {
   const qc = useQueryClient()
   const [columns, setColumns] = useState<Column[]>(
     [...project.columns].sort((a, b) => a.position - b.position)
@@ -512,6 +535,20 @@ export function KanbanBoard({ project }: { project: Project }) {
       Object.entries(boardState).find(([, tasks]) => tasks.some((t) => t.id === taskId))?.[0],
     [boardState]
   )
+
+  const customCollisionDetection: CollisionDetection = useCallback((args) => {
+    const activeType = args.active.data.current?.type
+    if (activeType === 'column') {
+      const filteredContainers = args.droppableContainers.filter(
+        (container) => container.data.current?.type === 'column'
+      )
+      return closestCorners({
+        ...args,
+        droppableContainers: filteredContainers
+      })
+    }
+    return closestCorners(args)
+  }, [])
 
   const onDragStart = useCallback(({ active }: DragStartEvent) => {
     const data = active.data.current
@@ -635,13 +672,18 @@ export function KanbanBoard({ project }: { project: Project }) {
     setBoardState((prev) => ({ ...prev, [col.id]: [] }))
   }, [])
 
+  // Expose handleColumnAdded to the parent (e.g. header Add Column button)
+  useEffect(() => {
+    registerColumnAdded?.(handleColumnAdded)
+  }, [registerColumnAdded, handleColumnAdded])
+
   const columnIds = columns.map((c) => c.id)
 
   return (
     <>
       <DndContext
         sensors={sensors}
-        collisionDetection={closestCorners}
+        collisionDetection={customCollisionDetection}
         onDragStart={onDragStart}
         onDragOver={onDragOver}
         onDragEnd={onDragEnd}
@@ -660,8 +702,6 @@ export function KanbanBoard({ project }: { project: Project }) {
               />
             ))}
           </SortableContext>
-
-          <AddColumn projectId={project.id} onAdded={handleColumnAdded} />
         </div>
 
         <DragOverlay>

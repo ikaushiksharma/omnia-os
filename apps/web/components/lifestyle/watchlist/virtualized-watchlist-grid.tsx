@@ -1,9 +1,9 @@
 'use client'
 
-import { useRef, useState, useEffect, useLayoutEffect, useCallback } from 'react'
+import type { WatchlistItem } from '@repo/api-client'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { Loader2 } from 'lucide-react'
-import type { WatchlistItem } from '@repo/api-client'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { MediaCard } from './media-card'
 
 /** Columns by container width — mirrors the CSS grid breakpoints */
@@ -106,14 +106,7 @@ export function VirtualizedWatchlistGrid({
     if (last && last.index >= rowCount && hasNextPage && !isFetchingNextPage) {
       onFetchNextPage()
     }
-  }, [
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    rowVirtualizer.getVirtualItems(),
-    rowCount,
-    hasNextPage,
-    isFetchingNextPage,
-    onFetchNextPage
-  ])
+  }, [rowCount, hasNextPage, isFetchingNextPage, onFetchNextPage])
 
   return (
     <div

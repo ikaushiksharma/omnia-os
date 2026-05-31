@@ -78,7 +78,6 @@ export function ShareWatchlistButton({ watchlistId, watchlistName, iconOnly }: P
               placeholder="user@example.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              autoFocus
               disabled={shareMutation.isPending}
             />
             <SheetFooter>

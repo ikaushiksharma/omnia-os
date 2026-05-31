@@ -1,25 +1,4 @@
 'use client'
-import React, { useRef, useCallback, useState, useEffect } from 'react'
-import { useEditor, EditorContent, useEditorState, type JSONContent, Editor } from '@tiptap/react'
-import { get, set, del } from 'idb-keyval'
-import StarterKit from '@tiptap/starter-kit'
-import Highlight from '@tiptap/extension-highlight'
-import Link from '@tiptap/extension-link'
-import Underline from '@tiptap/extension-underline'
-import TextAlign from '@tiptap/extension-text-align'
-import { Table } from '@tiptap/extension-table'
-import { TableRow } from '@tiptap/extension-table'
-import { TableHeader } from '@tiptap/extension-table'
-import { TableCell } from '@tiptap/extension-table'
-import TaskList from '@tiptap/extension-task-list'
-import TaskItem from '@tiptap/extension-task-item'
-import CodeBlockLowlight from '@tiptap/extension-code-block-lowlight'
-import Color from '@tiptap/extension-color'
-import { TextStyleKit } from '@tiptap/extension-text-style'
-import Superscript from '@tiptap/extension-superscript'
-import Subscript from '@tiptap/extension-subscript'
-import Placeholder from '@tiptap/extension-placeholder'
-import { all, createLowlight } from 'lowlight'
 import { Button } from '@repo/ui/components/button'
 import {
   DropdownMenu,
@@ -27,35 +6,53 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger
 } from '@repo/ui/components/dropdown-menu'
+import CodeBlockLowlight from '@tiptap/extension-code-block-lowlight'
+import Color from '@tiptap/extension-color'
+import Highlight from '@tiptap/extension-highlight'
+import Link from '@tiptap/extension-link'
+import Placeholder from '@tiptap/extension-placeholder'
+import Subscript from '@tiptap/extension-subscript'
+import Superscript from '@tiptap/extension-superscript'
+import { Table, TableCell, TableHeader, TableRow } from '@tiptap/extension-table'
+import TaskItem from '@tiptap/extension-task-item'
+import TaskList from '@tiptap/extension-task-list'
+import TextAlign from '@tiptap/extension-text-align'
+import { TextStyleKit } from '@tiptap/extension-text-style'
+import Underline from '@tiptap/extension-underline'
+import { Editor, EditorContent, type JSONContent, useEditor, useEditorState } from '@tiptap/react'
+import StarterKit from '@tiptap/starter-kit'
+import { del, get, set } from 'idb-keyval'
+import { all, createLowlight } from 'lowlight'
 import {
-  Undo,
-  Redo,
+  AlignCenter,
+  AlignJustify,
+  AlignLeft,
+  AlignRight,
   Bold,
-  Italic,
-  Strikethrough,
+  ChevronDown,
   Code,
-  Underline as UnderlineIcon,
+  Highlighter,
+  Indent,
+  Italic,
   Link as LinkIcon,
   List,
-  ListOrdered,
   ListChecks,
-  AlignLeft,
-  AlignCenter,
-  AlignRight,
-  AlignJustify,
-  ChevronDown,
-  Highlighter,
-  Table as TableIcon,
-  Superscript as SuperscriptIcon,
-  Subscript as SubscriptIcon,
-  SquareCode,
-  Quote,
-  Search,
+  ListOrdered,
   Minus,
-  Indent,
   Outdent,
-  Pilcrow
+  Pilcrow,
+  Quote,
+  Redo,
+  Search,
+  SquareCode,
+  Strikethrough,
+  Subscript as SubscriptIcon,
+  Superscript as SuperscriptIcon,
+  Table as TableIcon,
+  Underline as UnderlineIcon,
+  Undo
 } from 'lucide-react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 
 const DEBOUNCE_MS = 5_000
 const lowlight = createLowlight(all)
@@ -262,7 +259,6 @@ const RichTextEditor = ({ noteId, content, onUpdate }: RichTextEditorProps) => {
         setSyncStatus('draft')
       }
     })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [editor])
 
   useEffect(() => {

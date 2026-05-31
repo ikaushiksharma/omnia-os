@@ -1,9 +1,9 @@
 'use client'
 
-import { useState } from 'react'
 import { type Project, type Task } from '@repo/api-client'
-import { ChevronLeft, ChevronRight, Flag } from 'lucide-react'
 import { cn } from '@repo/ui/lib/utils'
+import { ChevronLeft, ChevronRight, Flag } from 'lucide-react'
+import { useState } from 'react'
 
 const PRIORITY_COLOR: Record<string, string> = {
   urgent: 'bg-red-500/15 text-red-600 border-red-500/30',
@@ -136,14 +136,14 @@ export function TaskCalendarView({ project }: { project: Project }) {
 
             return (
               <button
-                key={`cell-${year}-${month}-${i}`}
+                key={`cell-${year}-${month}-${dayNum}`}
                 type="button"
                 disabled={!isValid}
                 onClick={() => {
                   if (date) setSelected(isSelected ? null : date)
                 }}
                 className={cn(
-                  'relative flex flex-col min-h-[70px] p-1 rounded-lg border text-left transition-colors',
+                  'relative flex flex-col min-h-17.5 p-1 rounded-lg border text-left transition-colors',
                   !isValid && 'opacity-0 pointer-events-none',
                   isSelected
                     ? 'border-primary/60 bg-primary/5'

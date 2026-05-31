@@ -1,7 +1,7 @@
 import { NestFactory } from '@nestjs/core'
 import { AppModule } from '../src/app.module'
-import { WatchlistService } from '../src/lifestyle/watchlist/watchlist.service'
 import { MediaType } from '../src/lifestyle/watchlist/dto/search-watchlist.dto'
+import { WatchlistService } from '../src/lifestyle/watchlist/watchlist.service'
 import data from './movie_dump'
 
 async function bootstrap() {
@@ -56,6 +56,7 @@ async function bootstrap() {
       } else {
         console.log(`❓ Not found on TMDB: ${title}`)
       }
+      // biome-ignore lint/suspicious/noExplicitAny: error type
     } catch (error: any) {
       if (error.status === 409) {
         console.log(`⏭️  Already in watchlist: ${title}`)
