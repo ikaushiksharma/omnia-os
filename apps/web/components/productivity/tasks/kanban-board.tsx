@@ -21,9 +21,20 @@ import {
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { type Column, type Project, type Task, tasksApi } from '@repo/api-client'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuPortal,
+  DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+  DropdownMenuTrigger
+} from '@repo/ui/components/dropdown-menu'
 import { cn } from '@repo/ui/lib/utils'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Flag, GripVertical, MoreHorizontal, Plus, Trash2, X } from 'lucide-react'
+import { Flag, GripVertical, Lock, MoreHorizontal, Pencil, Plus, Trash2, X } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { TaskDetailModal } from './task-detail-modal'
 
@@ -279,6 +290,21 @@ function AddTaskInline({
   )
 }
 
+// ─── Column colour palette ────────────────────────────────────────────────────
+
+const COLUMN_COLORS = [
+  '#94a3b8', // slate
+  '#f59e0b', // amber
+  '#22c55e', // green
+  '#6366f1', // indigo
+  '#ec4899', // pink
+  '#ef4444', // red
+  '#f97316', // orange
+  '#14b8a6', // teal
+  '#8b5cf6', // violet
+  '#06b6d4' // cyan
+]
+
 // ─── Kanban Column ────────────────────────────────────────────────────────────
 
 function KanbanColumn({
@@ -306,8 +332,26 @@ function KanbanColumn({
     transition
   }
 
-  const [menuOpen, setMenuOpen] = useState(false)
+  const [dropdownOpen, setDropdownOpen] = useState(false)
   const qc = useQueryClient()
+
+  // Local edit form state — initialised from column props
+  const [editName, setEditName] = useState(column.name)
+  const [editColor, setEditColor] = useState(column.color ?? '#94a3b8')
+  const [editIsCompleted, setEditIsCompleted] = useState(column.isCompleted)
+
+  // Keep local state in sync when column prop changes (e.g. after refetch)
+  useEffect(() => {
+    setEditName(column.name)
+    setEditColor(column.color ?? '#94a3b8')
+    setEditIsCompleted(column.isCompleted)
+  }, [column.name, column.color, column.isCompleted])
+
+  const updateColumnMutation = useMutation({
+    mutationFn: (input: { name?: string; color?: string; isCompleted?: boolean }) =>
+      tasksApi.updateColumn(projectId, column.id, input),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['project', projectId] })
+  })
 
   const deleteColumnMutation = useMutation({
     mutationFn: () => tasksApi.deleteColumn(projectId, column.id),
@@ -324,6 +368,15 @@ function KanbanColumn({
       qc.invalidateQueries({ queryKey: ['inbox-tasks'] })
     }
   })
+
+  function saveEdit() {
+    updateColumnMutation.mutate({
+      name: editName.trim() || column.name,
+      color: editColor,
+      isCompleted: editIsCompleted
+    })
+    setDropdownOpen(false)
+  }
 
   const taskIds = tasks.map((t) => t.id)
 
@@ -352,33 +405,168 @@ function KanbanColumn({
           style={{ background: column.color ?? '#94a3b8' }}
         />
         <span className="flex-1 text-sm font-semibold truncate">{column.name}</span>
+
+        {/* Completed badge */}
+        {column.isCompleted && (
+          <span
+            className="inline-flex items-center gap-0.5 text-[10px] font-medium rounded-full px-1.5 py-0.5 bg-emerald-500/10 text-emerald-600 border border-emerald-500/20"
+            title="Tasks in this column are treated as completed"
+          >
+            <Lock className="h-2.5 w-2.5" />
+            Done
+          </span>
+        )}
+
         <span className="text-xs text-muted-foreground font-medium tabular-nums">
           {tasks.length}
         </span>
 
-        <div className="relative">
-          <button
-            type="button"
-            onClick={() => setMenuOpen((v) => !v)}
-            className="p-0.5 rounded text-muted-foreground/50 hover:text-muted-foreground hover:bg-muted/40 transition-colors"
-          >
-            <MoreHorizontal className="h-3.5 w-3.5" />
-          </button>
-          {menuOpen && (
-            <div className="absolute right-0 top-6 z-20 min-w-32 rounded-lg border border-border/50 bg-popover shadow-lg overflow-hidden">
-              <button
-                type="button"
-                onClick={() => {
-                  setMenuOpen(false)
-                  deleteColumnMutation.mutate()
-                }}
-                className="flex w-full items-center gap-2 px-3 py-2 text-xs text-destructive hover:bg-destructive/10 transition-colors"
+        {/* ⋯ Menu */}
+        <DropdownMenu open={dropdownOpen} onOpenChange={setDropdownOpen}>
+          <DropdownMenuTrigger asChild>
+            <button
+              type="button"
+              className="p-0.5 rounded text-muted-foreground/50 hover:text-muted-foreground hover:bg-muted/40 transition-colors"
+            >
+              <MoreHorizontal className="h-3.5 w-3.5" />
+            </button>
+          </DropdownMenuTrigger>
+
+          <DropdownMenuContent align="end" className="w-44">
+            {/* Edit column → submenu */}
+            <DropdownMenuSub>
+              <DropdownMenuSubTrigger>
+                <Pencil className="h-3.5 w-3.5" />
+                Edit column
+              </DropdownMenuSubTrigger>
+              <DropdownMenuPortal>
+                <DropdownMenuSubContent
+                  className="w-64 p-3 space-y-3"
+                  onInteractOutside={(e) => e.preventDefault()}
+                  onPointerDownOutside={(e) => e.preventDefault()}
+                >
+                  {/* Name */}
+                  <div className="space-y-1">
+                    <label className="text-[11px] font-medium text-muted-foreground uppercase tracking-wide">
+                      Label
+                    </label>
+                    <input
+                      value={editName}
+                      onChange={(e) => setEditName(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') saveEdit()
+                        if (e.key === 'Escape') setDropdownOpen(false)
+                      }}
+                      placeholder="Column name"
+                      className="w-full bg-muted/30 border border-border/40 rounded-lg px-2.5 py-1.5 text-sm focus:outline-none focus:border-primary/50 transition-colors"
+                    />
+                  </div>
+
+                  {/* Color swatches */}
+                  <div className="space-y-1.5">
+                    <label className="text-[11px] font-medium text-muted-foreground uppercase tracking-wide">
+                      Color
+                    </label>
+                    <div className="flex flex-wrap gap-1.5">
+                      {COLUMN_COLORS.map((c) => (
+                        <button
+                          key={c}
+                          type="button"
+                          onClick={() => setEditColor(c)}
+                          className={cn(
+                            'h-5 w-5 rounded-full border-2 transition-transform hover:scale-110',
+                            editColor === c ? 'border-foreground scale-110' : 'border-transparent'
+                          )}
+                          style={{ background: c }}
+                          title={c}
+                        />
+                      ))}
+                    </div>
+                    {/* Custom hex */}
+                    <div className="flex items-center gap-1.5">
+                      <input
+                        type="color"
+                        value={editColor}
+                        onChange={(e) => setEditColor(e.target.value)}
+                        className="h-5 w-5 rounded cursor-pointer border border-border/40 bg-transparent p-0"
+                      />
+                      <input
+                        value={editColor}
+                        onChange={(e) => setEditColor(e.target.value)}
+                        className="flex-1 bg-muted/30 border border-border/40 rounded px-2 py-0.5 text-xs font-mono focus:outline-none focus:border-primary/50 transition-colors"
+                        placeholder="#000000"
+                        maxLength={7}
+                      />
+                    </div>
+                  </div>
+
+                  {/* isCompleted toggle */}
+                  <div className="flex items-center justify-between rounded-lg bg-muted/30 border border-border/30 px-2.5 py-2">
+                    <div className="space-y-0.5">
+                      <p className="text-xs font-medium">Mark as Completed</p>
+                      <p className="text-[10px] text-muted-foreground leading-tight">
+                        Tasks here count as done
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={editIsCompleted}
+                      onClick={() => setEditIsCompleted((v) => !v)}
+                      className={cn(
+                        'relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors',
+                        editIsCompleted ? 'bg-emerald-500' : 'bg-muted-foreground/30'
+                      )}
+                    >
+                      <span
+                        className={cn(
+                          'pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-lg transition-transform',
+                          editIsCompleted ? 'translate-x-4' : 'translate-x-0'
+                        )}
+                      />
+                    </button>
+                  </div>
+
+                  {/* Actions */}
+                  <div className="flex gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setDropdownOpen(false)}
+                      className="flex-1 text-xs rounded-lg px-2 py-1.5 border border-border/40 text-muted-foreground hover:bg-muted/40 transition-colors"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      disabled={updateColumnMutation.isPending}
+                      onClick={saveEdit}
+                      className="flex-1 text-xs rounded-lg px-2 py-1.5 bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50 transition-colors"
+                    >
+                      {updateColumnMutation.isPending ? 'Saving…' : 'Save'}
+                    </button>
+                  </div>
+                </DropdownMenuSubContent>
+              </DropdownMenuPortal>
+            </DropdownMenuSub>
+
+            <DropdownMenuSeparator />
+
+            {column.isCompleted ? (
+              <DropdownMenuItem disabled>
+                <Lock className="h-3.5 w-3.5" />
+                Cannot delete
+              </DropdownMenuItem>
+            ) : (
+              <DropdownMenuItem
+                variant="destructive"
+                onSelect={() => deleteColumnMutation.mutate()}
               >
-                <Trash2 className="h-3.5 w-3.5" /> Delete column
-              </button>
-            </div>
-          )}
-        </div>
+                <Trash2 className="h-3.5 w-3.5" />
+                Delete column
+              </DropdownMenuItem>
+            )}
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
 
       {/* Tasks */}

@@ -205,14 +205,15 @@ model Project {
 }
 
 model Column {
-  id        String   @id @default(cuid())
-  projectId String
-  name      String
-  color     String?
-  position  Int
-  createdAt DateTime @default(now())
-  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  tasks     Task[]
+  id          String   @id @default(cuid())
+  projectId   String
+  name        String
+  color       String?
+  position    Int
+  isCompleted Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  tasks       Task[]
 
   @@index([projectId])
   @@map("column")

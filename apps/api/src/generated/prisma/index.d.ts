@@ -571,13 +571,13 @@ export namespace Prisma {
   /**
    * Is T a Record?
    */
-  type IsObject<T> = T extends Array<any>
+  type IsObject<T extends any> = T extends Array<any>
   ? False
   : T extends Date
   ? False
   : T extends Uint8Array
   ? False
-  : T extends bigint
+  : T extends BigInt
   ? False
   : T extends object
   ? True
@@ -587,7 +587,7 @@ export namespace Prisma {
   /**
    * If it's T[], return T
    */
-  export type UnEnumerate<T> = T extends Array<infer U> ? U : T
+  export type UnEnumerate<T extends unknown> = T extends Array<infer U> ? U : T
 
   /**
    * From ts-toolbelt
@@ -648,7 +648,7 @@ export namespace Prisma {
       0: AtLoose<O, K>;
   }[strict];
 
-  export type ComputeRaw<A> = A extends Function ? A : {
+  export type ComputeRaw<A extends any> = A extends Function ? A : {
     [K in keyof A]: A[K];
   } & {};
 
@@ -697,7 +697,7 @@ export namespace Prisma {
     1: 0
   }[B]
 
-  export type Extends<A1, A2> = [A1] extends [never]
+  export type Extends<A1 extends any, A2 extends any> = [A1] extends [never]
     ? 0 // anything `never` is false
     : A1 extends A2
     ? 1
@@ -14745,6 +14745,7 @@ export namespace Prisma {
     name: string | null
     color: string | null
     position: number | null
+    isCompleted: boolean | null
     createdAt: Date | null
   }
 
@@ -14754,6 +14755,7 @@ export namespace Prisma {
     name: string | null
     color: string | null
     position: number | null
+    isCompleted: boolean | null
     createdAt: Date | null
   }
 
@@ -14763,6 +14765,7 @@ export namespace Prisma {
     name: number
     color: number
     position: number
+    isCompleted: number
     createdAt: number
     _all: number
   }
@@ -14782,6 +14785,7 @@ export namespace Prisma {
     name?: true
     color?: true
     position?: true
+    isCompleted?: true
     createdAt?: true
   }
 
@@ -14791,6 +14795,7 @@ export namespace Prisma {
     name?: true
     color?: true
     position?: true
+    isCompleted?: true
     createdAt?: true
   }
 
@@ -14800,6 +14805,7 @@ export namespace Prisma {
     name?: true
     color?: true
     position?: true
+    isCompleted?: true
     createdAt?: true
     _all?: true
   }
@@ -14896,6 +14902,7 @@ export namespace Prisma {
     name: string
     color: string | null
     position: number
+    isCompleted: boolean
     createdAt: Date
     _count: ColumnCountAggregateOutputType | null
     _avg: ColumnAvgAggregateOutputType | null
@@ -14924,6 +14931,7 @@ export namespace Prisma {
     name?: boolean
     color?: boolean
     position?: boolean
+    isCompleted?: boolean
     createdAt?: boolean
     project?: boolean | ProjectDefaultArgs<ExtArgs>
     tasks?: boolean | Column$tasksArgs<ExtArgs>
@@ -14936,6 +14944,7 @@ export namespace Prisma {
     name?: boolean
     color?: boolean
     position?: boolean
+    isCompleted?: boolean
     createdAt?: boolean
     project?: boolean | ProjectDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["column"]>
@@ -14946,6 +14955,7 @@ export namespace Prisma {
     name?: boolean
     color?: boolean
     position?: boolean
+    isCompleted?: boolean
     createdAt?: boolean
     project?: boolean | ProjectDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["column"]>
@@ -14956,10 +14966,11 @@ export namespace Prisma {
     name?: boolean
     color?: boolean
     position?: boolean
+    isCompleted?: boolean
     createdAt?: boolean
   }
 
-  export type ColumnOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "projectId" | "name" | "color" | "position" | "createdAt", ExtArgs["result"]["column"]>
+  export type ColumnOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "projectId" | "name" | "color" | "position" | "isCompleted" | "createdAt", ExtArgs["result"]["column"]>
   export type ColumnInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     project?: boolean | ProjectDefaultArgs<ExtArgs>
     tasks?: boolean | Column$tasksArgs<ExtArgs>
@@ -14984,6 +14995,7 @@ export namespace Prisma {
       name: string
       color: string | null
       position: number
+      isCompleted: boolean
       createdAt: Date
     }, ExtArgs["result"]["column"]>
     composites: {}
@@ -15415,6 +15427,7 @@ export namespace Prisma {
     readonly name: FieldRef<"Column", 'String'>
     readonly color: FieldRef<"Column", 'String'>
     readonly position: FieldRef<"Column", 'Int'>
+    readonly isCompleted: FieldRef<"Column", 'Boolean'>
     readonly createdAt: FieldRef<"Column", 'DateTime'>
   }
     
@@ -17399,6 +17412,7 @@ export namespace Prisma {
     name: 'name',
     color: 'color',
     position: 'position',
+    isCompleted: 'isCompleted',
     createdAt: 'createdAt'
   };
 
@@ -18472,6 +18486,7 @@ export namespace Prisma {
     name?: StringFilter<"Column"> | string
     color?: StringNullableFilter<"Column"> | string | null
     position?: IntFilter<"Column"> | number
+    isCompleted?: BoolFilter<"Column"> | boolean
     createdAt?: DateTimeFilter<"Column"> | Date | string
     project?: XOR<ProjectScalarRelationFilter, ProjectWhereInput>
     tasks?: TaskListRelationFilter
@@ -18483,6 +18498,7 @@ export namespace Prisma {
     name?: SortOrder
     color?: SortOrderInput | SortOrder
     position?: SortOrder
+    isCompleted?: SortOrder
     createdAt?: SortOrder
     project?: ProjectOrderByWithRelationInput
     tasks?: TaskOrderByRelationAggregateInput
@@ -18497,6 +18513,7 @@ export namespace Prisma {
     name?: StringFilter<"Column"> | string
     color?: StringNullableFilter<"Column"> | string | null
     position?: IntFilter<"Column"> | number
+    isCompleted?: BoolFilter<"Column"> | boolean
     createdAt?: DateTimeFilter<"Column"> | Date | string
     project?: XOR<ProjectScalarRelationFilter, ProjectWhereInput>
     tasks?: TaskListRelationFilter
@@ -18508,6 +18525,7 @@ export namespace Prisma {
     name?: SortOrder
     color?: SortOrderInput | SortOrder
     position?: SortOrder
+    isCompleted?: SortOrder
     createdAt?: SortOrder
     _count?: ColumnCountOrderByAggregateInput
     _avg?: ColumnAvgOrderByAggregateInput
@@ -18525,6 +18543,7 @@ export namespace Prisma {
     name?: StringWithAggregatesFilter<"Column"> | string
     color?: StringNullableWithAggregatesFilter<"Column"> | string | null
     position?: IntWithAggregatesFilter<"Column"> | number
+    isCompleted?: BoolWithAggregatesFilter<"Column"> | boolean
     createdAt?: DateTimeWithAggregatesFilter<"Column"> | Date | string
   }
 
@@ -19666,6 +19685,7 @@ export namespace Prisma {
     name: string
     color?: string | null
     position: number
+    isCompleted?: boolean
     createdAt?: Date | string
     project: ProjectCreateNestedOneWithoutColumnsInput
     tasks?: TaskCreateNestedManyWithoutColumnInput
@@ -19677,6 +19697,7 @@ export namespace Prisma {
     name: string
     color?: string | null
     position: number
+    isCompleted?: boolean
     createdAt?: Date | string
     tasks?: TaskUncheckedCreateNestedManyWithoutColumnInput
   }
@@ -19686,6 +19707,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     color?: NullableStringFieldUpdateOperationsInput | string | null
     position?: IntFieldUpdateOperationsInput | number
+    isCompleted?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     project?: ProjectUpdateOneRequiredWithoutColumnsNestedInput
     tasks?: TaskUpdateManyWithoutColumnNestedInput
@@ -19697,6 +19719,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     color?: NullableStringFieldUpdateOperationsInput | string | null
     position?: IntFieldUpdateOperationsInput | number
+    isCompleted?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     tasks?: TaskUncheckedUpdateManyWithoutColumnNestedInput
   }
@@ -19707,6 +19730,7 @@ export namespace Prisma {
     name: string
     color?: string | null
     position: number
+    isCompleted?: boolean
     createdAt?: Date | string
   }
 
@@ -19715,6 +19739,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     color?: NullableStringFieldUpdateOperationsInput | string | null
     position?: IntFieldUpdateOperationsInput | number
+    isCompleted?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -19724,6 +19749,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     color?: NullableStringFieldUpdateOperationsInput | string | null
     position?: IntFieldUpdateOperationsInput | number
+    isCompleted?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -20716,6 +20742,7 @@ export namespace Prisma {
     name?: SortOrder
     color?: SortOrder
     position?: SortOrder
+    isCompleted?: SortOrder
     createdAt?: SortOrder
   }
 
@@ -20729,6 +20756,7 @@ export namespace Prisma {
     name?: SortOrder
     color?: SortOrder
     position?: SortOrder
+    isCompleted?: SortOrder
     createdAt?: SortOrder
   }
 
@@ -20738,6 +20766,7 @@ export namespace Prisma {
     name?: SortOrder
     color?: SortOrder
     position?: SortOrder
+    isCompleted?: SortOrder
     createdAt?: SortOrder
   }
 
@@ -22935,6 +22964,7 @@ export namespace Prisma {
     name: string
     color?: string | null
     position: number
+    isCompleted?: boolean
     createdAt?: Date | string
     tasks?: TaskCreateNestedManyWithoutColumnInput
   }
@@ -22944,6 +22974,7 @@ export namespace Prisma {
     name: string
     color?: string | null
     position: number
+    isCompleted?: boolean
     createdAt?: Date | string
     tasks?: TaskUncheckedCreateNestedManyWithoutColumnInput
   }
@@ -23039,6 +23070,7 @@ export namespace Prisma {
     name?: StringFilter<"Column"> | string
     color?: StringNullableFilter<"Column"> | string | null
     position?: IntFilter<"Column"> | number
+    isCompleted?: BoolFilter<"Column"> | boolean
     createdAt?: DateTimeFilter<"Column"> | Date | string
   }
 
@@ -23221,6 +23253,7 @@ export namespace Prisma {
     name: string
     color?: string | null
     position: number
+    isCompleted?: boolean
     createdAt?: Date | string
     project: ProjectCreateNestedOneWithoutColumnsInput
   }
@@ -23231,6 +23264,7 @@ export namespace Prisma {
     name: string
     color?: string | null
     position: number
+    isCompleted?: boolean
     createdAt?: Date | string
   }
 
@@ -23389,6 +23423,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     color?: NullableStringFieldUpdateOperationsInput | string | null
     position?: IntFieldUpdateOperationsInput | number
+    isCompleted?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     project?: ProjectUpdateOneRequiredWithoutColumnsNestedInput
   }
@@ -23399,6 +23434,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     color?: NullableStringFieldUpdateOperationsInput | string | null
     position?: IntFieldUpdateOperationsInput | number
+    isCompleted?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -23880,6 +23916,7 @@ export namespace Prisma {
     name: string
     color?: string | null
     position: number
+    isCompleted?: boolean
     createdAt?: Date | string
   }
 
@@ -23910,6 +23947,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     color?: NullableStringFieldUpdateOperationsInput | string | null
     position?: IntFieldUpdateOperationsInput | number
+    isCompleted?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     tasks?: TaskUpdateManyWithoutColumnNestedInput
   }
@@ -23919,6 +23957,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     color?: NullableStringFieldUpdateOperationsInput | string | null
     position?: IntFieldUpdateOperationsInput | number
+    isCompleted?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     tasks?: TaskUncheckedUpdateManyWithoutColumnNestedInput
   }
@@ -23928,6 +23967,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     color?: NullableStringFieldUpdateOperationsInput | string | null
     position?: IntFieldUpdateOperationsInput | number
+    isCompleted?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 

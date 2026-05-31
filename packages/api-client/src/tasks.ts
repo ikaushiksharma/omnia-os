@@ -38,12 +38,19 @@ export interface TaskWithProject extends Task {
   project: { id: string; name: string; color: string };
 }
 
+/** A task enriched with project + column info, returned by the calendar endpoint. */
+export interface CalendarTask extends Task {
+  project: { id: string; name: string; color: string };
+  column: { name: string };
+}
+
 export interface Column {
   id: string;
   projectId: string;
   name: string;
   color: string | null;
   position: number;
+  isCompleted: boolean;
   tasks: Task[];
   createdAt: string;
 }
@@ -91,6 +98,7 @@ export interface CreateColumnInput {
 export interface UpdateColumnInput {
   name?: string;
   color?: string;
+  isCompleted?: boolean;
 }
 
 export interface CreateTaskInput {
@@ -224,4 +232,9 @@ export const tasksApi = {
   getInboxTasks: () => apiFetch<TaskWithProject[]>("/productivity/todo/tasks"),
 
   getCompletedTasks: () => apiFetch<TaskWithProject[]>("/productivity/todo/completed"),
+
+  // ── Calendar ─────────────────────────────────────────────────────────────
+
+  /** Returns all non-completed tasks with a due date, enriched for calendar rendering. */
+  getCalendarTasks: () => apiFetch<CalendarTask[]>("/productivity/todo/calendar"),
 };

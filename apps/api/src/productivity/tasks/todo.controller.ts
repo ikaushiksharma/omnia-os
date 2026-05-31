@@ -22,6 +22,11 @@ export class TodoController {
     return this.projectsService.getEisenhowerTasks(session.user.id)
   }
 
+  @Get('calendar')
+  getCalendarTasks(@Session() session: UserSession) {
+    return this.projectsService.getCalendarTasks(session.user.id)
+  }
+
   // ── Inbox / quick tasks ───────────────────────────────────────────────────
 
   @Post('tasks')

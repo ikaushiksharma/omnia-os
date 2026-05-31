@@ -264,6 +264,7 @@ exports.Prisma.ColumnScalarFieldEnum = {
   name: 'name',
   color: 'color',
   position: 'position',
+  isCompleted: 'isCompleted',
   createdAt: 'createdAt'
 };
 

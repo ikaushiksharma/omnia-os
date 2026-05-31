@@ -1,19 +1,10 @@
 'use client'
 
 import { useState, useMemo } from 'react'
-import { type Project, type Task } from '@repo/api-client'
+import { type CalendarTask } from '@repo/api-client'
 import { ChevronLeft, ChevronRight, Flag, CalendarDays } from 'lucide-react'
 import { cn } from '@repo/ui/lib/utils'
 import Link from 'next/link'
-
-// ── Types ─────────────────────────────────────────────────────────────────────
-
-interface TaskWithMeta extends Task {
-  projectId: string
-  projectName: string
-  projectColor: string
-  columnName: string
-}
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -57,38 +48,34 @@ function isSameDay(a: Date, b: Date) {
 
 // ── Main Component ────────────────────────────────────────────────────────────
 
-export function ProductivityCalendar({ projects }: { projects: Project[] }) {
+/**
+ * Pure calendar renderer. Receives a flat list of CalendarTask objects that
+ * are already filtered (non-completed, have dueDate) by the API.
+ */
+export function ProductivityCalendar({ tasks }: { tasks: CalendarTask[] }) {
   const today = new Date()
   const [year, setYear] = useState(today.getFullYear())
   const [month, setMonth] = useState(today.getMonth())
   const [selected, setSelected] = useState<Date | null>(null)
   const [filterProjectId, setFilterProjectId] = useState<string>('all')
 
-  // Flatten all tasks with project/column metadata
-  const allTasks = useMemo<TaskWithMeta[]>(() => {
-    return projects.flatMap((project) =>
-      project.columns.flatMap((col) =>
-        (col.tasks ?? []).map((task) => ({
-          ...task,
-          projectId: project.id,
-          projectName: project.name,
-          projectColor: project.color,
-          columnName: col.name
-        }))
-      )
-    )
-  }, [projects])
+  // Derive unique projects from task list for the filter dropdown
+  const projects = useMemo(() => {
+    const map = new Map<string, { id: string; name: string; color: string }>()
+    for (const t of tasks) {
+      if (!map.has(t.project.id)) map.set(t.project.id, t.project)
+    }
+    return Array.from(map.values())
+  }, [tasks])
 
   const filteredTasks = useMemo(() => {
-    if (filterProjectId === 'all') return allTasks
-    return allTasks.filter((t) => t.projectId === filterProjectId)
-  }, [allTasks, filterProjectId])
+    if (filterProjectId === 'all') return tasks
+    return tasks.filter((t) => t.project.id === filterProjectId)
+  }, [tasks, filterProjectId])
 
-  const tasksWithDue = filteredTasks.filter((t) => t.dueDate)
-
-  function tasksOnDay(day: number): TaskWithMeta[] {
+  function tasksOnDay(day: number): CalendarTask[] {
     const date = new Date(year, month, day)
-    return tasksWithDue.filter((t) => isSameDay(new Date(t.dueDate!), date))
+    return filteredTasks.filter((t) => isSameDay(new Date(t.dueDate!), date))
   }
 
   function prevMonth() {
@@ -110,10 +97,10 @@ export function ProductivityCalendar({ projects }: { projects: Project[] }) {
   const totalCells = Math.ceil((firstDay + daysInMonth) / 7) * 7
 
   const selectedTasks = selected
-    ? tasksWithDue.filter((t) => isSameDay(new Date(t.dueDate!), selected))
+    ? filteredTasks.filter((t) => isSameDay(new Date(t.dueDate!), selected))
     : []
 
-  const overdueCount = tasksWithDue.filter(
+  const overdueCount = filteredTasks.filter(
     (t) => new Date(t.dueDate!) < today && !isSameDay(new Date(t.dueDate!), today)
   ).length
 
@@ -239,14 +226,14 @@ export function ProductivityCalendar({ projects }: { projects: Project[] }) {
                         key={t.id}
                         className="text-[9px] truncate rounded px-1 py-px border flex items-center gap-0.5"
                         style={{
-                          background: `${t.projectColor}18`,
-                          borderColor: `${t.projectColor}40`,
-                          color: t.projectColor
+                          background: `${t.project.color}18`,
+                          borderColor: `${t.project.color}40`,
+                          color: t.project.color
                         }}
                       >
                         <span
                           className="inline-block h-1.5 w-1.5 rounded-full shrink-0"
-                          style={{ background: t.projectColor }}
+                          style={{ background: t.project.color }}
                         />
                         {t.title}
                       </div>
@@ -286,17 +273,17 @@ export function ProductivityCalendar({ projects }: { projects: Project[] }) {
                 selectedTasks.map((task) => (
                   <Link
                     key={task.id}
-                    href={`/productivity/projects/${task.projectId}`}
+                    href={`/productivity/projects/${task.project.id}`}
                     className="block rounded-xl border border-border/30 bg-card/60 p-3 space-y-2 hover:border-border/60 hover:bg-card/80 transition-colors"
                   >
                     {/* Project badge */}
                     <div className="flex items-center gap-1.5">
                       <span
                         className="inline-block h-2 w-2 rounded-full shrink-0"
-                        style={{ background: task.projectColor }}
+                        style={{ background: task.project.color }}
                       />
                       <span className="text-[10px] font-medium text-muted-foreground truncate">
-                        {task.projectName}
+                        {task.project.name}
                       </span>
                     </div>
 
@@ -321,11 +308,11 @@ export function ProductivityCalendar({ projects }: { projects: Project[] }) {
                       <span
                         className="text-[10px] rounded-full px-1.5 py-0.5"
                         style={{
-                          background: `${task.projectColor}22`,
-                          color: task.projectColor
+                          background: `${task.project.color}22`,
+                          color: task.project.color
                         }}
                       >
-                        {task.columnName}
+                        {task.column.name}
                       </span>
                     </div>
                   </Link>

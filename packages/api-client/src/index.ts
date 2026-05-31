@@ -31,6 +31,7 @@ export { tasksApi } from "./tasks";
 export type {
   Task,
   TaskWithProject,
+  CalendarTask,
   RecurrenceRule,
   Column,
   Project,

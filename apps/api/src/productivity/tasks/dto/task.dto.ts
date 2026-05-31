@@ -63,6 +63,10 @@ export class UpdateColumnDto {
   @IsString()
   @IsOptional()
   color?: string
+
+  @IsBoolean()
+  @IsOptional()
+  isCompleted?: boolean
 }
 
 export class ReorderColumnsDto {

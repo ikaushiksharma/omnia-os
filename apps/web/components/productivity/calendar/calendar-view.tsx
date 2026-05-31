@@ -1,33 +1,18 @@
 'use client'
 
-import { tasksApi } from '@repo/api-client'
-import { useQueries, useQuery } from '@tanstack/react-query'
+import { tasksApi, type CalendarTask } from '@repo/api-client'
+import { useQuery } from '@tanstack/react-query'
 import { CalendarDays } from 'lucide-react'
 import { ProductivityCalendar } from '@/components/productivity/calendar'
 
 export function CalendarView() {
-  // 1. Fetch all project summaries
-  const { data: summaries = [], isLoading: summariesLoading } = useQuery({
-    queryKey: ['projects'],
-    queryFn: () => tasksApi.listProjects(),
-    staleTime: 60_000
+  const { data: tasks = [], isLoading } = useQuery({
+    queryKey: ['calendar-tasks'],
+    queryFn: () => tasksApi.getCalendarTasks(),
+    staleTime: 30_000
   })
 
-  // 2. Fetch full project data (with columns + tasks) for each project
-  const projectQueries = useQueries({
-    queries: summaries.map((s) => ({
-      queryKey: ['project', s.id],
-      queryFn: () => tasksApi.getProject(s.id),
-      staleTime: 30_000
-    }))
-  })
-
-  const isLoading = summariesLoading || projectQueries.some((q) => q.isLoading)
-  const projects = projectQueries.map((q) => q.data).filter(Boolean) as Awaited<
-    ReturnType<typeof tasksApi.getProject>
-  >[]
-
-  if (isLoading && projects.length === 0) {
+  if (isLoading && tasks.length === 0) {
     return (
       <div className="flex h-full items-center justify-center">
         <div className="flex flex-col items-center gap-3 text-muted-foreground">
@@ -38,5 +23,5 @@ export function CalendarView() {
     )
   }
 
-  return <ProductivityCalendar projects={projects} />
+  return <ProductivityCalendar tasks={tasks} />
 }

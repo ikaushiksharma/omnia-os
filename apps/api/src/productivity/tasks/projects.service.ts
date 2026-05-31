@@ -55,12 +55,12 @@ export class ProjectsService {
       }
     })
 
-    // Create default columns
+    // Create default columns — Done is marked as isCompleted so it cannot be deleted
     await this.prisma.column.createMany({
       data: [
         { projectId: project.id, name: 'To Do', color: '#94a3b8', position: 0 },
         { projectId: project.id, name: 'In Progress', color: '#f59e0b', position: 1 },
-        { projectId: project.id, name: 'Done', color: '#22c55e', position: 2 }
+        { projectId: project.id, name: 'Done', color: '#22c55e', position: 2, isCompleted: true }
       ]
     })
 
@@ -109,7 +109,8 @@ export class ProjectsService {
       where: { id: columnId },
       data: {
         ...(dto.name !== undefined && { name: dto.name }),
-        ...(dto.color !== undefined && { color: dto.color })
+        ...(dto.color !== undefined && { color: dto.color }),
+        ...(dto.isCompleted !== undefined && { isCompleted: dto.isCompleted })
       }
     })
   }
@@ -129,6 +130,15 @@ export class ProjectsService {
 
   async removeColumn(userId: string, projectId: string, columnId: string) {
     await this.assertColumnOwner(userId, projectId, columnId)
+    const col = await this.prisma.column.findUnique({
+      where: { id: columnId },
+      select: { isCompleted: true }
+    })
+    if (col?.isCompleted) {
+      throw new ForbiddenException(
+        'The Completed column cannot be deleted. It is required to track finished tasks.'
+      )
+    }
     return this.prisma.column.delete({ where: { id: columnId } })
   }
 
@@ -246,6 +256,29 @@ export class ProjectsService {
   async removeTask(userId: string, projectId: string, taskId: string) {
     await this.assertTaskOwner(userId, projectId, taskId)
     return this.prisma.task.delete({ where: { id: taskId } })
+  }
+
+  // ── Calendar ─────────────────────────────────────────────────────────────────
+
+  /**
+   * Returns all non-completed tasks with a due date for the user,
+   * enriched with project and column name for calendar rendering.
+   * Excludes the hidden __inbox__ project.
+   */
+  async getCalendarTasks(userId: string) {
+    return this.prisma.task.findMany({
+      where: {
+        userId,
+        dueDate: { not: null },
+        completedAt: null,
+        project: { name: { not: '__inbox__' } }
+      },
+      orderBy: { dueDate: 'asc' },
+      include: {
+        project: { select: { id: true, name: true, color: true } },
+        column: { select: { name: true } }
+      }
+    })
   }
 
   // ── Inbox (personal tasks not tied to a user-visible project) ────────────────
