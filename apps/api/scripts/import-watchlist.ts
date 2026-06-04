@@ -9,7 +9,8 @@ async function bootstrap() {
 
   const watchlistService = app.get(WatchlistService)
 
-  const userId = 'ADD_ID_HERE'
+  const userId = 'bxNCDuwHxpfPcuUvMYjr1QnMdLHfRs4I'
+  const watchlists = ['cmpn3ac5500003zxoiq3fr20p']
   console.log(`👤 Using user: Kaushik (${userId})`)
 
   const titlesToImport: string[] = data
@@ -49,7 +50,8 @@ async function bootstrap() {
           releaseDate: item.releaseDate ?? undefined,
           originalLanguage: item.originalLanguage,
           adult: item.adult,
-          genreIds: item.genreIds
+          genreIds: item.genreIds,
+          watchlistIds: watchlists
         })
 
         console.log(`✅ Added: ${item.title} (${item.mediaType})`)

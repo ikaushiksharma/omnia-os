@@ -24,17 +24,9 @@ export function AddFromBacklogSheet({ onClose }: { onClose: () => void }) {
 
   const myDayIds = new Set(myDayTasks.map((t) => t.id))
 
-  // Fetch all projects with full task data
-  const projectQueries = projects.map((p) => p.id)
   const { data: allTasks = [] } = useQuery({
-    queryKey: ['backlog-tasks', projectQueries],
-    queryFn: async () => {
-      const results = await Promise.all(projects.map((p) => tasksApi.getProject(p.id)))
-      return results.flatMap((proj) =>
-        proj.columns.flatMap((col) => (col.tasks ?? []).filter((t) => !t.completedAt))
-      )
-    },
-    enabled: projects.length > 0
+    queryKey: ['backlog-tasks'],
+    queryFn: tasksApi.getBacklogTasks
   })
 
   const commit = useMutation({

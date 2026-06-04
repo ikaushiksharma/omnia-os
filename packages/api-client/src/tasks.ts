@@ -233,6 +233,11 @@ export const tasksApi = {
 
   getCompletedTasks: () => apiFetch<TaskWithProject[]>("/productivity/todo/completed"),
 
+  // ── Backlog ──────────────────────────────────────────────────────────────
+
+  /** Returns all uncompleted tasks across all non-inbox projects. */
+  getBacklogTasks: () => apiFetch<TaskWithProject[]>("/productivity/todo/backlog"),
+
   // ── Calendar ─────────────────────────────────────────────────────────────
 
   /** Returns all non-completed tasks with a due date, enriched for calendar rendering. */

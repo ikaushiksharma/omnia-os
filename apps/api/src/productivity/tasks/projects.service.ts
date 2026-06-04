@@ -252,6 +252,12 @@ export class ProjectsService {
   async moveTask(userId: string, projectId: string, taskId: string, dto: MoveTaskDto) {
     await this.assertTaskOwner(userId, projectId, taskId)
 
+    const targetColumn = await this.prisma.column.findFirst({
+      where: { id: dto.columnId, projectId },
+      select: { isCompleted: true }
+    })
+    if (!targetColumn) throw new NotFoundException(`Column ${dto.columnId} not found`)
+
     // Shift tasks in the target column to make room
     await this.prisma.task.updateMany({
       where: { columnId: dto.columnId, position: { gte: dto.position }, id: { not: taskId } },
@@ -260,7 +266,11 @@ export class ProjectsService {
 
     return this.prisma.task.update({
       where: { id: taskId },
-      data: { columnId: dto.columnId, position: dto.position }
+      data: {
+        columnId: dto.columnId,
+        position: dto.position,
+        completedAt: targetColumn.isCompleted ? new Date() : null
+      }
     })
   }
 
@@ -288,6 +298,22 @@ export class ProjectsService {
       include: {
         project: { select: { id: true, name: true, color: true } },
         column: { select: { name: true } }
+      }
+    })
+  }
+
+  // ── Backlog ──────────────────────────────────────────────────────────────────
+
+  async getBacklogTasks(userId: string) {
+    return this.prisma.task.findMany({
+      where: {
+        userId,
+        completedAt: null,
+        project: { name: { not: '__inbox__' } }
+      },
+      orderBy: { updatedAt: 'desc' },
+      include: {
+        project: { select: { id: true, name: true, color: true } }
       }
     })
   }
