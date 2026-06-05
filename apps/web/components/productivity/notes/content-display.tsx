@@ -53,6 +53,7 @@ import {
   Undo
 } from 'lucide-react'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
+import { MathEvaluator } from './math-eval'
 
 const DEBOUNCE_MS = 5_000
 const lowlight = createLowlight(all)
@@ -221,6 +222,7 @@ const RichTextEditor = ({ noteId, content, onUpdate }: RichTextEditorProps) => {
         // Disable StarterKit's basic codeBlock so CodeBlockLowlight takes over
         codeBlock: false
       }),
+      MathEvaluator,
       Highlight.configure({ multicolor: true }),
       Link.configure({ openOnClick: false, autolink: true }),
       Underline,
