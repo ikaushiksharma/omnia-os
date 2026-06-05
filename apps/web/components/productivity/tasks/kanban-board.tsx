@@ -447,10 +447,14 @@ function KanbanColumn({
                 >
                   {/* Name */}
                   <div className="space-y-1">
-                    <label className="text-[11px] font-medium text-muted-foreground uppercase tracking-wide">
+                    <label
+                      htmlFor="col-name"
+                      className="text-[11px] font-medium text-muted-foreground uppercase tracking-wide"
+                    >
                       Label
                     </label>
                     <input
+                      id="col-name"
                       value={editName}
                       onChange={(e) => setEditName(e.target.value)}
                       onKeyDown={(e) => {
@@ -464,7 +468,10 @@ function KanbanColumn({
 
                   {/* Color swatches */}
                   <div className="space-y-1.5">
-                    <label className="text-[11px] font-medium text-muted-foreground uppercase tracking-wide">
+                    <label
+                      htmlFor="color"
+                      className="text-[11px] font-medium text-muted-foreground uppercase tracking-wide"
+                    >
                       Color
                     </label>
                     <div className="flex flex-wrap gap-1.5">
@@ -485,12 +492,14 @@ function KanbanColumn({
                     {/* Custom hex */}
                     <div className="flex items-center gap-1.5">
                       <input
+                        id="color"
                         type="color"
                         value={editColor}
                         onChange={(e) => setEditColor(e.target.value)}
                         className="h-5 w-5 rounded cursor-pointer border border-border/40 bg-transparent p-0"
                       />
                       <input
+                        id="hex-color"
                         value={editColor}
                         onChange={(e) => setEditColor(e.target.value)}
                         className="flex-1 bg-muted/30 border border-border/40 rounded px-2 py-0.5 text-xs font-mono focus:outline-none focus:border-primary/50 transition-colors"
@@ -699,6 +708,7 @@ export function KanbanBoard({
   const [activeId, setActiveId] = useState<string | null>(null)
   const [activeType, setActiveType] = useState<'task' | 'column' | null>(null)
   const [activeTask, setActiveTask] = useState<Task | null>(null)
+  const dragSourceColRef = useRef<string | null>(null)
 
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }))
 
@@ -711,7 +721,10 @@ export function KanbanBoard({
       taskId: string
       columnId: string
       position: number
-    }) => tasksApi.moveTask(project.id, taskId, { columnId, position })
+    }) => tasksApi.moveTask(project.id, taskId, { columnId, position }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['project', project.id] })
+    }
   })
 
   const reorderColumnsMutation = useMutation({
@@ -743,9 +756,11 @@ export function KanbanBoard({
     setActiveId(active.id as string)
     if (data?.type === 'column') {
       setActiveType('column')
+      dragSourceColRef.current = null
     } else if (data?.type === 'task') {
       setActiveType('task')
       setActiveTask(data.task as Task)
+      dragSourceColRef.current = (data.task as Task).columnId
     }
   }, [])
 
@@ -803,13 +818,34 @@ export function KanbanBoard({
       }
 
       if (activeType === 'task') {
-        const targetColId = findColumnOfTask(active.id as string)
-        if (!targetColId) return
-
-        const colTasks = boardState[targetColId] ?? []
+        const sourceColId = dragSourceColRef.current
         const overData = over.data.current
 
-        if (overData?.type === 'task') {
+        let targetColId: string | undefined
+        if (overData?.type === 'column') {
+          targetColId = over.id as string
+        } else if (overData?.type === 'task') {
+          targetColId = (overData.task as Task)?.columnId
+        }
+
+        dragSourceColRef.current = null
+
+        if (!targetColId || !sourceColId) return
+
+        const isCrossColumn = sourceColId !== targetColId
+
+        if (isCrossColumn) {
+          const targetColTasks = boardState[targetColId] ?? []
+          const overIdx =
+            overData?.type === 'task' ? targetColTasks.findIndex((t) => t.id === over.id) : -1
+          const position = overIdx >= 0 ? overIdx : targetColTasks.length
+          moveTaskMutation.mutate({
+            taskId: active.id as string,
+            columnId: targetColId,
+            position
+          })
+        } else {
+          const colTasks = boardState[targetColId] ?? []
           const oldIdx = colTasks.findIndex((t) => t.id === active.id)
           const newIdx = colTasks.findIndex((t) => t.id === over.id)
           if (oldIdx !== -1 && newIdx !== -1 && oldIdx !== newIdx) {
@@ -821,14 +857,6 @@ export function KanbanBoard({
               position: newIdx
             })
           }
-        } else {
-          // Dropped onto column header or empty space — persist current position
-          const idx = colTasks.findIndex((t) => t.id === active.id)
-          moveTaskMutation.mutate({
-            taskId: active.id as string,
-            columnId: targetColId,
-            position: idx >= 0 ? idx : colTasks.length
-          })
         }
       }
     },
