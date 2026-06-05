@@ -403,7 +403,7 @@ export class ConfigService {
 2. Follow consistent file organization
 3. Use TypeScript strict mode
 4. Implement comprehensive linting with Biome
-5. Use Prettier for code formatting
+5. Use Biome for code formatting
 
 ### **Code Review Checklist**
 
