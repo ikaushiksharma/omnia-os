@@ -860,7 +860,7 @@ export function KanbanBoard({
         }
       }
     },
-    [activeType, columns, boardState, findColumnOfTask, moveTaskMutation, reorderColumnsMutation]
+    [activeType, columns, boardState, moveTaskMutation, reorderColumnsMutation]
   )
 
   const handleTaskAdded = useCallback(

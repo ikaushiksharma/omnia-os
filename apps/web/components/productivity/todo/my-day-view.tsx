@@ -16,12 +16,20 @@ import {
   Inbox,
   Pencil,
   ChevronDown,
-  ChevronRight
+  ChevronRight,
+  Flag
 } from 'lucide-react'
 import { cn } from '@repo/ui/lib/utils'
 import { AddFromBacklogSheet } from './add-from-backlog-sheet'
 import { QuickAddBar } from './quick-add-bar'
 import { TaskEditSheet } from './task-edit-sheet'
+
+const PRIORITY_COLOR_BADGES: Record<string, string> = {
+  urgent: 'bg-red-500/10 text-red-500 border-red-500/20',
+  high: 'bg-orange-500/10 text-orange-500 border-orange-500/20',
+  medium: 'bg-yellow-500/10 text-yellow-500 border-yellow-500/20',
+  low: 'bg-green-500/10 text-green-500 border-green-500/20'
+}
 
 // ── Midnight invalidation hook ────────────────────────────────────────────────
 
@@ -41,7 +49,7 @@ function useMyDayMidnightReset() {
 
 // ── Suggestion chip ───────────────────────────────────────────────────────────
 
-function SuggestionChip({ task }: { task: Task }) {
+function SuggestionChip({ task }: { task: TaskWithProject }) {
   const qc = useQueryClient()
   const commit = useMutation({
     mutationFn: () =>
@@ -72,7 +80,7 @@ function MyDayTaskRow({
   task,
   onCompleted
 }: {
-  task: Task
+  task: TaskWithProject
   onCompleted: (taskId: string) => void
 }) {
   const qc = useQueryClient()
@@ -99,13 +107,6 @@ function MyDayTaskRow({
       qc.invalidateQueries({ queryKey: ['eisenhower'] })
     }
   })
-
-  const dueTime = task.dueDate
-    ? new Date(task.dueDate).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-    : null
-  const hasExactTime = task.dueDate
-    ? new Date(task.dueDate).getHours() !== 0 || new Date(task.dueDate).getMinutes() !== 0
-    : false
 
   const PRIORITY_COLORS: Record<string, string> = {
     urgent: 'text-red-500',
@@ -137,10 +138,24 @@ function MyDayTaskRow({
         <div className="flex-1 min-w-0">
           <p className="text-sm font-medium truncate">{task.title}</p>
           <div className="flex items-center gap-2 mt-0.5">
-            {hasExactTime && dueTime && (
-              <span className="flex items-center gap-0.5 text-[11px] text-muted-foreground">
-                <Clock className="h-3 w-3" />
-                {dueTime}
+            {task.project && (
+              <span className="flex items-center gap-1 text-[10px] font-medium text-muted-foreground bg-muted/40 border border-border/30 rounded px-1.5 py-0.5">
+                <span
+                  className="h-1.5 w-1.5 rounded-full shrink-0"
+                  style={{ backgroundColor: task.project.color }}
+                />
+                {task.project.name}
+              </span>
+            )}
+            {task.priority && (
+              <span
+                className={cn(
+                  'inline-flex items-center gap-1 text-[10px] font-medium rounded px-1.5 py-0.5 border border-border/30 capitalize',
+                  PRIORITY_COLOR_BADGES[task.priority] ?? 'bg-muted/40 text-muted-foreground'
+                )}
+              >
+                <Flag className="h-2.5 w-2.5 shrink-0" />
+                {task.priority}
               </span>
             )}
             {task.isRecurring && (
@@ -248,6 +263,17 @@ function InboxTaskRow({
             {task.dueDate && (
               <span className="text-[11px] text-muted-foreground">
                 {new Date(task.dueDate).toLocaleDateString([], { month: 'short', day: 'numeric' })}
+              </span>
+            )}
+            {task.priority && (
+              <span
+                className={cn(
+                  'inline-flex items-center gap-1 text-[10px] font-medium rounded px-1.5 py-0.5 border border-border/30 capitalize',
+                  PRIORITY_COLOR_BADGES[task.priority] ?? 'bg-muted/40 text-muted-foreground'
+                )}
+              >
+                <Flag className="h-2.5 w-2.5 shrink-0" />
+                {task.priority}
               </span>
             )}
             {task.description && (

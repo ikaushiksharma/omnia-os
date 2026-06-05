@@ -405,7 +405,10 @@ export class ProjectsService {
         myDayDate: { gte: today, lt: tomorrow },
         completedAt: null
       },
-      orderBy: { myDayDate: 'asc' }
+      orderBy: { myDayDate: 'asc' },
+      include: {
+        project: { select: { id: true, name: true, color: true } }
+      }
     })
   }
 
@@ -422,7 +425,10 @@ export class ProjectsService {
         myDayDate: null,
         dueDate: { gte: today, lt: tomorrow }
       },
-      orderBy: { dueDate: 'asc' }
+      orderBy: { dueDate: 'asc' },
+      include: {
+        project: { select: { id: true, name: true, color: true } }
+      }
     })
   }
 
