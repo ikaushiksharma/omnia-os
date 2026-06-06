@@ -1,11 +1,11 @@
 'use client'
 
-import { useThemeStore, themePresets } from '@/lib/theme-store'
-import { useTheme } from 'next-themes'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@repo/ui/components/card'
 import { Button } from '@repo/ui/components/button'
-import { Check, Moon, Palette, RotateCcw, Sun, Monitor } from 'lucide-react'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@repo/ui/components/card'
 import { cn } from '@repo/ui/lib/utils'
+import { Check, Monitor, Moon, Palette, RotateCcw, Sun } from 'lucide-react'
+import { useTheme } from 'next-themes'
+import { themePresets, useThemeStore } from '@/lib/theme-store'
 
 export default function AppearancePage() {
   const { config, setPreset, reset } = useThemeStore()

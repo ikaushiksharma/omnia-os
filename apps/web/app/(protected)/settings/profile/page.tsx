@@ -1,13 +1,13 @@
 'use client'
 
-import { useState } from 'react'
-import { useSession, authClient } from '@/lib/auth-client'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@repo/ui/components/card'
 import { Avatar, AvatarFallback, AvatarImage } from '@repo/ui/components/avatar'
 import { Button } from '@repo/ui/components/button'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@repo/ui/components/card'
 import { Input } from '@repo/ui/components/input'
 import { Label } from '@repo/ui/components/label'
-import { Pencil, X, Check, Dices } from 'lucide-react'
+import { Check, Dices, Pencil, X } from 'lucide-react'
+import { useState } from 'react'
+import { authClient, useSession } from '@/lib/auth-client'
 
 const AVATAR_STYLES = [
   'adventurer',

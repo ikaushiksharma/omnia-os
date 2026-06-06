@@ -14,19 +14,24 @@ enum InvitationStatus {
 }
 
 model User {
-  id                  String                @id
-  name                String
-  email               String                @unique
-  emailVerified       Boolean               @default(false)
-  image               String?
-  createdAt           DateTime              @default(now())
-  updatedAt           DateTime              @updatedAt
-  accounts            Account[]
-  passkeys            Passkey[]
-  sessions            Session[]
-  watchlists          Watchlist[]
-  sentInvitations     WatchlistInvitation[] @relation("SentInvitations")
-  receivedInvitations WatchlistInvitation[] @relation("ReceivedInvitations")
+  id                   String                 @id
+  name                 String
+  email                String                 @unique
+  emailVerified        Boolean                @default(false)
+  image                String?
+  timezone             String?
+  createdAt            DateTime               @default(now())
+  updatedAt            DateTime               @updatedAt
+  accounts             Account[]
+  passkeys             Passkey[]
+  sessions             Session[]
+  watchlists           Watchlist[]
+  sentInvitations      WatchlistInvitation[]  @relation("SentInvitations")
+  receivedInvitations  WatchlistInvitation[]  @relation("ReceivedInvitations")
+  habits               Habit[]
+  habitLogs            HabitLog[]
+  notificationSettings NotificationSettings[]
+  pushSubscriptions    PushSubscription[]
 
   @@map("user")
 }
@@ -250,4 +255,71 @@ model Task {
   @@index([userId])
   @@index([userId, myDayDate])
   @@map("task")
+}
+
+model Habit {
+  id                   String                 @id @default(uuid())
+  userId               String
+  name                 String
+  type                 String // 'boolean' | 'numeric'
+  targetValue          Float?
+  frequencyType        String // 'daily' | 'specific_days' | 'times_per_week'
+  frequencyValues      Json // to store arrays like [0,1,2] or integer
+  timeOfDay            String // 'morning' | 'afternoon' | 'evening' | 'anytime'
+  createdAt            DateTime               @default(now())
+  updatedAt            DateTime               @updatedAt
+  user                 User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  logs                 HabitLog[]
+  notificationSettings NotificationSettings[]
+
+  @@index([userId])
+  @@map("habit")
+}
+
+model HabitLog {
+  id        String   @id @default(uuid())
+  habitId   String
+  userId    String
+  date      String // YYYY-MM-DD
+  status    String // 'completed' | 'skipped' | 'failed'
+  value     Float?
+  note      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  habit     Habit    @relation(fields: [habitId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([habitId, date])
+  @@index([userId])
+  @@index([habitId])
+  @@map("habit_log")
+}
+
+model NotificationSettings {
+  id           String   @id @default(uuid())
+  userId       String
+  habitId      String? // Optional, if null it's a default setting
+  reminderTime String // e.g., '08:00'
+  isEnabled    Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  habit        Habit?   @relation(fields: [habitId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("notification_settings")
+}
+
+model PushSubscription {
+  id        String   @id @default(uuid())
+  userId    String
+  endpoint  String
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("push_subscription")
 }

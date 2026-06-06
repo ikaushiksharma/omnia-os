@@ -11,7 +11,10 @@ import { auth } from './auth'
 import { EmailModule } from './communications/email/email.module'
 import { TasksModule } from './productivity/tasks/tasks.module'
 import { DashboardModule } from './dashboard/dashboard.module'
-
+import { ScheduleModule } from '@nestjs/schedule'
+import { HabitsModule } from './lifestyle/habits/habits.module'
+import { AnalyticsModule } from './lifestyle/analytics/analytics.module'
+import { NotificationsModule } from './communications/notifications/notifications.module'
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true, envFilePath: '.env' }),
@@ -21,7 +24,11 @@ import { DashboardModule } from './dashboard/dashboard.module'
     NotesModule,
     EmailModule,
     TasksModule,
-    DashboardModule
+    DashboardModule,
+    ScheduleModule.forRoot(),
+    HabitsModule,
+    AnalyticsModule,
+    NotificationsModule
   ],
   controllers: [AppController],
   providers: [AppService, PrismaService]

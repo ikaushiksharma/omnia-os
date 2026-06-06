@@ -1,6 +1,6 @@
 'use client'
 
-import { tasksApi, type CalendarTask } from '@repo/api-client'
+import { type CalendarTask, tasksApi } from '@repo/api-client'
 import { useQuery } from '@tanstack/react-query'
 import { CalendarDays } from 'lucide-react'
 import { ProductivityCalendar } from '@/components/productivity/calendar'

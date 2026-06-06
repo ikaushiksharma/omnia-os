@@ -1,10 +1,10 @@
 'use client'
 
-import { useState } from 'react'
-import { useMutation } from '@tanstack/react-query'
-import { tasksApi, type Project, type Task } from '@repo/api-client'
-import { Flag, Trash2, ChevronDown, ChevronRight } from 'lucide-react'
+import { type Project, type Task, tasksApi } from '@repo/api-client'
 import { cn } from '@repo/ui/lib/utils'
+import { useMutation } from '@tanstack/react-query'
+import { ChevronDown, ChevronRight, Flag, Trash2 } from 'lucide-react'
+import { useState } from 'react'
 import { TaskDetailModal } from './task-detail-modal'
 
 const PRIORITY = {

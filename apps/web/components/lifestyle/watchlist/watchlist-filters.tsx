@@ -1,7 +1,7 @@
 'use client'
 
-import { ChevronDown, ChevronUp } from 'lucide-react'
 import { cn } from '@repo/ui/lib/utils'
+import { ChevronDown, ChevronUp } from 'lucide-react'
 
 export type WatchlistSort = 'createdAt' | 'voteAverage' | 'popularity'
 export type WatchlistOrder = 'asc' | 'desc'

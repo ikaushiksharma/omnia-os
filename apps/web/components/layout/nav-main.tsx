@@ -1,8 +1,7 @@
-import { ChevronRight, LucideIcon } from 'lucide-react'
 import {
   Collapsible,
-  CollapsibleTrigger,
-  CollapsibleContent
+  CollapsibleContent,
+  CollapsibleTrigger
 } from '@repo/ui/components/collapsible'
 import {
   SidebarGroup,
@@ -11,10 +10,11 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarMenuSub,
-  SidebarMenuSubItem,
-  SidebarMenuSubButton
+  SidebarMenuSubButton,
+  SidebarMenuSubItem
 } from '@repo/ui/components/sidebar'
 import { cn } from '@repo/ui/lib/utils'
+import { ChevronRight, LucideIcon } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
