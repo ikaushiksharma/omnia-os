@@ -27,7 +27,7 @@ log "============================================================\n" "$CYAN"
 # Step 1: Install dependencies
 log "📦 Installing dependencies..." "$BLUE"
 cd "$ROOT_DIR"
-npm install
+bun install
 
 log "\n✅ Dependencies installed successfully" "$GREEN"
 
@@ -35,7 +35,7 @@ log "\n✅ Dependencies installed successfully" "$GREEN"
 # Only generate if the client hasn't been generated yet
 if [ ! -f "$ROOT_DIR/packages/prisma/generated/client.ts" ]; then
     log "\n🛠️ Generating Prisma client (first-time)..." "$BLUE"
-    npm run -w @repo/prisma build
+    bun run -w @repo/prisma build
     log "\n✅ Prisma client generated" "$GREEN"
 else
     log "\nℹ️ Prisma client already present, skipping generate" "$BLUE"
@@ -43,4 +43,4 @@ fi
 
 # Step 2: Run database setup
 log "\n📋 Starting database setup..." "$BLUE"
-npm run setup:db
+bun run setup:db

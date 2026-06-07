@@ -8,7 +8,7 @@ export class GmailService {
 
   constructor(private readonly prisma: PrismaService) {}
 
-  async getAuth(userId: string) {
+  async getAuth(userId: string): Promise<InstanceType<typeof google.auth.OAuth2>> {
     const account = await this.prisma.account.findFirst({
       where: { userId, providerId: 'google' }
     })

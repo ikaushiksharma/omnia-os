@@ -1,7 +1,7 @@
 import 'dotenv/config'
 import { passkey } from '@better-auth/passkey'
 import { PrismaPg } from '@prisma/adapter-pg'
-import { betterAuth } from 'better-auth'
+import { type Auth, betterAuth } from 'better-auth'
 import { prismaAdapter } from 'better-auth/adapters/prisma'
 import { magicLink } from 'better-auth/plugins'
 import { Resend } from 'resend'
@@ -23,7 +23,7 @@ const connectionString = process.env.DATABASE_URL as string
 const adapter = new PrismaPg({ connectionString })
 const prisma = new PrismaClient({ adapter })
 
-export const auth = betterAuth({
+export const auth: Auth = betterAuth({
   baseURL: process.env.WEB_URL ?? 'http://localhost:8000',
   secret: process.env.BETTER_AUTH_SECRET,
   database: prismaAdapter(prisma, {
@@ -97,6 +97,6 @@ export const auth = betterAuth({
       secure: isProduction
     }
   }
-})
+}) as unknown as Auth
 
 export type Session = typeof auth.$Infer.Session

@@ -19,7 +19,8 @@ export function InvitationsInbox() {
     queryKey: ['invitations', 'pending'],
     queryFn: invitationsApi.getPending,
     staleTime: 30_000,
-    refetchInterval: 60_000
+    refetchInterval: 60_000,
+    initialData: []
   })
 
   const acceptMutation = useMutation({
@@ -83,7 +84,7 @@ export function InvitationsInbox() {
           </div>
         ) : (
           <div className="max-h-72 divide-y overflow-y-auto">
-            {invitations.map((inv) => (
+            {invitations?.map((inv) => (
               <div key={inv.id} className="flex flex-col gap-1.5 px-3 py-3">
                 <p className="text-sm leading-snug">
                   <span className="font-medium">{inv.sender.name}</span>

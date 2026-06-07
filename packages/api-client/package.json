@@ -13,9 +13,11 @@
     "@biomejs/biome": "^2.4.13",
     "@repo/typescript-config": "*",
     "@types/node": "^25.6.0",
-    "typescript": "^5"
+    "typescript": "catalog:",
+    "@tanstack/react-query": "catalog:"
   },
   "dependencies": {
+    "@tanstack/react-query-persist-client": "^5.100.8",
     "axios": "^1.16.1",
     "idb-keyval": "^6.2.2"
   }
