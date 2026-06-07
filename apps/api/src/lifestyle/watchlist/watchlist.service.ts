@@ -45,7 +45,7 @@ export class WatchlistService {
       const response = await axios.get<{ results: TmdbMediaItem[] }>(
         `${this.tmdbBaseUrl}/trending/all/week`,
         {
-          params: { language: 'en-US' },
+          params: { language: 'en-IN' },
           headers: this.buildHeaders(token)
         }
       )
