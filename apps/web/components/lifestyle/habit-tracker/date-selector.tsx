@@ -3,6 +3,7 @@
 import { format, isSameDay, subDays } from 'date-fns'
 import { useEffect, useMemo, useRef } from 'react'
 import { getLocalDateString, parseLocalDate } from '@/lib/utils/habit-utils'
+import { useHabitStore } from '@/lib/store/habits-store'
 
 interface DateSelectorProps {
   selectedDate: string
@@ -11,56 +12,90 @@ interface DateSelectorProps {
 
 export default function DateSelector({ selectedDate, onSelectDate }: DateSelectorProps) {
   const containerRef = useRef<HTMLDivElement>(null)
+  const { logs } = useHabitStore()
 
-  // Generate a list of dates to show. Let's do past 14 days up to today.
   const dates = useMemo(() => {
     const today = new Date()
     const days = []
-    for (let i = 14; i >= 0; i--) {
+    for (let i = 13; i >= 0; i--) {
       days.push(subDays(today, i))
     }
     return days
   }, [])
 
-  // Auto scroll to the right (today) on mount
   useEffect(() => {
     if (containerRef.current) {
       containerRef.current.scrollLeft = containerRef.current.scrollWidth
     }
   }, [])
 
+  const getDateStatus = (dateStr: string) => {
+    const dayLogs = logs.filter((l) => l.date === dateStr)
+    if (!dayLogs.length) return null
+    const hasCompleted = dayLogs.some((l) => l.status === 'completed')
+    const allSkipped = dayLogs.every((l) => l.status === 'skipped')
+    if (hasCompleted) return 'has-completion'
+    if (allSkipped) return 'all-skipped'
+    return 'has-logs'
+  }
+
   return (
     <div
       ref={containerRef}
-      className="flex items-center space-x-3 overflow-x-auto no-scrollbar pb-2 snap-x"
+      className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 -mx-1 px-1"
     >
       {dates.map((date) => {
         const dateStr = getLocalDateString(date)
         const isSelected = selectedDate === dateStr
-        const isTodayDate = isSameDay(date, new Date())
+        const isToday = isSameDay(date, new Date())
+        const status = getDateStatus(dateStr)
 
         return (
           <button
             key={dateStr}
             onClick={() => onSelectDate(dateStr)}
-            className={`flex flex-col items-center justify-center min-w-[3.5rem] h-16 rounded-2xl transition-all snap-end ${
+            className={`relative flex flex-col items-center justify-center min-w-[3.25rem] h-[4.25rem] rounded-xl transition-all duration-200 flex-shrink-0 ${
               isSelected
-                ? 'bg-slate-900 text-white dark:bg-slate-50 dark:text-slate-900 shadow-md scale-105'
-                : 'bg-white text-slate-500 hover:bg-slate-100 dark:bg-zinc-900 dark:text-slate-400 dark:hover:bg-zinc-800'
+                ? 'bg-primary text-primary-foreground shadow-md shadow-primary/20 scale-105'
+                : 'glass-tier-2 border border-border text-foreground hover:border-primary/40 hover:bg-accent'
             }`}
           >
             <span
-              className={`text-[10px] font-medium uppercase tracking-wider ${isSelected ? 'opacity-90' : 'opacity-70'}`}
+              className={`text-[10px] font-semibold uppercase tracking-wider mb-0.5 ${
+                isSelected ? 'text-primary-foreground/80' : 'text-muted-foreground'
+              }`}
             >
               {format(date, 'EEE')}
             </span>
             <span
-              className={`text-lg font-bold mt-0.5 ${isSelected ? '' : 'text-slate-800 dark:text-slate-200'}`}
+              className={`text-base font-bold ${
+                isSelected
+                  ? 'text-primary-foreground'
+                  : isToday
+                    ? 'text-primary'
+                    : 'text-foreground'
+              }`}
             >
               {format(date, 'd')}
             </span>
-            {isTodayDate && !isSelected && (
-              <span className="w-1 h-1 rounded-full bg-blue-500 mt-1 absolute bottom-2" />
+
+            {/* Status dot */}
+            {!isSelected && (
+              <div className="mt-1 h-1 flex items-center gap-0.5">
+                {status === 'has-completion' && (
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                )}
+                {status === 'has-logs' && (
+                  <span className="w-1.5 h-1.5 rounded-full bg-muted-foreground/50" />
+                )}
+              </div>
+            )}
+
+            {/* Today indicator when selected */}
+            {isToday && isSelected && (
+              <span className="absolute -top-1 left-1/2 -translate-x-1/2 text-[9px] font-bold text-primary-foreground/70 uppercase tracking-widest">
+                ·
+              </span>
             )}
           </button>
         )

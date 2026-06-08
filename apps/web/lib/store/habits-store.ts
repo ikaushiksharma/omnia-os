@@ -114,20 +114,22 @@ export const useHabitStore = create<HabitState>((set, get) => ({
 
   addLog: async (logData) => {
     try {
-      const newLog = await habitsApi.logHabit(logData.habitId, logData)
+      // Strip habitId from body - it's in the URL param, not the request body
+      const { habitId, ...bodyData } = logData
+      const newLog = await habitsApi.logHabit(habitId, bodyData)
 
       set((state) => {
         const existingLogIndex = state.logs.findIndex(
-          (l) => l.habitId === logData.habitId && l.date === logData.date
+          (l) => l.habitId === habitId && l.date === logData.date
         )
 
         if (existingLogIndex >= 0) {
           const newLogs = [...state.logs]
-          newLogs[existingLogIndex] = { ...newLogs[existingLogIndex], ...(newLog as any) }
+          newLogs[existingLogIndex] = { ...newLogs[existingLogIndex], ...(newLog as any), habitId }
           return { logs: newLogs }
         }
 
-        return { logs: [...state.logs, newLog as any] }
+        return { logs: [...state.logs, { ...(newLog as any), habitId }] }
       })
     } catch (e) {
       console.error('Failed to log habit', e)
@@ -135,7 +137,30 @@ export const useHabitStore = create<HabitState>((set, get) => ({
   },
 
   updateLog: async (id, logData) => {
-    // We can just call logHabit again since it's an upsert on backend, or update the local state directly
+    // Find the log to get habitId for the API call
+    const logs = useHabitStore.getState().logs
+    const existing = logs.find((l) => l.id === id)
+    if (existing) {
+      try {
+        const { habitId } = existing
+        const updateBody: any = {}
+        if (logData.status !== undefined) updateBody.status = logData.status
+        if (logData.value !== undefined) updateBody.value = logData.value
+        if (logData.note !== undefined) updateBody.note = logData.note
+        if (logData.date !== undefined) updateBody.date = logData.date ?? existing.date
+        // We need at minimum the date and status for the upsert
+        const body = {
+          date: existing.date,
+          status: existing.status,
+          value: existing.value,
+          note: existing.note,
+          ...updateBody
+        }
+        await habitsApi.logHabit(habitId, body)
+      } catch (e) {
+        console.error('Failed to update log', e)
+      }
+    }
     set((state) => ({
       logs: state.logs.map((l) => (l.id === id ? { ...l, ...logData } : l))
     }))

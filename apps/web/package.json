@@ -46,7 +46,7 @@
     "@tiptap/starter-kit": "^3.23.4",
     "@tiptap/suggestion": "^3.23.4",
     "better-auth": "^1.6.11",
-    "date-fns": "^4.4.0",
+    "date-fns": "catalog:",
     "idb-keyval": "^6.2.2",
     "lowlight": "^3.3.0",
     "lucide-react": "catalog:",

@@ -1,8 +1,8 @@
 'use client'
 
-import { Check, MoreHorizontal, Plus, X } from 'lucide-react'
-import { useState } from 'react'
-import { Habit, HabitLog, useHabitStore } from '@/lib/store/habits-store'
+import { Check, MoreHorizontal, Plus, X, StickyNote, ChevronDown } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { Habit, useHabitStore } from '@/lib/store/habits-store'
 import HabitAnalytics from './habit-analytics'
 
 interface HabitItemProps {
@@ -11,36 +11,48 @@ interface HabitItemProps {
 }
 
 export default function HabitItem({ habit, selectedDate }: HabitItemProps) {
-  const { logs, addLog, updateLog } = useHabitStore()
+  const { logs, addLog, updateLog, deleteHabit } = useHabitStore()
   const [showOptions, setShowOptions] = useState(false)
   const [showAnalytics, setShowAnalytics] = useState(false)
   const [showNoteInput, setShowNoteInput] = useState(false)
   const [noteText, setNoteText] = useState('')
+  const menuRef = useRef<HTMLDivElement>(null)
+  const noteRef = useRef<HTMLTextAreaElement>(null)
 
-  // Find the log for this specific date
   const log = logs.find((l) => l.habitId === habit.id && l.date === selectedDate)
-
   const isCompleted = log?.status === 'completed'
   const isSkipped = log?.status === 'skipped'
-
+  const isFailed = log?.status === 'failed'
   const currentValue = log?.value || 0
   const targetValue = habit.targetValue || 1
   const progressPercent = Math.min(100, (currentValue / targetValue) * 100)
 
+  // Close menu when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setShowOptions(false)
+      }
+    }
+    if (showOptions) {
+      document.addEventListener('mousedown', handleClickOutside)
+    }
+    return () => document.removeEventListener('mousedown', handleClickOutside)
+  }, [showOptions])
+
+  // Focus note textarea when shown
+  useEffect(() => {
+    if (showNoteInput && noteRef.current) {
+      noteRef.current.focus()
+    }
+  }, [showNoteInput])
+
   const handleToggleBoolean = (e: React.MouseEvent) => {
     e.stopPropagation()
     if (isCompleted) {
-      // Revert to undefined/failed
-      if (log) {
-        updateLog(log.id, { status: 'failed' })
-      }
+      if (log) updateLog(log.id, { status: 'failed' })
     } else {
-      addLog({
-        habitId: habit.id,
-        date: selectedDate,
-        status: 'completed',
-        note: noteText || undefined
-      })
+      addLog({ habitId: habit.id, date: selectedDate, status: 'completed' })
     }
     setShowOptions(false)
     setShowNoteInput(false)
@@ -49,17 +61,11 @@ export default function HabitItem({ habit, selectedDate }: HabitItemProps) {
   const handleIncrement = (e: React.MouseEvent) => {
     e.stopPropagation()
     const newVal = currentValue + 1
-    const newStatus = newVal >= targetValue ? 'completed' : 'failed' // 'failed' basically means not completed yet
-
+    const newStatus = newVal >= targetValue ? 'completed' : 'failed'
     if (log) {
       updateLog(log.id, { value: newVal, status: newStatus })
     } else {
-      addLog({
-        habitId: habit.id,
-        date: selectedDate,
-        status: newStatus,
-        value: newVal
-      })
+      addLog({ habitId: habit.id, date: selectedDate, status: newStatus, value: newVal })
     }
   }
 
@@ -68,146 +74,180 @@ export default function HabitItem({ habit, selectedDate }: HabitItemProps) {
     if (log) {
       updateLog(log.id, { status: 'skipped' })
     } else {
-      addLog({
-        habitId: habit.id,
-        date: selectedDate,
-        status: 'skipped'
-      })
+      addLog({ habitId: habit.id, date: selectedDate, status: 'skipped' })
     }
     setShowOptions(false)
-    setShowNoteInput(true)
   }
 
-  const handleSaveNote = (e: React.MouseEvent) => {
-    e.stopPropagation()
+  const handleSaveNote = () => {
+    if (!noteText.trim()) {
+      setShowNoteInput(false)
+      return
+    }
     if (log) {
-      updateLog(log.id, { note: noteText })
+      updateLog(log.id, { note: noteText.trim() })
     } else {
-      // If no log exists but they are saving a note, we default to failed status
-      addLog({
-        habitId: habit.id,
-        date: selectedDate,
-        status: 'failed',
-        note: noteText
-      })
+      addLog({ habitId: habit.id, date: selectedDate, status: 'failed', note: noteText.trim() })
     }
     setShowNoteInput(false)
   }
 
+  const openNoteInput = (e: React.MouseEvent) => {
+    e.stopPropagation()
+    setShowOptions(false)
+    setNoteText(log?.note || '')
+    setShowNoteInput(true)
+  }
+
+  const statusColor = isCompleted
+    ? 'border-emerald-500/30 bg-emerald-500/5'
+    : isSkipped
+      ? 'border-border opacity-50'
+      : isFailed
+        ? 'border-destructive/20 bg-destructive/5'
+        : 'border-border bg-card'
+
   return (
-    <>
+    <div className="group">
+      {/* Main Card */}
       <div
         onClick={() => setShowAnalytics(true)}
-        className={`group relative flex items-center justify-between p-4 bg-white dark:bg-zinc-900 rounded-2xl shadow-sm border transition-all cursor-pointer hover:shadow-md ${
-          isCompleted
-            ? 'border-green-200 dark:border-green-900/30 bg-green-50/30 dark:bg-green-900/10'
-            : isSkipped
-              ? 'border-slate-200 dark:border-zinc-800 opacity-60'
-              : 'border-transparent dark:border-zinc-800/50'
-        }`}
+        className={`relative flex items-center gap-3 p-4 glass-tier-2 border rounded-xl cursor-pointer transition-all duration-200 hover:shadow-md ${statusColor}`}
       >
-        <div className="flex-1 min-w-0 pr-4">
-          <h3
-            className={`text-base font-semibold truncate transition-colors ${
+        {/* Status Indicator Strip */}
+        {isCompleted && (
+          <div className="absolute left-0 top-3 bottom-3 w-0.5 bg-emerald-500 rounded-full" />
+        )}
+        {isFailed && (
+          <div className="absolute left-0 top-3 bottom-3 w-0.5 bg-destructive/60 rounded-full" />
+        )}
+
+        {/* Completion Button */}
+        {habit.type === 'boolean' ? (
+          <button
+            onClick={handleToggleBoolean}
+            aria-label={isCompleted ? 'Mark incomplete' : 'Mark complete'}
+            className={`flex-shrink-0 w-8 h-8 rounded-full border-2 flex items-center justify-center transition-all duration-300 ${
               isCompleted
-                ? 'text-slate-900 dark:text-slate-100'
+                ? 'bg-emerald-500 border-emerald-500 text-white scale-105 shadow-sm shadow-emerald-500/30'
                 : isSkipped
-                  ? 'text-slate-400 dark:text-slate-500 line-through'
-                  : 'text-slate-800 dark:text-slate-200'
+                  ? 'border-muted-foreground/30 bg-transparent text-muted-foreground/30'
+                  : 'border-muted-foreground/40 bg-transparent hover:border-primary hover:bg-primary/10 text-transparent hover:text-primary'
+            }`}
+          >
+            <Check size={14} strokeWidth={3} />
+          </button>
+        ) : (
+          <button
+            onClick={handleIncrement}
+            disabled={isCompleted || isSkipped}
+            aria-label="Increment value"
+            className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center transition-all ${
+              isCompleted
+                ? 'bg-emerald-500 text-white'
+                : isSkipped
+                  ? 'bg-muted text-muted-foreground'
+                  : 'bg-primary/15 text-primary hover:bg-primary/25'
+            }`}
+          >
+            {isCompleted ? <Check size={14} strokeWidth={3} /> : <Plus size={14} />}
+          </button>
+        )}
+
+        {/* Content */}
+        <div className="flex-1 min-w-0">
+          <p
+            className={`text-sm font-medium truncate transition-colors ${
+              isSkipped
+                ? 'text-muted-foreground line-through'
+                : isCompleted
+                  ? 'text-foreground'
+                  : 'text-foreground'
             }`}
           >
             {habit.name}
-          </h3>
+          </p>
 
           {habit.type === 'numeric' && !isSkipped && (
-            <div className="mt-2 flex items-center space-x-3">
-              <div className="flex-1 h-1.5 bg-slate-100 dark:bg-zinc-800 rounded-full overflow-hidden">
+            <div className="mt-1.5 flex items-center gap-2">
+              <div className="flex-1 h-1 bg-muted rounded-full overflow-hidden">
                 <div
-                  className={`h-full transition-all duration-500 ease-out ${isCompleted ? 'bg-green-500' : 'bg-blue-500'}`}
+                  className={`h-full transition-all duration-500 ease-out rounded-full ${isCompleted ? 'bg-emerald-500' : 'bg-primary'}`}
                   style={{ width: `${progressPercent}%` }}
                 />
               </div>
-              <span className="text-xs font-medium text-slate-500 w-10 text-right">
+              <span className="text-[11px] font-medium text-muted-foreground tabular-nums">
                 {currentValue}/{targetValue}
               </span>
             </div>
           )}
+
+          {/* Existing note preview */}
+          {log?.note && !showNoteInput && (
+            <p className="mt-1 text-[11px] text-muted-foreground italic truncate">"{log.note}"</p>
+          )}
         </div>
 
-        <div className="flex items-center space-x-2">
-          {habit.type === 'boolean' ? (
-            <button
-              onClick={handleToggleBoolean}
-              className={`flex-shrink-0 w-8 h-8 rounded-full border-2 flex items-center justify-center transition-all duration-300 ${
-                isCompleted
-                  ? 'bg-green-500 border-green-500 text-white scale-105'
-                  : isSkipped
-                    ? 'border-slate-300 dark:border-slate-600 text-slate-300 dark:text-slate-600 bg-transparent'
-                    : 'border-slate-300 dark:border-slate-600 text-transparent hover:border-blue-400 dark:hover:border-blue-500 bg-transparent'
-              }`}
-            >
-              <Check
-                size={16}
-                strokeWidth={isCompleted ? 3 : 2}
-                className={isCompleted ? 'scale-100' : 'scale-0 transition-transform'}
-              />
-            </button>
-          ) : (
-            <button
-              onClick={handleIncrement}
-              disabled={isCompleted || isSkipped}
-              className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center transition-all ${
-                isCompleted
-                  ? 'bg-green-500 text-white'
-                  : isSkipped
-                    ? 'bg-slate-100 dark:bg-zinc-800 text-slate-400 dark:text-slate-500'
-                    : 'bg-blue-100 text-blue-600 hover:bg-blue-200 dark:bg-blue-500/20 dark:text-blue-400 dark:hover:bg-blue-500/30'
-              }`}
-            >
-              {isCompleted ? <Check size={16} strokeWidth={3} /> : <Plus size={16} />}
-            </button>
-          )}
+        {/* Actions */}
+        <div
+          className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity"
+          onClick={(e) => e.stopPropagation()}
+        >
+          {/* Add/view note button */}
+          <button
+            onClick={openNoteInput}
+            aria-label="Add note"
+            className={`p-1.5 rounded-lg transition-colors ${
+              log?.note
+                ? 'text-primary bg-primary/10'
+                : 'text-muted-foreground hover:text-foreground hover:bg-muted'
+            }`}
+          >
+            <StickyNote size={14} />
+          </button>
 
-          <div className="relative">
+          {/* More options */}
+          <div className="relative" ref={menuRef}>
             <button
               onClick={(e) => {
                 e.stopPropagation()
                 setShowOptions(!showOptions)
               }}
-              className="p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 rounded-md hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors"
+              className="p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg transition-colors"
             >
-              <MoreHorizontal size={18} />
+              <MoreHorizontal size={16} />
             </button>
 
             {showOptions && (
-              <div className="absolute right-0 top-full mt-1 w-32 bg-white dark:bg-zinc-800 rounded-xl shadow-lg border border-slate-100 dark:border-zinc-700 overflow-hidden z-10 animate-in fade-in slide-in-from-top-2">
+              <div className="absolute right-0 top-full mt-1 w-36 glass-tier-3 rounded-xl border border-border shadow-lg overflow-hidden z-20 animate-in fade-in-0 slide-in-from-top-1 duration-100">
                 <button
                   onClick={handleSkip}
-                  className="w-full text-left px-4 py-2.5 text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-zinc-700/50 transition-colors"
+                  className="w-full text-left px-3 py-2 text-sm text-foreground hover:bg-accent transition-colors"
                 >
                   Mark as Skipped
                 </button>
+                {log && (
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      updateLog(log.id, { status: 'failed', value: 0, note: undefined })
+                      setShowOptions(false)
+                    }}
+                    className="w-full text-left px-3 py-2 text-sm text-destructive hover:bg-destructive/10 transition-colors"
+                  >
+                    Reset
+                  </button>
+                )}
+                <div className="h-px bg-border" />
                 <button
                   onClick={(e) => {
                     e.stopPropagation()
-                    if (log) updateLog(log.id, { status: 'failed', value: 0 })
                     setShowOptions(false)
-                    setShowNoteInput(true)
+                    deleteHabit(habit.id)
                   }}
-                  className="w-full text-left px-4 py-2.5 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
+                  className="w-full text-left px-3 py-2 text-sm text-destructive hover:bg-destructive/10 transition-colors"
                 >
-                  Reset / Clear
-                </button>
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    setShowOptions(false)
-                    setShowNoteInput(true)
-                    if (log?.note) setNoteText(log.note)
-                  }}
-                  className="w-full text-left px-4 py-2.5 text-sm text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-colors"
-                >
-                  {log?.note ? 'Edit Note' : 'Add Note'}
+                  Delete Habit
                 </button>
               </div>
             )}
@@ -215,24 +255,42 @@ export default function HabitItem({ habit, selectedDate }: HabitItemProps) {
         </div>
       </div>
 
+      {/* Note Input */}
       {showNoteInput && (
-        <div className="mt-2 p-3 bg-slate-50 dark:bg-zinc-800/50 rounded-xl border border-slate-100 dark:border-zinc-800 flex items-end space-x-2 animate-in fade-in slide-in-from-top-1">
+        <div
+          className="mt-1 p-3 glass-tier-2 border border-primary/30 rounded-xl animate-in fade-in-0 slide-in-from-top-2 duration-150"
+          onClick={(e) => e.stopPropagation()}
+        >
           <textarea
+            ref={noteRef}
             value={noteText}
             onChange={(e) => setNoteText(e.target.value)}
-            placeholder="Add a quick note (e.g. Felt too tired today)"
-            className="flex-1 bg-transparent border-0 outline-none text-sm resize-none"
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && e.metaKey) handleSaveNote()
+              if (e.key === 'Escape') setShowNoteInput(false)
+            }}
+            placeholder="Add a quick note... (⌘+Enter to save)"
+            className="w-full bg-transparent text-sm text-foreground placeholder:text-muted-foreground resize-none outline-none leading-relaxed"
             rows={2}
           />
-          <button
-            onClick={handleSaveNote}
-            className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium rounded-lg transition-colors"
-          >
-            Save
-          </button>
+          <div className="flex justify-end gap-2 mt-2">
+            <button
+              onClick={() => setShowNoteInput(false)}
+              className="px-3 py-1 text-xs text-muted-foreground hover:text-foreground rounded-lg hover:bg-muted transition-colors"
+            >
+              Cancel
+            </button>
+            <button
+              onClick={handleSaveNote}
+              className="px-3 py-1 bg-primary text-primary-foreground text-xs font-medium rounded-lg hover:opacity-90 transition-opacity"
+            >
+              Save Note
+            </button>
+          </div>
         </div>
       )}
 
+      {/* Analytics Modal */}
       {showAnalytics && (
         <HabitAnalytics
           habit={habit}
@@ -240,6 +298,6 @@ export default function HabitItem({ habit, selectedDate }: HabitItemProps) {
           onClose={() => setShowAnalytics(false)}
         />
       )}
-    </>
+    </div>
   )
 }

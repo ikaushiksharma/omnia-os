@@ -1,7 +1,7 @@
 'use client'
 
-import { X } from 'lucide-react'
-import { useState } from 'react'
+import { X, Zap } from 'lucide-react'
+import { useRef, useState } from 'react'
 import { FrequencyType, HabitType, TimeOfDay, useHabitStore } from '@/lib/store/habits-store'
 
 interface HabitFormProps {
@@ -9,13 +9,20 @@ interface HabitFormProps {
 }
 
 const DAYS_OF_WEEK = [
-  { label: 'S', value: 0 },
-  { label: 'M', value: 1 },
-  { label: 'T', value: 2 },
-  { label: 'W', value: 3 },
-  { label: 'T', value: 4 },
-  { label: 'F', value: 5 },
-  { label: 'S', value: 6 }
+  { label: 'Su', value: 0 },
+  { label: 'Mo', value: 1 },
+  { label: 'Tu', value: 2 },
+  { label: 'We', value: 3 },
+  { label: 'Th', value: 4 },
+  { label: 'Fr', value: 5 },
+  { label: 'Sa', value: 6 }
+]
+
+const TIME_OPTIONS: { value: TimeOfDay; label: string; emoji: string }[] = [
+  { value: 'morning', label: 'Morning', emoji: '🌅' },
+  { value: 'afternoon', label: 'Afternoon', emoji: '☀️' },
+  { value: 'evening', label: 'Evening', emoji: '🌙' },
+  { value: 'anytime', label: 'Anytime', emoji: '⚡' }
 ]
 
 export default function HabitForm({ onClose }: HabitFormProps) {
@@ -28,10 +35,11 @@ export default function HabitForm({ onClose }: HabitFormProps) {
   const [frequencyValuesDays, setFrequencyValuesDays] = useState<number[]>([1, 2, 3, 4, 5])
   const [frequencyValuesTimes, setFrequencyValuesTimes] = useState<number>(3)
   const [timeOfDay, setTimeOfDay] = useState<TimeOfDay>('anytime')
+  const [isLoading, setIsLoading] = useState(false)
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!name.trim()) return
+    if (!name.trim() || isLoading) return
 
     const freqVals =
       frequencyType === 'daily'
@@ -40,7 +48,8 @@ export default function HabitForm({ onClose }: HabitFormProps) {
           ? frequencyValuesDays
           : frequencyValuesTimes
 
-    addHabit({
+    setIsLoading(true)
+    await addHabit({
       name: name.trim(),
       type,
       targetValue: type === 'numeric' ? targetValue : undefined,
@@ -48,6 +57,7 @@ export default function HabitForm({ onClose }: HabitFormProps) {
       frequencyValues: freqVals,
       timeOfDay
     })
+    setIsLoading(false)
     onClose()
   }
 
@@ -58,22 +68,28 @@ export default function HabitForm({ onClose }: HabitFormProps) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4 bg-slate-900/40 dark:bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="bg-white dark:bg-zinc-900 rounded-3xl sm:rounded-2xl shadow-xl w-full max-w-md overflow-hidden animate-in slide-in-from-bottom-8 sm:slide-in-from-bottom-0 sm:zoom-in-95">
-        <div className="flex items-center justify-between p-5 border-b border-slate-100 dark:border-zinc-800">
-          <h2 className="text-lg font-bold text-slate-800 dark:text-slate-100">New Habit</h2>
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-in fade-in-0 duration-200">
+      <div className="glass-tier-3 border border-glass-border w-full max-w-md rounded-2xl sm:rounded-2xl shadow-2xl overflow-hidden animate-in slide-in-from-bottom-6 sm:zoom-in-95 duration-200">
+        {/* Header */}
+        <div className="flex items-center justify-between px-5 py-4 border-b border-border">
+          <div className="flex items-center gap-2">
+            <div className="w-7 h-7 rounded-lg bg-primary/15 flex items-center justify-center">
+              <Zap size={14} className="text-primary" />
+            </div>
+            <h2 className="text-base font-semibold text-foreground">New Habit</h2>
+          </div>
           <button
             onClick={onClose}
-            className="p-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 hover:bg-slate-100 dark:hover:bg-zinc-800 rounded-full transition-colors"
+            className="p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg transition-colors"
           >
-            <X size={20} />
+            <X size={16} />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-5 space-y-6">
+        <form onSubmit={handleSubmit} className="p-5 space-y-5">
           {/* Name */}
-          <div className="space-y-2">
-            <label className="text-sm font-semibold text-slate-700 dark:text-slate-300">
+          <div className="space-y-1.5">
+            <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
               I want to...
             </label>
             <input
@@ -81,7 +97,7 @@ export default function HabitForm({ onClose }: HabitFormProps) {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Read 30 pages, Drink water"
-              className="w-full px-4 py-3 bg-slate-50 dark:bg-zinc-800/50 border border-slate-200 dark:border-zinc-700 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all dark:text-slate-100 placeholder:text-slate-400"
+              className="w-full px-3 py-2.5 bg-input/50 border border-border rounded-lg text-sm text-foreground placeholder:text-muted-foreground focus:ring-2 focus:ring-primary/50 focus:border-primary outline-none transition-all"
               autoFocus
               required
             />
@@ -89,66 +105,85 @@ export default function HabitForm({ onClose }: HabitFormProps) {
 
           {/* Type */}
           <div className="space-y-2">
-            <label className="text-sm font-semibold text-slate-700 dark:text-slate-300">
-              How to track it?
+            <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+              Track as
             </label>
-            <div className="flex p-1 bg-slate-100 dark:bg-zinc-800/80 rounded-xl">
-              <button
-                type="button"
-                onClick={() => setType('boolean')}
-                className={`flex-1 py-2 text-sm font-medium rounded-lg transition-all ${type === 'boolean' ? 'bg-white dark:bg-zinc-700 shadow-sm text-slate-900 dark:text-white' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700'}`}
-              >
-                Yes/No
-              </button>
-              <button
-                type="button"
-                onClick={() => setType('numeric')}
-                className={`flex-1 py-2 text-sm font-medium rounded-lg transition-all ${type === 'numeric' ? 'bg-white dark:bg-zinc-700 shadow-sm text-slate-900 dark:text-white' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700'}`}
-              >
-                Measurable
-              </button>
+            <div className="grid grid-cols-2 gap-2">
+              {[
+                { value: 'boolean' as HabitType, label: 'Yes / No', desc: 'Did you do it?' },
+                { value: 'numeric' as HabitType, label: 'Measurable', desc: 'Count or measure' }
+              ].map((opt) => (
+                <button
+                  key={opt.value}
+                  type="button"
+                  onClick={() => setType(opt.value)}
+                  className={`p-3 text-left rounded-xl border transition-all ${
+                    type === opt.value
+                      ? 'border-primary bg-primary/10 text-primary'
+                      : 'border-border bg-card text-foreground hover:border-primary/40'
+                  }`}
+                >
+                  <p className="text-xs font-semibold">{opt.label}</p>
+                  <p
+                    className={`text-[11px] mt-0.5 ${type === opt.value ? 'text-primary/70' : 'text-muted-foreground'}`}
+                  >
+                    {opt.desc}
+                  </p>
+                </button>
+              ))}
             </div>
 
             {type === 'numeric' && (
-              <div className="flex items-center space-x-3 mt-3 animate-in slide-in-from-top-2">
-                <span className="text-sm text-slate-500">Target daily value:</span>
+              <div className="flex items-center gap-3 mt-2 p-3 bg-muted/50 rounded-lg animate-in fade-in-0 slide-in-from-top-1">
+                <span className="text-sm text-muted-foreground flex-1">Daily target</span>
                 <input
                   type="number"
                   min="1"
                   value={targetValue}
                   onChange={(e) => setTargetValue(parseInt(e.target.value) || 1)}
-                  className="w-20 px-3 py-2 bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-lg outline-none focus:ring-2 focus:ring-blue-500 dark:text-white"
+                  className="w-16 px-2 py-1.5 bg-input border border-border rounded-lg text-sm text-center font-medium text-foreground outline-none focus:ring-2 focus:ring-primary/50"
                 />
               </div>
             )}
           </div>
 
           {/* Frequency */}
-          <div className="space-y-3">
-            <label className="text-sm font-semibold text-slate-700 dark:text-slate-300">
+          <div className="space-y-2">
+            <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
               How often?
             </label>
-            <select
-              value={frequencyType}
-              onChange={(e) => setFrequencyType(e.target.value as FrequencyType)}
-              className="w-full px-4 py-3 bg-slate-50 dark:bg-zinc-800/50 border border-slate-200 dark:border-zinc-700 rounded-xl outline-none focus:ring-2 focus:ring-blue-500 dark:text-slate-100 appearance-none"
-            >
-              <option value="daily">Everyday</option>
-              <option value="specific_days">Specific Days</option>
-              <option value="times_per_week">Times per Week</option>
-            </select>
+            <div className="grid grid-cols-3 gap-2">
+              {[
+                { value: 'daily' as FrequencyType, label: 'Every day' },
+                { value: 'specific_days' as FrequencyType, label: 'Specific days' },
+                { value: 'times_per_week' as FrequencyType, label: 'Times / week' }
+              ].map((opt) => (
+                <button
+                  key={opt.value}
+                  type="button"
+                  onClick={() => setFrequencyType(opt.value)}
+                  className={`py-2 px-2 text-xs font-medium rounded-lg border transition-all ${
+                    frequencyType === opt.value
+                      ? 'border-primary bg-primary/10 text-primary'
+                      : 'border-border bg-card text-foreground hover:border-primary/40'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
 
             {frequencyType === 'specific_days' && (
-              <div className="flex justify-between mt-3 animate-in slide-in-from-top-2">
+              <div className="flex justify-between gap-1 mt-2 animate-in fade-in-0 slide-in-from-top-1">
                 {DAYS_OF_WEEK.map((day) => (
                   <button
                     key={day.value}
                     type="button"
                     onClick={() => toggleDay(day.value)}
-                    className={`w-10 h-10 rounded-full flex items-center justify-center text-sm font-medium transition-all ${
+                    className={`flex-1 h-8 rounded-lg flex items-center justify-center text-xs font-semibold transition-all ${
                       frequencyValuesDays.includes(day.value)
-                        ? 'bg-blue-500 text-white shadow-md'
-                        : 'bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-zinc-700'
+                        ? 'bg-primary text-primary-foreground'
+                        : 'bg-muted text-muted-foreground hover:bg-accent'
                     }`}
                   >
                     {day.label}
@@ -158,38 +193,39 @@ export default function HabitForm({ onClose }: HabitFormProps) {
             )}
 
             {frequencyType === 'times_per_week' && (
-              <div className="flex items-center space-x-3 mt-3 animate-in slide-in-from-top-2">
+              <div className="flex items-center gap-3 mt-2 p-3 bg-muted/50 rounded-lg animate-in fade-in-0 slide-in-from-top-1">
+                <span className="text-sm text-muted-foreground flex-1">Times per week</span>
                 <input
                   type="number"
                   min="1"
                   max="7"
                   value={frequencyValuesTimes}
                   onChange={(e) => setFrequencyValuesTimes(parseInt(e.target.value) || 1)}
-                  className="w-20 px-3 py-2 bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-lg outline-none focus:ring-2 focus:ring-blue-500 dark:text-white"
+                  className="w-16 px-2 py-1.5 bg-input border border-border rounded-lg text-sm text-center font-medium text-foreground outline-none focus:ring-2 focus:ring-primary/50"
                 />
-                <span className="text-sm text-slate-500">times per week</span>
               </div>
             )}
           </div>
 
           {/* Time of Day */}
           <div className="space-y-2">
-            <label className="text-sm font-semibold text-slate-700 dark:text-slate-300">
+            <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
               Time of Day
             </label>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-              {(['morning', 'afternoon', 'evening', 'anytime'] as TimeOfDay[]).map((t) => (
+              {TIME_OPTIONS.map((t) => (
                 <button
-                  key={t}
+                  key={t.value}
                   type="button"
-                  onClick={() => setTimeOfDay(t)}
-                  className={`px-3 py-2 text-xs font-medium uppercase tracking-wider rounded-lg border transition-all ${
-                    timeOfDay === t
-                      ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-400'
-                      : 'border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-slate-500 dark:text-slate-400 hover:border-slate-300'
+                  onClick={() => setTimeOfDay(t.value)}
+                  className={`py-2 text-xs font-medium rounded-lg border transition-all flex items-center justify-center gap-1.5 ${
+                    timeOfDay === t.value
+                      ? 'border-primary bg-primary/10 text-primary'
+                      : 'border-border bg-card text-foreground hover:border-primary/40'
                   }`}
                 >
-                  {t}
+                  <span>{t.emoji}</span>
+                  {t.label}
                 </button>
               ))}
             </div>
@@ -197,10 +233,10 @@ export default function HabitForm({ onClose }: HabitFormProps) {
 
           <button
             type="submit"
-            disabled={!name.trim()}
-            className="w-full py-4 mt-4 bg-slate-900 dark:bg-slate-50 text-white dark:text-slate-900 rounded-xl font-semibold shadow-md hover:opacity-90 transition-opacity disabled:opacity-50"
+            disabled={!name.trim() || isLoading}
+            className="w-full py-3 mt-2 bg-primary text-primary-foreground rounded-xl font-semibold text-sm hover:opacity-90 active:scale-[0.98] transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-sm shadow-primary/20"
           >
-            Create Habit
+            {isLoading ? 'Creating...' : 'Create Habit'}
           </button>
         </form>
       </div>

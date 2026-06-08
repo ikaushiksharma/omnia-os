@@ -18,7 +18,10 @@ export function getLocalDateString(date: Date): string {
 
 export function parseLocalDate(dateStr: string): Date {
   // Parses YYYY-MM-DD into local Date at midnight
-  const [year, month, day] = dateStr.split('-').map(Number)
+  const parts = dateStr.split('-').map(Number)
+  const year = parts[0] ?? 2000
+  const month = parts[1] ?? 1
+  const day = parts[2] ?? 1
   return new Date(year, month - 1, day)
 }
 
@@ -44,7 +47,7 @@ export function calculateStreaks(habit: Habit, logs: HabitLog[], todayStr: strin
   // Sort all logged dates to find best streak by just iterating forward
   // But we also need to account for days where there's NO log.
 
-  const createdDate = parseLocalDate(habit.createdAt.split('T')[0])
+  const createdDate = parseLocalDate(habit.createdAt.substring(0, 10))
   const startDate = startOfDay(createdDate)
 
   if (habit.frequencyType === 'times_per_week') {
@@ -130,7 +133,7 @@ export function getCompletionRate(habit: Habit, logs: HabitLog[], todayStr: stri
   let eligibleDays = 0
   let completedDays = 0
 
-  const createdDate = parseLocalDate(habit.createdAt.split('T')[0])
+  const createdDate = parseLocalDate(habit.createdAt.substring(0, 10))
 
   // Max 30 days lookback
   const thirtyDaysAgo = new Date(todayDate.getTime() - 29 * 24 * 60 * 60 * 1000)
