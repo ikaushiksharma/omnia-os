@@ -1,10 +1,10 @@
 'use client'
 
-import { useRef, useEffect } from 'react'
-import { useInfiniteQuery } from '@tanstack/react-query'
+import type { AddToWatchlistInput, SharedWatchlistMeta } from '@repo/api-client'
 import { watchlistApi } from '@repo/api-client'
-import type { SharedWatchlistMeta, AddToWatchlistInput } from '@repo/api-client'
-import { MediaCard, CardSkeletons } from '@/components/lifestyle/watchlist/media-card'
+import { useInfiniteQuery } from '@tanstack/react-query'
+import { useEffect, useRef } from 'react'
+import { CardSkeletons, MediaCard } from '@/components/lifestyle/watchlist/media-card'
 import type { WatchlistFilters } from './watchlist-filters'
 
 interface Props {

@@ -1,10 +1,10 @@
 'use client'
 
-import { useState, useRef } from 'react'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { tasksApi } from '@repo/api-client'
-import { Plus, Loader2 } from 'lucide-react'
 import { cn } from '@repo/ui/lib/utils'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { Loader2, Plus } from 'lucide-react'
+import { useRef, useState } from 'react'
 
 interface QuickAddBarProps {
   /** When true, the created task is also committed to My Day (default: true) */

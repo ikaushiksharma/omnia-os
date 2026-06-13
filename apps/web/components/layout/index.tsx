@@ -1,8 +1,8 @@
 import { SidebarProvider, SidebarTrigger } from '@repo/ui/components/sidebar'
-import { AppSidebar } from './sidebar'
 import { ModeToggle } from '../mode-toggle'
-import { UserNav } from './user-nav'
 import { InvitationsInbox } from './invitations-inbox'
+import { AppSidebar } from './sidebar'
+import { UserNav } from './user-nav'
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (

@@ -46,6 +46,7 @@
     "@tiptap/starter-kit": "^3.23.4",
     "@tiptap/suggestion": "^3.23.4",
     "better-auth": "^1.6.11",
+    "date-fns": "catalog:",
     "idb-keyval": "^6.2.2",
     "lowlight": "^3.3.0",
     "lucide-react": "catalog:",
@@ -55,7 +56,8 @@
     "react": "19.2.0",
     "react-dom": "19.2.0",
     "recharts": "^3.8.1",
-    "sonner": "^2.0.7"
+    "sonner": "^2.0.7",
+    "zustand": "^5.0.14"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.4.13",

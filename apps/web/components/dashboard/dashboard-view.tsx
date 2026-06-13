@@ -402,7 +402,7 @@ export function DashboardView() {
                       year: 'numeric'
                     })}
                   </p>
-                  {note.tags.length > 0 && (
+                  {note?.tags?.length > 0 && (
                     <div className="flex flex-wrap gap-1 mt-0.5">
                       {note.tags.slice(0, 3).map((tag) => (
                         <span

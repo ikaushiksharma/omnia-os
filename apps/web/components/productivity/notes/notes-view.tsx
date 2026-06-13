@@ -79,7 +79,7 @@ const NoteCard = React.memo(function NoteCard({
         </Button>
       </div>
 
-      {note.tags.length > 0 && (
+      {note?.tags?.length > 0 && (
         <div className="flex flex-wrap gap-1">
           {note.tags.map((t) => (
             <TagPill key={t} tag={t} />

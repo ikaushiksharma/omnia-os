@@ -1,50 +1,52 @@
-export { ApiError, apiFetch } from "./client";
-export { watchlistApi } from "./watchlist";
+export { ApiError, apiFetch } from './client'
+export type { DashboardData } from './dashboard'
+export { dashboardApi } from './dashboard'
 export type {
-  MediaItem,
-  WatchlistItem,
-  WatchlistKey,
-  WatchlistInfo,
-  WatchlistListItem,
-  WatchlistOwner,
-  WatchlistResponse,
-  WatchlistQueryParams,
-  PaginatedWatchlistItems,
-  PaginatedWatchlistDetail,
-  SharedWatchlistMeta,
-  InvitationResponse,
-  PaginatedMediaItems,
-  AddToWatchlistInput,
-} from "./watchlist";
-export { invitationsApi } from "./invitations";
-export { notesApi } from "./notes";
-export type { Note, CreateNoteInput, UpdateNoteInput } from "./notes";
-export { emailApi } from "./email";
-export type {
-  EmailSummary,
   EmailListResponse,
   EmailMessage,
+  EmailSummary,
   EmailThread,
-  SendEmailInput,
-} from "./email";
-export { tasksApi } from "./tasks";
+  SendEmailInput
+} from './email'
+export { emailApi } from './email'
+export type { Habit, HabitLog } from './habits'
+export { analyticsApi, habitsApi, notificationsApi } from './habits'
+export { invitationsApi } from './invitations'
+export type { CreateNoteInput, Note, UpdateNoteInput } from './notes'
+export { notesApi } from './notes'
+export { idbPersister, queryClient } from './query-client'
 export type {
-  Task,
-  TaskWithProject,
   CalendarTask,
-  RecurrenceRule,
   Column,
+  CreateColumnInput,
+  CreateProjectInput,
+  CreateQuickTaskInput,
+  CreateTaskInput,
+  MoveTaskInput,
   Project,
   ProjectSummary,
-  CreateProjectInput,
-  UpdateProjectInput,
-  CreateColumnInput,
+  RecurrenceRule,
+  Task,
+  TaskWithProject,
   UpdateColumnInput,
-  CreateTaskInput,
-  UpdateTaskInput,
-  MoveTaskInput,
-  CreateQuickTaskInput,
-} from "./tasks";
-export { dashboardApi } from "./dashboard";
-export type { DashboardData } from "./dashboard";
-export { queryClient, idbPersister } from "./query-client";
+  UpdateProjectInput,
+  UpdateTaskInput
+} from './tasks'
+export { tasksApi } from './tasks'
+export type {
+  AddToWatchlistInput,
+  InvitationResponse,
+  MediaItem,
+  PaginatedMediaItems,
+  PaginatedWatchlistDetail,
+  PaginatedWatchlistItems,
+  SharedWatchlistMeta,
+  WatchlistInfo,
+  WatchlistItem,
+  WatchlistKey,
+  WatchlistListItem,
+  WatchlistOwner,
+  WatchlistQueryParams,
+  WatchlistResponse
+} from './watchlist'
+export { watchlistApi } from './watchlist'

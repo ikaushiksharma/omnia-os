@@ -126,6 +126,7 @@ exports.Prisma.UserScalarFieldEnum = {
   email: 'email',
   emailVerified: 'emailVerified',
   image: 'image',
+  timezone: 'timezone',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
@@ -291,6 +292,51 @@ exports.Prisma.TaskScalarFieldEnum = {
   recurrenceRule: 'recurrenceRule'
 };
 
+exports.Prisma.HabitScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  name: 'name',
+  type: 'type',
+  targetValue: 'targetValue',
+  frequencyType: 'frequencyType',
+  frequencyValues: 'frequencyValues',
+  timeOfDay: 'timeOfDay',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.HabitLogScalarFieldEnum = {
+  id: 'id',
+  habitId: 'habitId',
+  userId: 'userId',
+  date: 'date',
+  status: 'status',
+  value: 'value',
+  note: 'note',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.NotificationSettingsScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  habitId: 'habitId',
+  reminderTime: 'reminderTime',
+  isEnabled: 'isEnabled',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.PushSubscriptionScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  endpoint: 'endpoint',
+  p256dh: 'p256dh',
+  auth: 'auth',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -339,7 +385,11 @@ exports.Prisma.ModelName = {
   EmailCache: 'EmailCache',
   Project: 'Project',
   Column: 'Column',
-  Task: 'Task'
+  Task: 'Task',
+  Habit: 'Habit',
+  HabitLog: 'HabitLog',
+  NotificationSettings: 'NotificationSettings',
+  PushSubscription: 'PushSubscription'
 };
 
 /**

@@ -1,16 +1,6 @@
 'use client'
-import Link from 'next/link'
-import { useRouter } from 'next/navigation'
-import { LayoutGrid, LogOut, User } from 'lucide-react'
-
-import { Button } from '@repo/ui/components/button'
 import { Avatar, AvatarFallback, AvatarImage } from '@repo/ui/components/avatar'
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-  TooltipProvider
-} from '@repo/ui/components/tooltip'
+import { Button } from '@repo/ui/components/button'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -20,6 +10,15 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger
 } from '@repo/ui/components/dropdown-menu'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger
+} from '@repo/ui/components/tooltip'
+import { LayoutGrid, LogOut, User } from 'lucide-react'
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { signOut, useSession } from '@/lib/auth-client'
 
 export function UserNav() {
