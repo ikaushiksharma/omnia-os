@@ -1,9 +1,16 @@
 'use client'
 
-import { Check, MoreHorizontal, Plus, X, StickyNote, ChevronDown } from 'lucide-react'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger
+} from '@repo/ui/components/dropdown-menu'
+import { Check, MoreHorizontal, Plus, StickyNote } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Habit, useHabitStore } from '@/lib/store/habits-store'
-import HabitAnalytics from './habit-analytics'
+import HabitAnalytics from './habit-details'
 
 interface HabitItemProps {
   habit: Habit
@@ -12,11 +19,9 @@ interface HabitItemProps {
 
 export default function HabitItem({ habit, selectedDate }: HabitItemProps) {
   const { logs, addLog, updateLog, deleteHabit } = useHabitStore()
-  const [showOptions, setShowOptions] = useState(false)
   const [showAnalytics, setShowAnalytics] = useState(false)
   const [showNoteInput, setShowNoteInput] = useState(false)
   const [noteText, setNoteText] = useState('')
-  const menuRef = useRef<HTMLDivElement>(null)
   const noteRef = useRef<HTMLTextAreaElement>(null)
 
   const log = logs.find((l) => l.habitId === habit.id && l.date === selectedDate)
@@ -26,19 +31,6 @@ export default function HabitItem({ habit, selectedDate }: HabitItemProps) {
   const currentValue = log?.value || 0
   const targetValue = habit.targetValue || 1
   const progressPercent = Math.min(100, (currentValue / targetValue) * 100)
-
-  // Close menu when clicking outside
-  useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
-        setShowOptions(false)
-      }
-    }
-    if (showOptions) {
-      document.addEventListener('mousedown', handleClickOutside)
-    }
-    return () => document.removeEventListener('mousedown', handleClickOutside)
-  }, [showOptions])
 
   // Focus note textarea when shown
   useEffect(() => {
@@ -54,7 +46,6 @@ export default function HabitItem({ habit, selectedDate }: HabitItemProps) {
     } else {
       addLog({ habitId: habit.id, date: selectedDate, status: 'completed' })
     }
-    setShowOptions(false)
     setShowNoteInput(false)
   }
 
@@ -76,7 +67,6 @@ export default function HabitItem({ habit, selectedDate }: HabitItemProps) {
     } else {
       addLog({ habitId: habit.id, date: selectedDate, status: 'skipped' })
     }
-    setShowOptions(false)
   }
 
   const handleSaveNote = () => {
@@ -94,7 +84,6 @@ export default function HabitItem({ habit, selectedDate }: HabitItemProps) {
 
   const openNoteInput = (e: React.MouseEvent) => {
     e.stopPropagation()
-    setShowOptions(false)
     setNoteText(log?.note || '')
     setShowNoteInput(true)
   }
@@ -207,51 +196,34 @@ export default function HabitItem({ habit, selectedDate }: HabitItemProps) {
           </button>
 
           {/* More options */}
-          <div className="relative" ref={menuRef}>
-            <button
-              onClick={(e) => {
-                e.stopPropagation()
-                setShowOptions(!showOptions)
-              }}
-              className="p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg transition-colors"
-            >
-              <MoreHorizontal size={16} />
-            </button>
-
-            {showOptions && (
-              <div className="absolute right-0 top-full mt-1 w-36 glass-tier-3 rounded-xl border border-border shadow-lg overflow-hidden z-20 animate-in fade-in-0 slide-in-from-top-1 duration-100">
-                <button
-                  onClick={handleSkip}
-                  className="w-full text-left px-3 py-2 text-sm text-foreground hover:bg-accent transition-colors"
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                onClick={(e) => e.stopPropagation()}
+                className="p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg transition-colors"
+              >
+                <MoreHorizontal size={16} />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-36">
+              <DropdownMenuItem onClick={handleSkip}>Mark as Skipped</DropdownMenuItem>
+              {log && (
+                <DropdownMenuItem
+                  onClick={() => updateLog(log.id, { status: 'failed', value: 0, note: undefined })}
+                  className="text-destructive focus:text-destructive"
                 >
-                  Mark as Skipped
-                </button>
-                {log && (
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      updateLog(log.id, { status: 'failed', value: 0, note: undefined })
-                      setShowOptions(false)
-                    }}
-                    className="w-full text-left px-3 py-2 text-sm text-destructive hover:bg-destructive/10 transition-colors"
-                  >
-                    Reset
-                  </button>
-                )}
-                <div className="h-px bg-border" />
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    setShowOptions(false)
-                    deleteHabit(habit.id)
-                  }}
-                  className="w-full text-left px-3 py-2 text-sm text-destructive hover:bg-destructive/10 transition-colors"
-                >
-                  Delete Habit
-                </button>
-              </div>
-            )}
-          </div>
+                  Reset
+                </DropdownMenuItem>
+              )}
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                onClick={() => deleteHabit(habit.id)}
+                className="text-destructive focus:text-destructive"
+              >
+                Delete Habit
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
 
