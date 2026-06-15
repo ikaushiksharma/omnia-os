@@ -1,11 +1,17 @@
-import { Controller, Post, Body, Delete, Get } from '@nestjs/common'
+import { Controller, Delete, Get, Headers, Post, Body, UnauthorizedException } from '@nestjs/common'
+import { ConfigService } from '@nestjs/config'
 import { Session, type UserSession } from '@thallesp/nestjs-better-auth'
-import { NotificationsService } from './notifications.service'
+import { CronService } from './cron.service'
 import { SubscribeDto } from './dto/subscribe.dto'
+import { NotificationsService } from './notifications.service'
 
 @Controller('communications/notifications')
 export class NotificationsController {
-  constructor(private readonly notificationsService: NotificationsService) {}
+  constructor(
+    private readonly notificationsService: NotificationsService,
+    private readonly cronService: CronService,
+    private readonly configService: ConfigService
+  ) {}
 
   @Get('vapid-public-key')
   getVapidPublicKey() {
@@ -20,5 +26,23 @@ export class NotificationsController {
   @Delete('unsubscribe')
   unsubscribe(@Session() session: UserSession, @Body('endpoint') endpoint: string) {
     return this.notificationsService.unsubscribe(session.user.id, endpoint)
+  }
+
+  /**
+   * Vercel Cron fallback — called by Vercel Cron on schedule (every hour).
+   * @nestjs/schedule does not run on serverless — this endpoint is the alternative.
+   * Vercel automatically sets Authorization: Bearer <CRON_SECRET> on cron requests.
+   */
+  @Post('cron/reminders')
+  async triggerReminders(@Headers('authorization') auth: string) {
+    const secret = this.configService.get<string>('CRON_SECRET')
+    const expected = secret ? `Bearer ${secret}` : null
+
+    if (!expected || auth !== expected) {
+      throw new UnauthorizedException('Invalid cron secret')
+    }
+
+    await this.cronService.handleReminders()
+    return { ok: true }
   }
 }

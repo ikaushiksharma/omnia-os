@@ -1,1 +1,9 @@
-{ "env": { "NODE_OPTIONS": "--experimental-require-module" } }
+{
+  "env": { "NODE_OPTIONS": "--experimental-require-module" },
+  "crons": [
+    {
+      "path": "/communications/notifications/cron/reminders",
+      "schedule": "0 * * * *"
+    }
+  ]
+}
