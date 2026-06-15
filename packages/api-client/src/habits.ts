@@ -73,6 +73,9 @@ export const analyticsApi = {
 }
 
 export const notificationsApi = {
+  getVapidPublicKey: () =>
+    apiFetch<{ publicKey: string }>('/communications/notifications/vapid-public-key'),
+
   subscribe: (data: { endpoint: string; p256dh: string; auth: string; reminderTime?: string }) =>
     apiFetch<{ success: boolean }>('/communications/notifications/subscribe', {
       method: 'POST',

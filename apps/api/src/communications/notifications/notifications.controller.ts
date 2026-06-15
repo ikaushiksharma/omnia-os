@@ -1,4 +1,4 @@
-import { Controller, Post, Body, Delete } from '@nestjs/common'
+import { Controller, Post, Body, Delete, Get } from '@nestjs/common'
 import { Session, type UserSession } from '@thallesp/nestjs-better-auth'
 import { NotificationsService } from './notifications.service'
 import { SubscribeDto } from './dto/subscribe.dto'
@@ -6,6 +6,11 @@ import { SubscribeDto } from './dto/subscribe.dto'
 @Controller('communications/notifications')
 export class NotificationsController {
   constructor(private readonly notificationsService: NotificationsService) {}
+
+  @Get('vapid-public-key')
+  getVapidPublicKey() {
+    return { publicKey: this.notificationsService.getVapidPublicKey() }
+  }
 
   @Post('subscribe')
   subscribe(@Session() session: UserSession, @Body() subscribeDto: SubscribeDto) {

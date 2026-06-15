@@ -17,7 +17,7 @@ export class CronService {
   async handleReminders() {
     this.logger.debug('Running habit reminder cron job')
     const now = new Date()
-    const currentHour = format(now, 'HH:00') // Check matches against rounded hour
+    const currentHour = format(now, 'HH:00') // Matches HH:00 normalized times stored in DB
     const today = format(now, 'yyyy-MM-dd')
 
     // Find settings that match the current time
@@ -56,6 +56,7 @@ export class CronService {
 
         for (const sub of subscriptions) {
           await this.notificationsService.sendNotification(
+            setting.userId,
             {
               endpoint: sub.endpoint,
               keys: { p256dh: sub.p256dh, auth: sub.auth }

@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common'
+import { ConfigService } from '@nestjs/config'
+import * as webPush from 'web-push'
 import { PrismaService } from '../../common/prisma/prisma.service'
 import { SubscribeDto } from './dto/subscribe.dto'
-import * as webPush from 'web-push'
-import { ConfigService } from '@nestjs/config'
 
 @Injectable()
 export class NotificationsService {
@@ -20,7 +20,16 @@ export class NotificationsService {
     }
   }
 
+  getVapidPublicKey(): string {
+    return this.configService.get<string>('VAPID_PUBLIC_KEY') || ''
+  }
+
   async subscribe(userId: string, subscribeDto: SubscribeDto) {
+    // Normalize reminderTime to HH:00 so cron (which runs on the hour) matches correctly
+    const normalizedReminderTime = subscribeDto.reminderTime
+      ? subscribeDto.reminderTime.split(':')[0].padStart(2, '0') + ':00'
+      : undefined
+
     // Upsert subscription
     const existing = await this.prisma.pushSubscription.findFirst({
       where: { userId, endpoint: subscribeDto.endpoint }
@@ -45,7 +54,7 @@ export class NotificationsService {
       })
     }
 
-    if (subscribeDto.reminderTime) {
+    if (normalizedReminderTime) {
       // Upsert notification settings
       const settings = await this.prisma.notificationSettings.findFirst({
         where: { userId, habitId: null }
@@ -54,13 +63,13 @@ export class NotificationsService {
       if (settings) {
         await this.prisma.notificationSettings.update({
           where: { id: settings.id },
-          data: { reminderTime: subscribeDto.reminderTime }
+          data: { reminderTime: normalizedReminderTime }
         })
       } else {
         await this.prisma.notificationSettings.create({
           data: {
             userId,
-            reminderTime: subscribeDto.reminderTime,
+            reminderTime: normalizedReminderTime,
             isEnabled: true
           }
         })
@@ -78,6 +87,7 @@ export class NotificationsService {
   }
 
   async sendNotification(
+    userId: string,
     subscription: { endpoint: string; keys: { p256dh: string; auth: string } },
     payload: any
   ) {
@@ -86,7 +96,10 @@ export class NotificationsService {
     } catch (error: any) {
       console.error('Error sending notification', error)
       if (error.statusCode === 410 || error.statusCode === 404) {
-        // Subscription expired or not found
+        // Subscription expired or not found — clean up from DB
+        await this.prisma.pushSubscription.deleteMany({
+          where: { userId, endpoint: subscription.endpoint }
+        })
       }
     }
   }
