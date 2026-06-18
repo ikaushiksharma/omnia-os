@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "next dev -p 8000",
     "build": "next build",
-    "start:prod": "next start",
+    "start:prod": "next start -p 8000",
     "lint": "biome lint .",
     "lint:fix": "biome lint --write .",
     "format": "biome format --write .",
