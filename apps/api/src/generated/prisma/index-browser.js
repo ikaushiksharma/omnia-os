@@ -126,6 +126,7 @@ exports.Prisma.UserScalarFieldEnum = {
   email: 'email',
   emailVerified: 'emailVerified',
   image: 'image',
+  username: 'username',
   timezone: 'timezone',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -165,20 +166,6 @@ exports.Prisma.VerificationScalarFieldEnum = {
   expiresAt: 'expiresAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
-};
-
-exports.Prisma.PasskeyScalarFieldEnum = {
-  id: 'id',
-  name: 'name',
-  publicKey: 'publicKey',
-  userId: 'userId',
-  credentialID: 'credentialID',
-  counter: 'counter',
-  deviceType: 'deviceType',
-  backedUp: 'backedUp',
-  transports: 'transports',
-  createdAt: 'createdAt',
-  aaguid: 'aaguid'
 };
 
 exports.Prisma.WatchlistScalarFieldEnum = {
@@ -377,7 +364,6 @@ exports.Prisma.ModelName = {
   Session: 'Session',
   Account: 'Account',
   Verification: 'Verification',
-  Passkey: 'Passkey',
   Watchlist: 'Watchlist',
   WatchlistItem: 'WatchlistItem',
   WatchlistInvitation: 'WatchlistInvitation',

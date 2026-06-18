@@ -27,6 +27,12 @@ export default function ProfilePage() {
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
+  // Username state
+  const [editingUsername, setEditingUsername] = useState(false)
+  const [username, setUsername] = useState('')
+  const [usernameError, setUsernameError] = useState<string | null>(null)
+  const [usernameSaving, setUsernameSaving] = useState(false)
+
   // Avatar state
   const [editingAvatar, setEditingAvatar] = useState(false)
   const [avatarStyle, setAvatarStyle] = useState(AVATAR_STYLES[0])
@@ -57,6 +63,35 @@ export default function ProfilePage() {
       setError(err.message ?? 'Failed to update profile.')
     } else {
       setEditing(false)
+    }
+  }
+
+  function startEditingUsername() {
+    setUsername((user as { username?: string })?.username ?? '')
+    setUsernameError(null)
+    setEditingUsername(true)
+  }
+
+  async function saveUsername() {
+    const trimmed = username.trim().toLowerCase()
+    if (trimmed.length < 3) {
+      setUsernameError('Username must be at least 3 characters.')
+      return
+    }
+    if (!/^[a-z0-9_]+$/.test(trimmed)) {
+      setUsernameError('Only lowercase letters, numbers, and underscores are allowed.')
+      return
+    }
+    setUsernameSaving(true)
+    setUsernameError(null)
+    const { error: err } = await authClient.updateUser({ username: trimmed } as Parameters<
+      typeof authClient.updateUser
+    >[0])
+    setUsernameSaving(false)
+    if (err) {
+      setUsernameError(err.message ?? 'Failed to update username.')
+    } else {
+      setEditingUsername(false)
     }
   }
 
@@ -214,6 +249,60 @@ export default function ProfilePage() {
                 </div>
               )}
               {error && <p className="text-sm text-destructive">{error}</p>}
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="username">Username</Label>
+              {editingUsername ? (
+                <div className="flex items-center gap-2">
+                  <Input
+                    id="username"
+                    value={username}
+                    onChange={(e) => setUsername(e.target.value)}
+                    className="max-w-sm"
+                    disabled={usernameSaving}
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    placeholder="your_username"
+                  />
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    onClick={saveUsername}
+                    disabled={usernameSaving}
+                  >
+                    <Check className="size-4" />
+                  </Button>
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    onClick={() => setEditingUsername(false)}
+                    disabled={usernameSaving}
+                  >
+                    <X className="size-4" />
+                  </Button>
+                </div>
+              ) : (
+                <div className="flex items-center gap-2">
+                  <p className="text-sm">
+                    {(user as { username?: string })?.username || (
+                      <span className="text-muted-foreground italic">No username set</span>
+                    )}
+                  </p>
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    onClick={startEditingUsername}
+                    className="h-6 w-6"
+                  >
+                    <Pencil className="size-3" />
+                  </Button>
+                </div>
+              )}
+              {usernameError && <p className="text-sm text-destructive">{usernameError}</p>}
+              <p className="text-xs text-muted-foreground">
+                Used for username + password login. Lowercase letters, numbers, underscores only.
+              </p>
             </div>
 
             <div className="grid gap-4 md:grid-cols-2">

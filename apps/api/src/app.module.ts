@@ -6,6 +6,7 @@ import { AppController } from './app.controller'
 import { AppService } from './app.service'
 import { auth } from './auth'
 import { PrismaService } from './common/prisma/prisma.service'
+import { UserModule } from './common/user/user.module'
 import { EmailModule } from './communications/email/email.module'
 import { NotificationsModule } from './communications/notifications/notifications.module'
 import { DashboardModule } from './dashboard/dashboard.module'
@@ -19,6 +20,7 @@ import { TasksModule } from './productivity/tasks/tasks.module'
   imports: [
     ConfigModule.forRoot({ isGlobal: true, envFilePath: '.env' }),
     AuthModule.forRoot({ auth }),
+    UserModule,
     WatchlistModule,
     InvitationsModule,
     NotesModule,
