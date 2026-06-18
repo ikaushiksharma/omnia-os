@@ -1,11 +1,25 @@
-import { Body, Controller, Get, Param, Patch, Post, Query } from '@nestjs/common'
+import {
+  Body,
+  Controller,
+  Get,
+  Headers,
+  Param,
+  Patch,
+  Post,
+  Query,
+  UnauthorizedException
+} from '@nestjs/common'
+import { ConfigService } from '@nestjs/config'
 import { Session, type UserSession } from '@thallesp/nestjs-better-auth'
-import { EmailService } from './email.service'
 import { MarkReadDto, SendEmailDto, ToggleStarDto } from './dto/email.dto'
+import { EmailService } from './email.service'
 
 @Controller('communications/emails')
 export class EmailController {
-  constructor(private readonly emailService: EmailService) {}
+  constructor(
+    private readonly emailService: EmailService,
+    private readonly configService: ConfigService
+  ) {}
 
   @Get()
   list(
@@ -20,6 +34,18 @@ export class EmailController {
   @Post('sync')
   sync(@Session() session: UserSession) {
     return this.emailService.syncInbox(session.user.id)
+  }
+
+  @Get('cron/sync')
+  async triggerSync(@Headers('authorization') auth: string) {
+    const secret = this.configService.get<string>('CRON_SECRET')
+    const expected = secret ? `Bearer ${secret}` : null
+
+    if (!expected || auth !== expected) {
+      throw new UnauthorizedException('Invalid cron secret')
+    }
+
+    return this.emailService.syncAllUsers()
   }
 
   @Post('triage')

@@ -1,4 +1,4 @@
-import { Controller, Delete, Get, Headers, Post, Body, UnauthorizedException } from '@nestjs/common'
+import { Body, Controller, Delete, Get, Headers, Post, UnauthorizedException } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
 import { Session, type UserSession } from '@thallesp/nestjs-better-auth'
 import { CronService } from './cron.service'
@@ -33,7 +33,7 @@ export class NotificationsController {
    * @nestjs/schedule does not run on serverless — this endpoint is the alternative.
    * Vercel automatically sets Authorization: Bearer <CRON_SECRET> on cron requests.
    */
-  @Post('cron/reminders')
+  @Get('cron/reminders')
   async triggerReminders(@Headers('authorization') auth: string) {
     const secret = this.configService.get<string>('CRON_SECRET')
     const expected = secret ? `Bearer ${secret}` : null

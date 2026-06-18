@@ -1,8 +1,8 @@
 import { Injectable, Logger } from '@nestjs/common'
 import { PrismaService } from '../../common/prisma/prisma.service'
-import { GmailService } from './gmail.service'
 import { AiTriageService } from './ai-triage.service'
 import type { SendEmailDto } from './dto/email.dto'
+import { GmailService } from './gmail.service'
 
 @Injectable()
 export class EmailService {
@@ -159,6 +159,28 @@ export class EmailService {
     )
 
     return { triaged: results.length }
+  }
+
+  async syncAllUsers() {
+    this.logger.log('Starting global email synchronization')
+    const accounts = await this.prisma.account.findMany({
+      where: { providerId: 'google' },
+      select: { userId: true }
+    })
+
+    const userIds = [...new Set(accounts.map((a) => a.userId))]
+    this.logger.log(`Found ${userIds.length} users with Google accounts`)
+
+    for (const userId of userIds) {
+      try {
+        await this.syncInbox(userId)
+        await this.triageInbox(userId)
+      } catch (error) {
+        this.logger.error(`Failed to sync email for user ${userId}:`, error)
+      }
+    }
+
+    return { usersSynced: userIds.length }
   }
 
   async markRead(userId: string, messageId: string, isRead: boolean) {

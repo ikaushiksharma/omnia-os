@@ -4,6 +4,10 @@
     {
       "path": "/communications/notifications/cron/reminders",
       "schedule": "0 0 * * *"
+    },
+    {
+      "path": "/communications/emails/cron/sync",
+      "schedule": "0 1 * * *"
     }
   ]
 }
