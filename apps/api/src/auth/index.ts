@@ -10,7 +10,7 @@ import { PrismaClient } from '../generated/prisma/client'
 const FROM_EMAIL = process.env.AUTH_EMAIL_FROM ?? 'noreply@omniaos.com'
 
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null
-const isProduction = process.env.NODE_ENV === 'production'
+const isProduction = process.env.NODE_ENV === 'production' && process.env.HTTPS_ENABLED === 'true'
 async function sendEmail(to: string, subject: string, html: string) {
   if (!resend) {
     console.warn('[auth] RESEND_API_KEY not set — email not sent:', { to, subject })
