@@ -1,6 +1,7 @@
 import { SidebarProvider, SidebarTrigger } from '@repo/ui/components/sidebar'
 import { ModeToggle } from '../mode-toggle'
 import { InvitationsInbox } from './invitations-inbox'
+import { SearchDialog } from './search-dialog'
 import { AppSidebar } from './sidebar'
 import { UserNav } from './user-nav'
 
@@ -15,6 +16,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               <SidebarTrigger />
             </div>
             <div className="flex flex-1 gap-2 items-center justify-end">
+              <SearchDialog />
               <ModeToggle />
               <InvitationsInbox />
               <UserNav />

@@ -16,6 +16,7 @@ import { InvitationsModule } from './lifestyle/invitations/invitations.module'
 import { WatchlistModule } from './lifestyle/watchlist/watchlist.module'
 import { NotesModule } from './productivity/notes/notes.module'
 import { TasksModule } from './productivity/tasks/tasks.module'
+import { SearchModule } from './search/search.module'
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true, envFilePath: '.env' }),
@@ -30,7 +31,8 @@ import { TasksModule } from './productivity/tasks/tasks.module'
     ScheduleModule.forRoot(),
     HabitsModule,
     AnalyticsModule,
-    NotificationsModule
+    NotificationsModule,
+    SearchModule
   ],
   controllers: [AppController],
   providers: [AppService, PrismaService]

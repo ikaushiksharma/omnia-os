@@ -50,3 +50,5 @@ export type {
   WatchlistResponse
 } from './watchlist'
 export { watchlistApi } from './watchlist'
+export type { SearchCategory, SearchReference, SearchResponse } from './search'
+export { searchApi } from './search'
