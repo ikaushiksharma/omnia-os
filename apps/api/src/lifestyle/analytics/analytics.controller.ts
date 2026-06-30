@@ -21,4 +21,9 @@ export class AnalyticsController {
   getSummary(@Session() session: UserSession) {
     return this.analyticsService.getWeeklySummary(session.user.id)
   }
+
+  @Get('streaks')
+  getStreaks(@Session() session: UserSession) {
+    return this.analyticsService.getStreaks(session.user.id)
+  }
 }

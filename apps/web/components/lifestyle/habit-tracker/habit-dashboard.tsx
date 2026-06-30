@@ -1,6 +1,8 @@
 'use client'
 
-import { BarChart3, Bell, Loader2, Plus } from 'lucide-react'
+import { analyticsApi } from '@repo/api-client'
+import { useQuery } from '@tanstack/react-query'
+import { BarChart3, Bell, Flame, Loader2, Plus, Trophy } from 'lucide-react'
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { useHabitStore } from '@/lib/store/habits-store'
@@ -15,6 +17,12 @@ export default function HabitDashboard() {
   const [isFormOpen, setIsFormOpen] = useState(false)
   const [mounted, setMounted] = useState(false)
   const fetchHabits = useHabitStore((state) => state.fetchHabits)
+
+  const { data: streaks = [] } = useQuery({
+    queryKey: ['streaks'],
+    queryFn: () => analyticsApi.getStreaks(),
+    enabled: mounted
+  })
 
   useEffect(() => {
     setSelectedDate(getLocalDateString(new Date()))
@@ -66,6 +74,39 @@ export default function HabitDashboard() {
       <div className="mb-5">
         <DateSelector selectedDate={selectedDate} onSelectDate={setSelectedDate} />
       </div>
+
+      {/* Streaks */}
+      {streaks.length > 0 && (
+        <div className="mb-5">
+          <h2 className="text-sm font-semibold text-muted-foreground mb-2 flex items-center gap-1.5">
+            <Flame size={14} className="text-orange-400" />
+            Streaks
+          </h2>
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+            {streaks.map((s) => (
+              <div
+                key={s.habitId}
+                className="rounded-xl glass-tier-2 border border-border px-3 py-2.5 flex flex-col gap-0.5"
+              >
+                <span className="text-xs text-muted-foreground truncate">{s.habitName}</span>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-sm font-bold text-foreground flex items-center gap-1">
+                    <Flame size={12} className="text-orange-400" />
+                    {s.currentStreak}d
+                  </span>
+                  {s.milestones.length > 0 && (
+                    <span className="flex items-center gap-0.5 text-xs text-yellow-500">
+                      <Trophy size={11} />
+                      {Math.max(...s.milestones)}
+                    </span>
+                  )}
+                </div>
+                <span className="text-[10px] text-muted-foreground">Best: {s.longestStreak}d</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Habits List */}
       <div className="flex-1 overflow-y-auto no-scrollbar pb-8">

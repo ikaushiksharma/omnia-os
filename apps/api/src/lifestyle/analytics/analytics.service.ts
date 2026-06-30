@@ -1,6 +1,15 @@
 import { Injectable } from '@nestjs/common'
+import {
+  differenceInCalendarDays,
+  endOfWeek,
+  endOfYear,
+  format,
+  parseISO,
+  startOfWeek,
+  startOfYear,
+  subDays
+} from 'date-fns'
 import { PrismaService } from '../../common/prisma/prisma.service'
-import { startOfYear, endOfYear, startOfWeek, endOfWeek, subDays, format } from 'date-fns'
 
 @Injectable()
 export class AnalyticsService {
@@ -97,5 +106,73 @@ export class AnalyticsService {
       mostConsistentHabit: mostConsistent,
       mostSkippedHabit: mostSkipped
     }
+  }
+
+  async getStreaks(userId: string) {
+    const habits = await this.prisma.habit.findMany({
+      where: { userId },
+      select: { id: true, name: true }
+    })
+
+    const results = await Promise.all(
+      habits.map(async (habit) => {
+        const logs = await this.prisma.habitLog.findMany({
+          where: { habitId: habit.id, userId, status: 'completed' },
+          orderBy: { date: 'asc' },
+          select: { date: true }
+        })
+
+        const dates = logs.map((l) => l.date).sort()
+
+        let currentStreak = 0
+        let longestStreak = 0
+        let tempStreak = 0
+        const today = format(new Date(), 'yyyy-MM-dd')
+        const yesterday = format(subDays(new Date(), 1), 'yyyy-MM-dd')
+
+        for (let i = 0; i < dates.length; i++) {
+          if (i === 0) {
+            tempStreak = 1
+          } else {
+            const prev = parseISO(dates[i - 1])
+            const curr = parseISO(dates[i])
+            const diff = differenceInCalendarDays(curr, prev)
+            if (diff === 1) {
+              tempStreak++
+            } else if (diff > 1) {
+              tempStreak = 1
+            }
+          }
+          if (tempStreak > longestStreak) longestStreak = tempStreak
+        }
+
+        if (dates.length > 0) {
+          const last = dates[dates.length - 1]
+          if (last === today || last === yesterday) {
+            currentStreak = 1
+            for (let i = dates.length - 2; i >= 0; i--) {
+              const diff = differenceInCalendarDays(parseISO(dates[i + 1]), parseISO(dates[i]))
+              if (diff === 1) {
+                currentStreak++
+              } else {
+                break
+              }
+            }
+          }
+        }
+
+        const milestones = [7, 30, 100].filter((m) => longestStreak >= m)
+
+        return {
+          habitId: habit.id,
+          habitName: habit.name,
+          currentStreak,
+          longestStreak,
+          milestones
+        }
+      })
+    )
+
+    return results
   }
 }

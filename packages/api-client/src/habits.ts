@@ -69,7 +69,18 @@ export const analyticsApi = {
       totalCompletions: number
       mostConsistentHabit: string | null
       mostSkippedHabit: string | null
-    }>('/lifestyle/analytics/summary')
+    }>('/lifestyle/analytics/summary'),
+
+  getStreaks: () =>
+    apiFetch<
+      {
+        habitId: string
+        habitName: string
+        currentStreak: number
+        longestStreak: number
+        milestones: number[]
+      }[]
+    >('/lifestyle/analytics/streaks')
 }
 
 export const notificationsApi = {
