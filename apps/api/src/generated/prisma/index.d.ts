@@ -93,6 +93,21 @@ export type NotificationSettings = $Result.DefaultSelection<Prisma.$Notification
  * 
  */
 export type PushSubscription = $Result.DefaultSelection<Prisma.$PushSubscriptionPayload>
+/**
+ * Model CalendarEvent
+ * 
+ */
+export type CalendarEvent = $Result.DefaultSelection<Prisma.$CalendarEventPayload>
+/**
+ * Model FocusSession
+ * 
+ */
+export type FocusSession = $Result.DefaultSelection<Prisma.$FocusSessionPayload>
+/**
+ * Model NoteLink
+ * 
+ */
+export type NoteLink = $Result.DefaultSelection<Prisma.$NoteLinkPayload>
 
 /**
  * Enums
@@ -106,11 +121,23 @@ export namespace $Enums {
 
 export type InvitationStatus = (typeof InvitationStatus)[keyof typeof InvitationStatus]
 
+
+export const WatchItemStatus: {
+  WANT_TO_WATCH: 'WANT_TO_WATCH',
+  WATCHED: 'WATCHED'
+};
+
+export type WatchItemStatus = (typeof WatchItemStatus)[keyof typeof WatchItemStatus]
+
 }
 
 export type InvitationStatus = $Enums.InvitationStatus
 
 export const InvitationStatus: typeof $Enums.InvitationStatus
+
+export type WatchItemStatus = $Enums.WatchItemStatus
+
+export const WatchItemStatus: typeof $Enums.WatchItemStatus
 
 /**
  * ##  Prisma Client ʲˢ
@@ -392,6 +419,36 @@ export class PrismaClient<
     * ```
     */
   get pushSubscription(): Prisma.PushSubscriptionDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.calendarEvent`: Exposes CRUD operations for the **CalendarEvent** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more CalendarEvents
+    * const calendarEvents = await prisma.calendarEvent.findMany()
+    * ```
+    */
+  get calendarEvent(): Prisma.CalendarEventDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.focusSession`: Exposes CRUD operations for the **FocusSession** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more FocusSessions
+    * const focusSessions = await prisma.focusSession.findMany()
+    * ```
+    */
+  get focusSession(): Prisma.FocusSessionDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.noteLink`: Exposes CRUD operations for the **NoteLink** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more NoteLinks
+    * const noteLinks = await prisma.noteLink.findMany()
+    * ```
+    */
+  get noteLink(): Prisma.NoteLinkDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -841,7 +898,10 @@ export namespace Prisma {
     Habit: 'Habit',
     HabitLog: 'HabitLog',
     NotificationSettings: 'NotificationSettings',
-    PushSubscription: 'PushSubscription'
+    PushSubscription: 'PushSubscription',
+    CalendarEvent: 'CalendarEvent',
+    FocusSession: 'FocusSession',
+    NoteLink: 'NoteLink'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -857,7 +917,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "session" | "account" | "verification" | "watchlist" | "watchlistItem" | "watchlistInvitation" | "note" | "emailCache" | "project" | "column" | "task" | "habit" | "habitLog" | "notificationSettings" | "pushSubscription"
+      modelProps: "user" | "session" | "account" | "verification" | "watchlist" | "watchlistItem" | "watchlistInvitation" | "note" | "emailCache" | "project" | "column" | "task" | "habit" | "habitLog" | "notificationSettings" | "pushSubscription" | "calendarEvent" | "focusSession" | "noteLink"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -2045,6 +2105,228 @@ export namespace Prisma {
           }
         }
       }
+      CalendarEvent: {
+        payload: Prisma.$CalendarEventPayload<ExtArgs>
+        fields: Prisma.CalendarEventFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.CalendarEventFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CalendarEventPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.CalendarEventFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CalendarEventPayload>
+          }
+          findFirst: {
+            args: Prisma.CalendarEventFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CalendarEventPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.CalendarEventFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CalendarEventPayload>
+          }
+          findMany: {
+            args: Prisma.CalendarEventFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CalendarEventPayload>[]
+          }
+          create: {
+            args: Prisma.CalendarEventCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CalendarEventPayload>
+          }
+          createMany: {
+            args: Prisma.CalendarEventCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.CalendarEventCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CalendarEventPayload>[]
+          }
+          delete: {
+            args: Prisma.CalendarEventDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CalendarEventPayload>
+          }
+          update: {
+            args: Prisma.CalendarEventUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CalendarEventPayload>
+          }
+          deleteMany: {
+            args: Prisma.CalendarEventDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.CalendarEventUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.CalendarEventUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CalendarEventPayload>[]
+          }
+          upsert: {
+            args: Prisma.CalendarEventUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CalendarEventPayload>
+          }
+          aggregate: {
+            args: Prisma.CalendarEventAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateCalendarEvent>
+          }
+          groupBy: {
+            args: Prisma.CalendarEventGroupByArgs<ExtArgs>
+            result: $Utils.Optional<CalendarEventGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.CalendarEventCountArgs<ExtArgs>
+            result: $Utils.Optional<CalendarEventCountAggregateOutputType> | number
+          }
+        }
+      }
+      FocusSession: {
+        payload: Prisma.$FocusSessionPayload<ExtArgs>
+        fields: Prisma.FocusSessionFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.FocusSessionFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FocusSessionPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.FocusSessionFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FocusSessionPayload>
+          }
+          findFirst: {
+            args: Prisma.FocusSessionFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FocusSessionPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.FocusSessionFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FocusSessionPayload>
+          }
+          findMany: {
+            args: Prisma.FocusSessionFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FocusSessionPayload>[]
+          }
+          create: {
+            args: Prisma.FocusSessionCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FocusSessionPayload>
+          }
+          createMany: {
+            args: Prisma.FocusSessionCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.FocusSessionCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FocusSessionPayload>[]
+          }
+          delete: {
+            args: Prisma.FocusSessionDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FocusSessionPayload>
+          }
+          update: {
+            args: Prisma.FocusSessionUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FocusSessionPayload>
+          }
+          deleteMany: {
+            args: Prisma.FocusSessionDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.FocusSessionUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.FocusSessionUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FocusSessionPayload>[]
+          }
+          upsert: {
+            args: Prisma.FocusSessionUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FocusSessionPayload>
+          }
+          aggregate: {
+            args: Prisma.FocusSessionAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateFocusSession>
+          }
+          groupBy: {
+            args: Prisma.FocusSessionGroupByArgs<ExtArgs>
+            result: $Utils.Optional<FocusSessionGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.FocusSessionCountArgs<ExtArgs>
+            result: $Utils.Optional<FocusSessionCountAggregateOutputType> | number
+          }
+        }
+      }
+      NoteLink: {
+        payload: Prisma.$NoteLinkPayload<ExtArgs>
+        fields: Prisma.NoteLinkFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.NoteLinkFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$NoteLinkPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.NoteLinkFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$NoteLinkPayload>
+          }
+          findFirst: {
+            args: Prisma.NoteLinkFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$NoteLinkPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.NoteLinkFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$NoteLinkPayload>
+          }
+          findMany: {
+            args: Prisma.NoteLinkFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$NoteLinkPayload>[]
+          }
+          create: {
+            args: Prisma.NoteLinkCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$NoteLinkPayload>
+          }
+          createMany: {
+            args: Prisma.NoteLinkCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.NoteLinkCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$NoteLinkPayload>[]
+          }
+          delete: {
+            args: Prisma.NoteLinkDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$NoteLinkPayload>
+          }
+          update: {
+            args: Prisma.NoteLinkUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$NoteLinkPayload>
+          }
+          deleteMany: {
+            args: Prisma.NoteLinkDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.NoteLinkUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.NoteLinkUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$NoteLinkPayload>[]
+          }
+          upsert: {
+            args: Prisma.NoteLinkUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$NoteLinkPayload>
+          }
+          aggregate: {
+            args: Prisma.NoteLinkAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateNoteLink>
+          }
+          groupBy: {
+            args: Prisma.NoteLinkGroupByArgs<ExtArgs>
+            result: $Utils.Optional<NoteLinkGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.NoteLinkCountArgs<ExtArgs>
+            result: $Utils.Optional<NoteLinkCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -2169,6 +2451,9 @@ export namespace Prisma {
     habitLog?: HabitLogOmit
     notificationSettings?: NotificationSettingsOmit
     pushSubscription?: PushSubscriptionOmit
+    calendarEvent?: CalendarEventOmit
+    focusSession?: FocusSessionOmit
+    noteLink?: NoteLinkOmit
   }
 
   /* Types for Logging */
@@ -2258,6 +2543,8 @@ export namespace Prisma {
     habitLogs: number
     notificationSettings: number
     pushSubscriptions: number
+    calendarEvents: number
+    focusSessions: number
   }
 
   export type UserCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -2270,6 +2557,8 @@ export namespace Prisma {
     habitLogs?: boolean | UserCountOutputTypeCountHabitLogsArgs
     notificationSettings?: boolean | UserCountOutputTypeCountNotificationSettingsArgs
     pushSubscriptions?: boolean | UserCountOutputTypeCountPushSubscriptionsArgs
+    calendarEvents?: boolean | UserCountOutputTypeCountCalendarEventsArgs
+    focusSessions?: boolean | UserCountOutputTypeCountFocusSessionsArgs
   }
 
   // Custom InputTypes
@@ -2346,6 +2635,20 @@ export namespace Prisma {
     where?: PushSubscriptionWhereInput
   }
 
+  /**
+   * UserCountOutputType without action
+   */
+  export type UserCountOutputTypeCountCalendarEventsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: CalendarEventWhereInput
+  }
+
+  /**
+   * UserCountOutputType without action
+   */
+  export type UserCountOutputTypeCountFocusSessionsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: FocusSessionWhereInput
+  }
+
 
   /**
    * Count Type WatchlistCountOutputType
@@ -2384,6 +2687,46 @@ export namespace Prisma {
    */
   export type WatchlistCountOutputTypeCountInvitationsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: WatchlistInvitationWhereInput
+  }
+
+
+  /**
+   * Count Type NoteCountOutputType
+   */
+
+  export type NoteCountOutputType = {
+    sourceLinks: number
+    targetLinks: number
+  }
+
+  export type NoteCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    sourceLinks?: boolean | NoteCountOutputTypeCountSourceLinksArgs
+    targetLinks?: boolean | NoteCountOutputTypeCountTargetLinksArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * NoteCountOutputType without action
+   */
+  export type NoteCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the NoteCountOutputType
+     */
+    select?: NoteCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * NoteCountOutputType without action
+   */
+  export type NoteCountOutputTypeCountSourceLinksArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: NoteLinkWhereInput
+  }
+
+  /**
+   * NoteCountOutputType without action
+   */
+  export type NoteCountOutputTypeCountTargetLinksArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: NoteLinkWhereInput
   }
 
 
@@ -2738,6 +3081,8 @@ export namespace Prisma {
     habitLogs?: boolean | User$habitLogsArgs<ExtArgs>
     notificationSettings?: boolean | User$notificationSettingsArgs<ExtArgs>
     pushSubscriptions?: boolean | User$pushSubscriptionsArgs<ExtArgs>
+    calendarEvents?: boolean | User$calendarEventsArgs<ExtArgs>
+    focusSessions?: boolean | User$focusSessionsArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["user"]>
 
@@ -2788,6 +3133,8 @@ export namespace Prisma {
     habitLogs?: boolean | User$habitLogsArgs<ExtArgs>
     notificationSettings?: boolean | User$notificationSettingsArgs<ExtArgs>
     pushSubscriptions?: boolean | User$pushSubscriptionsArgs<ExtArgs>
+    calendarEvents?: boolean | User$calendarEventsArgs<ExtArgs>
+    focusSessions?: boolean | User$focusSessionsArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type UserIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
@@ -2805,6 +3152,8 @@ export namespace Prisma {
       habitLogs: Prisma.$HabitLogPayload<ExtArgs>[]
       notificationSettings: Prisma.$NotificationSettingsPayload<ExtArgs>[]
       pushSubscriptions: Prisma.$PushSubscriptionPayload<ExtArgs>[]
+      calendarEvents: Prisma.$CalendarEventPayload<ExtArgs>[]
+      focusSessions: Prisma.$FocusSessionPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -3219,6 +3568,8 @@ export namespace Prisma {
     habitLogs<T extends User$habitLogsArgs<ExtArgs> = {}>(args?: Subset<T, User$habitLogsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$HabitLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     notificationSettings<T extends User$notificationSettingsArgs<ExtArgs> = {}>(args?: Subset<T, User$notificationSettingsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$NotificationSettingsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     pushSubscriptions<T extends User$pushSubscriptionsArgs<ExtArgs> = {}>(args?: Subset<T, User$pushSubscriptionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PushSubscriptionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    calendarEvents<T extends User$calendarEventsArgs<ExtArgs> = {}>(args?: Subset<T, User$calendarEventsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CalendarEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    focusSessions<T extends User$focusSessionsArgs<ExtArgs> = {}>(args?: Subset<T, User$focusSessionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FocusSessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3863,6 +4214,54 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: PushSubscriptionScalarFieldEnum | PushSubscriptionScalarFieldEnum[]
+  }
+
+  /**
+   * User.calendarEvents
+   */
+  export type User$calendarEventsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CalendarEvent
+     */
+    select?: CalendarEventSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CalendarEvent
+     */
+    omit?: CalendarEventOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CalendarEventInclude<ExtArgs> | null
+    where?: CalendarEventWhereInput
+    orderBy?: CalendarEventOrderByWithRelationInput | CalendarEventOrderByWithRelationInput[]
+    cursor?: CalendarEventWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: CalendarEventScalarFieldEnum | CalendarEventScalarFieldEnum[]
+  }
+
+  /**
+   * User.focusSessions
+   */
+  export type User$focusSessionsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FocusSession
+     */
+    select?: FocusSessionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FocusSession
+     */
+    omit?: FocusSessionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FocusSessionInclude<ExtArgs> | null
+    where?: FocusSessionWhereInput
+    orderBy?: FocusSessionOrderByWithRelationInput | FocusSessionOrderByWithRelationInput[]
+    cursor?: FocusSessionWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: FocusSessionScalarFieldEnum | FocusSessionScalarFieldEnum[]
   }
 
   /**
@@ -8333,6 +8732,7 @@ export namespace Prisma {
     originalLanguage: string | null
     adult: boolean | null
     userId: string | null
+    status: $Enums.WatchItemStatus | null
     createdAt: Date | null
   }
 
@@ -8352,6 +8752,7 @@ export namespace Prisma {
     originalLanguage: string | null
     adult: boolean | null
     userId: string | null
+    status: $Enums.WatchItemStatus | null
     createdAt: Date | null
   }
 
@@ -8372,6 +8773,7 @@ export namespace Prisma {
     adult: number
     userId: number
     genreIds: number
+    status: number
     createdAt: number
     _all: number
   }
@@ -8411,6 +8813,7 @@ export namespace Prisma {
     originalLanguage?: true
     adult?: true
     userId?: true
+    status?: true
     createdAt?: true
   }
 
@@ -8430,6 +8833,7 @@ export namespace Prisma {
     originalLanguage?: true
     adult?: true
     userId?: true
+    status?: true
     createdAt?: true
   }
 
@@ -8450,6 +8854,7 @@ export namespace Prisma {
     adult?: true
     userId?: true
     genreIds?: true
+    status?: true
     createdAt?: true
     _all?: true
   }
@@ -8557,6 +8962,7 @@ export namespace Prisma {
     adult: boolean
     userId: string
     genreIds: number[]
+    status: $Enums.WatchItemStatus
     createdAt: Date
     _count: WatchlistItemCountAggregateOutputType | null
     _avg: WatchlistItemAvgAggregateOutputType | null
@@ -8596,6 +9002,7 @@ export namespace Prisma {
     adult?: boolean
     userId?: boolean
     genreIds?: boolean
+    status?: boolean
     createdAt?: boolean
     watchlist?: boolean | WatchlistDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["watchlistItem"]>
@@ -8617,6 +9024,7 @@ export namespace Prisma {
     adult?: boolean
     userId?: boolean
     genreIds?: boolean
+    status?: boolean
     createdAt?: boolean
     watchlist?: boolean | WatchlistDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["watchlistItem"]>
@@ -8638,6 +9046,7 @@ export namespace Prisma {
     adult?: boolean
     userId?: boolean
     genreIds?: boolean
+    status?: boolean
     createdAt?: boolean
     watchlist?: boolean | WatchlistDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["watchlistItem"]>
@@ -8659,10 +9068,11 @@ export namespace Prisma {
     adult?: boolean
     userId?: boolean
     genreIds?: boolean
+    status?: boolean
     createdAt?: boolean
   }
 
-  export type WatchlistItemOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "watchlistId" | "tmdbId" | "mediaType" | "title" | "overview" | "posterUrl" | "backdropUrl" | "voteAverage" | "voteCount" | "popularity" | "releaseDate" | "originalLanguage" | "adult" | "userId" | "genreIds" | "createdAt", ExtArgs["result"]["watchlistItem"]>
+  export type WatchlistItemOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "watchlistId" | "tmdbId" | "mediaType" | "title" | "overview" | "posterUrl" | "backdropUrl" | "voteAverage" | "voteCount" | "popularity" | "releaseDate" | "originalLanguage" | "adult" | "userId" | "genreIds" | "status" | "createdAt", ExtArgs["result"]["watchlistItem"]>
   export type WatchlistItemInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     watchlist?: boolean | WatchlistDefaultArgs<ExtArgs>
   }
@@ -8695,6 +9105,7 @@ export namespace Prisma {
       adult: boolean
       userId: string
       genreIds: number[]
+      status: $Enums.WatchItemStatus
       createdAt: Date
     }, ExtArgs["result"]["watchlistItem"]>
     composites: {}
@@ -9136,6 +9547,7 @@ export namespace Prisma {
     readonly adult: FieldRef<"WatchlistItem", 'Boolean'>
     readonly userId: FieldRef<"WatchlistItem", 'String'>
     readonly genreIds: FieldRef<"WatchlistItem", 'Int[]'>
+    readonly status: FieldRef<"WatchlistItem", 'WatchItemStatus'>
     readonly createdAt: FieldRef<"WatchlistItem", 'DateTime'>
   }
     
@@ -10867,6 +11279,9 @@ export namespace Prisma {
     createdAt?: boolean
     updatedAt?: boolean
     tags?: boolean
+    sourceLinks?: boolean | Note$sourceLinksArgs<ExtArgs>
+    targetLinks?: boolean | Note$targetLinksArgs<ExtArgs>
+    _count?: boolean | NoteCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["note"]>
 
   export type NoteSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -10900,10 +11315,20 @@ export namespace Prisma {
   }
 
   export type NoteOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "title" | "userId" | "content" | "createdAt" | "updatedAt" | "tags", ExtArgs["result"]["note"]>
+  export type NoteInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    sourceLinks?: boolean | Note$sourceLinksArgs<ExtArgs>
+    targetLinks?: boolean | Note$targetLinksArgs<ExtArgs>
+    _count?: boolean | NoteCountOutputTypeDefaultArgs<ExtArgs>
+  }
+  export type NoteIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+  export type NoteIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
 
   export type $NotePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "Note"
-    objects: {}
+    objects: {
+      sourceLinks: Prisma.$NoteLinkPayload<ExtArgs>[]
+      targetLinks: Prisma.$NoteLinkPayload<ExtArgs>[]
+    }
     scalars: $Extensions.GetPayloadResult<{
       id: number
       title: string
@@ -11306,6 +11731,8 @@ export namespace Prisma {
    */
   export interface Prisma__NoteClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
+    sourceLinks<T extends Note$sourceLinksArgs<ExtArgs> = {}>(args?: Subset<T, Note$sourceLinksArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$NoteLinkPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    targetLinks<T extends Note$targetLinksArgs<ExtArgs> = {}>(args?: Subset<T, Note$targetLinksArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$NoteLinkPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -11359,6 +11786,10 @@ export namespace Prisma {
      */
     omit?: NoteOmit<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: NoteInclude<ExtArgs> | null
+    /**
      * Filter, which Note to fetch.
      */
     where: NoteWhereUniqueInput
@@ -11377,6 +11808,10 @@ export namespace Prisma {
      */
     omit?: NoteOmit<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: NoteInclude<ExtArgs> | null
+    /**
      * Filter, which Note to fetch.
      */
     where: NoteWhereUniqueInput
@@ -11394,6 +11829,10 @@ export namespace Prisma {
      * Omit specific fields from the Note
      */
     omit?: NoteOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: NoteInclude<ExtArgs> | null
     /**
      * Filter, which Note to fetch.
      */
@@ -11443,6 +11882,10 @@ export namespace Prisma {
      */
     omit?: NoteOmit<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: NoteInclude<ExtArgs> | null
+    /**
      * Filter, which Note to fetch.
      */
     where?: NoteWhereInput
@@ -11490,6 +11933,10 @@ export namespace Prisma {
      * Omit specific fields from the Note
      */
     omit?: NoteOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: NoteInclude<ExtArgs> | null
     /**
      * Filter, which Notes to fetch.
      */
@@ -11539,6 +11986,10 @@ export namespace Prisma {
      */
     omit?: NoteOmit<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: NoteInclude<ExtArgs> | null
+    /**
      * The data needed to create a Note.
      */
     data: XOR<NoteCreateInput, NoteUncheckedCreateInput>
@@ -11586,6 +12037,10 @@ export namespace Prisma {
      * Omit specific fields from the Note
      */
     omit?: NoteOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: NoteInclude<ExtArgs> | null
     /**
      * The data needed to update a Note.
      */
@@ -11653,6 +12108,10 @@ export namespace Prisma {
      */
     omit?: NoteOmit<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: NoteInclude<ExtArgs> | null
+    /**
      * The filter to search for the Note to update in case it exists.
      */
     where: NoteWhereUniqueInput
@@ -11679,6 +12138,10 @@ export namespace Prisma {
      */
     omit?: NoteOmit<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: NoteInclude<ExtArgs> | null
+    /**
      * Filter which Note to delete.
      */
     where: NoteWhereUniqueInput
@@ -11699,6 +12162,54 @@ export namespace Prisma {
   }
 
   /**
+   * Note.sourceLinks
+   */
+  export type Note$sourceLinksArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the NoteLink
+     */
+    select?: NoteLinkSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the NoteLink
+     */
+    omit?: NoteLinkOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: NoteLinkInclude<ExtArgs> | null
+    where?: NoteLinkWhereInput
+    orderBy?: NoteLinkOrderByWithRelationInput | NoteLinkOrderByWithRelationInput[]
+    cursor?: NoteLinkWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: NoteLinkScalarFieldEnum | NoteLinkScalarFieldEnum[]
+  }
+
+  /**
+   * Note.targetLinks
+   */
+  export type Note$targetLinksArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the NoteLink
+     */
+    select?: NoteLinkSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the NoteLink
+     */
+    omit?: NoteLinkOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: NoteLinkInclude<ExtArgs> | null
+    where?: NoteLinkWhereInput
+    orderBy?: NoteLinkOrderByWithRelationInput | NoteLinkOrderByWithRelationInput[]
+    cursor?: NoteLinkWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: NoteLinkScalarFieldEnum | NoteLinkScalarFieldEnum[]
+  }
+
+  /**
    * Note without action
    */
   export type NoteDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -11710,6 +12221,10 @@ export namespace Prisma {
      * Omit specific fields from the Note
      */
     omit?: NoteOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: NoteInclude<ExtArgs> | null
   }
 
 
@@ -21075,6 +21590,3422 @@ export namespace Prisma {
 
 
   /**
+   * Model CalendarEvent
+   */
+
+  export type AggregateCalendarEvent = {
+    _count: CalendarEventCountAggregateOutputType | null
+    _min: CalendarEventMinAggregateOutputType | null
+    _max: CalendarEventMaxAggregateOutputType | null
+  }
+
+  export type CalendarEventMinAggregateOutputType = {
+    id: string | null
+    userId: string | null
+    googleEventId: string | null
+    title: string | null
+    description: string | null
+    startTime: Date | null
+    endTime: Date | null
+    allDay: boolean | null
+    color: string | null
+    isTask: boolean | null
+    taskId: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type CalendarEventMaxAggregateOutputType = {
+    id: string | null
+    userId: string | null
+    googleEventId: string | null
+    title: string | null
+    description: string | null
+    startTime: Date | null
+    endTime: Date | null
+    allDay: boolean | null
+    color: string | null
+    isTask: boolean | null
+    taskId: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type CalendarEventCountAggregateOutputType = {
+    id: number
+    userId: number
+    googleEventId: number
+    title: number
+    description: number
+    startTime: number
+    endTime: number
+    allDay: number
+    color: number
+    isTask: number
+    taskId: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type CalendarEventMinAggregateInputType = {
+    id?: true
+    userId?: true
+    googleEventId?: true
+    title?: true
+    description?: true
+    startTime?: true
+    endTime?: true
+    allDay?: true
+    color?: true
+    isTask?: true
+    taskId?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type CalendarEventMaxAggregateInputType = {
+    id?: true
+    userId?: true
+    googleEventId?: true
+    title?: true
+    description?: true
+    startTime?: true
+    endTime?: true
+    allDay?: true
+    color?: true
+    isTask?: true
+    taskId?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type CalendarEventCountAggregateInputType = {
+    id?: true
+    userId?: true
+    googleEventId?: true
+    title?: true
+    description?: true
+    startTime?: true
+    endTime?: true
+    allDay?: true
+    color?: true
+    isTask?: true
+    taskId?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type CalendarEventAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which CalendarEvent to aggregate.
+     */
+    where?: CalendarEventWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CalendarEvents to fetch.
+     */
+    orderBy?: CalendarEventOrderByWithRelationInput | CalendarEventOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: CalendarEventWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CalendarEvents from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CalendarEvents.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned CalendarEvents
+    **/
+    _count?: true | CalendarEventCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: CalendarEventMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: CalendarEventMaxAggregateInputType
+  }
+
+  export type GetCalendarEventAggregateType<T extends CalendarEventAggregateArgs> = {
+        [P in keyof T & keyof AggregateCalendarEvent]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateCalendarEvent[P]>
+      : GetScalarType<T[P], AggregateCalendarEvent[P]>
+  }
+
+
+
+
+  export type CalendarEventGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: CalendarEventWhereInput
+    orderBy?: CalendarEventOrderByWithAggregationInput | CalendarEventOrderByWithAggregationInput[]
+    by: CalendarEventScalarFieldEnum[] | CalendarEventScalarFieldEnum
+    having?: CalendarEventScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: CalendarEventCountAggregateInputType | true
+    _min?: CalendarEventMinAggregateInputType
+    _max?: CalendarEventMaxAggregateInputType
+  }
+
+  export type CalendarEventGroupByOutputType = {
+    id: string
+    userId: string
+    googleEventId: string
+    title: string
+    description: string | null
+    startTime: Date
+    endTime: Date
+    allDay: boolean
+    color: string | null
+    isTask: boolean
+    taskId: string | null
+    createdAt: Date
+    updatedAt: Date
+    _count: CalendarEventCountAggregateOutputType | null
+    _min: CalendarEventMinAggregateOutputType | null
+    _max: CalendarEventMaxAggregateOutputType | null
+  }
+
+  type GetCalendarEventGroupByPayload<T extends CalendarEventGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<CalendarEventGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof CalendarEventGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], CalendarEventGroupByOutputType[P]>
+            : GetScalarType<T[P], CalendarEventGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type CalendarEventSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    googleEventId?: boolean
+    title?: boolean
+    description?: boolean
+    startTime?: boolean
+    endTime?: boolean
+    allDay?: boolean
+    color?: boolean
+    isTask?: boolean
+    taskId?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["calendarEvent"]>
+
+  export type CalendarEventSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    googleEventId?: boolean
+    title?: boolean
+    description?: boolean
+    startTime?: boolean
+    endTime?: boolean
+    allDay?: boolean
+    color?: boolean
+    isTask?: boolean
+    taskId?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["calendarEvent"]>
+
+  export type CalendarEventSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    googleEventId?: boolean
+    title?: boolean
+    description?: boolean
+    startTime?: boolean
+    endTime?: boolean
+    allDay?: boolean
+    color?: boolean
+    isTask?: boolean
+    taskId?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["calendarEvent"]>
+
+  export type CalendarEventSelectScalar = {
+    id?: boolean
+    userId?: boolean
+    googleEventId?: boolean
+    title?: boolean
+    description?: boolean
+    startTime?: boolean
+    endTime?: boolean
+    allDay?: boolean
+    color?: boolean
+    isTask?: boolean
+    taskId?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type CalendarEventOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "googleEventId" | "title" | "description" | "startTime" | "endTime" | "allDay" | "color" | "isTask" | "taskId" | "createdAt" | "updatedAt", ExtArgs["result"]["calendarEvent"]>
+  export type CalendarEventInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }
+  export type CalendarEventIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }
+  export type CalendarEventIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }
+
+  export type $CalendarEventPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "CalendarEvent"
+    objects: {
+      user: Prisma.$UserPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      userId: string
+      googleEventId: string
+      title: string
+      description: string | null
+      startTime: Date
+      endTime: Date
+      allDay: boolean
+      color: string | null
+      isTask: boolean
+      taskId: string | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["calendarEvent"]>
+    composites: {}
+  }
+
+  type CalendarEventGetPayload<S extends boolean | null | undefined | CalendarEventDefaultArgs> = $Result.GetResult<Prisma.$CalendarEventPayload, S>
+
+  type CalendarEventCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<CalendarEventFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: CalendarEventCountAggregateInputType | true
+    }
+
+  export interface CalendarEventDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['CalendarEvent'], meta: { name: 'CalendarEvent' } }
+    /**
+     * Find zero or one CalendarEvent that matches the filter.
+     * @param {CalendarEventFindUniqueArgs} args - Arguments to find a CalendarEvent
+     * @example
+     * // Get one CalendarEvent
+     * const calendarEvent = await prisma.calendarEvent.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends CalendarEventFindUniqueArgs>(args: SelectSubset<T, CalendarEventFindUniqueArgs<ExtArgs>>): Prisma__CalendarEventClient<$Result.GetResult<Prisma.$CalendarEventPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one CalendarEvent that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {CalendarEventFindUniqueOrThrowArgs} args - Arguments to find a CalendarEvent
+     * @example
+     * // Get one CalendarEvent
+     * const calendarEvent = await prisma.calendarEvent.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends CalendarEventFindUniqueOrThrowArgs>(args: SelectSubset<T, CalendarEventFindUniqueOrThrowArgs<ExtArgs>>): Prisma__CalendarEventClient<$Result.GetResult<Prisma.$CalendarEventPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first CalendarEvent that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CalendarEventFindFirstArgs} args - Arguments to find a CalendarEvent
+     * @example
+     * // Get one CalendarEvent
+     * const calendarEvent = await prisma.calendarEvent.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends CalendarEventFindFirstArgs>(args?: SelectSubset<T, CalendarEventFindFirstArgs<ExtArgs>>): Prisma__CalendarEventClient<$Result.GetResult<Prisma.$CalendarEventPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first CalendarEvent that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CalendarEventFindFirstOrThrowArgs} args - Arguments to find a CalendarEvent
+     * @example
+     * // Get one CalendarEvent
+     * const calendarEvent = await prisma.calendarEvent.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends CalendarEventFindFirstOrThrowArgs>(args?: SelectSubset<T, CalendarEventFindFirstOrThrowArgs<ExtArgs>>): Prisma__CalendarEventClient<$Result.GetResult<Prisma.$CalendarEventPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more CalendarEvents that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CalendarEventFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all CalendarEvents
+     * const calendarEvents = await prisma.calendarEvent.findMany()
+     * 
+     * // Get first 10 CalendarEvents
+     * const calendarEvents = await prisma.calendarEvent.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const calendarEventWithIdOnly = await prisma.calendarEvent.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends CalendarEventFindManyArgs>(args?: SelectSubset<T, CalendarEventFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CalendarEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a CalendarEvent.
+     * @param {CalendarEventCreateArgs} args - Arguments to create a CalendarEvent.
+     * @example
+     * // Create one CalendarEvent
+     * const CalendarEvent = await prisma.calendarEvent.create({
+     *   data: {
+     *     // ... data to create a CalendarEvent
+     *   }
+     * })
+     * 
+     */
+    create<T extends CalendarEventCreateArgs>(args: SelectSubset<T, CalendarEventCreateArgs<ExtArgs>>): Prisma__CalendarEventClient<$Result.GetResult<Prisma.$CalendarEventPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many CalendarEvents.
+     * @param {CalendarEventCreateManyArgs} args - Arguments to create many CalendarEvents.
+     * @example
+     * // Create many CalendarEvents
+     * const calendarEvent = await prisma.calendarEvent.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends CalendarEventCreateManyArgs>(args?: SelectSubset<T, CalendarEventCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many CalendarEvents and returns the data saved in the database.
+     * @param {CalendarEventCreateManyAndReturnArgs} args - Arguments to create many CalendarEvents.
+     * @example
+     * // Create many CalendarEvents
+     * const calendarEvent = await prisma.calendarEvent.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many CalendarEvents and only return the `id`
+     * const calendarEventWithIdOnly = await prisma.calendarEvent.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends CalendarEventCreateManyAndReturnArgs>(args?: SelectSubset<T, CalendarEventCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CalendarEventPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a CalendarEvent.
+     * @param {CalendarEventDeleteArgs} args - Arguments to delete one CalendarEvent.
+     * @example
+     * // Delete one CalendarEvent
+     * const CalendarEvent = await prisma.calendarEvent.delete({
+     *   where: {
+     *     // ... filter to delete one CalendarEvent
+     *   }
+     * })
+     * 
+     */
+    delete<T extends CalendarEventDeleteArgs>(args: SelectSubset<T, CalendarEventDeleteArgs<ExtArgs>>): Prisma__CalendarEventClient<$Result.GetResult<Prisma.$CalendarEventPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one CalendarEvent.
+     * @param {CalendarEventUpdateArgs} args - Arguments to update one CalendarEvent.
+     * @example
+     * // Update one CalendarEvent
+     * const calendarEvent = await prisma.calendarEvent.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends CalendarEventUpdateArgs>(args: SelectSubset<T, CalendarEventUpdateArgs<ExtArgs>>): Prisma__CalendarEventClient<$Result.GetResult<Prisma.$CalendarEventPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more CalendarEvents.
+     * @param {CalendarEventDeleteManyArgs} args - Arguments to filter CalendarEvents to delete.
+     * @example
+     * // Delete a few CalendarEvents
+     * const { count } = await prisma.calendarEvent.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends CalendarEventDeleteManyArgs>(args?: SelectSubset<T, CalendarEventDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more CalendarEvents.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CalendarEventUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many CalendarEvents
+     * const calendarEvent = await prisma.calendarEvent.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends CalendarEventUpdateManyArgs>(args: SelectSubset<T, CalendarEventUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more CalendarEvents and returns the data updated in the database.
+     * @param {CalendarEventUpdateManyAndReturnArgs} args - Arguments to update many CalendarEvents.
+     * @example
+     * // Update many CalendarEvents
+     * const calendarEvent = await prisma.calendarEvent.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more CalendarEvents and only return the `id`
+     * const calendarEventWithIdOnly = await prisma.calendarEvent.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends CalendarEventUpdateManyAndReturnArgs>(args: SelectSubset<T, CalendarEventUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CalendarEventPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one CalendarEvent.
+     * @param {CalendarEventUpsertArgs} args - Arguments to update or create a CalendarEvent.
+     * @example
+     * // Update or create a CalendarEvent
+     * const calendarEvent = await prisma.calendarEvent.upsert({
+     *   create: {
+     *     // ... data to create a CalendarEvent
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the CalendarEvent we want to update
+     *   }
+     * })
+     */
+    upsert<T extends CalendarEventUpsertArgs>(args: SelectSubset<T, CalendarEventUpsertArgs<ExtArgs>>): Prisma__CalendarEventClient<$Result.GetResult<Prisma.$CalendarEventPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of CalendarEvents.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CalendarEventCountArgs} args - Arguments to filter CalendarEvents to count.
+     * @example
+     * // Count the number of CalendarEvents
+     * const count = await prisma.calendarEvent.count({
+     *   where: {
+     *     // ... the filter for the CalendarEvents we want to count
+     *   }
+     * })
+    **/
+    count<T extends CalendarEventCountArgs>(
+      args?: Subset<T, CalendarEventCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], CalendarEventCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a CalendarEvent.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CalendarEventAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends CalendarEventAggregateArgs>(args: Subset<T, CalendarEventAggregateArgs>): Prisma.PrismaPromise<GetCalendarEventAggregateType<T>>
+
+    /**
+     * Group by CalendarEvent.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CalendarEventGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends CalendarEventGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: CalendarEventGroupByArgs['orderBy'] }
+        : { orderBy?: CalendarEventGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, CalendarEventGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetCalendarEventGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the CalendarEvent model
+   */
+  readonly fields: CalendarEventFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for CalendarEvent.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__CalendarEventClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    user<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the CalendarEvent model
+   */
+  interface CalendarEventFieldRefs {
+    readonly id: FieldRef<"CalendarEvent", 'String'>
+    readonly userId: FieldRef<"CalendarEvent", 'String'>
+    readonly googleEventId: FieldRef<"CalendarEvent", 'String'>
+    readonly title: FieldRef<"CalendarEvent", 'String'>
+    readonly description: FieldRef<"CalendarEvent", 'String'>
+    readonly startTime: FieldRef<"CalendarEvent", 'DateTime'>
+    readonly endTime: FieldRef<"CalendarEvent", 'DateTime'>
+    readonly allDay: FieldRef<"CalendarEvent", 'Boolean'>
+    readonly color: FieldRef<"CalendarEvent", 'String'>
+    readonly isTask: FieldRef<"CalendarEvent", 'Boolean'>
+    readonly taskId: FieldRef<"CalendarEvent", 'String'>
+    readonly createdAt: FieldRef<"CalendarEvent", 'DateTime'>
+    readonly updatedAt: FieldRef<"CalendarEvent", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * CalendarEvent findUnique
+   */
+  export type CalendarEventFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CalendarEvent
+     */
+    select?: CalendarEventSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CalendarEvent
+     */
+    omit?: CalendarEventOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CalendarEventInclude<ExtArgs> | null
+    /**
+     * Filter, which CalendarEvent to fetch.
+     */
+    where: CalendarEventWhereUniqueInput
+  }
+
+  /**
+   * CalendarEvent findUniqueOrThrow
+   */
+  export type CalendarEventFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CalendarEvent
+     */
+    select?: CalendarEventSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CalendarEvent
+     */
+    omit?: CalendarEventOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CalendarEventInclude<ExtArgs> | null
+    /**
+     * Filter, which CalendarEvent to fetch.
+     */
+    where: CalendarEventWhereUniqueInput
+  }
+
+  /**
+   * CalendarEvent findFirst
+   */
+  export type CalendarEventFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CalendarEvent
+     */
+    select?: CalendarEventSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CalendarEvent
+     */
+    omit?: CalendarEventOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CalendarEventInclude<ExtArgs> | null
+    /**
+     * Filter, which CalendarEvent to fetch.
+     */
+    where?: CalendarEventWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CalendarEvents to fetch.
+     */
+    orderBy?: CalendarEventOrderByWithRelationInput | CalendarEventOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for CalendarEvents.
+     */
+    cursor?: CalendarEventWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CalendarEvents from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CalendarEvents.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of CalendarEvents.
+     */
+    distinct?: CalendarEventScalarFieldEnum | CalendarEventScalarFieldEnum[]
+  }
+
+  /**
+   * CalendarEvent findFirstOrThrow
+   */
+  export type CalendarEventFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CalendarEvent
+     */
+    select?: CalendarEventSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CalendarEvent
+     */
+    omit?: CalendarEventOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CalendarEventInclude<ExtArgs> | null
+    /**
+     * Filter, which CalendarEvent to fetch.
+     */
+    where?: CalendarEventWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CalendarEvents to fetch.
+     */
+    orderBy?: CalendarEventOrderByWithRelationInput | CalendarEventOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for CalendarEvents.
+     */
+    cursor?: CalendarEventWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CalendarEvents from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CalendarEvents.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of CalendarEvents.
+     */
+    distinct?: CalendarEventScalarFieldEnum | CalendarEventScalarFieldEnum[]
+  }
+
+  /**
+   * CalendarEvent findMany
+   */
+  export type CalendarEventFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CalendarEvent
+     */
+    select?: CalendarEventSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CalendarEvent
+     */
+    omit?: CalendarEventOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CalendarEventInclude<ExtArgs> | null
+    /**
+     * Filter, which CalendarEvents to fetch.
+     */
+    where?: CalendarEventWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CalendarEvents to fetch.
+     */
+    orderBy?: CalendarEventOrderByWithRelationInput | CalendarEventOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing CalendarEvents.
+     */
+    cursor?: CalendarEventWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CalendarEvents from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CalendarEvents.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of CalendarEvents.
+     */
+    distinct?: CalendarEventScalarFieldEnum | CalendarEventScalarFieldEnum[]
+  }
+
+  /**
+   * CalendarEvent create
+   */
+  export type CalendarEventCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CalendarEvent
+     */
+    select?: CalendarEventSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CalendarEvent
+     */
+    omit?: CalendarEventOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CalendarEventInclude<ExtArgs> | null
+    /**
+     * The data needed to create a CalendarEvent.
+     */
+    data: XOR<CalendarEventCreateInput, CalendarEventUncheckedCreateInput>
+  }
+
+  /**
+   * CalendarEvent createMany
+   */
+  export type CalendarEventCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many CalendarEvents.
+     */
+    data: CalendarEventCreateManyInput | CalendarEventCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * CalendarEvent createManyAndReturn
+   */
+  export type CalendarEventCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CalendarEvent
+     */
+    select?: CalendarEventSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the CalendarEvent
+     */
+    omit?: CalendarEventOmit<ExtArgs> | null
+    /**
+     * The data used to create many CalendarEvents.
+     */
+    data: CalendarEventCreateManyInput | CalendarEventCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CalendarEventIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * CalendarEvent update
+   */
+  export type CalendarEventUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CalendarEvent
+     */
+    select?: CalendarEventSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CalendarEvent
+     */
+    omit?: CalendarEventOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CalendarEventInclude<ExtArgs> | null
+    /**
+     * The data needed to update a CalendarEvent.
+     */
+    data: XOR<CalendarEventUpdateInput, CalendarEventUncheckedUpdateInput>
+    /**
+     * Choose, which CalendarEvent to update.
+     */
+    where: CalendarEventWhereUniqueInput
+  }
+
+  /**
+   * CalendarEvent updateMany
+   */
+  export type CalendarEventUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update CalendarEvents.
+     */
+    data: XOR<CalendarEventUpdateManyMutationInput, CalendarEventUncheckedUpdateManyInput>
+    /**
+     * Filter which CalendarEvents to update
+     */
+    where?: CalendarEventWhereInput
+    /**
+     * Limit how many CalendarEvents to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * CalendarEvent updateManyAndReturn
+   */
+  export type CalendarEventUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CalendarEvent
+     */
+    select?: CalendarEventSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the CalendarEvent
+     */
+    omit?: CalendarEventOmit<ExtArgs> | null
+    /**
+     * The data used to update CalendarEvents.
+     */
+    data: XOR<CalendarEventUpdateManyMutationInput, CalendarEventUncheckedUpdateManyInput>
+    /**
+     * Filter which CalendarEvents to update
+     */
+    where?: CalendarEventWhereInput
+    /**
+     * Limit how many CalendarEvents to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CalendarEventIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * CalendarEvent upsert
+   */
+  export type CalendarEventUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CalendarEvent
+     */
+    select?: CalendarEventSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CalendarEvent
+     */
+    omit?: CalendarEventOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CalendarEventInclude<ExtArgs> | null
+    /**
+     * The filter to search for the CalendarEvent to update in case it exists.
+     */
+    where: CalendarEventWhereUniqueInput
+    /**
+     * In case the CalendarEvent found by the `where` argument doesn't exist, create a new CalendarEvent with this data.
+     */
+    create: XOR<CalendarEventCreateInput, CalendarEventUncheckedCreateInput>
+    /**
+     * In case the CalendarEvent was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<CalendarEventUpdateInput, CalendarEventUncheckedUpdateInput>
+  }
+
+  /**
+   * CalendarEvent delete
+   */
+  export type CalendarEventDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CalendarEvent
+     */
+    select?: CalendarEventSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CalendarEvent
+     */
+    omit?: CalendarEventOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CalendarEventInclude<ExtArgs> | null
+    /**
+     * Filter which CalendarEvent to delete.
+     */
+    where: CalendarEventWhereUniqueInput
+  }
+
+  /**
+   * CalendarEvent deleteMany
+   */
+  export type CalendarEventDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which CalendarEvents to delete
+     */
+    where?: CalendarEventWhereInput
+    /**
+     * Limit how many CalendarEvents to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * CalendarEvent without action
+   */
+  export type CalendarEventDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CalendarEvent
+     */
+    select?: CalendarEventSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CalendarEvent
+     */
+    omit?: CalendarEventOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CalendarEventInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model FocusSession
+   */
+
+  export type AggregateFocusSession = {
+    _count: FocusSessionCountAggregateOutputType | null
+    _avg: FocusSessionAvgAggregateOutputType | null
+    _sum: FocusSessionSumAggregateOutputType | null
+    _min: FocusSessionMinAggregateOutputType | null
+    _max: FocusSessionMaxAggregateOutputType | null
+  }
+
+  export type FocusSessionAvgAggregateOutputType = {
+    durationSeconds: number | null
+  }
+
+  export type FocusSessionSumAggregateOutputType = {
+    durationSeconds: number | null
+  }
+
+  export type FocusSessionMinAggregateOutputType = {
+    id: string | null
+    userId: string | null
+    taskId: string | null
+    startedAt: Date | null
+    endedAt: Date | null
+    durationSeconds: number | null
+    sessionType: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type FocusSessionMaxAggregateOutputType = {
+    id: string | null
+    userId: string | null
+    taskId: string | null
+    startedAt: Date | null
+    endedAt: Date | null
+    durationSeconds: number | null
+    sessionType: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type FocusSessionCountAggregateOutputType = {
+    id: number
+    userId: number
+    taskId: number
+    startedAt: number
+    endedAt: number
+    durationSeconds: number
+    sessionType: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type FocusSessionAvgAggregateInputType = {
+    durationSeconds?: true
+  }
+
+  export type FocusSessionSumAggregateInputType = {
+    durationSeconds?: true
+  }
+
+  export type FocusSessionMinAggregateInputType = {
+    id?: true
+    userId?: true
+    taskId?: true
+    startedAt?: true
+    endedAt?: true
+    durationSeconds?: true
+    sessionType?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type FocusSessionMaxAggregateInputType = {
+    id?: true
+    userId?: true
+    taskId?: true
+    startedAt?: true
+    endedAt?: true
+    durationSeconds?: true
+    sessionType?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type FocusSessionCountAggregateInputType = {
+    id?: true
+    userId?: true
+    taskId?: true
+    startedAt?: true
+    endedAt?: true
+    durationSeconds?: true
+    sessionType?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type FocusSessionAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which FocusSession to aggregate.
+     */
+    where?: FocusSessionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FocusSessions to fetch.
+     */
+    orderBy?: FocusSessionOrderByWithRelationInput | FocusSessionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: FocusSessionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FocusSessions from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FocusSessions.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned FocusSessions
+    **/
+    _count?: true | FocusSessionCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: FocusSessionAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: FocusSessionSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: FocusSessionMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: FocusSessionMaxAggregateInputType
+  }
+
+  export type GetFocusSessionAggregateType<T extends FocusSessionAggregateArgs> = {
+        [P in keyof T & keyof AggregateFocusSession]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateFocusSession[P]>
+      : GetScalarType<T[P], AggregateFocusSession[P]>
+  }
+
+
+
+
+  export type FocusSessionGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: FocusSessionWhereInput
+    orderBy?: FocusSessionOrderByWithAggregationInput | FocusSessionOrderByWithAggregationInput[]
+    by: FocusSessionScalarFieldEnum[] | FocusSessionScalarFieldEnum
+    having?: FocusSessionScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: FocusSessionCountAggregateInputType | true
+    _avg?: FocusSessionAvgAggregateInputType
+    _sum?: FocusSessionSumAggregateInputType
+    _min?: FocusSessionMinAggregateInputType
+    _max?: FocusSessionMaxAggregateInputType
+  }
+
+  export type FocusSessionGroupByOutputType = {
+    id: string
+    userId: string
+    taskId: string | null
+    startedAt: Date
+    endedAt: Date | null
+    durationSeconds: number | null
+    sessionType: string
+    createdAt: Date
+    updatedAt: Date
+    _count: FocusSessionCountAggregateOutputType | null
+    _avg: FocusSessionAvgAggregateOutputType | null
+    _sum: FocusSessionSumAggregateOutputType | null
+    _min: FocusSessionMinAggregateOutputType | null
+    _max: FocusSessionMaxAggregateOutputType | null
+  }
+
+  type GetFocusSessionGroupByPayload<T extends FocusSessionGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<FocusSessionGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof FocusSessionGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], FocusSessionGroupByOutputType[P]>
+            : GetScalarType<T[P], FocusSessionGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type FocusSessionSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    taskId?: boolean
+    startedAt?: boolean
+    endedAt?: boolean
+    durationSeconds?: boolean
+    sessionType?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["focusSession"]>
+
+  export type FocusSessionSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    taskId?: boolean
+    startedAt?: boolean
+    endedAt?: boolean
+    durationSeconds?: boolean
+    sessionType?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["focusSession"]>
+
+  export type FocusSessionSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    taskId?: boolean
+    startedAt?: boolean
+    endedAt?: boolean
+    durationSeconds?: boolean
+    sessionType?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["focusSession"]>
+
+  export type FocusSessionSelectScalar = {
+    id?: boolean
+    userId?: boolean
+    taskId?: boolean
+    startedAt?: boolean
+    endedAt?: boolean
+    durationSeconds?: boolean
+    sessionType?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type FocusSessionOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "taskId" | "startedAt" | "endedAt" | "durationSeconds" | "sessionType" | "createdAt" | "updatedAt", ExtArgs["result"]["focusSession"]>
+  export type FocusSessionInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }
+  export type FocusSessionIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }
+  export type FocusSessionIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }
+
+  export type $FocusSessionPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "FocusSession"
+    objects: {
+      user: Prisma.$UserPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      userId: string
+      taskId: string | null
+      startedAt: Date
+      endedAt: Date | null
+      durationSeconds: number | null
+      sessionType: string
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["focusSession"]>
+    composites: {}
+  }
+
+  type FocusSessionGetPayload<S extends boolean | null | undefined | FocusSessionDefaultArgs> = $Result.GetResult<Prisma.$FocusSessionPayload, S>
+
+  type FocusSessionCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<FocusSessionFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: FocusSessionCountAggregateInputType | true
+    }
+
+  export interface FocusSessionDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['FocusSession'], meta: { name: 'FocusSession' } }
+    /**
+     * Find zero or one FocusSession that matches the filter.
+     * @param {FocusSessionFindUniqueArgs} args - Arguments to find a FocusSession
+     * @example
+     * // Get one FocusSession
+     * const focusSession = await prisma.focusSession.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends FocusSessionFindUniqueArgs>(args: SelectSubset<T, FocusSessionFindUniqueArgs<ExtArgs>>): Prisma__FocusSessionClient<$Result.GetResult<Prisma.$FocusSessionPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one FocusSession that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {FocusSessionFindUniqueOrThrowArgs} args - Arguments to find a FocusSession
+     * @example
+     * // Get one FocusSession
+     * const focusSession = await prisma.focusSession.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends FocusSessionFindUniqueOrThrowArgs>(args: SelectSubset<T, FocusSessionFindUniqueOrThrowArgs<ExtArgs>>): Prisma__FocusSessionClient<$Result.GetResult<Prisma.$FocusSessionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first FocusSession that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FocusSessionFindFirstArgs} args - Arguments to find a FocusSession
+     * @example
+     * // Get one FocusSession
+     * const focusSession = await prisma.focusSession.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends FocusSessionFindFirstArgs>(args?: SelectSubset<T, FocusSessionFindFirstArgs<ExtArgs>>): Prisma__FocusSessionClient<$Result.GetResult<Prisma.$FocusSessionPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first FocusSession that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FocusSessionFindFirstOrThrowArgs} args - Arguments to find a FocusSession
+     * @example
+     * // Get one FocusSession
+     * const focusSession = await prisma.focusSession.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends FocusSessionFindFirstOrThrowArgs>(args?: SelectSubset<T, FocusSessionFindFirstOrThrowArgs<ExtArgs>>): Prisma__FocusSessionClient<$Result.GetResult<Prisma.$FocusSessionPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more FocusSessions that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FocusSessionFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all FocusSessions
+     * const focusSessions = await prisma.focusSession.findMany()
+     * 
+     * // Get first 10 FocusSessions
+     * const focusSessions = await prisma.focusSession.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const focusSessionWithIdOnly = await prisma.focusSession.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends FocusSessionFindManyArgs>(args?: SelectSubset<T, FocusSessionFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FocusSessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a FocusSession.
+     * @param {FocusSessionCreateArgs} args - Arguments to create a FocusSession.
+     * @example
+     * // Create one FocusSession
+     * const FocusSession = await prisma.focusSession.create({
+     *   data: {
+     *     // ... data to create a FocusSession
+     *   }
+     * })
+     * 
+     */
+    create<T extends FocusSessionCreateArgs>(args: SelectSubset<T, FocusSessionCreateArgs<ExtArgs>>): Prisma__FocusSessionClient<$Result.GetResult<Prisma.$FocusSessionPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many FocusSessions.
+     * @param {FocusSessionCreateManyArgs} args - Arguments to create many FocusSessions.
+     * @example
+     * // Create many FocusSessions
+     * const focusSession = await prisma.focusSession.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends FocusSessionCreateManyArgs>(args?: SelectSubset<T, FocusSessionCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many FocusSessions and returns the data saved in the database.
+     * @param {FocusSessionCreateManyAndReturnArgs} args - Arguments to create many FocusSessions.
+     * @example
+     * // Create many FocusSessions
+     * const focusSession = await prisma.focusSession.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many FocusSessions and only return the `id`
+     * const focusSessionWithIdOnly = await prisma.focusSession.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends FocusSessionCreateManyAndReturnArgs>(args?: SelectSubset<T, FocusSessionCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FocusSessionPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a FocusSession.
+     * @param {FocusSessionDeleteArgs} args - Arguments to delete one FocusSession.
+     * @example
+     * // Delete one FocusSession
+     * const FocusSession = await prisma.focusSession.delete({
+     *   where: {
+     *     // ... filter to delete one FocusSession
+     *   }
+     * })
+     * 
+     */
+    delete<T extends FocusSessionDeleteArgs>(args: SelectSubset<T, FocusSessionDeleteArgs<ExtArgs>>): Prisma__FocusSessionClient<$Result.GetResult<Prisma.$FocusSessionPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one FocusSession.
+     * @param {FocusSessionUpdateArgs} args - Arguments to update one FocusSession.
+     * @example
+     * // Update one FocusSession
+     * const focusSession = await prisma.focusSession.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends FocusSessionUpdateArgs>(args: SelectSubset<T, FocusSessionUpdateArgs<ExtArgs>>): Prisma__FocusSessionClient<$Result.GetResult<Prisma.$FocusSessionPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more FocusSessions.
+     * @param {FocusSessionDeleteManyArgs} args - Arguments to filter FocusSessions to delete.
+     * @example
+     * // Delete a few FocusSessions
+     * const { count } = await prisma.focusSession.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends FocusSessionDeleteManyArgs>(args?: SelectSubset<T, FocusSessionDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more FocusSessions.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FocusSessionUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many FocusSessions
+     * const focusSession = await prisma.focusSession.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends FocusSessionUpdateManyArgs>(args: SelectSubset<T, FocusSessionUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more FocusSessions and returns the data updated in the database.
+     * @param {FocusSessionUpdateManyAndReturnArgs} args - Arguments to update many FocusSessions.
+     * @example
+     * // Update many FocusSessions
+     * const focusSession = await prisma.focusSession.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more FocusSessions and only return the `id`
+     * const focusSessionWithIdOnly = await prisma.focusSession.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends FocusSessionUpdateManyAndReturnArgs>(args: SelectSubset<T, FocusSessionUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FocusSessionPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one FocusSession.
+     * @param {FocusSessionUpsertArgs} args - Arguments to update or create a FocusSession.
+     * @example
+     * // Update or create a FocusSession
+     * const focusSession = await prisma.focusSession.upsert({
+     *   create: {
+     *     // ... data to create a FocusSession
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the FocusSession we want to update
+     *   }
+     * })
+     */
+    upsert<T extends FocusSessionUpsertArgs>(args: SelectSubset<T, FocusSessionUpsertArgs<ExtArgs>>): Prisma__FocusSessionClient<$Result.GetResult<Prisma.$FocusSessionPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of FocusSessions.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FocusSessionCountArgs} args - Arguments to filter FocusSessions to count.
+     * @example
+     * // Count the number of FocusSessions
+     * const count = await prisma.focusSession.count({
+     *   where: {
+     *     // ... the filter for the FocusSessions we want to count
+     *   }
+     * })
+    **/
+    count<T extends FocusSessionCountArgs>(
+      args?: Subset<T, FocusSessionCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], FocusSessionCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a FocusSession.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FocusSessionAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends FocusSessionAggregateArgs>(args: Subset<T, FocusSessionAggregateArgs>): Prisma.PrismaPromise<GetFocusSessionAggregateType<T>>
+
+    /**
+     * Group by FocusSession.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FocusSessionGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends FocusSessionGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: FocusSessionGroupByArgs['orderBy'] }
+        : { orderBy?: FocusSessionGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, FocusSessionGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetFocusSessionGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the FocusSession model
+   */
+  readonly fields: FocusSessionFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for FocusSession.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__FocusSessionClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    user<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the FocusSession model
+   */
+  interface FocusSessionFieldRefs {
+    readonly id: FieldRef<"FocusSession", 'String'>
+    readonly userId: FieldRef<"FocusSession", 'String'>
+    readonly taskId: FieldRef<"FocusSession", 'String'>
+    readonly startedAt: FieldRef<"FocusSession", 'DateTime'>
+    readonly endedAt: FieldRef<"FocusSession", 'DateTime'>
+    readonly durationSeconds: FieldRef<"FocusSession", 'Int'>
+    readonly sessionType: FieldRef<"FocusSession", 'String'>
+    readonly createdAt: FieldRef<"FocusSession", 'DateTime'>
+    readonly updatedAt: FieldRef<"FocusSession", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * FocusSession findUnique
+   */
+  export type FocusSessionFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FocusSession
+     */
+    select?: FocusSessionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FocusSession
+     */
+    omit?: FocusSessionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FocusSessionInclude<ExtArgs> | null
+    /**
+     * Filter, which FocusSession to fetch.
+     */
+    where: FocusSessionWhereUniqueInput
+  }
+
+  /**
+   * FocusSession findUniqueOrThrow
+   */
+  export type FocusSessionFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FocusSession
+     */
+    select?: FocusSessionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FocusSession
+     */
+    omit?: FocusSessionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FocusSessionInclude<ExtArgs> | null
+    /**
+     * Filter, which FocusSession to fetch.
+     */
+    where: FocusSessionWhereUniqueInput
+  }
+
+  /**
+   * FocusSession findFirst
+   */
+  export type FocusSessionFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FocusSession
+     */
+    select?: FocusSessionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FocusSession
+     */
+    omit?: FocusSessionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FocusSessionInclude<ExtArgs> | null
+    /**
+     * Filter, which FocusSession to fetch.
+     */
+    where?: FocusSessionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FocusSessions to fetch.
+     */
+    orderBy?: FocusSessionOrderByWithRelationInput | FocusSessionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for FocusSessions.
+     */
+    cursor?: FocusSessionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FocusSessions from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FocusSessions.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of FocusSessions.
+     */
+    distinct?: FocusSessionScalarFieldEnum | FocusSessionScalarFieldEnum[]
+  }
+
+  /**
+   * FocusSession findFirstOrThrow
+   */
+  export type FocusSessionFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FocusSession
+     */
+    select?: FocusSessionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FocusSession
+     */
+    omit?: FocusSessionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FocusSessionInclude<ExtArgs> | null
+    /**
+     * Filter, which FocusSession to fetch.
+     */
+    where?: FocusSessionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FocusSessions to fetch.
+     */
+    orderBy?: FocusSessionOrderByWithRelationInput | FocusSessionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for FocusSessions.
+     */
+    cursor?: FocusSessionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FocusSessions from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FocusSessions.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of FocusSessions.
+     */
+    distinct?: FocusSessionScalarFieldEnum | FocusSessionScalarFieldEnum[]
+  }
+
+  /**
+   * FocusSession findMany
+   */
+  export type FocusSessionFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FocusSession
+     */
+    select?: FocusSessionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FocusSession
+     */
+    omit?: FocusSessionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FocusSessionInclude<ExtArgs> | null
+    /**
+     * Filter, which FocusSessions to fetch.
+     */
+    where?: FocusSessionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FocusSessions to fetch.
+     */
+    orderBy?: FocusSessionOrderByWithRelationInput | FocusSessionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing FocusSessions.
+     */
+    cursor?: FocusSessionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FocusSessions from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FocusSessions.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of FocusSessions.
+     */
+    distinct?: FocusSessionScalarFieldEnum | FocusSessionScalarFieldEnum[]
+  }
+
+  /**
+   * FocusSession create
+   */
+  export type FocusSessionCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FocusSession
+     */
+    select?: FocusSessionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FocusSession
+     */
+    omit?: FocusSessionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FocusSessionInclude<ExtArgs> | null
+    /**
+     * The data needed to create a FocusSession.
+     */
+    data: XOR<FocusSessionCreateInput, FocusSessionUncheckedCreateInput>
+  }
+
+  /**
+   * FocusSession createMany
+   */
+  export type FocusSessionCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many FocusSessions.
+     */
+    data: FocusSessionCreateManyInput | FocusSessionCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * FocusSession createManyAndReturn
+   */
+  export type FocusSessionCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FocusSession
+     */
+    select?: FocusSessionSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the FocusSession
+     */
+    omit?: FocusSessionOmit<ExtArgs> | null
+    /**
+     * The data used to create many FocusSessions.
+     */
+    data: FocusSessionCreateManyInput | FocusSessionCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FocusSessionIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * FocusSession update
+   */
+  export type FocusSessionUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FocusSession
+     */
+    select?: FocusSessionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FocusSession
+     */
+    omit?: FocusSessionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FocusSessionInclude<ExtArgs> | null
+    /**
+     * The data needed to update a FocusSession.
+     */
+    data: XOR<FocusSessionUpdateInput, FocusSessionUncheckedUpdateInput>
+    /**
+     * Choose, which FocusSession to update.
+     */
+    where: FocusSessionWhereUniqueInput
+  }
+
+  /**
+   * FocusSession updateMany
+   */
+  export type FocusSessionUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update FocusSessions.
+     */
+    data: XOR<FocusSessionUpdateManyMutationInput, FocusSessionUncheckedUpdateManyInput>
+    /**
+     * Filter which FocusSessions to update
+     */
+    where?: FocusSessionWhereInput
+    /**
+     * Limit how many FocusSessions to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * FocusSession updateManyAndReturn
+   */
+  export type FocusSessionUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FocusSession
+     */
+    select?: FocusSessionSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the FocusSession
+     */
+    omit?: FocusSessionOmit<ExtArgs> | null
+    /**
+     * The data used to update FocusSessions.
+     */
+    data: XOR<FocusSessionUpdateManyMutationInput, FocusSessionUncheckedUpdateManyInput>
+    /**
+     * Filter which FocusSessions to update
+     */
+    where?: FocusSessionWhereInput
+    /**
+     * Limit how many FocusSessions to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FocusSessionIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * FocusSession upsert
+   */
+  export type FocusSessionUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FocusSession
+     */
+    select?: FocusSessionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FocusSession
+     */
+    omit?: FocusSessionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FocusSessionInclude<ExtArgs> | null
+    /**
+     * The filter to search for the FocusSession to update in case it exists.
+     */
+    where: FocusSessionWhereUniqueInput
+    /**
+     * In case the FocusSession found by the `where` argument doesn't exist, create a new FocusSession with this data.
+     */
+    create: XOR<FocusSessionCreateInput, FocusSessionUncheckedCreateInput>
+    /**
+     * In case the FocusSession was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<FocusSessionUpdateInput, FocusSessionUncheckedUpdateInput>
+  }
+
+  /**
+   * FocusSession delete
+   */
+  export type FocusSessionDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FocusSession
+     */
+    select?: FocusSessionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FocusSession
+     */
+    omit?: FocusSessionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FocusSessionInclude<ExtArgs> | null
+    /**
+     * Filter which FocusSession to delete.
+     */
+    where: FocusSessionWhereUniqueInput
+  }
+
+  /**
+   * FocusSession deleteMany
+   */
+  export type FocusSessionDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which FocusSessions to delete
+     */
+    where?: FocusSessionWhereInput
+    /**
+     * Limit how many FocusSessions to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * FocusSession without action
+   */
+  export type FocusSessionDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FocusSession
+     */
+    select?: FocusSessionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FocusSession
+     */
+    omit?: FocusSessionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FocusSessionInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model NoteLink
+   */
+
+  export type AggregateNoteLink = {
+    _count: NoteLinkCountAggregateOutputType | null
+    _avg: NoteLinkAvgAggregateOutputType | null
+    _sum: NoteLinkSumAggregateOutputType | null
+    _min: NoteLinkMinAggregateOutputType | null
+    _max: NoteLinkMaxAggregateOutputType | null
+  }
+
+  export type NoteLinkAvgAggregateOutputType = {
+    id: number | null
+    sourceNoteId: number | null
+    targetNoteId: number | null
+  }
+
+  export type NoteLinkSumAggregateOutputType = {
+    id: number | null
+    sourceNoteId: number | null
+    targetNoteId: number | null
+  }
+
+  export type NoteLinkMinAggregateOutputType = {
+    id: number | null
+    sourceNoteId: number | null
+    targetNoteId: number | null
+    createdAt: Date | null
+  }
+
+  export type NoteLinkMaxAggregateOutputType = {
+    id: number | null
+    sourceNoteId: number | null
+    targetNoteId: number | null
+    createdAt: Date | null
+  }
+
+  export type NoteLinkCountAggregateOutputType = {
+    id: number
+    sourceNoteId: number
+    targetNoteId: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type NoteLinkAvgAggregateInputType = {
+    id?: true
+    sourceNoteId?: true
+    targetNoteId?: true
+  }
+
+  export type NoteLinkSumAggregateInputType = {
+    id?: true
+    sourceNoteId?: true
+    targetNoteId?: true
+  }
+
+  export type NoteLinkMinAggregateInputType = {
+    id?: true
+    sourceNoteId?: true
+    targetNoteId?: true
+    createdAt?: true
+  }
+
+  export type NoteLinkMaxAggregateInputType = {
+    id?: true
+    sourceNoteId?: true
+    targetNoteId?: true
+    createdAt?: true
+  }
+
+  export type NoteLinkCountAggregateInputType = {
+    id?: true
+    sourceNoteId?: true
+    targetNoteId?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type NoteLinkAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which NoteLink to aggregate.
+     */
+    where?: NoteLinkWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of NoteLinks to fetch.
+     */
+    orderBy?: NoteLinkOrderByWithRelationInput | NoteLinkOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: NoteLinkWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` NoteLinks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` NoteLinks.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned NoteLinks
+    **/
+    _count?: true | NoteLinkCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: NoteLinkAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: NoteLinkSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: NoteLinkMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: NoteLinkMaxAggregateInputType
+  }
+
+  export type GetNoteLinkAggregateType<T extends NoteLinkAggregateArgs> = {
+        [P in keyof T & keyof AggregateNoteLink]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateNoteLink[P]>
+      : GetScalarType<T[P], AggregateNoteLink[P]>
+  }
+
+
+
+
+  export type NoteLinkGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: NoteLinkWhereInput
+    orderBy?: NoteLinkOrderByWithAggregationInput | NoteLinkOrderByWithAggregationInput[]
+    by: NoteLinkScalarFieldEnum[] | NoteLinkScalarFieldEnum
+    having?: NoteLinkScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: NoteLinkCountAggregateInputType | true
+    _avg?: NoteLinkAvgAggregateInputType
+    _sum?: NoteLinkSumAggregateInputType
+    _min?: NoteLinkMinAggregateInputType
+    _max?: NoteLinkMaxAggregateInputType
+  }
+
+  export type NoteLinkGroupByOutputType = {
+    id: number
+    sourceNoteId: number
+    targetNoteId: number
+    createdAt: Date
+    _count: NoteLinkCountAggregateOutputType | null
+    _avg: NoteLinkAvgAggregateOutputType | null
+    _sum: NoteLinkSumAggregateOutputType | null
+    _min: NoteLinkMinAggregateOutputType | null
+    _max: NoteLinkMaxAggregateOutputType | null
+  }
+
+  type GetNoteLinkGroupByPayload<T extends NoteLinkGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<NoteLinkGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof NoteLinkGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], NoteLinkGroupByOutputType[P]>
+            : GetScalarType<T[P], NoteLinkGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type NoteLinkSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    sourceNoteId?: boolean
+    targetNoteId?: boolean
+    createdAt?: boolean
+    sourceNote?: boolean | NoteDefaultArgs<ExtArgs>
+    targetNote?: boolean | NoteDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["noteLink"]>
+
+  export type NoteLinkSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    sourceNoteId?: boolean
+    targetNoteId?: boolean
+    createdAt?: boolean
+    sourceNote?: boolean | NoteDefaultArgs<ExtArgs>
+    targetNote?: boolean | NoteDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["noteLink"]>
+
+  export type NoteLinkSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    sourceNoteId?: boolean
+    targetNoteId?: boolean
+    createdAt?: boolean
+    sourceNote?: boolean | NoteDefaultArgs<ExtArgs>
+    targetNote?: boolean | NoteDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["noteLink"]>
+
+  export type NoteLinkSelectScalar = {
+    id?: boolean
+    sourceNoteId?: boolean
+    targetNoteId?: boolean
+    createdAt?: boolean
+  }
+
+  export type NoteLinkOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "sourceNoteId" | "targetNoteId" | "createdAt", ExtArgs["result"]["noteLink"]>
+  export type NoteLinkInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    sourceNote?: boolean | NoteDefaultArgs<ExtArgs>
+    targetNote?: boolean | NoteDefaultArgs<ExtArgs>
+  }
+  export type NoteLinkIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    sourceNote?: boolean | NoteDefaultArgs<ExtArgs>
+    targetNote?: boolean | NoteDefaultArgs<ExtArgs>
+  }
+  export type NoteLinkIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    sourceNote?: boolean | NoteDefaultArgs<ExtArgs>
+    targetNote?: boolean | NoteDefaultArgs<ExtArgs>
+  }
+
+  export type $NoteLinkPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "NoteLink"
+    objects: {
+      sourceNote: Prisma.$NotePayload<ExtArgs>
+      targetNote: Prisma.$NotePayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: number
+      sourceNoteId: number
+      targetNoteId: number
+      createdAt: Date
+    }, ExtArgs["result"]["noteLink"]>
+    composites: {}
+  }
+
+  type NoteLinkGetPayload<S extends boolean | null | undefined | NoteLinkDefaultArgs> = $Result.GetResult<Prisma.$NoteLinkPayload, S>
+
+  type NoteLinkCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<NoteLinkFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: NoteLinkCountAggregateInputType | true
+    }
+
+  export interface NoteLinkDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['NoteLink'], meta: { name: 'NoteLink' } }
+    /**
+     * Find zero or one NoteLink that matches the filter.
+     * @param {NoteLinkFindUniqueArgs} args - Arguments to find a NoteLink
+     * @example
+     * // Get one NoteLink
+     * const noteLink = await prisma.noteLink.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends NoteLinkFindUniqueArgs>(args: SelectSubset<T, NoteLinkFindUniqueArgs<ExtArgs>>): Prisma__NoteLinkClient<$Result.GetResult<Prisma.$NoteLinkPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one NoteLink that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {NoteLinkFindUniqueOrThrowArgs} args - Arguments to find a NoteLink
+     * @example
+     * // Get one NoteLink
+     * const noteLink = await prisma.noteLink.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends NoteLinkFindUniqueOrThrowArgs>(args: SelectSubset<T, NoteLinkFindUniqueOrThrowArgs<ExtArgs>>): Prisma__NoteLinkClient<$Result.GetResult<Prisma.$NoteLinkPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first NoteLink that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {NoteLinkFindFirstArgs} args - Arguments to find a NoteLink
+     * @example
+     * // Get one NoteLink
+     * const noteLink = await prisma.noteLink.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends NoteLinkFindFirstArgs>(args?: SelectSubset<T, NoteLinkFindFirstArgs<ExtArgs>>): Prisma__NoteLinkClient<$Result.GetResult<Prisma.$NoteLinkPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first NoteLink that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {NoteLinkFindFirstOrThrowArgs} args - Arguments to find a NoteLink
+     * @example
+     * // Get one NoteLink
+     * const noteLink = await prisma.noteLink.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends NoteLinkFindFirstOrThrowArgs>(args?: SelectSubset<T, NoteLinkFindFirstOrThrowArgs<ExtArgs>>): Prisma__NoteLinkClient<$Result.GetResult<Prisma.$NoteLinkPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more NoteLinks that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {NoteLinkFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all NoteLinks
+     * const noteLinks = await prisma.noteLink.findMany()
+     * 
+     * // Get first 10 NoteLinks
+     * const noteLinks = await prisma.noteLink.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const noteLinkWithIdOnly = await prisma.noteLink.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends NoteLinkFindManyArgs>(args?: SelectSubset<T, NoteLinkFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$NoteLinkPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a NoteLink.
+     * @param {NoteLinkCreateArgs} args - Arguments to create a NoteLink.
+     * @example
+     * // Create one NoteLink
+     * const NoteLink = await prisma.noteLink.create({
+     *   data: {
+     *     // ... data to create a NoteLink
+     *   }
+     * })
+     * 
+     */
+    create<T extends NoteLinkCreateArgs>(args: SelectSubset<T, NoteLinkCreateArgs<ExtArgs>>): Prisma__NoteLinkClient<$Result.GetResult<Prisma.$NoteLinkPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many NoteLinks.
+     * @param {NoteLinkCreateManyArgs} args - Arguments to create many NoteLinks.
+     * @example
+     * // Create many NoteLinks
+     * const noteLink = await prisma.noteLink.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends NoteLinkCreateManyArgs>(args?: SelectSubset<T, NoteLinkCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many NoteLinks and returns the data saved in the database.
+     * @param {NoteLinkCreateManyAndReturnArgs} args - Arguments to create many NoteLinks.
+     * @example
+     * // Create many NoteLinks
+     * const noteLink = await prisma.noteLink.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many NoteLinks and only return the `id`
+     * const noteLinkWithIdOnly = await prisma.noteLink.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends NoteLinkCreateManyAndReturnArgs>(args?: SelectSubset<T, NoteLinkCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$NoteLinkPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a NoteLink.
+     * @param {NoteLinkDeleteArgs} args - Arguments to delete one NoteLink.
+     * @example
+     * // Delete one NoteLink
+     * const NoteLink = await prisma.noteLink.delete({
+     *   where: {
+     *     // ... filter to delete one NoteLink
+     *   }
+     * })
+     * 
+     */
+    delete<T extends NoteLinkDeleteArgs>(args: SelectSubset<T, NoteLinkDeleteArgs<ExtArgs>>): Prisma__NoteLinkClient<$Result.GetResult<Prisma.$NoteLinkPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one NoteLink.
+     * @param {NoteLinkUpdateArgs} args - Arguments to update one NoteLink.
+     * @example
+     * // Update one NoteLink
+     * const noteLink = await prisma.noteLink.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends NoteLinkUpdateArgs>(args: SelectSubset<T, NoteLinkUpdateArgs<ExtArgs>>): Prisma__NoteLinkClient<$Result.GetResult<Prisma.$NoteLinkPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more NoteLinks.
+     * @param {NoteLinkDeleteManyArgs} args - Arguments to filter NoteLinks to delete.
+     * @example
+     * // Delete a few NoteLinks
+     * const { count } = await prisma.noteLink.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends NoteLinkDeleteManyArgs>(args?: SelectSubset<T, NoteLinkDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more NoteLinks.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {NoteLinkUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many NoteLinks
+     * const noteLink = await prisma.noteLink.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends NoteLinkUpdateManyArgs>(args: SelectSubset<T, NoteLinkUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more NoteLinks and returns the data updated in the database.
+     * @param {NoteLinkUpdateManyAndReturnArgs} args - Arguments to update many NoteLinks.
+     * @example
+     * // Update many NoteLinks
+     * const noteLink = await prisma.noteLink.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more NoteLinks and only return the `id`
+     * const noteLinkWithIdOnly = await prisma.noteLink.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends NoteLinkUpdateManyAndReturnArgs>(args: SelectSubset<T, NoteLinkUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$NoteLinkPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one NoteLink.
+     * @param {NoteLinkUpsertArgs} args - Arguments to update or create a NoteLink.
+     * @example
+     * // Update or create a NoteLink
+     * const noteLink = await prisma.noteLink.upsert({
+     *   create: {
+     *     // ... data to create a NoteLink
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the NoteLink we want to update
+     *   }
+     * })
+     */
+    upsert<T extends NoteLinkUpsertArgs>(args: SelectSubset<T, NoteLinkUpsertArgs<ExtArgs>>): Prisma__NoteLinkClient<$Result.GetResult<Prisma.$NoteLinkPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of NoteLinks.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {NoteLinkCountArgs} args - Arguments to filter NoteLinks to count.
+     * @example
+     * // Count the number of NoteLinks
+     * const count = await prisma.noteLink.count({
+     *   where: {
+     *     // ... the filter for the NoteLinks we want to count
+     *   }
+     * })
+    **/
+    count<T extends NoteLinkCountArgs>(
+      args?: Subset<T, NoteLinkCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], NoteLinkCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a NoteLink.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {NoteLinkAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends NoteLinkAggregateArgs>(args: Subset<T, NoteLinkAggregateArgs>): Prisma.PrismaPromise<GetNoteLinkAggregateType<T>>
+
+    /**
+     * Group by NoteLink.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {NoteLinkGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends NoteLinkGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: NoteLinkGroupByArgs['orderBy'] }
+        : { orderBy?: NoteLinkGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, NoteLinkGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetNoteLinkGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the NoteLink model
+   */
+  readonly fields: NoteLinkFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for NoteLink.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__NoteLinkClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    sourceNote<T extends NoteDefaultArgs<ExtArgs> = {}>(args?: Subset<T, NoteDefaultArgs<ExtArgs>>): Prisma__NoteClient<$Result.GetResult<Prisma.$NotePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    targetNote<T extends NoteDefaultArgs<ExtArgs> = {}>(args?: Subset<T, NoteDefaultArgs<ExtArgs>>): Prisma__NoteClient<$Result.GetResult<Prisma.$NotePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the NoteLink model
+   */
+  interface NoteLinkFieldRefs {
+    readonly id: FieldRef<"NoteLink", 'Int'>
+    readonly sourceNoteId: FieldRef<"NoteLink", 'Int'>
+    readonly targetNoteId: FieldRef<"NoteLink", 'Int'>
+    readonly createdAt: FieldRef<"NoteLink", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * NoteLink findUnique
+   */
+  export type NoteLinkFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the NoteLink
+     */
+    select?: NoteLinkSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the NoteLink
+     */
+    omit?: NoteLinkOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: NoteLinkInclude<ExtArgs> | null
+    /**
+     * Filter, which NoteLink to fetch.
+     */
+    where: NoteLinkWhereUniqueInput
+  }
+
+  /**
+   * NoteLink findUniqueOrThrow
+   */
+  export type NoteLinkFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the NoteLink
+     */
+    select?: NoteLinkSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the NoteLink
+     */
+    omit?: NoteLinkOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: NoteLinkInclude<ExtArgs> | null
+    /**
+     * Filter, which NoteLink to fetch.
+     */
+    where: NoteLinkWhereUniqueInput
+  }
+
+  /**
+   * NoteLink findFirst
+   */
+  export type NoteLinkFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the NoteLink
+     */
+    select?: NoteLinkSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the NoteLink
+     */
+    omit?: NoteLinkOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: NoteLinkInclude<ExtArgs> | null
+    /**
+     * Filter, which NoteLink to fetch.
+     */
+    where?: NoteLinkWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of NoteLinks to fetch.
+     */
+    orderBy?: NoteLinkOrderByWithRelationInput | NoteLinkOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for NoteLinks.
+     */
+    cursor?: NoteLinkWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` NoteLinks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` NoteLinks.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of NoteLinks.
+     */
+    distinct?: NoteLinkScalarFieldEnum | NoteLinkScalarFieldEnum[]
+  }
+
+  /**
+   * NoteLink findFirstOrThrow
+   */
+  export type NoteLinkFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the NoteLink
+     */
+    select?: NoteLinkSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the NoteLink
+     */
+    omit?: NoteLinkOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: NoteLinkInclude<ExtArgs> | null
+    /**
+     * Filter, which NoteLink to fetch.
+     */
+    where?: NoteLinkWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of NoteLinks to fetch.
+     */
+    orderBy?: NoteLinkOrderByWithRelationInput | NoteLinkOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for NoteLinks.
+     */
+    cursor?: NoteLinkWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` NoteLinks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` NoteLinks.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of NoteLinks.
+     */
+    distinct?: NoteLinkScalarFieldEnum | NoteLinkScalarFieldEnum[]
+  }
+
+  /**
+   * NoteLink findMany
+   */
+  export type NoteLinkFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the NoteLink
+     */
+    select?: NoteLinkSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the NoteLink
+     */
+    omit?: NoteLinkOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: NoteLinkInclude<ExtArgs> | null
+    /**
+     * Filter, which NoteLinks to fetch.
+     */
+    where?: NoteLinkWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of NoteLinks to fetch.
+     */
+    orderBy?: NoteLinkOrderByWithRelationInput | NoteLinkOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing NoteLinks.
+     */
+    cursor?: NoteLinkWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` NoteLinks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` NoteLinks.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of NoteLinks.
+     */
+    distinct?: NoteLinkScalarFieldEnum | NoteLinkScalarFieldEnum[]
+  }
+
+  /**
+   * NoteLink create
+   */
+  export type NoteLinkCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the NoteLink
+     */
+    select?: NoteLinkSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the NoteLink
+     */
+    omit?: NoteLinkOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: NoteLinkInclude<ExtArgs> | null
+    /**
+     * The data needed to create a NoteLink.
+     */
+    data: XOR<NoteLinkCreateInput, NoteLinkUncheckedCreateInput>
+  }
+
+  /**
+   * NoteLink createMany
+   */
+  export type NoteLinkCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many NoteLinks.
+     */
+    data: NoteLinkCreateManyInput | NoteLinkCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * NoteLink createManyAndReturn
+   */
+  export type NoteLinkCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the NoteLink
+     */
+    select?: NoteLinkSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the NoteLink
+     */
+    omit?: NoteLinkOmit<ExtArgs> | null
+    /**
+     * The data used to create many NoteLinks.
+     */
+    data: NoteLinkCreateManyInput | NoteLinkCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: NoteLinkIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * NoteLink update
+   */
+  export type NoteLinkUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the NoteLink
+     */
+    select?: NoteLinkSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the NoteLink
+     */
+    omit?: NoteLinkOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: NoteLinkInclude<ExtArgs> | null
+    /**
+     * The data needed to update a NoteLink.
+     */
+    data: XOR<NoteLinkUpdateInput, NoteLinkUncheckedUpdateInput>
+    /**
+     * Choose, which NoteLink to update.
+     */
+    where: NoteLinkWhereUniqueInput
+  }
+
+  /**
+   * NoteLink updateMany
+   */
+  export type NoteLinkUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update NoteLinks.
+     */
+    data: XOR<NoteLinkUpdateManyMutationInput, NoteLinkUncheckedUpdateManyInput>
+    /**
+     * Filter which NoteLinks to update
+     */
+    where?: NoteLinkWhereInput
+    /**
+     * Limit how many NoteLinks to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * NoteLink updateManyAndReturn
+   */
+  export type NoteLinkUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the NoteLink
+     */
+    select?: NoteLinkSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the NoteLink
+     */
+    omit?: NoteLinkOmit<ExtArgs> | null
+    /**
+     * The data used to update NoteLinks.
+     */
+    data: XOR<NoteLinkUpdateManyMutationInput, NoteLinkUncheckedUpdateManyInput>
+    /**
+     * Filter which NoteLinks to update
+     */
+    where?: NoteLinkWhereInput
+    /**
+     * Limit how many NoteLinks to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: NoteLinkIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * NoteLink upsert
+   */
+  export type NoteLinkUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the NoteLink
+     */
+    select?: NoteLinkSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the NoteLink
+     */
+    omit?: NoteLinkOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: NoteLinkInclude<ExtArgs> | null
+    /**
+     * The filter to search for the NoteLink to update in case it exists.
+     */
+    where: NoteLinkWhereUniqueInput
+    /**
+     * In case the NoteLink found by the `where` argument doesn't exist, create a new NoteLink with this data.
+     */
+    create: XOR<NoteLinkCreateInput, NoteLinkUncheckedCreateInput>
+    /**
+     * In case the NoteLink was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<NoteLinkUpdateInput, NoteLinkUncheckedUpdateInput>
+  }
+
+  /**
+   * NoteLink delete
+   */
+  export type NoteLinkDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the NoteLink
+     */
+    select?: NoteLinkSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the NoteLink
+     */
+    omit?: NoteLinkOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: NoteLinkInclude<ExtArgs> | null
+    /**
+     * Filter which NoteLink to delete.
+     */
+    where: NoteLinkWhereUniqueInput
+  }
+
+  /**
+   * NoteLink deleteMany
+   */
+  export type NoteLinkDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which NoteLinks to delete
+     */
+    where?: NoteLinkWhereInput
+    /**
+     * Limit how many NoteLinks to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * NoteLink without action
+   */
+  export type NoteLinkDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the NoteLink
+     */
+    select?: NoteLinkSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the NoteLink
+     */
+    omit?: NoteLinkOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: NoteLinkInclude<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -21176,6 +25107,7 @@ export namespace Prisma {
     adult: 'adult',
     userId: 'userId',
     genreIds: 'genreIds',
+    status: 'status',
     createdAt: 'createdAt'
   };
 
@@ -21340,6 +25272,50 @@ export namespace Prisma {
   export type PushSubscriptionScalarFieldEnum = (typeof PushSubscriptionScalarFieldEnum)[keyof typeof PushSubscriptionScalarFieldEnum]
 
 
+  export const CalendarEventScalarFieldEnum: {
+    id: 'id',
+    userId: 'userId',
+    googleEventId: 'googleEventId',
+    title: 'title',
+    description: 'description',
+    startTime: 'startTime',
+    endTime: 'endTime',
+    allDay: 'allDay',
+    color: 'color',
+    isTask: 'isTask',
+    taskId: 'taskId',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type CalendarEventScalarFieldEnum = (typeof CalendarEventScalarFieldEnum)[keyof typeof CalendarEventScalarFieldEnum]
+
+
+  export const FocusSessionScalarFieldEnum: {
+    id: 'id',
+    userId: 'userId',
+    taskId: 'taskId',
+    startedAt: 'startedAt',
+    endedAt: 'endedAt',
+    durationSeconds: 'durationSeconds',
+    sessionType: 'sessionType',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type FocusSessionScalarFieldEnum = (typeof FocusSessionScalarFieldEnum)[keyof typeof FocusSessionScalarFieldEnum]
+
+
+  export const NoteLinkScalarFieldEnum: {
+    id: 'id',
+    sourceNoteId: 'sourceNoteId',
+    targetNoteId: 'targetNoteId',
+    createdAt: 'createdAt'
+  };
+
+  export type NoteLinkScalarFieldEnum = (typeof NoteLinkScalarFieldEnum)[keyof typeof NoteLinkScalarFieldEnum]
+
+
   export const SortOrder: {
     asc: 'asc',
     desc: 'desc'
@@ -21457,6 +25433,20 @@ export namespace Prisma {
 
 
   /**
+   * Reference to a field of type 'WatchItemStatus'
+   */
+  export type EnumWatchItemStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'WatchItemStatus'>
+    
+
+
+  /**
+   * Reference to a field of type 'WatchItemStatus[]'
+   */
+  export type ListEnumWatchItemStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'WatchItemStatus[]'>
+    
+
+
+  /**
    * Reference to a field of type 'InvitationStatus'
    */
   export type EnumInvitationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'InvitationStatus'>
@@ -21509,6 +25499,8 @@ export namespace Prisma {
     habitLogs?: HabitLogListRelationFilter
     notificationSettings?: NotificationSettingsListRelationFilter
     pushSubscriptions?: PushSubscriptionListRelationFilter
+    calendarEvents?: CalendarEventListRelationFilter
+    focusSessions?: FocusSessionListRelationFilter
   }
 
   export type UserOrderByWithRelationInput = {
@@ -21530,6 +25522,8 @@ export namespace Prisma {
     habitLogs?: HabitLogOrderByRelationAggregateInput
     notificationSettings?: NotificationSettingsOrderByRelationAggregateInput
     pushSubscriptions?: PushSubscriptionOrderByRelationAggregateInput
+    calendarEvents?: CalendarEventOrderByRelationAggregateInput
+    focusSessions?: FocusSessionOrderByRelationAggregateInput
   }
 
   export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -21554,6 +25548,8 @@ export namespace Prisma {
     habitLogs?: HabitLogListRelationFilter
     notificationSettings?: NotificationSettingsListRelationFilter
     pushSubscriptions?: PushSubscriptionListRelationFilter
+    calendarEvents?: CalendarEventListRelationFilter
+    focusSessions?: FocusSessionListRelationFilter
   }, "id" | "email" | "username">
 
   export type UserOrderByWithAggregationInput = {
@@ -21890,6 +25886,7 @@ export namespace Prisma {
     adult?: BoolFilter<"WatchlistItem"> | boolean
     userId?: StringFilter<"WatchlistItem"> | string
     genreIds?: IntNullableListFilter<"WatchlistItem">
+    status?: EnumWatchItemStatusFilter<"WatchlistItem"> | $Enums.WatchItemStatus
     createdAt?: DateTimeFilter<"WatchlistItem"> | Date | string
     watchlist?: XOR<WatchlistScalarRelationFilter, WatchlistWhereInput>
   }
@@ -21911,6 +25908,7 @@ export namespace Prisma {
     adult?: SortOrder
     userId?: SortOrder
     genreIds?: SortOrder
+    status?: SortOrder
     createdAt?: SortOrder
     watchlist?: WatchlistOrderByWithRelationInput
   }
@@ -21936,6 +25934,7 @@ export namespace Prisma {
     adult?: BoolFilter<"WatchlistItem"> | boolean
     userId?: StringFilter<"WatchlistItem"> | string
     genreIds?: IntNullableListFilter<"WatchlistItem">
+    status?: EnumWatchItemStatusFilter<"WatchlistItem"> | $Enums.WatchItemStatus
     createdAt?: DateTimeFilter<"WatchlistItem"> | Date | string
     watchlist?: XOR<WatchlistScalarRelationFilter, WatchlistWhereInput>
   }, "id" | "watchlistId_tmdbId_mediaType">
@@ -21957,6 +25956,7 @@ export namespace Prisma {
     adult?: SortOrder
     userId?: SortOrder
     genreIds?: SortOrder
+    status?: SortOrder
     createdAt?: SortOrder
     _count?: WatchlistItemCountOrderByAggregateInput
     _avg?: WatchlistItemAvgOrderByAggregateInput
@@ -21985,6 +25985,7 @@ export namespace Prisma {
     adult?: BoolWithAggregatesFilter<"WatchlistItem"> | boolean
     userId?: StringWithAggregatesFilter<"WatchlistItem"> | string
     genreIds?: IntNullableListFilter<"WatchlistItem">
+    status?: EnumWatchItemStatusWithAggregatesFilter<"WatchlistItem"> | $Enums.WatchItemStatus
     createdAt?: DateTimeWithAggregatesFilter<"WatchlistItem"> | Date | string
   }
 
@@ -22071,6 +26072,8 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"Note"> | Date | string
     updatedAt?: DateTimeFilter<"Note"> | Date | string
     tags?: StringNullableListFilter<"Note">
+    sourceLinks?: NoteLinkListRelationFilter
+    targetLinks?: NoteLinkListRelationFilter
   }
 
   export type NoteOrderByWithRelationInput = {
@@ -22081,6 +26084,8 @@ export namespace Prisma {
     createdAt?: SortOrder
     updatedAt?: SortOrder
     tags?: SortOrder
+    sourceLinks?: NoteLinkOrderByRelationAggregateInput
+    targetLinks?: NoteLinkOrderByRelationAggregateInput
   }
 
   export type NoteWhereUniqueInput = Prisma.AtLeast<{
@@ -22094,6 +26099,8 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"Note"> | Date | string
     updatedAt?: DateTimeFilter<"Note"> | Date | string
     tags?: StringNullableListFilter<"Note">
+    sourceLinks?: NoteLinkListRelationFilter
+    targetLinks?: NoteLinkListRelationFilter
   }, "id" | "id">
 
   export type NoteOrderByWithAggregationInput = {
@@ -22817,6 +26824,234 @@ export namespace Prisma {
     updatedAt?: DateTimeWithAggregatesFilter<"PushSubscription"> | Date | string
   }
 
+  export type CalendarEventWhereInput = {
+    AND?: CalendarEventWhereInput | CalendarEventWhereInput[]
+    OR?: CalendarEventWhereInput[]
+    NOT?: CalendarEventWhereInput | CalendarEventWhereInput[]
+    id?: StringFilter<"CalendarEvent"> | string
+    userId?: StringFilter<"CalendarEvent"> | string
+    googleEventId?: StringFilter<"CalendarEvent"> | string
+    title?: StringFilter<"CalendarEvent"> | string
+    description?: StringNullableFilter<"CalendarEvent"> | string | null
+    startTime?: DateTimeFilter<"CalendarEvent"> | Date | string
+    endTime?: DateTimeFilter<"CalendarEvent"> | Date | string
+    allDay?: BoolFilter<"CalendarEvent"> | boolean
+    color?: StringNullableFilter<"CalendarEvent"> | string | null
+    isTask?: BoolFilter<"CalendarEvent"> | boolean
+    taskId?: StringNullableFilter<"CalendarEvent"> | string | null
+    createdAt?: DateTimeFilter<"CalendarEvent"> | Date | string
+    updatedAt?: DateTimeFilter<"CalendarEvent"> | Date | string
+    user?: XOR<UserScalarRelationFilter, UserWhereInput>
+  }
+
+  export type CalendarEventOrderByWithRelationInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    googleEventId?: SortOrder
+    title?: SortOrder
+    description?: SortOrderInput | SortOrder
+    startTime?: SortOrder
+    endTime?: SortOrder
+    allDay?: SortOrder
+    color?: SortOrderInput | SortOrder
+    isTask?: SortOrder
+    taskId?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    user?: UserOrderByWithRelationInput
+  }
+
+  export type CalendarEventWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    googleEventId?: string
+    AND?: CalendarEventWhereInput | CalendarEventWhereInput[]
+    OR?: CalendarEventWhereInput[]
+    NOT?: CalendarEventWhereInput | CalendarEventWhereInput[]
+    userId?: StringFilter<"CalendarEvent"> | string
+    title?: StringFilter<"CalendarEvent"> | string
+    description?: StringNullableFilter<"CalendarEvent"> | string | null
+    startTime?: DateTimeFilter<"CalendarEvent"> | Date | string
+    endTime?: DateTimeFilter<"CalendarEvent"> | Date | string
+    allDay?: BoolFilter<"CalendarEvent"> | boolean
+    color?: StringNullableFilter<"CalendarEvent"> | string | null
+    isTask?: BoolFilter<"CalendarEvent"> | boolean
+    taskId?: StringNullableFilter<"CalendarEvent"> | string | null
+    createdAt?: DateTimeFilter<"CalendarEvent"> | Date | string
+    updatedAt?: DateTimeFilter<"CalendarEvent"> | Date | string
+    user?: XOR<UserScalarRelationFilter, UserWhereInput>
+  }, "id" | "googleEventId">
+
+  export type CalendarEventOrderByWithAggregationInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    googleEventId?: SortOrder
+    title?: SortOrder
+    description?: SortOrderInput | SortOrder
+    startTime?: SortOrder
+    endTime?: SortOrder
+    allDay?: SortOrder
+    color?: SortOrderInput | SortOrder
+    isTask?: SortOrder
+    taskId?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: CalendarEventCountOrderByAggregateInput
+    _max?: CalendarEventMaxOrderByAggregateInput
+    _min?: CalendarEventMinOrderByAggregateInput
+  }
+
+  export type CalendarEventScalarWhereWithAggregatesInput = {
+    AND?: CalendarEventScalarWhereWithAggregatesInput | CalendarEventScalarWhereWithAggregatesInput[]
+    OR?: CalendarEventScalarWhereWithAggregatesInput[]
+    NOT?: CalendarEventScalarWhereWithAggregatesInput | CalendarEventScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"CalendarEvent"> | string
+    userId?: StringWithAggregatesFilter<"CalendarEvent"> | string
+    googleEventId?: StringWithAggregatesFilter<"CalendarEvent"> | string
+    title?: StringWithAggregatesFilter<"CalendarEvent"> | string
+    description?: StringNullableWithAggregatesFilter<"CalendarEvent"> | string | null
+    startTime?: DateTimeWithAggregatesFilter<"CalendarEvent"> | Date | string
+    endTime?: DateTimeWithAggregatesFilter<"CalendarEvent"> | Date | string
+    allDay?: BoolWithAggregatesFilter<"CalendarEvent"> | boolean
+    color?: StringNullableWithAggregatesFilter<"CalendarEvent"> | string | null
+    isTask?: BoolWithAggregatesFilter<"CalendarEvent"> | boolean
+    taskId?: StringNullableWithAggregatesFilter<"CalendarEvent"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"CalendarEvent"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"CalendarEvent"> | Date | string
+  }
+
+  export type FocusSessionWhereInput = {
+    AND?: FocusSessionWhereInput | FocusSessionWhereInput[]
+    OR?: FocusSessionWhereInput[]
+    NOT?: FocusSessionWhereInput | FocusSessionWhereInput[]
+    id?: StringFilter<"FocusSession"> | string
+    userId?: StringFilter<"FocusSession"> | string
+    taskId?: StringNullableFilter<"FocusSession"> | string | null
+    startedAt?: DateTimeFilter<"FocusSession"> | Date | string
+    endedAt?: DateTimeNullableFilter<"FocusSession"> | Date | string | null
+    durationSeconds?: IntNullableFilter<"FocusSession"> | number | null
+    sessionType?: StringFilter<"FocusSession"> | string
+    createdAt?: DateTimeFilter<"FocusSession"> | Date | string
+    updatedAt?: DateTimeFilter<"FocusSession"> | Date | string
+    user?: XOR<UserScalarRelationFilter, UserWhereInput>
+  }
+
+  export type FocusSessionOrderByWithRelationInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    taskId?: SortOrderInput | SortOrder
+    startedAt?: SortOrder
+    endedAt?: SortOrderInput | SortOrder
+    durationSeconds?: SortOrderInput | SortOrder
+    sessionType?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    user?: UserOrderByWithRelationInput
+  }
+
+  export type FocusSessionWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: FocusSessionWhereInput | FocusSessionWhereInput[]
+    OR?: FocusSessionWhereInput[]
+    NOT?: FocusSessionWhereInput | FocusSessionWhereInput[]
+    userId?: StringFilter<"FocusSession"> | string
+    taskId?: StringNullableFilter<"FocusSession"> | string | null
+    startedAt?: DateTimeFilter<"FocusSession"> | Date | string
+    endedAt?: DateTimeNullableFilter<"FocusSession"> | Date | string | null
+    durationSeconds?: IntNullableFilter<"FocusSession"> | number | null
+    sessionType?: StringFilter<"FocusSession"> | string
+    createdAt?: DateTimeFilter<"FocusSession"> | Date | string
+    updatedAt?: DateTimeFilter<"FocusSession"> | Date | string
+    user?: XOR<UserScalarRelationFilter, UserWhereInput>
+  }, "id">
+
+  export type FocusSessionOrderByWithAggregationInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    taskId?: SortOrderInput | SortOrder
+    startedAt?: SortOrder
+    endedAt?: SortOrderInput | SortOrder
+    durationSeconds?: SortOrderInput | SortOrder
+    sessionType?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: FocusSessionCountOrderByAggregateInput
+    _avg?: FocusSessionAvgOrderByAggregateInput
+    _max?: FocusSessionMaxOrderByAggregateInput
+    _min?: FocusSessionMinOrderByAggregateInput
+    _sum?: FocusSessionSumOrderByAggregateInput
+  }
+
+  export type FocusSessionScalarWhereWithAggregatesInput = {
+    AND?: FocusSessionScalarWhereWithAggregatesInput | FocusSessionScalarWhereWithAggregatesInput[]
+    OR?: FocusSessionScalarWhereWithAggregatesInput[]
+    NOT?: FocusSessionScalarWhereWithAggregatesInput | FocusSessionScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"FocusSession"> | string
+    userId?: StringWithAggregatesFilter<"FocusSession"> | string
+    taskId?: StringNullableWithAggregatesFilter<"FocusSession"> | string | null
+    startedAt?: DateTimeWithAggregatesFilter<"FocusSession"> | Date | string
+    endedAt?: DateTimeNullableWithAggregatesFilter<"FocusSession"> | Date | string | null
+    durationSeconds?: IntNullableWithAggregatesFilter<"FocusSession"> | number | null
+    sessionType?: StringWithAggregatesFilter<"FocusSession"> | string
+    createdAt?: DateTimeWithAggregatesFilter<"FocusSession"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"FocusSession"> | Date | string
+  }
+
+  export type NoteLinkWhereInput = {
+    AND?: NoteLinkWhereInput | NoteLinkWhereInput[]
+    OR?: NoteLinkWhereInput[]
+    NOT?: NoteLinkWhereInput | NoteLinkWhereInput[]
+    id?: IntFilter<"NoteLink"> | number
+    sourceNoteId?: IntFilter<"NoteLink"> | number
+    targetNoteId?: IntFilter<"NoteLink"> | number
+    createdAt?: DateTimeFilter<"NoteLink"> | Date | string
+    sourceNote?: XOR<NoteScalarRelationFilter, NoteWhereInput>
+    targetNote?: XOR<NoteScalarRelationFilter, NoteWhereInput>
+  }
+
+  export type NoteLinkOrderByWithRelationInput = {
+    id?: SortOrder
+    sourceNoteId?: SortOrder
+    targetNoteId?: SortOrder
+    createdAt?: SortOrder
+    sourceNote?: NoteOrderByWithRelationInput
+    targetNote?: NoteOrderByWithRelationInput
+  }
+
+  export type NoteLinkWhereUniqueInput = Prisma.AtLeast<{
+    id?: number
+    sourceNoteId_targetNoteId?: NoteLinkSourceNoteIdTargetNoteIdCompoundUniqueInput
+    AND?: NoteLinkWhereInput | NoteLinkWhereInput[]
+    OR?: NoteLinkWhereInput[]
+    NOT?: NoteLinkWhereInput | NoteLinkWhereInput[]
+    sourceNoteId?: IntFilter<"NoteLink"> | number
+    targetNoteId?: IntFilter<"NoteLink"> | number
+    createdAt?: DateTimeFilter<"NoteLink"> | Date | string
+    sourceNote?: XOR<NoteScalarRelationFilter, NoteWhereInput>
+    targetNote?: XOR<NoteScalarRelationFilter, NoteWhereInput>
+  }, "id" | "sourceNoteId_targetNoteId">
+
+  export type NoteLinkOrderByWithAggregationInput = {
+    id?: SortOrder
+    sourceNoteId?: SortOrder
+    targetNoteId?: SortOrder
+    createdAt?: SortOrder
+    _count?: NoteLinkCountOrderByAggregateInput
+    _avg?: NoteLinkAvgOrderByAggregateInput
+    _max?: NoteLinkMaxOrderByAggregateInput
+    _min?: NoteLinkMinOrderByAggregateInput
+    _sum?: NoteLinkSumOrderByAggregateInput
+  }
+
+  export type NoteLinkScalarWhereWithAggregatesInput = {
+    AND?: NoteLinkScalarWhereWithAggregatesInput | NoteLinkScalarWhereWithAggregatesInput[]
+    OR?: NoteLinkScalarWhereWithAggregatesInput[]
+    NOT?: NoteLinkScalarWhereWithAggregatesInput | NoteLinkScalarWhereWithAggregatesInput[]
+    id?: IntWithAggregatesFilter<"NoteLink"> | number
+    sourceNoteId?: IntWithAggregatesFilter<"NoteLink"> | number
+    targetNoteId?: IntWithAggregatesFilter<"NoteLink"> | number
+    createdAt?: DateTimeWithAggregatesFilter<"NoteLink"> | Date | string
+  }
+
   export type UserCreateInput = {
     id: string
     name: string
@@ -22836,6 +27071,8 @@ export namespace Prisma {
     habitLogs?: HabitLogCreateNestedManyWithoutUserInput
     notificationSettings?: NotificationSettingsCreateNestedManyWithoutUserInput
     pushSubscriptions?: PushSubscriptionCreateNestedManyWithoutUserInput
+    calendarEvents?: CalendarEventCreateNestedManyWithoutUserInput
+    focusSessions?: FocusSessionCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateInput = {
@@ -22857,6 +27094,8 @@ export namespace Prisma {
     habitLogs?: HabitLogUncheckedCreateNestedManyWithoutUserInput
     notificationSettings?: NotificationSettingsUncheckedCreateNestedManyWithoutUserInput
     pushSubscriptions?: PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+    calendarEvents?: CalendarEventUncheckedCreateNestedManyWithoutUserInput
+    focusSessions?: FocusSessionUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserUpdateInput = {
@@ -22878,6 +27117,8 @@ export namespace Prisma {
     habitLogs?: HabitLogUpdateManyWithoutUserNestedInput
     notificationSettings?: NotificationSettingsUpdateManyWithoutUserNestedInput
     pushSubscriptions?: PushSubscriptionUpdateManyWithoutUserNestedInput
+    calendarEvents?: CalendarEventUpdateManyWithoutUserNestedInput
+    focusSessions?: FocusSessionUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateInput = {
@@ -22899,6 +27140,8 @@ export namespace Prisma {
     habitLogs?: HabitLogUncheckedUpdateManyWithoutUserNestedInput
     notificationSettings?: NotificationSettingsUncheckedUpdateManyWithoutUserNestedInput
     pushSubscriptions?: PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+    calendarEvents?: CalendarEventUncheckedUpdateManyWithoutUserNestedInput
+    focusSessions?: FocusSessionUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserCreateManyInput = {
@@ -23265,6 +27508,7 @@ export namespace Prisma {
     adult?: boolean
     userId: string
     genreIds?: WatchlistItemCreategenreIdsInput | number[]
+    status?: $Enums.WatchItemStatus
     createdAt?: Date | string
     watchlist: WatchlistCreateNestedOneWithoutItemsInput
   }
@@ -23286,6 +27530,7 @@ export namespace Prisma {
     adult?: boolean
     userId: string
     genreIds?: WatchlistItemCreategenreIdsInput | number[]
+    status?: $Enums.WatchItemStatus
     createdAt?: Date | string
   }
 
@@ -23304,6 +27549,7 @@ export namespace Prisma {
     adult?: BoolFieldUpdateOperationsInput | boolean
     userId?: StringFieldUpdateOperationsInput | string
     genreIds?: WatchlistItemUpdategenreIdsInput | number[]
+    status?: EnumWatchItemStatusFieldUpdateOperationsInput | $Enums.WatchItemStatus
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     watchlist?: WatchlistUpdateOneRequiredWithoutItemsNestedInput
   }
@@ -23325,6 +27571,7 @@ export namespace Prisma {
     adult?: BoolFieldUpdateOperationsInput | boolean
     userId?: StringFieldUpdateOperationsInput | string
     genreIds?: WatchlistItemUpdategenreIdsInput | number[]
+    status?: EnumWatchItemStatusFieldUpdateOperationsInput | $Enums.WatchItemStatus
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -23345,6 +27592,7 @@ export namespace Prisma {
     adult?: boolean
     userId: string
     genreIds?: WatchlistItemCreategenreIdsInput | number[]
+    status?: $Enums.WatchItemStatus
     createdAt?: Date | string
   }
 
@@ -23363,6 +27611,7 @@ export namespace Prisma {
     adult?: BoolFieldUpdateOperationsInput | boolean
     userId?: StringFieldUpdateOperationsInput | string
     genreIds?: WatchlistItemUpdategenreIdsInput | number[]
+    status?: EnumWatchItemStatusFieldUpdateOperationsInput | $Enums.WatchItemStatus
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -23383,6 +27632,7 @@ export namespace Prisma {
     adult?: BoolFieldUpdateOperationsInput | boolean
     userId?: StringFieldUpdateOperationsInput | string
     genreIds?: WatchlistItemUpdategenreIdsInput | number[]
+    status?: EnumWatchItemStatusFieldUpdateOperationsInput | $Enums.WatchItemStatus
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -23460,6 +27710,8 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     tags?: NoteCreatetagsInput | string[]
+    sourceLinks?: NoteLinkCreateNestedManyWithoutSourceNoteInput
+    targetLinks?: NoteLinkCreateNestedManyWithoutTargetNoteInput
   }
 
   export type NoteUncheckedCreateInput = {
@@ -23470,6 +27722,8 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     tags?: NoteCreatetagsInput | string[]
+    sourceLinks?: NoteLinkUncheckedCreateNestedManyWithoutSourceNoteInput
+    targetLinks?: NoteLinkUncheckedCreateNestedManyWithoutTargetNoteInput
   }
 
   export type NoteUpdateInput = {
@@ -23479,6 +27733,8 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     tags?: NoteUpdatetagsInput | string[]
+    sourceLinks?: NoteLinkUpdateManyWithoutSourceNoteNestedInput
+    targetLinks?: NoteLinkUpdateManyWithoutTargetNoteNestedInput
   }
 
   export type NoteUncheckedUpdateInput = {
@@ -23489,6 +27745,8 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     tags?: NoteUpdatetagsInput | string[]
+    sourceLinks?: NoteLinkUncheckedUpdateManyWithoutSourceNoteNestedInput
+    targetLinks?: NoteLinkUncheckedUpdateManyWithoutTargetNoteNestedInput
   }
 
   export type NoteCreateManyInput = {
@@ -24290,6 +28548,244 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type CalendarEventCreateInput = {
+    id?: string
+    googleEventId: string
+    title: string
+    description?: string | null
+    startTime: Date | string
+    endTime: Date | string
+    allDay?: boolean
+    color?: string | null
+    isTask?: boolean
+    taskId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    user: UserCreateNestedOneWithoutCalendarEventsInput
+  }
+
+  export type CalendarEventUncheckedCreateInput = {
+    id?: string
+    userId: string
+    googleEventId: string
+    title: string
+    description?: string | null
+    startTime: Date | string
+    endTime: Date | string
+    allDay?: boolean
+    color?: string | null
+    isTask?: boolean
+    taskId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type CalendarEventUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    googleEventId?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    startTime?: DateTimeFieldUpdateOperationsInput | Date | string
+    endTime?: DateTimeFieldUpdateOperationsInput | Date | string
+    allDay?: BoolFieldUpdateOperationsInput | boolean
+    color?: NullableStringFieldUpdateOperationsInput | string | null
+    isTask?: BoolFieldUpdateOperationsInput | boolean
+    taskId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    user?: UserUpdateOneRequiredWithoutCalendarEventsNestedInput
+  }
+
+  export type CalendarEventUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    googleEventId?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    startTime?: DateTimeFieldUpdateOperationsInput | Date | string
+    endTime?: DateTimeFieldUpdateOperationsInput | Date | string
+    allDay?: BoolFieldUpdateOperationsInput | boolean
+    color?: NullableStringFieldUpdateOperationsInput | string | null
+    isTask?: BoolFieldUpdateOperationsInput | boolean
+    taskId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CalendarEventCreateManyInput = {
+    id?: string
+    userId: string
+    googleEventId: string
+    title: string
+    description?: string | null
+    startTime: Date | string
+    endTime: Date | string
+    allDay?: boolean
+    color?: string | null
+    isTask?: boolean
+    taskId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type CalendarEventUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    googleEventId?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    startTime?: DateTimeFieldUpdateOperationsInput | Date | string
+    endTime?: DateTimeFieldUpdateOperationsInput | Date | string
+    allDay?: BoolFieldUpdateOperationsInput | boolean
+    color?: NullableStringFieldUpdateOperationsInput | string | null
+    isTask?: BoolFieldUpdateOperationsInput | boolean
+    taskId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CalendarEventUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    googleEventId?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    startTime?: DateTimeFieldUpdateOperationsInput | Date | string
+    endTime?: DateTimeFieldUpdateOperationsInput | Date | string
+    allDay?: BoolFieldUpdateOperationsInput | boolean
+    color?: NullableStringFieldUpdateOperationsInput | string | null
+    isTask?: BoolFieldUpdateOperationsInput | boolean
+    taskId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FocusSessionCreateInput = {
+    id?: string
+    taskId?: string | null
+    startedAt?: Date | string
+    endedAt?: Date | string | null
+    durationSeconds?: number | null
+    sessionType?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    user: UserCreateNestedOneWithoutFocusSessionsInput
+  }
+
+  export type FocusSessionUncheckedCreateInput = {
+    id?: string
+    userId: string
+    taskId?: string | null
+    startedAt?: Date | string
+    endedAt?: Date | string | null
+    durationSeconds?: number | null
+    sessionType?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type FocusSessionUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    taskId?: NullableStringFieldUpdateOperationsInput | string | null
+    startedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    endedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    durationSeconds?: NullableIntFieldUpdateOperationsInput | number | null
+    sessionType?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    user?: UserUpdateOneRequiredWithoutFocusSessionsNestedInput
+  }
+
+  export type FocusSessionUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    taskId?: NullableStringFieldUpdateOperationsInput | string | null
+    startedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    endedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    durationSeconds?: NullableIntFieldUpdateOperationsInput | number | null
+    sessionType?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FocusSessionCreateManyInput = {
+    id?: string
+    userId: string
+    taskId?: string | null
+    startedAt?: Date | string
+    endedAt?: Date | string | null
+    durationSeconds?: number | null
+    sessionType?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type FocusSessionUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    taskId?: NullableStringFieldUpdateOperationsInput | string | null
+    startedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    endedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    durationSeconds?: NullableIntFieldUpdateOperationsInput | number | null
+    sessionType?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FocusSessionUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    taskId?: NullableStringFieldUpdateOperationsInput | string | null
+    startedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    endedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    durationSeconds?: NullableIntFieldUpdateOperationsInput | number | null
+    sessionType?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type NoteLinkCreateInput = {
+    createdAt?: Date | string
+    sourceNote: NoteCreateNestedOneWithoutSourceLinksInput
+    targetNote: NoteCreateNestedOneWithoutTargetLinksInput
+  }
+
+  export type NoteLinkUncheckedCreateInput = {
+    id?: number
+    sourceNoteId: number
+    targetNoteId: number
+    createdAt?: Date | string
+  }
+
+  export type NoteLinkUpdateInput = {
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    sourceNote?: NoteUpdateOneRequiredWithoutSourceLinksNestedInput
+    targetNote?: NoteUpdateOneRequiredWithoutTargetLinksNestedInput
+  }
+
+  export type NoteLinkUncheckedUpdateInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    sourceNoteId?: IntFieldUpdateOperationsInput | number
+    targetNoteId?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type NoteLinkCreateManyInput = {
+    id?: number
+    sourceNoteId: number
+    targetNoteId: number
+    createdAt?: Date | string
+  }
+
+  export type NoteLinkUpdateManyMutationInput = {
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type NoteLinkUncheckedUpdateManyInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    sourceNoteId?: IntFieldUpdateOperationsInput | number
+    targetNoteId?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type StringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -24384,6 +28880,18 @@ export namespace Prisma {
     none?: PushSubscriptionWhereInput
   }
 
+  export type CalendarEventListRelationFilter = {
+    every?: CalendarEventWhereInput
+    some?: CalendarEventWhereInput
+    none?: CalendarEventWhereInput
+  }
+
+  export type FocusSessionListRelationFilter = {
+    every?: FocusSessionWhereInput
+    some?: FocusSessionWhereInput
+    none?: FocusSessionWhereInput
+  }
+
   export type SortOrderInput = {
     sort: SortOrder
     nulls?: NullsOrder
@@ -24418,6 +28926,14 @@ export namespace Prisma {
   }
 
   export type PushSubscriptionOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type CalendarEventOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type FocusSessionOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -24722,6 +29238,13 @@ export namespace Prisma {
     isEmpty?: boolean
   }
 
+  export type EnumWatchItemStatusFilter<$PrismaModel = never> = {
+    equals?: $Enums.WatchItemStatus | EnumWatchItemStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.WatchItemStatus[] | ListEnumWatchItemStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.WatchItemStatus[] | ListEnumWatchItemStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumWatchItemStatusFilter<$PrismaModel> | $Enums.WatchItemStatus
+  }
+
   export type WatchlistScalarRelationFilter = {
     is?: WatchlistWhereInput
     isNot?: WatchlistWhereInput
@@ -24750,6 +29273,7 @@ export namespace Prisma {
     adult?: SortOrder
     userId?: SortOrder
     genreIds?: SortOrder
+    status?: SortOrder
     createdAt?: SortOrder
   }
 
@@ -24778,6 +29302,7 @@ export namespace Prisma {
     originalLanguage?: SortOrder
     adult?: SortOrder
     userId?: SortOrder
+    status?: SortOrder
     createdAt?: SortOrder
   }
 
@@ -24797,6 +29322,7 @@ export namespace Prisma {
     originalLanguage?: SortOrder
     adult?: SortOrder
     userId?: SortOrder
+    status?: SortOrder
     createdAt?: SortOrder
   }
 
@@ -24839,6 +29365,16 @@ export namespace Prisma {
     _sum?: NestedFloatFilter<$PrismaModel>
     _min?: NestedFloatFilter<$PrismaModel>
     _max?: NestedFloatFilter<$PrismaModel>
+  }
+
+  export type EnumWatchItemStatusWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.WatchItemStatus | EnumWatchItemStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.WatchItemStatus[] | ListEnumWatchItemStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.WatchItemStatus[] | ListEnumWatchItemStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumWatchItemStatusWithAggregatesFilter<$PrismaModel> | $Enums.WatchItemStatus
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumWatchItemStatusFilter<$PrismaModel>
+    _max?: NestedEnumWatchItemStatusFilter<$PrismaModel>
   }
 
   export type EnumInvitationStatusFilter<$PrismaModel = never> = {
@@ -24922,6 +29458,16 @@ export namespace Prisma {
     hasEvery?: string[] | ListStringFieldRefInput<$PrismaModel>
     hasSome?: string[] | ListStringFieldRefInput<$PrismaModel>
     isEmpty?: boolean
+  }
+
+  export type NoteLinkListRelationFilter = {
+    every?: NoteLinkWhereInput
+    some?: NoteLinkWhereInput
+    none?: NoteLinkWhereInput
+  }
+
+  export type NoteLinkOrderByRelationAggregateInput = {
+    _count?: SortOrder
   }
 
   export type NoteCountOrderByAggregateInput = {
@@ -25458,6 +30004,168 @@ export namespace Prisma {
     updatedAt?: SortOrder
   }
 
+  export type CalendarEventCountOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    googleEventId?: SortOrder
+    title?: SortOrder
+    description?: SortOrder
+    startTime?: SortOrder
+    endTime?: SortOrder
+    allDay?: SortOrder
+    color?: SortOrder
+    isTask?: SortOrder
+    taskId?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type CalendarEventMaxOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    googleEventId?: SortOrder
+    title?: SortOrder
+    description?: SortOrder
+    startTime?: SortOrder
+    endTime?: SortOrder
+    allDay?: SortOrder
+    color?: SortOrder
+    isTask?: SortOrder
+    taskId?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type CalendarEventMinOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    googleEventId?: SortOrder
+    title?: SortOrder
+    description?: SortOrder
+    startTime?: SortOrder
+    endTime?: SortOrder
+    allDay?: SortOrder
+    color?: SortOrder
+    isTask?: SortOrder
+    taskId?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type IntNullableFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel> | null
+    in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntNullableFilter<$PrismaModel> | number | null
+  }
+
+  export type FocusSessionCountOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    taskId?: SortOrder
+    startedAt?: SortOrder
+    endedAt?: SortOrder
+    durationSeconds?: SortOrder
+    sessionType?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type FocusSessionAvgOrderByAggregateInput = {
+    durationSeconds?: SortOrder
+  }
+
+  export type FocusSessionMaxOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    taskId?: SortOrder
+    startedAt?: SortOrder
+    endedAt?: SortOrder
+    durationSeconds?: SortOrder
+    sessionType?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type FocusSessionMinOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    taskId?: SortOrder
+    startedAt?: SortOrder
+    endedAt?: SortOrder
+    durationSeconds?: SortOrder
+    sessionType?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type FocusSessionSumOrderByAggregateInput = {
+    durationSeconds?: SortOrder
+  }
+
+  export type IntNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel> | null
+    in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntNullableWithAggregatesFilter<$PrismaModel> | number | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _avg?: NestedFloatNullableFilter<$PrismaModel>
+    _sum?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedIntNullableFilter<$PrismaModel>
+    _max?: NestedIntNullableFilter<$PrismaModel>
+  }
+
+  export type NoteScalarRelationFilter = {
+    is?: NoteWhereInput
+    isNot?: NoteWhereInput
+  }
+
+  export type NoteLinkSourceNoteIdTargetNoteIdCompoundUniqueInput = {
+    sourceNoteId: number
+    targetNoteId: number
+  }
+
+  export type NoteLinkCountOrderByAggregateInput = {
+    id?: SortOrder
+    sourceNoteId?: SortOrder
+    targetNoteId?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type NoteLinkAvgOrderByAggregateInput = {
+    id?: SortOrder
+    sourceNoteId?: SortOrder
+    targetNoteId?: SortOrder
+  }
+
+  export type NoteLinkMaxOrderByAggregateInput = {
+    id?: SortOrder
+    sourceNoteId?: SortOrder
+    targetNoteId?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type NoteLinkMinOrderByAggregateInput = {
+    id?: SortOrder
+    sourceNoteId?: SortOrder
+    targetNoteId?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type NoteLinkSumOrderByAggregateInput = {
+    id?: SortOrder
+    sourceNoteId?: SortOrder
+    targetNoteId?: SortOrder
+  }
+
   export type AccountCreateNestedManyWithoutUserInput = {
     create?: XOR<AccountCreateWithoutUserInput, AccountUncheckedCreateWithoutUserInput> | AccountCreateWithoutUserInput[] | AccountUncheckedCreateWithoutUserInput[]
     connectOrCreate?: AccountCreateOrConnectWithoutUserInput | AccountCreateOrConnectWithoutUserInput[]
@@ -25521,6 +30229,20 @@ export namespace Prisma {
     connect?: PushSubscriptionWhereUniqueInput | PushSubscriptionWhereUniqueInput[]
   }
 
+  export type CalendarEventCreateNestedManyWithoutUserInput = {
+    create?: XOR<CalendarEventCreateWithoutUserInput, CalendarEventUncheckedCreateWithoutUserInput> | CalendarEventCreateWithoutUserInput[] | CalendarEventUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: CalendarEventCreateOrConnectWithoutUserInput | CalendarEventCreateOrConnectWithoutUserInput[]
+    createMany?: CalendarEventCreateManyUserInputEnvelope
+    connect?: CalendarEventWhereUniqueInput | CalendarEventWhereUniqueInput[]
+  }
+
+  export type FocusSessionCreateNestedManyWithoutUserInput = {
+    create?: XOR<FocusSessionCreateWithoutUserInput, FocusSessionUncheckedCreateWithoutUserInput> | FocusSessionCreateWithoutUserInput[] | FocusSessionUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: FocusSessionCreateOrConnectWithoutUserInput | FocusSessionCreateOrConnectWithoutUserInput[]
+    createMany?: FocusSessionCreateManyUserInputEnvelope
+    connect?: FocusSessionWhereUniqueInput | FocusSessionWhereUniqueInput[]
+  }
+
   export type AccountUncheckedCreateNestedManyWithoutUserInput = {
     create?: XOR<AccountCreateWithoutUserInput, AccountUncheckedCreateWithoutUserInput> | AccountCreateWithoutUserInput[] | AccountUncheckedCreateWithoutUserInput[]
     connectOrCreate?: AccountCreateOrConnectWithoutUserInput | AccountCreateOrConnectWithoutUserInput[]
@@ -25582,6 +30304,20 @@ export namespace Prisma {
     connectOrCreate?: PushSubscriptionCreateOrConnectWithoutUserInput | PushSubscriptionCreateOrConnectWithoutUserInput[]
     createMany?: PushSubscriptionCreateManyUserInputEnvelope
     connect?: PushSubscriptionWhereUniqueInput | PushSubscriptionWhereUniqueInput[]
+  }
+
+  export type CalendarEventUncheckedCreateNestedManyWithoutUserInput = {
+    create?: XOR<CalendarEventCreateWithoutUserInput, CalendarEventUncheckedCreateWithoutUserInput> | CalendarEventCreateWithoutUserInput[] | CalendarEventUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: CalendarEventCreateOrConnectWithoutUserInput | CalendarEventCreateOrConnectWithoutUserInput[]
+    createMany?: CalendarEventCreateManyUserInputEnvelope
+    connect?: CalendarEventWhereUniqueInput | CalendarEventWhereUniqueInput[]
+  }
+
+  export type FocusSessionUncheckedCreateNestedManyWithoutUserInput = {
+    create?: XOR<FocusSessionCreateWithoutUserInput, FocusSessionUncheckedCreateWithoutUserInput> | FocusSessionCreateWithoutUserInput[] | FocusSessionUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: FocusSessionCreateOrConnectWithoutUserInput | FocusSessionCreateOrConnectWithoutUserInput[]
+    createMany?: FocusSessionCreateManyUserInputEnvelope
+    connect?: FocusSessionWhereUniqueInput | FocusSessionWhereUniqueInput[]
   }
 
   export type StringFieldUpdateOperationsInput = {
@@ -25726,6 +30462,34 @@ export namespace Prisma {
     deleteMany?: PushSubscriptionScalarWhereInput | PushSubscriptionScalarWhereInput[]
   }
 
+  export type CalendarEventUpdateManyWithoutUserNestedInput = {
+    create?: XOR<CalendarEventCreateWithoutUserInput, CalendarEventUncheckedCreateWithoutUserInput> | CalendarEventCreateWithoutUserInput[] | CalendarEventUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: CalendarEventCreateOrConnectWithoutUserInput | CalendarEventCreateOrConnectWithoutUserInput[]
+    upsert?: CalendarEventUpsertWithWhereUniqueWithoutUserInput | CalendarEventUpsertWithWhereUniqueWithoutUserInput[]
+    createMany?: CalendarEventCreateManyUserInputEnvelope
+    set?: CalendarEventWhereUniqueInput | CalendarEventWhereUniqueInput[]
+    disconnect?: CalendarEventWhereUniqueInput | CalendarEventWhereUniqueInput[]
+    delete?: CalendarEventWhereUniqueInput | CalendarEventWhereUniqueInput[]
+    connect?: CalendarEventWhereUniqueInput | CalendarEventWhereUniqueInput[]
+    update?: CalendarEventUpdateWithWhereUniqueWithoutUserInput | CalendarEventUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: CalendarEventUpdateManyWithWhereWithoutUserInput | CalendarEventUpdateManyWithWhereWithoutUserInput[]
+    deleteMany?: CalendarEventScalarWhereInput | CalendarEventScalarWhereInput[]
+  }
+
+  export type FocusSessionUpdateManyWithoutUserNestedInput = {
+    create?: XOR<FocusSessionCreateWithoutUserInput, FocusSessionUncheckedCreateWithoutUserInput> | FocusSessionCreateWithoutUserInput[] | FocusSessionUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: FocusSessionCreateOrConnectWithoutUserInput | FocusSessionCreateOrConnectWithoutUserInput[]
+    upsert?: FocusSessionUpsertWithWhereUniqueWithoutUserInput | FocusSessionUpsertWithWhereUniqueWithoutUserInput[]
+    createMany?: FocusSessionCreateManyUserInputEnvelope
+    set?: FocusSessionWhereUniqueInput | FocusSessionWhereUniqueInput[]
+    disconnect?: FocusSessionWhereUniqueInput | FocusSessionWhereUniqueInput[]
+    delete?: FocusSessionWhereUniqueInput | FocusSessionWhereUniqueInput[]
+    connect?: FocusSessionWhereUniqueInput | FocusSessionWhereUniqueInput[]
+    update?: FocusSessionUpdateWithWhereUniqueWithoutUserInput | FocusSessionUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: FocusSessionUpdateManyWithWhereWithoutUserInput | FocusSessionUpdateManyWithWhereWithoutUserInput[]
+    deleteMany?: FocusSessionScalarWhereInput | FocusSessionScalarWhereInput[]
+  }
+
   export type AccountUncheckedUpdateManyWithoutUserNestedInput = {
     create?: XOR<AccountCreateWithoutUserInput, AccountUncheckedCreateWithoutUserInput> | AccountCreateWithoutUserInput[] | AccountUncheckedCreateWithoutUserInput[]
     connectOrCreate?: AccountCreateOrConnectWithoutUserInput | AccountCreateOrConnectWithoutUserInput[]
@@ -25850,6 +30614,34 @@ export namespace Prisma {
     update?: PushSubscriptionUpdateWithWhereUniqueWithoutUserInput | PushSubscriptionUpdateWithWhereUniqueWithoutUserInput[]
     updateMany?: PushSubscriptionUpdateManyWithWhereWithoutUserInput | PushSubscriptionUpdateManyWithWhereWithoutUserInput[]
     deleteMany?: PushSubscriptionScalarWhereInput | PushSubscriptionScalarWhereInput[]
+  }
+
+  export type CalendarEventUncheckedUpdateManyWithoutUserNestedInput = {
+    create?: XOR<CalendarEventCreateWithoutUserInput, CalendarEventUncheckedCreateWithoutUserInput> | CalendarEventCreateWithoutUserInput[] | CalendarEventUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: CalendarEventCreateOrConnectWithoutUserInput | CalendarEventCreateOrConnectWithoutUserInput[]
+    upsert?: CalendarEventUpsertWithWhereUniqueWithoutUserInput | CalendarEventUpsertWithWhereUniqueWithoutUserInput[]
+    createMany?: CalendarEventCreateManyUserInputEnvelope
+    set?: CalendarEventWhereUniqueInput | CalendarEventWhereUniqueInput[]
+    disconnect?: CalendarEventWhereUniqueInput | CalendarEventWhereUniqueInput[]
+    delete?: CalendarEventWhereUniqueInput | CalendarEventWhereUniqueInput[]
+    connect?: CalendarEventWhereUniqueInput | CalendarEventWhereUniqueInput[]
+    update?: CalendarEventUpdateWithWhereUniqueWithoutUserInput | CalendarEventUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: CalendarEventUpdateManyWithWhereWithoutUserInput | CalendarEventUpdateManyWithWhereWithoutUserInput[]
+    deleteMany?: CalendarEventScalarWhereInput | CalendarEventScalarWhereInput[]
+  }
+
+  export type FocusSessionUncheckedUpdateManyWithoutUserNestedInput = {
+    create?: XOR<FocusSessionCreateWithoutUserInput, FocusSessionUncheckedCreateWithoutUserInput> | FocusSessionCreateWithoutUserInput[] | FocusSessionUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: FocusSessionCreateOrConnectWithoutUserInput | FocusSessionCreateOrConnectWithoutUserInput[]
+    upsert?: FocusSessionUpsertWithWhereUniqueWithoutUserInput | FocusSessionUpsertWithWhereUniqueWithoutUserInput[]
+    createMany?: FocusSessionCreateManyUserInputEnvelope
+    set?: FocusSessionWhereUniqueInput | FocusSessionWhereUniqueInput[]
+    disconnect?: FocusSessionWhereUniqueInput | FocusSessionWhereUniqueInput[]
+    delete?: FocusSessionWhereUniqueInput | FocusSessionWhereUniqueInput[]
+    connect?: FocusSessionWhereUniqueInput | FocusSessionWhereUniqueInput[]
+    update?: FocusSessionUpdateWithWhereUniqueWithoutUserInput | FocusSessionUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: FocusSessionUpdateManyWithWhereWithoutUserInput | FocusSessionUpdateManyWithWhereWithoutUserInput[]
+    deleteMany?: FocusSessionScalarWhereInput | FocusSessionScalarWhereInput[]
   }
 
   export type UserCreateNestedOneWithoutSessionsInput = {
@@ -26013,6 +30805,10 @@ export namespace Prisma {
     push?: number | number[]
   }
 
+  export type EnumWatchItemStatusFieldUpdateOperationsInput = {
+    set?: $Enums.WatchItemStatus
+  }
+
   export type WatchlistUpdateOneRequiredWithoutItemsNestedInput = {
     create?: XOR<WatchlistCreateWithoutItemsInput, WatchlistUncheckedCreateWithoutItemsInput>
     connectOrCreate?: WatchlistCreateOrConnectWithoutItemsInput
@@ -26071,9 +30867,93 @@ export namespace Prisma {
     set: string[]
   }
 
+  export type NoteLinkCreateNestedManyWithoutSourceNoteInput = {
+    create?: XOR<NoteLinkCreateWithoutSourceNoteInput, NoteLinkUncheckedCreateWithoutSourceNoteInput> | NoteLinkCreateWithoutSourceNoteInput[] | NoteLinkUncheckedCreateWithoutSourceNoteInput[]
+    connectOrCreate?: NoteLinkCreateOrConnectWithoutSourceNoteInput | NoteLinkCreateOrConnectWithoutSourceNoteInput[]
+    createMany?: NoteLinkCreateManySourceNoteInputEnvelope
+    connect?: NoteLinkWhereUniqueInput | NoteLinkWhereUniqueInput[]
+  }
+
+  export type NoteLinkCreateNestedManyWithoutTargetNoteInput = {
+    create?: XOR<NoteLinkCreateWithoutTargetNoteInput, NoteLinkUncheckedCreateWithoutTargetNoteInput> | NoteLinkCreateWithoutTargetNoteInput[] | NoteLinkUncheckedCreateWithoutTargetNoteInput[]
+    connectOrCreate?: NoteLinkCreateOrConnectWithoutTargetNoteInput | NoteLinkCreateOrConnectWithoutTargetNoteInput[]
+    createMany?: NoteLinkCreateManyTargetNoteInputEnvelope
+    connect?: NoteLinkWhereUniqueInput | NoteLinkWhereUniqueInput[]
+  }
+
+  export type NoteLinkUncheckedCreateNestedManyWithoutSourceNoteInput = {
+    create?: XOR<NoteLinkCreateWithoutSourceNoteInput, NoteLinkUncheckedCreateWithoutSourceNoteInput> | NoteLinkCreateWithoutSourceNoteInput[] | NoteLinkUncheckedCreateWithoutSourceNoteInput[]
+    connectOrCreate?: NoteLinkCreateOrConnectWithoutSourceNoteInput | NoteLinkCreateOrConnectWithoutSourceNoteInput[]
+    createMany?: NoteLinkCreateManySourceNoteInputEnvelope
+    connect?: NoteLinkWhereUniqueInput | NoteLinkWhereUniqueInput[]
+  }
+
+  export type NoteLinkUncheckedCreateNestedManyWithoutTargetNoteInput = {
+    create?: XOR<NoteLinkCreateWithoutTargetNoteInput, NoteLinkUncheckedCreateWithoutTargetNoteInput> | NoteLinkCreateWithoutTargetNoteInput[] | NoteLinkUncheckedCreateWithoutTargetNoteInput[]
+    connectOrCreate?: NoteLinkCreateOrConnectWithoutTargetNoteInput | NoteLinkCreateOrConnectWithoutTargetNoteInput[]
+    createMany?: NoteLinkCreateManyTargetNoteInputEnvelope
+    connect?: NoteLinkWhereUniqueInput | NoteLinkWhereUniqueInput[]
+  }
+
   export type NoteUpdatetagsInput = {
     set?: string[]
     push?: string | string[]
+  }
+
+  export type NoteLinkUpdateManyWithoutSourceNoteNestedInput = {
+    create?: XOR<NoteLinkCreateWithoutSourceNoteInput, NoteLinkUncheckedCreateWithoutSourceNoteInput> | NoteLinkCreateWithoutSourceNoteInput[] | NoteLinkUncheckedCreateWithoutSourceNoteInput[]
+    connectOrCreate?: NoteLinkCreateOrConnectWithoutSourceNoteInput | NoteLinkCreateOrConnectWithoutSourceNoteInput[]
+    upsert?: NoteLinkUpsertWithWhereUniqueWithoutSourceNoteInput | NoteLinkUpsertWithWhereUniqueWithoutSourceNoteInput[]
+    createMany?: NoteLinkCreateManySourceNoteInputEnvelope
+    set?: NoteLinkWhereUniqueInput | NoteLinkWhereUniqueInput[]
+    disconnect?: NoteLinkWhereUniqueInput | NoteLinkWhereUniqueInput[]
+    delete?: NoteLinkWhereUniqueInput | NoteLinkWhereUniqueInput[]
+    connect?: NoteLinkWhereUniqueInput | NoteLinkWhereUniqueInput[]
+    update?: NoteLinkUpdateWithWhereUniqueWithoutSourceNoteInput | NoteLinkUpdateWithWhereUniqueWithoutSourceNoteInput[]
+    updateMany?: NoteLinkUpdateManyWithWhereWithoutSourceNoteInput | NoteLinkUpdateManyWithWhereWithoutSourceNoteInput[]
+    deleteMany?: NoteLinkScalarWhereInput | NoteLinkScalarWhereInput[]
+  }
+
+  export type NoteLinkUpdateManyWithoutTargetNoteNestedInput = {
+    create?: XOR<NoteLinkCreateWithoutTargetNoteInput, NoteLinkUncheckedCreateWithoutTargetNoteInput> | NoteLinkCreateWithoutTargetNoteInput[] | NoteLinkUncheckedCreateWithoutTargetNoteInput[]
+    connectOrCreate?: NoteLinkCreateOrConnectWithoutTargetNoteInput | NoteLinkCreateOrConnectWithoutTargetNoteInput[]
+    upsert?: NoteLinkUpsertWithWhereUniqueWithoutTargetNoteInput | NoteLinkUpsertWithWhereUniqueWithoutTargetNoteInput[]
+    createMany?: NoteLinkCreateManyTargetNoteInputEnvelope
+    set?: NoteLinkWhereUniqueInput | NoteLinkWhereUniqueInput[]
+    disconnect?: NoteLinkWhereUniqueInput | NoteLinkWhereUniqueInput[]
+    delete?: NoteLinkWhereUniqueInput | NoteLinkWhereUniqueInput[]
+    connect?: NoteLinkWhereUniqueInput | NoteLinkWhereUniqueInput[]
+    update?: NoteLinkUpdateWithWhereUniqueWithoutTargetNoteInput | NoteLinkUpdateWithWhereUniqueWithoutTargetNoteInput[]
+    updateMany?: NoteLinkUpdateManyWithWhereWithoutTargetNoteInput | NoteLinkUpdateManyWithWhereWithoutTargetNoteInput[]
+    deleteMany?: NoteLinkScalarWhereInput | NoteLinkScalarWhereInput[]
+  }
+
+  export type NoteLinkUncheckedUpdateManyWithoutSourceNoteNestedInput = {
+    create?: XOR<NoteLinkCreateWithoutSourceNoteInput, NoteLinkUncheckedCreateWithoutSourceNoteInput> | NoteLinkCreateWithoutSourceNoteInput[] | NoteLinkUncheckedCreateWithoutSourceNoteInput[]
+    connectOrCreate?: NoteLinkCreateOrConnectWithoutSourceNoteInput | NoteLinkCreateOrConnectWithoutSourceNoteInput[]
+    upsert?: NoteLinkUpsertWithWhereUniqueWithoutSourceNoteInput | NoteLinkUpsertWithWhereUniqueWithoutSourceNoteInput[]
+    createMany?: NoteLinkCreateManySourceNoteInputEnvelope
+    set?: NoteLinkWhereUniqueInput | NoteLinkWhereUniqueInput[]
+    disconnect?: NoteLinkWhereUniqueInput | NoteLinkWhereUniqueInput[]
+    delete?: NoteLinkWhereUniqueInput | NoteLinkWhereUniqueInput[]
+    connect?: NoteLinkWhereUniqueInput | NoteLinkWhereUniqueInput[]
+    update?: NoteLinkUpdateWithWhereUniqueWithoutSourceNoteInput | NoteLinkUpdateWithWhereUniqueWithoutSourceNoteInput[]
+    updateMany?: NoteLinkUpdateManyWithWhereWithoutSourceNoteInput | NoteLinkUpdateManyWithWhereWithoutSourceNoteInput[]
+    deleteMany?: NoteLinkScalarWhereInput | NoteLinkScalarWhereInput[]
+  }
+
+  export type NoteLinkUncheckedUpdateManyWithoutTargetNoteNestedInput = {
+    create?: XOR<NoteLinkCreateWithoutTargetNoteInput, NoteLinkUncheckedCreateWithoutTargetNoteInput> | NoteLinkCreateWithoutTargetNoteInput[] | NoteLinkUncheckedCreateWithoutTargetNoteInput[]
+    connectOrCreate?: NoteLinkCreateOrConnectWithoutTargetNoteInput | NoteLinkCreateOrConnectWithoutTargetNoteInput[]
+    upsert?: NoteLinkUpsertWithWhereUniqueWithoutTargetNoteInput | NoteLinkUpsertWithWhereUniqueWithoutTargetNoteInput[]
+    createMany?: NoteLinkCreateManyTargetNoteInputEnvelope
+    set?: NoteLinkWhereUniqueInput | NoteLinkWhereUniqueInput[]
+    disconnect?: NoteLinkWhereUniqueInput | NoteLinkWhereUniqueInput[]
+    delete?: NoteLinkWhereUniqueInput | NoteLinkWhereUniqueInput[]
+    connect?: NoteLinkWhereUniqueInput | NoteLinkWhereUniqueInput[]
+    update?: NoteLinkUpdateWithWhereUniqueWithoutTargetNoteInput | NoteLinkUpdateWithWhereUniqueWithoutTargetNoteInput[]
+    updateMany?: NoteLinkUpdateManyWithWhereWithoutTargetNoteInput | NoteLinkUpdateManyWithWhereWithoutTargetNoteInput[]
+    deleteMany?: NoteLinkScalarWhereInput | NoteLinkScalarWhereInput[]
   }
 
   export type EmailCacheCreatelabelsInput = {
@@ -26498,6 +31378,70 @@ export namespace Prisma {
     update?: XOR<XOR<UserUpdateToOneWithWhereWithoutPushSubscriptionsInput, UserUpdateWithoutPushSubscriptionsInput>, UserUncheckedUpdateWithoutPushSubscriptionsInput>
   }
 
+  export type UserCreateNestedOneWithoutCalendarEventsInput = {
+    create?: XOR<UserCreateWithoutCalendarEventsInput, UserUncheckedCreateWithoutCalendarEventsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutCalendarEventsInput
+    connect?: UserWhereUniqueInput
+  }
+
+  export type UserUpdateOneRequiredWithoutCalendarEventsNestedInput = {
+    create?: XOR<UserCreateWithoutCalendarEventsInput, UserUncheckedCreateWithoutCalendarEventsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutCalendarEventsInput
+    upsert?: UserUpsertWithoutCalendarEventsInput
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutCalendarEventsInput, UserUpdateWithoutCalendarEventsInput>, UserUncheckedUpdateWithoutCalendarEventsInput>
+  }
+
+  export type UserCreateNestedOneWithoutFocusSessionsInput = {
+    create?: XOR<UserCreateWithoutFocusSessionsInput, UserUncheckedCreateWithoutFocusSessionsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutFocusSessionsInput
+    connect?: UserWhereUniqueInput
+  }
+
+  export type NullableIntFieldUpdateOperationsInput = {
+    set?: number | null
+    increment?: number
+    decrement?: number
+    multiply?: number
+    divide?: number
+  }
+
+  export type UserUpdateOneRequiredWithoutFocusSessionsNestedInput = {
+    create?: XOR<UserCreateWithoutFocusSessionsInput, UserUncheckedCreateWithoutFocusSessionsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutFocusSessionsInput
+    upsert?: UserUpsertWithoutFocusSessionsInput
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutFocusSessionsInput, UserUpdateWithoutFocusSessionsInput>, UserUncheckedUpdateWithoutFocusSessionsInput>
+  }
+
+  export type NoteCreateNestedOneWithoutSourceLinksInput = {
+    create?: XOR<NoteCreateWithoutSourceLinksInput, NoteUncheckedCreateWithoutSourceLinksInput>
+    connectOrCreate?: NoteCreateOrConnectWithoutSourceLinksInput
+    connect?: NoteWhereUniqueInput
+  }
+
+  export type NoteCreateNestedOneWithoutTargetLinksInput = {
+    create?: XOR<NoteCreateWithoutTargetLinksInput, NoteUncheckedCreateWithoutTargetLinksInput>
+    connectOrCreate?: NoteCreateOrConnectWithoutTargetLinksInput
+    connect?: NoteWhereUniqueInput
+  }
+
+  export type NoteUpdateOneRequiredWithoutSourceLinksNestedInput = {
+    create?: XOR<NoteCreateWithoutSourceLinksInput, NoteUncheckedCreateWithoutSourceLinksInput>
+    connectOrCreate?: NoteCreateOrConnectWithoutSourceLinksInput
+    upsert?: NoteUpsertWithoutSourceLinksInput
+    connect?: NoteWhereUniqueInput
+    update?: XOR<XOR<NoteUpdateToOneWithWhereWithoutSourceLinksInput, NoteUpdateWithoutSourceLinksInput>, NoteUncheckedUpdateWithoutSourceLinksInput>
+  }
+
+  export type NoteUpdateOneRequiredWithoutTargetLinksNestedInput = {
+    create?: XOR<NoteCreateWithoutTargetLinksInput, NoteUncheckedCreateWithoutTargetLinksInput>
+    connectOrCreate?: NoteCreateOrConnectWithoutTargetLinksInput
+    upsert?: NoteUpsertWithoutTargetLinksInput
+    connect?: NoteWhereUniqueInput
+    update?: XOR<XOR<NoteUpdateToOneWithWhereWithoutTargetLinksInput, NoteUpdateWithoutTargetLinksInput>, NoteUncheckedUpdateWithoutTargetLinksInput>
+  }
+
   export type NestedStringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -26656,6 +31600,13 @@ export namespace Prisma {
     not?: NestedFloatFilter<$PrismaModel> | number
   }
 
+  export type NestedEnumWatchItemStatusFilter<$PrismaModel = never> = {
+    equals?: $Enums.WatchItemStatus | EnumWatchItemStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.WatchItemStatus[] | ListEnumWatchItemStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.WatchItemStatus[] | ListEnumWatchItemStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumWatchItemStatusFilter<$PrismaModel> | $Enums.WatchItemStatus
+  }
+
   export type NestedIntWithAggregatesFilter<$PrismaModel = never> = {
     equals?: number | IntFieldRefInput<$PrismaModel>
     in?: number[] | ListIntFieldRefInput<$PrismaModel>
@@ -26686,6 +31637,16 @@ export namespace Prisma {
     _sum?: NestedFloatFilter<$PrismaModel>
     _min?: NestedFloatFilter<$PrismaModel>
     _max?: NestedFloatFilter<$PrismaModel>
+  }
+
+  export type NestedEnumWatchItemStatusWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.WatchItemStatus | EnumWatchItemStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.WatchItemStatus[] | ListEnumWatchItemStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.WatchItemStatus[] | ListEnumWatchItemStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumWatchItemStatusWithAggregatesFilter<$PrismaModel> | $Enums.WatchItemStatus
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumWatchItemStatusFilter<$PrismaModel>
+    _max?: NestedEnumWatchItemStatusFilter<$PrismaModel>
   }
 
   export type NestedEnumInvitationStatusFilter<$PrismaModel = never> = {
@@ -26776,6 +31737,22 @@ export namespace Prisma {
     _sum?: NestedFloatNullableFilter<$PrismaModel>
     _min?: NestedFloatNullableFilter<$PrismaModel>
     _max?: NestedFloatNullableFilter<$PrismaModel>
+  }
+
+  export type NestedIntNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel> | null
+    in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntNullableWithAggregatesFilter<$PrismaModel> | number | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _avg?: NestedFloatNullableFilter<$PrismaModel>
+    _sum?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedIntNullableFilter<$PrismaModel>
+    _max?: NestedIntNullableFilter<$PrismaModel>
   }
 
   export type AccountCreateWithoutUserInput = {
@@ -27058,6 +32035,78 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type CalendarEventCreateWithoutUserInput = {
+    id?: string
+    googleEventId: string
+    title: string
+    description?: string | null
+    startTime: Date | string
+    endTime: Date | string
+    allDay?: boolean
+    color?: string | null
+    isTask?: boolean
+    taskId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type CalendarEventUncheckedCreateWithoutUserInput = {
+    id?: string
+    googleEventId: string
+    title: string
+    description?: string | null
+    startTime: Date | string
+    endTime: Date | string
+    allDay?: boolean
+    color?: string | null
+    isTask?: boolean
+    taskId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type CalendarEventCreateOrConnectWithoutUserInput = {
+    where: CalendarEventWhereUniqueInput
+    create: XOR<CalendarEventCreateWithoutUserInput, CalendarEventUncheckedCreateWithoutUserInput>
+  }
+
+  export type CalendarEventCreateManyUserInputEnvelope = {
+    data: CalendarEventCreateManyUserInput | CalendarEventCreateManyUserInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type FocusSessionCreateWithoutUserInput = {
+    id?: string
+    taskId?: string | null
+    startedAt?: Date | string
+    endedAt?: Date | string | null
+    durationSeconds?: number | null
+    sessionType?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type FocusSessionUncheckedCreateWithoutUserInput = {
+    id?: string
+    taskId?: string | null
+    startedAt?: Date | string
+    endedAt?: Date | string | null
+    durationSeconds?: number | null
+    sessionType?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type FocusSessionCreateOrConnectWithoutUserInput = {
+    where: FocusSessionWhereUniqueInput
+    create: XOR<FocusSessionCreateWithoutUserInput, FocusSessionUncheckedCreateWithoutUserInput>
+  }
+
+  export type FocusSessionCreateManyUserInputEnvelope = {
+    data: FocusSessionCreateManyUserInput | FocusSessionCreateManyUserInput[]
+    skipDuplicates?: boolean
+  }
+
   export type AccountUpsertWithWhereUniqueWithoutUserInput = {
     where: AccountWhereUniqueInput
     update: XOR<AccountUpdateWithoutUserInput, AccountUncheckedUpdateWithoutUserInput>
@@ -27316,6 +32365,72 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"PushSubscription"> | Date | string
   }
 
+  export type CalendarEventUpsertWithWhereUniqueWithoutUserInput = {
+    where: CalendarEventWhereUniqueInput
+    update: XOR<CalendarEventUpdateWithoutUserInput, CalendarEventUncheckedUpdateWithoutUserInput>
+    create: XOR<CalendarEventCreateWithoutUserInput, CalendarEventUncheckedCreateWithoutUserInput>
+  }
+
+  export type CalendarEventUpdateWithWhereUniqueWithoutUserInput = {
+    where: CalendarEventWhereUniqueInput
+    data: XOR<CalendarEventUpdateWithoutUserInput, CalendarEventUncheckedUpdateWithoutUserInput>
+  }
+
+  export type CalendarEventUpdateManyWithWhereWithoutUserInput = {
+    where: CalendarEventScalarWhereInput
+    data: XOR<CalendarEventUpdateManyMutationInput, CalendarEventUncheckedUpdateManyWithoutUserInput>
+  }
+
+  export type CalendarEventScalarWhereInput = {
+    AND?: CalendarEventScalarWhereInput | CalendarEventScalarWhereInput[]
+    OR?: CalendarEventScalarWhereInput[]
+    NOT?: CalendarEventScalarWhereInput | CalendarEventScalarWhereInput[]
+    id?: StringFilter<"CalendarEvent"> | string
+    userId?: StringFilter<"CalendarEvent"> | string
+    googleEventId?: StringFilter<"CalendarEvent"> | string
+    title?: StringFilter<"CalendarEvent"> | string
+    description?: StringNullableFilter<"CalendarEvent"> | string | null
+    startTime?: DateTimeFilter<"CalendarEvent"> | Date | string
+    endTime?: DateTimeFilter<"CalendarEvent"> | Date | string
+    allDay?: BoolFilter<"CalendarEvent"> | boolean
+    color?: StringNullableFilter<"CalendarEvent"> | string | null
+    isTask?: BoolFilter<"CalendarEvent"> | boolean
+    taskId?: StringNullableFilter<"CalendarEvent"> | string | null
+    createdAt?: DateTimeFilter<"CalendarEvent"> | Date | string
+    updatedAt?: DateTimeFilter<"CalendarEvent"> | Date | string
+  }
+
+  export type FocusSessionUpsertWithWhereUniqueWithoutUserInput = {
+    where: FocusSessionWhereUniqueInput
+    update: XOR<FocusSessionUpdateWithoutUserInput, FocusSessionUncheckedUpdateWithoutUserInput>
+    create: XOR<FocusSessionCreateWithoutUserInput, FocusSessionUncheckedCreateWithoutUserInput>
+  }
+
+  export type FocusSessionUpdateWithWhereUniqueWithoutUserInput = {
+    where: FocusSessionWhereUniqueInput
+    data: XOR<FocusSessionUpdateWithoutUserInput, FocusSessionUncheckedUpdateWithoutUserInput>
+  }
+
+  export type FocusSessionUpdateManyWithWhereWithoutUserInput = {
+    where: FocusSessionScalarWhereInput
+    data: XOR<FocusSessionUpdateManyMutationInput, FocusSessionUncheckedUpdateManyWithoutUserInput>
+  }
+
+  export type FocusSessionScalarWhereInput = {
+    AND?: FocusSessionScalarWhereInput | FocusSessionScalarWhereInput[]
+    OR?: FocusSessionScalarWhereInput[]
+    NOT?: FocusSessionScalarWhereInput | FocusSessionScalarWhereInput[]
+    id?: StringFilter<"FocusSession"> | string
+    userId?: StringFilter<"FocusSession"> | string
+    taskId?: StringNullableFilter<"FocusSession"> | string | null
+    startedAt?: DateTimeFilter<"FocusSession"> | Date | string
+    endedAt?: DateTimeNullableFilter<"FocusSession"> | Date | string | null
+    durationSeconds?: IntNullableFilter<"FocusSession"> | number | null
+    sessionType?: StringFilter<"FocusSession"> | string
+    createdAt?: DateTimeFilter<"FocusSession"> | Date | string
+    updatedAt?: DateTimeFilter<"FocusSession"> | Date | string
+  }
+
   export type UserCreateWithoutSessionsInput = {
     id: string
     name: string
@@ -27334,6 +32449,8 @@ export namespace Prisma {
     habitLogs?: HabitLogCreateNestedManyWithoutUserInput
     notificationSettings?: NotificationSettingsCreateNestedManyWithoutUserInput
     pushSubscriptions?: PushSubscriptionCreateNestedManyWithoutUserInput
+    calendarEvents?: CalendarEventCreateNestedManyWithoutUserInput
+    focusSessions?: FocusSessionCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutSessionsInput = {
@@ -27354,6 +32471,8 @@ export namespace Prisma {
     habitLogs?: HabitLogUncheckedCreateNestedManyWithoutUserInput
     notificationSettings?: NotificationSettingsUncheckedCreateNestedManyWithoutUserInput
     pushSubscriptions?: PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+    calendarEvents?: CalendarEventUncheckedCreateNestedManyWithoutUserInput
+    focusSessions?: FocusSessionUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutSessionsInput = {
@@ -27390,6 +32509,8 @@ export namespace Prisma {
     habitLogs?: HabitLogUpdateManyWithoutUserNestedInput
     notificationSettings?: NotificationSettingsUpdateManyWithoutUserNestedInput
     pushSubscriptions?: PushSubscriptionUpdateManyWithoutUserNestedInput
+    calendarEvents?: CalendarEventUpdateManyWithoutUserNestedInput
+    focusSessions?: FocusSessionUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutSessionsInput = {
@@ -27410,6 +32531,8 @@ export namespace Prisma {
     habitLogs?: HabitLogUncheckedUpdateManyWithoutUserNestedInput
     notificationSettings?: NotificationSettingsUncheckedUpdateManyWithoutUserNestedInput
     pushSubscriptions?: PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+    calendarEvents?: CalendarEventUncheckedUpdateManyWithoutUserNestedInput
+    focusSessions?: FocusSessionUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserCreateWithoutAccountsInput = {
@@ -27430,6 +32553,8 @@ export namespace Prisma {
     habitLogs?: HabitLogCreateNestedManyWithoutUserInput
     notificationSettings?: NotificationSettingsCreateNestedManyWithoutUserInput
     pushSubscriptions?: PushSubscriptionCreateNestedManyWithoutUserInput
+    calendarEvents?: CalendarEventCreateNestedManyWithoutUserInput
+    focusSessions?: FocusSessionCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutAccountsInput = {
@@ -27450,6 +32575,8 @@ export namespace Prisma {
     habitLogs?: HabitLogUncheckedCreateNestedManyWithoutUserInput
     notificationSettings?: NotificationSettingsUncheckedCreateNestedManyWithoutUserInput
     pushSubscriptions?: PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+    calendarEvents?: CalendarEventUncheckedCreateNestedManyWithoutUserInput
+    focusSessions?: FocusSessionUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutAccountsInput = {
@@ -27486,6 +32613,8 @@ export namespace Prisma {
     habitLogs?: HabitLogUpdateManyWithoutUserNestedInput
     notificationSettings?: NotificationSettingsUpdateManyWithoutUserNestedInput
     pushSubscriptions?: PushSubscriptionUpdateManyWithoutUserNestedInput
+    calendarEvents?: CalendarEventUpdateManyWithoutUserNestedInput
+    focusSessions?: FocusSessionUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutAccountsInput = {
@@ -27506,6 +32635,8 @@ export namespace Prisma {
     habitLogs?: HabitLogUncheckedUpdateManyWithoutUserNestedInput
     notificationSettings?: NotificationSettingsUncheckedUpdateManyWithoutUserNestedInput
     pushSubscriptions?: PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+    calendarEvents?: CalendarEventUncheckedUpdateManyWithoutUserNestedInput
+    focusSessions?: FocusSessionUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserCreateWithoutWatchlistsInput = {
@@ -27526,6 +32657,8 @@ export namespace Prisma {
     habitLogs?: HabitLogCreateNestedManyWithoutUserInput
     notificationSettings?: NotificationSettingsCreateNestedManyWithoutUserInput
     pushSubscriptions?: PushSubscriptionCreateNestedManyWithoutUserInput
+    calendarEvents?: CalendarEventCreateNestedManyWithoutUserInput
+    focusSessions?: FocusSessionCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutWatchlistsInput = {
@@ -27546,6 +32679,8 @@ export namespace Prisma {
     habitLogs?: HabitLogUncheckedCreateNestedManyWithoutUserInput
     notificationSettings?: NotificationSettingsUncheckedCreateNestedManyWithoutUserInput
     pushSubscriptions?: PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+    calendarEvents?: CalendarEventUncheckedCreateNestedManyWithoutUserInput
+    focusSessions?: FocusSessionUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutWatchlistsInput = {
@@ -27568,6 +32703,7 @@ export namespace Prisma {
     adult?: boolean
     userId: string
     genreIds?: WatchlistItemCreategenreIdsInput | number[]
+    status?: $Enums.WatchItemStatus
     createdAt?: Date | string
   }
 
@@ -27587,6 +32723,7 @@ export namespace Prisma {
     adult?: boolean
     userId: string
     genreIds?: WatchlistItemCreategenreIdsInput | number[]
+    status?: $Enums.WatchItemStatus
     createdAt?: Date | string
   }
 
@@ -27657,6 +32794,8 @@ export namespace Prisma {
     habitLogs?: HabitLogUpdateManyWithoutUserNestedInput
     notificationSettings?: NotificationSettingsUpdateManyWithoutUserNestedInput
     pushSubscriptions?: PushSubscriptionUpdateManyWithoutUserNestedInput
+    calendarEvents?: CalendarEventUpdateManyWithoutUserNestedInput
+    focusSessions?: FocusSessionUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutWatchlistsInput = {
@@ -27677,6 +32816,8 @@ export namespace Prisma {
     habitLogs?: HabitLogUncheckedUpdateManyWithoutUserNestedInput
     notificationSettings?: NotificationSettingsUncheckedUpdateManyWithoutUserNestedInput
     pushSubscriptions?: PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+    calendarEvents?: CalendarEventUncheckedUpdateManyWithoutUserNestedInput
+    focusSessions?: FocusSessionUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type WatchlistItemUpsertWithWhereUniqueWithoutWatchlistInput = {
@@ -27715,6 +32856,7 @@ export namespace Prisma {
     adult?: BoolFilter<"WatchlistItem"> | boolean
     userId?: StringFilter<"WatchlistItem"> | string
     genreIds?: IntNullableListFilter<"WatchlistItem">
+    status?: EnumWatchItemStatusFilter<"WatchlistItem"> | $Enums.WatchItemStatus
     createdAt?: DateTimeFilter<"WatchlistItem"> | Date | string
   }
 
@@ -27827,6 +32969,8 @@ export namespace Prisma {
     habitLogs?: HabitLogCreateNestedManyWithoutUserInput
     notificationSettings?: NotificationSettingsCreateNestedManyWithoutUserInput
     pushSubscriptions?: PushSubscriptionCreateNestedManyWithoutUserInput
+    calendarEvents?: CalendarEventCreateNestedManyWithoutUserInput
+    focusSessions?: FocusSessionCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutSentInvitationsInput = {
@@ -27847,6 +32991,8 @@ export namespace Prisma {
     habitLogs?: HabitLogUncheckedCreateNestedManyWithoutUserInput
     notificationSettings?: NotificationSettingsUncheckedCreateNestedManyWithoutUserInput
     pushSubscriptions?: PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+    calendarEvents?: CalendarEventUncheckedCreateNestedManyWithoutUserInput
+    focusSessions?: FocusSessionUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutSentInvitationsInput = {
@@ -27872,6 +33018,8 @@ export namespace Prisma {
     habitLogs?: HabitLogCreateNestedManyWithoutUserInput
     notificationSettings?: NotificationSettingsCreateNestedManyWithoutUserInput
     pushSubscriptions?: PushSubscriptionCreateNestedManyWithoutUserInput
+    calendarEvents?: CalendarEventCreateNestedManyWithoutUserInput
+    focusSessions?: FocusSessionCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutReceivedInvitationsInput = {
@@ -27892,6 +33040,8 @@ export namespace Prisma {
     habitLogs?: HabitLogUncheckedCreateNestedManyWithoutUserInput
     notificationSettings?: NotificationSettingsUncheckedCreateNestedManyWithoutUserInput
     pushSubscriptions?: PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+    calendarEvents?: CalendarEventUncheckedCreateNestedManyWithoutUserInput
+    focusSessions?: FocusSessionUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutReceivedInvitationsInput = {
@@ -27957,6 +33107,8 @@ export namespace Prisma {
     habitLogs?: HabitLogUpdateManyWithoutUserNestedInput
     notificationSettings?: NotificationSettingsUpdateManyWithoutUserNestedInput
     pushSubscriptions?: PushSubscriptionUpdateManyWithoutUserNestedInput
+    calendarEvents?: CalendarEventUpdateManyWithoutUserNestedInput
+    focusSessions?: FocusSessionUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutSentInvitationsInput = {
@@ -27977,6 +33129,8 @@ export namespace Prisma {
     habitLogs?: HabitLogUncheckedUpdateManyWithoutUserNestedInput
     notificationSettings?: NotificationSettingsUncheckedUpdateManyWithoutUserNestedInput
     pushSubscriptions?: PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+    calendarEvents?: CalendarEventUncheckedUpdateManyWithoutUserNestedInput
+    focusSessions?: FocusSessionUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserUpsertWithoutReceivedInvitationsInput = {
@@ -28008,6 +33162,8 @@ export namespace Prisma {
     habitLogs?: HabitLogUpdateManyWithoutUserNestedInput
     notificationSettings?: NotificationSettingsUpdateManyWithoutUserNestedInput
     pushSubscriptions?: PushSubscriptionUpdateManyWithoutUserNestedInput
+    calendarEvents?: CalendarEventUpdateManyWithoutUserNestedInput
+    focusSessions?: FocusSessionUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutReceivedInvitationsInput = {
@@ -28028,6 +33184,92 @@ export namespace Prisma {
     habitLogs?: HabitLogUncheckedUpdateManyWithoutUserNestedInput
     notificationSettings?: NotificationSettingsUncheckedUpdateManyWithoutUserNestedInput
     pushSubscriptions?: PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+    calendarEvents?: CalendarEventUncheckedUpdateManyWithoutUserNestedInput
+    focusSessions?: FocusSessionUncheckedUpdateManyWithoutUserNestedInput
+  }
+
+  export type NoteLinkCreateWithoutSourceNoteInput = {
+    createdAt?: Date | string
+    targetNote: NoteCreateNestedOneWithoutTargetLinksInput
+  }
+
+  export type NoteLinkUncheckedCreateWithoutSourceNoteInput = {
+    id?: number
+    targetNoteId: number
+    createdAt?: Date | string
+  }
+
+  export type NoteLinkCreateOrConnectWithoutSourceNoteInput = {
+    where: NoteLinkWhereUniqueInput
+    create: XOR<NoteLinkCreateWithoutSourceNoteInput, NoteLinkUncheckedCreateWithoutSourceNoteInput>
+  }
+
+  export type NoteLinkCreateManySourceNoteInputEnvelope = {
+    data: NoteLinkCreateManySourceNoteInput | NoteLinkCreateManySourceNoteInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type NoteLinkCreateWithoutTargetNoteInput = {
+    createdAt?: Date | string
+    sourceNote: NoteCreateNestedOneWithoutSourceLinksInput
+  }
+
+  export type NoteLinkUncheckedCreateWithoutTargetNoteInput = {
+    id?: number
+    sourceNoteId: number
+    createdAt?: Date | string
+  }
+
+  export type NoteLinkCreateOrConnectWithoutTargetNoteInput = {
+    where: NoteLinkWhereUniqueInput
+    create: XOR<NoteLinkCreateWithoutTargetNoteInput, NoteLinkUncheckedCreateWithoutTargetNoteInput>
+  }
+
+  export type NoteLinkCreateManyTargetNoteInputEnvelope = {
+    data: NoteLinkCreateManyTargetNoteInput | NoteLinkCreateManyTargetNoteInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type NoteLinkUpsertWithWhereUniqueWithoutSourceNoteInput = {
+    where: NoteLinkWhereUniqueInput
+    update: XOR<NoteLinkUpdateWithoutSourceNoteInput, NoteLinkUncheckedUpdateWithoutSourceNoteInput>
+    create: XOR<NoteLinkCreateWithoutSourceNoteInput, NoteLinkUncheckedCreateWithoutSourceNoteInput>
+  }
+
+  export type NoteLinkUpdateWithWhereUniqueWithoutSourceNoteInput = {
+    where: NoteLinkWhereUniqueInput
+    data: XOR<NoteLinkUpdateWithoutSourceNoteInput, NoteLinkUncheckedUpdateWithoutSourceNoteInput>
+  }
+
+  export type NoteLinkUpdateManyWithWhereWithoutSourceNoteInput = {
+    where: NoteLinkScalarWhereInput
+    data: XOR<NoteLinkUpdateManyMutationInput, NoteLinkUncheckedUpdateManyWithoutSourceNoteInput>
+  }
+
+  export type NoteLinkScalarWhereInput = {
+    AND?: NoteLinkScalarWhereInput | NoteLinkScalarWhereInput[]
+    OR?: NoteLinkScalarWhereInput[]
+    NOT?: NoteLinkScalarWhereInput | NoteLinkScalarWhereInput[]
+    id?: IntFilter<"NoteLink"> | number
+    sourceNoteId?: IntFilter<"NoteLink"> | number
+    targetNoteId?: IntFilter<"NoteLink"> | number
+    createdAt?: DateTimeFilter<"NoteLink"> | Date | string
+  }
+
+  export type NoteLinkUpsertWithWhereUniqueWithoutTargetNoteInput = {
+    where: NoteLinkWhereUniqueInput
+    update: XOR<NoteLinkUpdateWithoutTargetNoteInput, NoteLinkUncheckedUpdateWithoutTargetNoteInput>
+    create: XOR<NoteLinkCreateWithoutTargetNoteInput, NoteLinkUncheckedCreateWithoutTargetNoteInput>
+  }
+
+  export type NoteLinkUpdateWithWhereUniqueWithoutTargetNoteInput = {
+    where: NoteLinkWhereUniqueInput
+    data: XOR<NoteLinkUpdateWithoutTargetNoteInput, NoteLinkUncheckedUpdateWithoutTargetNoteInput>
+  }
+
+  export type NoteLinkUpdateManyWithWhereWithoutTargetNoteInput = {
+    where: NoteLinkScalarWhereInput
+    data: XOR<NoteLinkUpdateManyMutationInput, NoteLinkUncheckedUpdateManyWithoutTargetNoteInput>
   }
 
   export type ColumnCreateWithoutProjectInput = {
@@ -28633,6 +33875,8 @@ export namespace Prisma {
     habitLogs?: HabitLogCreateNestedManyWithoutUserInput
     notificationSettings?: NotificationSettingsCreateNestedManyWithoutUserInput
     pushSubscriptions?: PushSubscriptionCreateNestedManyWithoutUserInput
+    calendarEvents?: CalendarEventCreateNestedManyWithoutUserInput
+    focusSessions?: FocusSessionCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutHabitsInput = {
@@ -28653,6 +33897,8 @@ export namespace Prisma {
     habitLogs?: HabitLogUncheckedCreateNestedManyWithoutUserInput
     notificationSettings?: NotificationSettingsUncheckedCreateNestedManyWithoutUserInput
     pushSubscriptions?: PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+    calendarEvents?: CalendarEventUncheckedCreateNestedManyWithoutUserInput
+    focusSessions?: FocusSessionUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutHabitsInput = {
@@ -28749,6 +33995,8 @@ export namespace Prisma {
     habitLogs?: HabitLogUpdateManyWithoutUserNestedInput
     notificationSettings?: NotificationSettingsUpdateManyWithoutUserNestedInput
     pushSubscriptions?: PushSubscriptionUpdateManyWithoutUserNestedInput
+    calendarEvents?: CalendarEventUpdateManyWithoutUserNestedInput
+    focusSessions?: FocusSessionUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutHabitsInput = {
@@ -28769,6 +34017,8 @@ export namespace Prisma {
     habitLogs?: HabitLogUncheckedUpdateManyWithoutUserNestedInput
     notificationSettings?: NotificationSettingsUncheckedUpdateManyWithoutUserNestedInput
     pushSubscriptions?: PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+    calendarEvents?: CalendarEventUncheckedUpdateManyWithoutUserNestedInput
+    focusSessions?: FocusSessionUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type HabitLogUpsertWithWhereUniqueWithoutHabitInput = {
@@ -28854,6 +34104,8 @@ export namespace Prisma {
     habits?: HabitCreateNestedManyWithoutUserInput
     notificationSettings?: NotificationSettingsCreateNestedManyWithoutUserInput
     pushSubscriptions?: PushSubscriptionCreateNestedManyWithoutUserInput
+    calendarEvents?: CalendarEventCreateNestedManyWithoutUserInput
+    focusSessions?: FocusSessionCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutHabitLogsInput = {
@@ -28874,6 +34126,8 @@ export namespace Prisma {
     habits?: HabitUncheckedCreateNestedManyWithoutUserInput
     notificationSettings?: NotificationSettingsUncheckedCreateNestedManyWithoutUserInput
     pushSubscriptions?: PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+    calendarEvents?: CalendarEventUncheckedCreateNestedManyWithoutUserInput
+    focusSessions?: FocusSessionUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutHabitLogsInput = {
@@ -28949,6 +34203,8 @@ export namespace Prisma {
     habits?: HabitUpdateManyWithoutUserNestedInput
     notificationSettings?: NotificationSettingsUpdateManyWithoutUserNestedInput
     pushSubscriptions?: PushSubscriptionUpdateManyWithoutUserNestedInput
+    calendarEvents?: CalendarEventUpdateManyWithoutUserNestedInput
+    focusSessions?: FocusSessionUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutHabitLogsInput = {
@@ -28969,6 +34225,8 @@ export namespace Prisma {
     habits?: HabitUncheckedUpdateManyWithoutUserNestedInput
     notificationSettings?: NotificationSettingsUncheckedUpdateManyWithoutUserNestedInput
     pushSubscriptions?: PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+    calendarEvents?: CalendarEventUncheckedUpdateManyWithoutUserNestedInput
+    focusSessions?: FocusSessionUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserCreateWithoutNotificationSettingsInput = {
@@ -28989,6 +34247,8 @@ export namespace Prisma {
     habits?: HabitCreateNestedManyWithoutUserInput
     habitLogs?: HabitLogCreateNestedManyWithoutUserInput
     pushSubscriptions?: PushSubscriptionCreateNestedManyWithoutUserInput
+    calendarEvents?: CalendarEventCreateNestedManyWithoutUserInput
+    focusSessions?: FocusSessionCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutNotificationSettingsInput = {
@@ -29009,6 +34269,8 @@ export namespace Prisma {
     habits?: HabitUncheckedCreateNestedManyWithoutUserInput
     habitLogs?: HabitLogUncheckedCreateNestedManyWithoutUserInput
     pushSubscriptions?: PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+    calendarEvents?: CalendarEventUncheckedCreateNestedManyWithoutUserInput
+    focusSessions?: FocusSessionUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutNotificationSettingsInput = {
@@ -29078,6 +34340,8 @@ export namespace Prisma {
     habits?: HabitUpdateManyWithoutUserNestedInput
     habitLogs?: HabitLogUpdateManyWithoutUserNestedInput
     pushSubscriptions?: PushSubscriptionUpdateManyWithoutUserNestedInput
+    calendarEvents?: CalendarEventUpdateManyWithoutUserNestedInput
+    focusSessions?: FocusSessionUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutNotificationSettingsInput = {
@@ -29098,6 +34362,8 @@ export namespace Prisma {
     habits?: HabitUncheckedUpdateManyWithoutUserNestedInput
     habitLogs?: HabitLogUncheckedUpdateManyWithoutUserNestedInput
     pushSubscriptions?: PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+    calendarEvents?: CalendarEventUncheckedUpdateManyWithoutUserNestedInput
+    focusSessions?: FocusSessionUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type HabitUpsertWithoutNotificationSettingsInput = {
@@ -29157,6 +34423,8 @@ export namespace Prisma {
     habits?: HabitCreateNestedManyWithoutUserInput
     habitLogs?: HabitLogCreateNestedManyWithoutUserInput
     notificationSettings?: NotificationSettingsCreateNestedManyWithoutUserInput
+    calendarEvents?: CalendarEventCreateNestedManyWithoutUserInput
+    focusSessions?: FocusSessionCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutPushSubscriptionsInput = {
@@ -29177,6 +34445,8 @@ export namespace Prisma {
     habits?: HabitUncheckedCreateNestedManyWithoutUserInput
     habitLogs?: HabitLogUncheckedCreateNestedManyWithoutUserInput
     notificationSettings?: NotificationSettingsUncheckedCreateNestedManyWithoutUserInput
+    calendarEvents?: CalendarEventUncheckedCreateNestedManyWithoutUserInput
+    focusSessions?: FocusSessionUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutPushSubscriptionsInput = {
@@ -29213,6 +34483,8 @@ export namespace Prisma {
     habits?: HabitUpdateManyWithoutUserNestedInput
     habitLogs?: HabitLogUpdateManyWithoutUserNestedInput
     notificationSettings?: NotificationSettingsUpdateManyWithoutUserNestedInput
+    calendarEvents?: CalendarEventUpdateManyWithoutUserNestedInput
+    focusSessions?: FocusSessionUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutPushSubscriptionsInput = {
@@ -29233,6 +34505,332 @@ export namespace Prisma {
     habits?: HabitUncheckedUpdateManyWithoutUserNestedInput
     habitLogs?: HabitLogUncheckedUpdateManyWithoutUserNestedInput
     notificationSettings?: NotificationSettingsUncheckedUpdateManyWithoutUserNestedInput
+    calendarEvents?: CalendarEventUncheckedUpdateManyWithoutUserNestedInput
+    focusSessions?: FocusSessionUncheckedUpdateManyWithoutUserNestedInput
+  }
+
+  export type UserCreateWithoutCalendarEventsInput = {
+    id: string
+    name: string
+    email: string
+    emailVerified?: boolean
+    image?: string | null
+    username?: string | null
+    timezone?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    accounts?: AccountCreateNestedManyWithoutUserInput
+    sessions?: SessionCreateNestedManyWithoutUserInput
+    watchlists?: WatchlistCreateNestedManyWithoutUserInput
+    sentInvitations?: WatchlistInvitationCreateNestedManyWithoutSenderInput
+    receivedInvitations?: WatchlistInvitationCreateNestedManyWithoutReceiverInput
+    habits?: HabitCreateNestedManyWithoutUserInput
+    habitLogs?: HabitLogCreateNestedManyWithoutUserInput
+    notificationSettings?: NotificationSettingsCreateNestedManyWithoutUserInput
+    pushSubscriptions?: PushSubscriptionCreateNestedManyWithoutUserInput
+    focusSessions?: FocusSessionCreateNestedManyWithoutUserInput
+  }
+
+  export type UserUncheckedCreateWithoutCalendarEventsInput = {
+    id: string
+    name: string
+    email: string
+    emailVerified?: boolean
+    image?: string | null
+    username?: string | null
+    timezone?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    accounts?: AccountUncheckedCreateNestedManyWithoutUserInput
+    sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
+    watchlists?: WatchlistUncheckedCreateNestedManyWithoutUserInput
+    sentInvitations?: WatchlistInvitationUncheckedCreateNestedManyWithoutSenderInput
+    receivedInvitations?: WatchlistInvitationUncheckedCreateNestedManyWithoutReceiverInput
+    habits?: HabitUncheckedCreateNestedManyWithoutUserInput
+    habitLogs?: HabitLogUncheckedCreateNestedManyWithoutUserInput
+    notificationSettings?: NotificationSettingsUncheckedCreateNestedManyWithoutUserInput
+    pushSubscriptions?: PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+    focusSessions?: FocusSessionUncheckedCreateNestedManyWithoutUserInput
+  }
+
+  export type UserCreateOrConnectWithoutCalendarEventsInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutCalendarEventsInput, UserUncheckedCreateWithoutCalendarEventsInput>
+  }
+
+  export type UserUpsertWithoutCalendarEventsInput = {
+    update: XOR<UserUpdateWithoutCalendarEventsInput, UserUncheckedUpdateWithoutCalendarEventsInput>
+    create: XOR<UserCreateWithoutCalendarEventsInput, UserUncheckedCreateWithoutCalendarEventsInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutCalendarEventsInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutCalendarEventsInput, UserUncheckedUpdateWithoutCalendarEventsInput>
+  }
+
+  export type UserUpdateWithoutCalendarEventsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    emailVerified?: BoolFieldUpdateOperationsInput | boolean
+    image?: NullableStringFieldUpdateOperationsInput | string | null
+    username?: NullableStringFieldUpdateOperationsInput | string | null
+    timezone?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    accounts?: AccountUpdateManyWithoutUserNestedInput
+    sessions?: SessionUpdateManyWithoutUserNestedInput
+    watchlists?: WatchlistUpdateManyWithoutUserNestedInput
+    sentInvitations?: WatchlistInvitationUpdateManyWithoutSenderNestedInput
+    receivedInvitations?: WatchlistInvitationUpdateManyWithoutReceiverNestedInput
+    habits?: HabitUpdateManyWithoutUserNestedInput
+    habitLogs?: HabitLogUpdateManyWithoutUserNestedInput
+    notificationSettings?: NotificationSettingsUpdateManyWithoutUserNestedInput
+    pushSubscriptions?: PushSubscriptionUpdateManyWithoutUserNestedInput
+    focusSessions?: FocusSessionUpdateManyWithoutUserNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutCalendarEventsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    emailVerified?: BoolFieldUpdateOperationsInput | boolean
+    image?: NullableStringFieldUpdateOperationsInput | string | null
+    username?: NullableStringFieldUpdateOperationsInput | string | null
+    timezone?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    accounts?: AccountUncheckedUpdateManyWithoutUserNestedInput
+    sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
+    watchlists?: WatchlistUncheckedUpdateManyWithoutUserNestedInput
+    sentInvitations?: WatchlistInvitationUncheckedUpdateManyWithoutSenderNestedInput
+    receivedInvitations?: WatchlistInvitationUncheckedUpdateManyWithoutReceiverNestedInput
+    habits?: HabitUncheckedUpdateManyWithoutUserNestedInput
+    habitLogs?: HabitLogUncheckedUpdateManyWithoutUserNestedInput
+    notificationSettings?: NotificationSettingsUncheckedUpdateManyWithoutUserNestedInput
+    pushSubscriptions?: PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+    focusSessions?: FocusSessionUncheckedUpdateManyWithoutUserNestedInput
+  }
+
+  export type UserCreateWithoutFocusSessionsInput = {
+    id: string
+    name: string
+    email: string
+    emailVerified?: boolean
+    image?: string | null
+    username?: string | null
+    timezone?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    accounts?: AccountCreateNestedManyWithoutUserInput
+    sessions?: SessionCreateNestedManyWithoutUserInput
+    watchlists?: WatchlistCreateNestedManyWithoutUserInput
+    sentInvitations?: WatchlistInvitationCreateNestedManyWithoutSenderInput
+    receivedInvitations?: WatchlistInvitationCreateNestedManyWithoutReceiverInput
+    habits?: HabitCreateNestedManyWithoutUserInput
+    habitLogs?: HabitLogCreateNestedManyWithoutUserInput
+    notificationSettings?: NotificationSettingsCreateNestedManyWithoutUserInput
+    pushSubscriptions?: PushSubscriptionCreateNestedManyWithoutUserInput
+    calendarEvents?: CalendarEventCreateNestedManyWithoutUserInput
+  }
+
+  export type UserUncheckedCreateWithoutFocusSessionsInput = {
+    id: string
+    name: string
+    email: string
+    emailVerified?: boolean
+    image?: string | null
+    username?: string | null
+    timezone?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    accounts?: AccountUncheckedCreateNestedManyWithoutUserInput
+    sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
+    watchlists?: WatchlistUncheckedCreateNestedManyWithoutUserInput
+    sentInvitations?: WatchlistInvitationUncheckedCreateNestedManyWithoutSenderInput
+    receivedInvitations?: WatchlistInvitationUncheckedCreateNestedManyWithoutReceiverInput
+    habits?: HabitUncheckedCreateNestedManyWithoutUserInput
+    habitLogs?: HabitLogUncheckedCreateNestedManyWithoutUserInput
+    notificationSettings?: NotificationSettingsUncheckedCreateNestedManyWithoutUserInput
+    pushSubscriptions?: PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+    calendarEvents?: CalendarEventUncheckedCreateNestedManyWithoutUserInput
+  }
+
+  export type UserCreateOrConnectWithoutFocusSessionsInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutFocusSessionsInput, UserUncheckedCreateWithoutFocusSessionsInput>
+  }
+
+  export type UserUpsertWithoutFocusSessionsInput = {
+    update: XOR<UserUpdateWithoutFocusSessionsInput, UserUncheckedUpdateWithoutFocusSessionsInput>
+    create: XOR<UserCreateWithoutFocusSessionsInput, UserUncheckedCreateWithoutFocusSessionsInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutFocusSessionsInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutFocusSessionsInput, UserUncheckedUpdateWithoutFocusSessionsInput>
+  }
+
+  export type UserUpdateWithoutFocusSessionsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    emailVerified?: BoolFieldUpdateOperationsInput | boolean
+    image?: NullableStringFieldUpdateOperationsInput | string | null
+    username?: NullableStringFieldUpdateOperationsInput | string | null
+    timezone?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    accounts?: AccountUpdateManyWithoutUserNestedInput
+    sessions?: SessionUpdateManyWithoutUserNestedInput
+    watchlists?: WatchlistUpdateManyWithoutUserNestedInput
+    sentInvitations?: WatchlistInvitationUpdateManyWithoutSenderNestedInput
+    receivedInvitations?: WatchlistInvitationUpdateManyWithoutReceiverNestedInput
+    habits?: HabitUpdateManyWithoutUserNestedInput
+    habitLogs?: HabitLogUpdateManyWithoutUserNestedInput
+    notificationSettings?: NotificationSettingsUpdateManyWithoutUserNestedInput
+    pushSubscriptions?: PushSubscriptionUpdateManyWithoutUserNestedInput
+    calendarEvents?: CalendarEventUpdateManyWithoutUserNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutFocusSessionsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    emailVerified?: BoolFieldUpdateOperationsInput | boolean
+    image?: NullableStringFieldUpdateOperationsInput | string | null
+    username?: NullableStringFieldUpdateOperationsInput | string | null
+    timezone?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    accounts?: AccountUncheckedUpdateManyWithoutUserNestedInput
+    sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
+    watchlists?: WatchlistUncheckedUpdateManyWithoutUserNestedInput
+    sentInvitations?: WatchlistInvitationUncheckedUpdateManyWithoutSenderNestedInput
+    receivedInvitations?: WatchlistInvitationUncheckedUpdateManyWithoutReceiverNestedInput
+    habits?: HabitUncheckedUpdateManyWithoutUserNestedInput
+    habitLogs?: HabitLogUncheckedUpdateManyWithoutUserNestedInput
+    notificationSettings?: NotificationSettingsUncheckedUpdateManyWithoutUserNestedInput
+    pushSubscriptions?: PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+    calendarEvents?: CalendarEventUncheckedUpdateManyWithoutUserNestedInput
+  }
+
+  export type NoteCreateWithoutSourceLinksInput = {
+    title: string
+    userId: string
+    content: JsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    tags?: NoteCreatetagsInput | string[]
+    targetLinks?: NoteLinkCreateNestedManyWithoutTargetNoteInput
+  }
+
+  export type NoteUncheckedCreateWithoutSourceLinksInput = {
+    id?: number
+    title: string
+    userId: string
+    content: JsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    tags?: NoteCreatetagsInput | string[]
+    targetLinks?: NoteLinkUncheckedCreateNestedManyWithoutTargetNoteInput
+  }
+
+  export type NoteCreateOrConnectWithoutSourceLinksInput = {
+    where: NoteWhereUniqueInput
+    create: XOR<NoteCreateWithoutSourceLinksInput, NoteUncheckedCreateWithoutSourceLinksInput>
+  }
+
+  export type NoteCreateWithoutTargetLinksInput = {
+    title: string
+    userId: string
+    content: JsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    tags?: NoteCreatetagsInput | string[]
+    sourceLinks?: NoteLinkCreateNestedManyWithoutSourceNoteInput
+  }
+
+  export type NoteUncheckedCreateWithoutTargetLinksInput = {
+    id?: number
+    title: string
+    userId: string
+    content: JsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    tags?: NoteCreatetagsInput | string[]
+    sourceLinks?: NoteLinkUncheckedCreateNestedManyWithoutSourceNoteInput
+  }
+
+  export type NoteCreateOrConnectWithoutTargetLinksInput = {
+    where: NoteWhereUniqueInput
+    create: XOR<NoteCreateWithoutTargetLinksInput, NoteUncheckedCreateWithoutTargetLinksInput>
+  }
+
+  export type NoteUpsertWithoutSourceLinksInput = {
+    update: XOR<NoteUpdateWithoutSourceLinksInput, NoteUncheckedUpdateWithoutSourceLinksInput>
+    create: XOR<NoteCreateWithoutSourceLinksInput, NoteUncheckedCreateWithoutSourceLinksInput>
+    where?: NoteWhereInput
+  }
+
+  export type NoteUpdateToOneWithWhereWithoutSourceLinksInput = {
+    where?: NoteWhereInput
+    data: XOR<NoteUpdateWithoutSourceLinksInput, NoteUncheckedUpdateWithoutSourceLinksInput>
+  }
+
+  export type NoteUpdateWithoutSourceLinksInput = {
+    title?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    content?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    tags?: NoteUpdatetagsInput | string[]
+    targetLinks?: NoteLinkUpdateManyWithoutTargetNoteNestedInput
+  }
+
+  export type NoteUncheckedUpdateWithoutSourceLinksInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    title?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    content?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    tags?: NoteUpdatetagsInput | string[]
+    targetLinks?: NoteLinkUncheckedUpdateManyWithoutTargetNoteNestedInput
+  }
+
+  export type NoteUpsertWithoutTargetLinksInput = {
+    update: XOR<NoteUpdateWithoutTargetLinksInput, NoteUncheckedUpdateWithoutTargetLinksInput>
+    create: XOR<NoteCreateWithoutTargetLinksInput, NoteUncheckedCreateWithoutTargetLinksInput>
+    where?: NoteWhereInput
+  }
+
+  export type NoteUpdateToOneWithWhereWithoutTargetLinksInput = {
+    where?: NoteWhereInput
+    data: XOR<NoteUpdateWithoutTargetLinksInput, NoteUncheckedUpdateWithoutTargetLinksInput>
+  }
+
+  export type NoteUpdateWithoutTargetLinksInput = {
+    title?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    content?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    tags?: NoteUpdatetagsInput | string[]
+    sourceLinks?: NoteLinkUpdateManyWithoutSourceNoteNestedInput
+  }
+
+  export type NoteUncheckedUpdateWithoutTargetLinksInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    title?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    content?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    tags?: NoteUpdatetagsInput | string[]
+    sourceLinks?: NoteLinkUncheckedUpdateManyWithoutSourceNoteNestedInput
   }
 
   export type AccountCreateManyUserInput = {
@@ -29322,6 +34920,32 @@ export namespace Prisma {
     endpoint: string
     p256dh: string
     auth: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type CalendarEventCreateManyUserInput = {
+    id?: string
+    googleEventId: string
+    title: string
+    description?: string | null
+    startTime: Date | string
+    endTime: Date | string
+    allDay?: boolean
+    color?: string | null
+    isTask?: boolean
+    taskId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type FocusSessionCreateManyUserInput = {
+    id?: string
+    taskId?: string | null
+    startedAt?: Date | string
+    endedAt?: Date | string | null
+    durationSeconds?: number | null
+    sessionType?: string
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -29607,6 +35231,84 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type CalendarEventUpdateWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    googleEventId?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    startTime?: DateTimeFieldUpdateOperationsInput | Date | string
+    endTime?: DateTimeFieldUpdateOperationsInput | Date | string
+    allDay?: BoolFieldUpdateOperationsInput | boolean
+    color?: NullableStringFieldUpdateOperationsInput | string | null
+    isTask?: BoolFieldUpdateOperationsInput | boolean
+    taskId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CalendarEventUncheckedUpdateWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    googleEventId?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    startTime?: DateTimeFieldUpdateOperationsInput | Date | string
+    endTime?: DateTimeFieldUpdateOperationsInput | Date | string
+    allDay?: BoolFieldUpdateOperationsInput | boolean
+    color?: NullableStringFieldUpdateOperationsInput | string | null
+    isTask?: BoolFieldUpdateOperationsInput | boolean
+    taskId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CalendarEventUncheckedUpdateManyWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    googleEventId?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    startTime?: DateTimeFieldUpdateOperationsInput | Date | string
+    endTime?: DateTimeFieldUpdateOperationsInput | Date | string
+    allDay?: BoolFieldUpdateOperationsInput | boolean
+    color?: NullableStringFieldUpdateOperationsInput | string | null
+    isTask?: BoolFieldUpdateOperationsInput | boolean
+    taskId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FocusSessionUpdateWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    taskId?: NullableStringFieldUpdateOperationsInput | string | null
+    startedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    endedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    durationSeconds?: NullableIntFieldUpdateOperationsInput | number | null
+    sessionType?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FocusSessionUncheckedUpdateWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    taskId?: NullableStringFieldUpdateOperationsInput | string | null
+    startedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    endedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    durationSeconds?: NullableIntFieldUpdateOperationsInput | number | null
+    sessionType?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FocusSessionUncheckedUpdateManyWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    taskId?: NullableStringFieldUpdateOperationsInput | string | null
+    startedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    endedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    durationSeconds?: NullableIntFieldUpdateOperationsInput | number | null
+    sessionType?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type WatchlistItemCreateManyWatchlistInput = {
     id?: number
     tmdbId: number
@@ -29623,6 +35325,7 @@ export namespace Prisma {
     adult?: boolean
     userId: string
     genreIds?: WatchlistItemCreategenreIdsInput | number[]
+    status?: $Enums.WatchItemStatus
     createdAt?: Date | string
   }
 
@@ -29650,6 +35353,7 @@ export namespace Prisma {
     adult?: BoolFieldUpdateOperationsInput | boolean
     userId?: StringFieldUpdateOperationsInput | string
     genreIds?: WatchlistItemUpdategenreIdsInput | number[]
+    status?: EnumWatchItemStatusFieldUpdateOperationsInput | $Enums.WatchItemStatus
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -29669,6 +35373,7 @@ export namespace Prisma {
     adult?: BoolFieldUpdateOperationsInput | boolean
     userId?: StringFieldUpdateOperationsInput | string
     genreIds?: WatchlistItemUpdategenreIdsInput | number[]
+    status?: EnumWatchItemStatusFieldUpdateOperationsInput | $Enums.WatchItemStatus
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -29688,6 +35393,7 @@ export namespace Prisma {
     adult?: BoolFieldUpdateOperationsInput | boolean
     userId?: StringFieldUpdateOperationsInput | string
     genreIds?: WatchlistItemUpdategenreIdsInput | number[]
+    status?: EnumWatchItemStatusFieldUpdateOperationsInput | $Enums.WatchItemStatus
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -29716,6 +35422,52 @@ export namespace Prisma {
     status?: EnumInvitationStatusFieldUpdateOperationsInput | $Enums.InvitationStatus
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type NoteLinkCreateManySourceNoteInput = {
+    id?: number
+    targetNoteId: number
+    createdAt?: Date | string
+  }
+
+  export type NoteLinkCreateManyTargetNoteInput = {
+    id?: number
+    sourceNoteId: number
+    createdAt?: Date | string
+  }
+
+  export type NoteLinkUpdateWithoutSourceNoteInput = {
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    targetNote?: NoteUpdateOneRequiredWithoutTargetLinksNestedInput
+  }
+
+  export type NoteLinkUncheckedUpdateWithoutSourceNoteInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    targetNoteId?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type NoteLinkUncheckedUpdateManyWithoutSourceNoteInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    targetNoteId?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type NoteLinkUpdateWithoutTargetNoteInput = {
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    sourceNote?: NoteUpdateOneRequiredWithoutSourceLinksNestedInput
+  }
+
+  export type NoteLinkUncheckedUpdateWithoutTargetNoteInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    sourceNoteId?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type NoteLinkUncheckedUpdateManyWithoutTargetNoteInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    sourceNoteId?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type ColumnCreateManyProjectInput = {

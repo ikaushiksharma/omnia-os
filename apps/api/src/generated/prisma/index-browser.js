@@ -193,6 +193,7 @@ exports.Prisma.WatchlistItemScalarFieldEnum = {
   adult: 'adult',
   userId: 'userId',
   genreIds: 'genreIds',
+  status: 'status',
   createdAt: 'createdAt'
 };
 
@@ -324,6 +325,41 @@ exports.Prisma.PushSubscriptionScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.CalendarEventScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  googleEventId: 'googleEventId',
+  title: 'title',
+  description: 'description',
+  startTime: 'startTime',
+  endTime: 'endTime',
+  allDay: 'allDay',
+  color: 'color',
+  isTask: 'isTask',
+  taskId: 'taskId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.FocusSessionScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  taskId: 'taskId',
+  startedAt: 'startedAt',
+  endedAt: 'endedAt',
+  durationSeconds: 'durationSeconds',
+  sessionType: 'sessionType',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.NoteLinkScalarFieldEnum = {
+  id: 'id',
+  sourceNoteId: 'sourceNoteId',
+  targetNoteId: 'targetNoteId',
+  createdAt: 'createdAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -353,6 +389,11 @@ exports.Prisma.JsonNullValueFilter = {
   JsonNull: Prisma.JsonNull,
   AnyNull: Prisma.AnyNull
 };
+exports.WatchItemStatus = exports.$Enums.WatchItemStatus = {
+  WANT_TO_WATCH: 'WANT_TO_WATCH',
+  WATCHED: 'WATCHED'
+};
+
 exports.InvitationStatus = exports.$Enums.InvitationStatus = {
   PENDING: 'PENDING',
   ACCEPTED: 'ACCEPTED',
@@ -375,7 +416,10 @@ exports.Prisma.ModelName = {
   Habit: 'Habit',
   HabitLog: 'HabitLog',
   NotificationSettings: 'NotificationSettings',
-  PushSubscription: 'PushSubscription'
+  PushSubscription: 'PushSubscription',
+  CalendarEvent: 'CalendarEvent',
+  FocusSession: 'FocusSession',
+  NoteLink: 'NoteLink'
 };
 
 /**
