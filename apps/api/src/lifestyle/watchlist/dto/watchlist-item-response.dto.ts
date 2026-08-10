@@ -49,4 +49,7 @@ export class WatchlistItemResponseDto {
 
   @Expose()
   declare createdAt: Date
+
+  @Expose()
+  declare status: string
 }

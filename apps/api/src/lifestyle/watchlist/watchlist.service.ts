@@ -10,7 +10,12 @@ import {
 import { ConfigService } from '@nestjs/config'
 import axios, { AxiosError } from 'axios'
 import { PrismaService } from '../../common/prisma/prisma.service'
-import { InvitationStatus, Watchlist, WatchlistItem } from '../../generated/prisma/client'
+import {
+  InvitationStatus,
+  WatchItemStatus,
+  Watchlist,
+  WatchlistItem
+} from '../../generated/prisma/client'
 import type { AddToWatchlistDto } from './dto/add-to-watchlist.dto'
 import type { CreateWatchlistDto } from './dto/create-watchlist.dto'
 import type { GetWatchlistQueryDto } from './dto/get-watchlist-query.dto'
@@ -106,7 +111,7 @@ export class WatchlistService {
       ? query.genres
           .split(',')
           .map(Number)
-          .filter((n) => !isNaN(n) && n > 0)
+          .filter((n) => !Number.isNaN(n) && n > 0)
       : []
 
     const where = {
@@ -128,10 +133,12 @@ export class WatchlistService {
     return { items, total, page, limit, hasNextPage: page * limit < total }
   }
 
-  async getWatchlistKeys(userId: string): Promise<{ tmdbId: number; mediaType: string }[]> {
+  async getWatchlistKeys(
+    userId: string
+  ): Promise<{ tmdbId: number; mediaType: string; status: WatchItemStatus }[]> {
     return this.prisma.watchlistItem.findMany({
       where: { userId },
-      select: { tmdbId: true, mediaType: true }
+      select: { tmdbId: true, mediaType: true, status: true }
     })
   }
 
@@ -171,7 +178,7 @@ export class WatchlistService {
       ? query.genres
           .split(',')
           .map(Number)
-          .filter((n) => !isNaN(n) && n > 0)
+          .filter((n) => !Number.isNaN(n) && n > 0)
       : []
 
     const itemWhere = {
@@ -346,6 +353,15 @@ export class WatchlistService {
         }
       })
       if (existing) {
+        if (dto.status && existing.status !== dto.status) {
+          results.push(
+            await this.prisma.watchlistItem.update({
+              where: { id: existing.id },
+              data: { status: dto.status }
+            })
+          )
+          continue
+        }
         results.push(existing)
         continue
       }
@@ -365,13 +381,37 @@ export class WatchlistService {
           releaseDate: dto.releaseDate ?? null,
           originalLanguage: dto.originalLanguage,
           adult: dto.adult,
-          genreIds: dto.genreIds
+          genreIds: dto.genreIds,
+          ...(dto.status ? { status: dto.status } : {})
         }
       })
       results.push(item)
     }
 
     return results
+  }
+
+  async updateItemStatus(
+    userId: string,
+    tmdbId: number,
+    mediaType: string,
+    status: WatchItemStatus
+  ): Promise<WatchlistItem> {
+    this.logger.log(
+      `Updating status of tmdbId=${tmdbId} (${mediaType}) to ${status} for user ${userId}`
+    )
+    const items = await this.prisma.watchlistItem.findMany({
+      where: { userId, tmdbId, mediaType }
+    })
+    if (items.length === 0) throw new NotFoundException('Item not found in your watchlist')
+
+    // The same title can live in several of the user's lists — keep them in sync.
+    await this.prisma.watchlistItem.updateMany({
+      where: { userId, tmdbId, mediaType },
+      data: { status }
+    })
+
+    return { ...items[0]!, status }
   }
 
   async removeFromWatchlist(

@@ -1,6 +1,6 @@
 'use client'
 
-import type { WatchlistItem } from '@repo/api-client'
+import type { WatchItemStatus, WatchlistItem } from '@repo/api-client'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { Loader2 } from 'lucide-react'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
@@ -20,6 +20,7 @@ interface Props {
   isFetchingNextPage: boolean
   onFetchNextPage: () => void
   onRemove: (tmdbId: number, mediaType: string) => void
+  onSetStatus: (tmdbId: number, mediaType: string, status: WatchItemStatus) => void
   isMutatingKey: (key: string) => boolean | undefined
 }
 
@@ -29,6 +30,7 @@ export function VirtualizedWatchlistGrid({
   isFetchingNextPage,
   onFetchNextPage,
   onRemove,
+  onSetStatus,
   isMutatingKey
 }: Props) {
   const containerRef = useRef<HTMLDivElement>(null)
@@ -93,7 +95,7 @@ export function VirtualizedWatchlistGrid({
   const rowVirtualizer = useVirtualizer({
     count: virtualRowCount,
     getScrollElement: () => scrollEl,
-    estimateSize: () => 324, // ~320px card + 4px gap; corrected by measureElement
+    estimateSize: () => 435, // 2:3 poster + single-line footer; corrected by measureElement
     scrollMargin,
     overscan: 2,
     useFlushSync: false // avoid flushSync warnings in React 19
@@ -152,7 +154,9 @@ export function VirtualizedWatchlistGrid({
                       voteAverage: item.voteAverage
                     }}
                     inWatchlist={true}
+                    status={item.status}
                     onRemove={() => onRemove(item.tmdbId, item.mediaType)}
+                    onSetStatus={(status) => onSetStatus(item.tmdbId, item.mediaType, status)}
                     isPending={!!isMutatingKey(`${item.tmdbId}-${item.mediaType}`)}
                   />
                 ))}

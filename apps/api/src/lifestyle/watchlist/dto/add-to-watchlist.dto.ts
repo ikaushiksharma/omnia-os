@@ -10,6 +10,7 @@ import {
 } from 'class-validator'
 import { Transform } from 'class-transformer'
 import { MediaType } from './search-watchlist.dto'
+import { WatchItemStatus } from './update-watchlist-item-status.dto'
 
 export class AddToWatchlistDto {
   @IsInt()
@@ -61,4 +62,8 @@ export class AddToWatchlistDto {
   @IsString({ each: true })
   @Transform(({ value }) => (Array.isArray(value) ? value : []))
   watchlistIds?: string[]
+
+  @IsOptional()
+  @IsEnum(WatchItemStatus)
+  status?: WatchItemStatus
 }

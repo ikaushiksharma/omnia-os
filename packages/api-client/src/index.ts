@@ -15,6 +15,8 @@ export { invitationsApi } from './invitations'
 export type { CreateNoteInput, Note, UpdateNoteInput } from './notes'
 export { notesApi } from './notes'
 export { idbPersister, queryClient } from './query-client'
+export type { SearchCategory, SearchReference, SearchResponse } from './search'
+export { searchApi } from './search'
 export type {
   CalendarTask,
   Column,
@@ -41,6 +43,7 @@ export type {
   PaginatedWatchlistDetail,
   PaginatedWatchlistItems,
   SharedWatchlistMeta,
+  WatchItemStatus,
   WatchlistInfo,
   WatchlistItem,
   WatchlistKey,
@@ -50,5 +53,3 @@ export type {
   WatchlistResponse
 } from './watchlist'
 export { watchlistApi } from './watchlist'
-export type { SearchCategory, SearchReference, SearchResponse } from './search'
-export { searchApi } from './search'

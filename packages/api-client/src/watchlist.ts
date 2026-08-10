@@ -1,236 +1,247 @@
-import { apiFetch } from "./client";
+import { apiFetch } from './client'
 
 export interface MediaItem {
-  id: number;
-  title: string;
-  overview: string;
-  mediaType: string;
-  adult: boolean;
-  originalLanguage: string;
-  genreIds: number[];
-  popularity: number;
-  releaseDate: string | null;
-  voteAverage: number;
-  voteCount: number;
-  posterUrl: string | null;
-  backdropUrl: string | null;
+  id: number
+  title: string
+  overview: string
+  mediaType: string
+  adult: boolean
+  originalLanguage: string
+  genreIds: number[]
+  popularity: number
+  releaseDate: string | null
+  voteAverage: number
+  voteCount: number
+  posterUrl: string | null
+  backdropUrl: string | null
 }
 
+export type WatchItemStatus = 'WANT_TO_WATCH' | 'WATCHED'
+
 export interface WatchlistItem {
-  id: number;
-  watchlistId: string;
-  tmdbId: number;
-  title: string;
-  overview: string;
-  mediaType: string;
-  adult: boolean;
-  originalLanguage: string;
-  genreIds: number[];
-  popularity: number;
-  releaseDate: string | null;
-  voteAverage: number;
-  voteCount: number;
-  posterUrl: string | null;
-  backdropUrl: string | null;
-  createdAt: string;
+  id: number
+  watchlistId: string
+  tmdbId: number
+  title: string
+  overview: string
+  mediaType: string
+  adult: boolean
+  originalLanguage: string
+  genreIds: number[]
+  popularity: number
+  releaseDate: string | null
+  voteAverage: number
+  voteCount: number
+  posterUrl: string | null
+  backdropUrl: string | null
+  createdAt: string
+  status: WatchItemStatus
 }
 
 export interface WatchlistKey {
-  tmdbId: number;
-  mediaType: string;
+  tmdbId: number
+  mediaType: string
+  status: WatchItemStatus
 }
 
 export interface WatchlistInfo {
-  id: string;
-  name: string;
+  id: string
+  name: string
 }
 
 export interface WatchlistListItem {
-  id: string;
-  name: string;
-  userId: string;
-  createdAt: string;
-  updatedAt: string;
-  totalItems: number;
+  id: string
+  name: string
+  userId: string
+  createdAt: string
+  updatedAt: string
+  totalItems: number
 }
 
 export interface WatchlistOwner {
-  id: string;
-  name: string;
-  email: string;
-  image: string | null;
+  id: string
+  name: string
+  email: string
+  image: string | null
 }
 
 /** @deprecated Use PaginatedWatchlistDetail for getById responses */
 export interface WatchlistResponse {
-  id: string;
-  name: string;
-  userId: string;
-  createdAt: string;
-  updatedAt: string;
-  user: WatchlistOwner;
-  items: WatchlistItem[];
+  id: string
+  name: string
+  userId: string
+  createdAt: string
+  updatedAt: string
+  user: WatchlistOwner
+  items: WatchlistItem[]
 }
 
 export interface PaginatedWatchlistItems {
-  items: WatchlistItem[];
-  total: number;
-  page: number;
-  limit: number;
-  hasNextPage: boolean;
+  items: WatchlistItem[]
+  total: number
+  page: number
+  limit: number
+  hasNextPage: boolean
 }
 
 export interface PaginatedWatchlistDetail extends PaginatedWatchlistItems {
-  id: string;
-  name: string;
-  userId: string;
-  createdAt: string;
-  updatedAt: string;
-  user: WatchlistOwner;
+  id: string
+  name: string
+  userId: string
+  createdAt: string
+  updatedAt: string
+  user: WatchlistOwner
 }
 
 export interface SharedWatchlistMeta {
-  id: string;
-  name: string;
-  userId: string;
-  createdAt: string;
-  updatedAt: string;
-  user: WatchlistOwner;
-  totalItems: number;
+  id: string
+  name: string
+  userId: string
+  createdAt: string
+  updatedAt: string
+  user: WatchlistOwner
+  totalItems: number
 }
 
 export interface InvitationResponse {
-  id: string;
-  watchlistId: string;
-  senderId: string;
-  receiverId: string;
-  status: "PENDING" | "ACCEPTED" | "REJECTED";
-  createdAt: string;
-  updatedAt: string;
+  id: string
+  watchlistId: string
+  senderId: string
+  receiverId: string
+  status: 'PENDING' | 'ACCEPTED' | 'REJECTED'
+  createdAt: string
+  updatedAt: string
   sender: {
-    id: string;
-    name: string;
-    email: string;
-    image: string | null;
-  };
+    id: string
+    name: string
+    email: string
+    image: string | null
+  }
   watchlist: {
-    id: string;
-    name: string;
-  };
+    id: string
+    name: string
+  }
 }
 
 export interface PaginatedMediaItems {
-  page: number;
-  total_pages: number;
-  total_results: number;
-  results: MediaItem[];
+  page: number
+  total_pages: number
+  total_results: number
+  results: MediaItem[]
 }
 
 export interface AddToWatchlistInput {
-  tmdbId: number;
-  mediaType: string;
-  title: string;
-  overview: string;
-  posterUrl: string | null;
-  backdropUrl: string | null;
-  voteAverage: number;
-  voteCount: number;
-  popularity: number;
-  releaseDate: string | null;
-  originalLanguage: string;
-  adult: boolean;
-  genreIds: number[];
-  watchlistIds?: string[];
+  tmdbId: number
+  mediaType: string
+  title: string
+  overview: string
+  posterUrl: string | null
+  backdropUrl: string | null
+  voteAverage: number
+  voteCount: number
+  popularity: number
+  releaseDate: string | null
+  originalLanguage: string
+  adult: boolean
+  genreIds: number[]
+  watchlistIds?: string[]
+  status?: WatchItemStatus
 }
 
 export interface ImportWatchlistResult {
-  imported: number;
-  failed: string[];
-  alreadyExists: string[];
+  imported: number
+  failed: string[]
+  alreadyExists: string[]
 }
 
 export interface WatchlistQueryParams {
-  page?: number;
-  limit?: number;
-  sortBy?: "createdAt" | "voteAverage" | "popularity";
-  order?: "asc" | "desc";
-  genres?: number[];
-  mediaType?: "movie" | "tv";
+  page?: number
+  limit?: number
+  sortBy?: 'createdAt' | 'voteAverage' | 'popularity'
+  order?: 'asc' | 'desc'
+  genres?: number[]
+  mediaType?: 'movie' | 'tv'
 }
 
 function buildWatchlistParams(params?: WatchlistQueryParams): string {
-  if (!params) return "";
-  const p = new URLSearchParams();
-  if (params.page !== undefined) p.set("page", String(params.page));
-  if (params.limit !== undefined) p.set("limit", String(params.limit));
-  if (params.sortBy) p.set("sortBy", params.sortBy);
-  if (params.order) p.set("order", params.order);
-  if (params.genres?.length) p.set("genres", params.genres.join(","));
-  if (params.mediaType) p.set("mediaType", params.mediaType);
-  const str = p.toString();
-  return str ? `?${str}` : "";
+  if (!params) return ''
+  const p = new URLSearchParams()
+  if (params.page !== undefined) p.set('page', String(params.page))
+  if (params.limit !== undefined) p.set('limit', String(params.limit))
+  if (params.sortBy) p.set('sortBy', params.sortBy)
+  if (params.order) p.set('order', params.order)
+  if (params.genres?.length) p.set('genres', params.genres.join(','))
+  if (params.mediaType) p.set('mediaType', params.mediaType)
+  const str = p.toString()
+  return str ? `?${str}` : ''
 }
 
 export const watchlistApi = {
   getWatchlist: (params?: WatchlistQueryParams) =>
     apiFetch<PaginatedWatchlistItems>(`/lifestyle/watchlist${buildWatchlistParams(params)}`),
 
-  getWatchlistKeys: () => apiFetch<WatchlistKey[]>("/lifestyle/watchlist/keys"),
+  getWatchlistKeys: () => apiFetch<WatchlistKey[]>('/lifestyle/watchlist/keys'),
 
-  getInfo: () => apiFetch<WatchlistInfo>("/lifestyle/watchlist/mine"),
+  getInfo: () => apiFetch<WatchlistInfo>('/lifestyle/watchlist/mine'),
 
-  getTrending: () => apiFetch<MediaItem[]>("/lifestyle/watchlist/trending"),
+  getTrending: () => apiFetch<MediaItem[]>('/lifestyle/watchlist/trending'),
 
   search: (query: string, mediaType?: string, page = 1) => {
-    const params = new URLSearchParams({ query, page: String(page) });
-    if (mediaType) params.set("media_type", mediaType);
-    return apiFetch<PaginatedMediaItems>(`/lifestyle/watchlist/search?${params}`);
+    const params = new URLSearchParams({ query, page: String(page) })
+    if (mediaType) params.set('media_type', mediaType)
+    return apiFetch<PaginatedMediaItems>(`/lifestyle/watchlist/search?${params}`)
   },
 
-  getShared: () => apiFetch<SharedWatchlistMeta[]>("/lifestyle/watchlist/shared"),
+  getShared: () => apiFetch<SharedWatchlistMeta[]>('/lifestyle/watchlist/shared'),
 
   getById: (id: string, params?: WatchlistQueryParams) =>
     apiFetch<PaginatedWatchlistDetail>(`/lifestyle/watchlist/${id}${buildWatchlistParams(params)}`),
 
   shareWatchlist: (watchlistId: string, email: string) =>
     apiFetch<InvitationResponse>(`/lifestyle/watchlist/${watchlistId}/share`, {
-      method: "POST",
-      body: JSON.stringify({ email }),
+      method: 'POST',
+      body: JSON.stringify({ email })
     }),
 
   add: (dto: AddToWatchlistInput) =>
-    apiFetch<WatchlistItem[]>("/lifestyle/watchlist", {
-      method: "POST",
-      body: JSON.stringify(dto),
+    apiFetch<WatchlistItem[]>('/lifestyle/watchlist', {
+      method: 'POST',
+      body: JSON.stringify(dto)
     }),
 
   import: (titles: string[]) =>
-    apiFetch<ImportWatchlistResult>("/lifestyle/watchlist/import", {
-      method: "POST",
-      body: JSON.stringify({ titles }),
+    apiFetch<ImportWatchlistResult>('/lifestyle/watchlist/import', {
+      method: 'POST',
+      body: JSON.stringify({ titles })
+    }),
+
+  updateItemStatus: (tmdbId: number, mediaType: string, status: WatchItemStatus) =>
+    apiFetch<WatchlistItem>(`/lifestyle/watchlist/${tmdbId}/${mediaType}/status`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status })
     }),
 
   remove: (tmdbId: number, mediaType: string, watchlistId?: string) => {
-    const params = watchlistId ? `?watchlistId=${encodeURIComponent(watchlistId)}` : "";
+    const params = watchlistId ? `?watchlistId=${encodeURIComponent(watchlistId)}` : ''
     return apiFetch<void>(`/lifestyle/watchlist/${tmdbId}/${mediaType}${params}`, {
-      method: "DELETE",
-    });
+      method: 'DELETE'
+    })
   },
 
-  getLists: () => apiFetch<WatchlistListItem[]>("/lifestyle/watchlist/lists"),
+  getLists: () => apiFetch<WatchlistListItem[]>('/lifestyle/watchlist/lists'),
 
   createList: (name: string) =>
-    apiFetch<WatchlistListItem>("/lifestyle/watchlist/lists", {
-      method: "POST",
-      body: JSON.stringify({ name }),
+    apiFetch<WatchlistListItem>('/lifestyle/watchlist/lists', {
+      method: 'POST',
+      body: JSON.stringify({ name })
     }),
 
   renameList: (id: string, name: string) =>
     apiFetch<WatchlistListItem>(`/lifestyle/watchlist/lists/${id}`, {
-      method: "PATCH",
-      body: JSON.stringify({ name }),
+      method: 'PATCH',
+      body: JSON.stringify({ name })
     }),
 
   deleteList: (id: string) =>
-    apiFetch<void>(`/lifestyle/watchlist/lists/${id}`, { method: "DELETE" }),
-};
+    apiFetch<void>(`/lifestyle/watchlist/lists/${id}`, { method: 'DELETE' })
+}

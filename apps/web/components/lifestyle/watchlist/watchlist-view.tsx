@@ -5,6 +5,7 @@ import type {
   MediaItem,
   PaginatedWatchlistDetail,
   SharedWatchlistMeta,
+  WatchItemStatus,
   WatchlistKey,
   WatchlistListItem
 } from '@repo/api-client'
@@ -122,7 +123,7 @@ export function WatchlistView() {
       if (first) {
         queryClient.setQueryData<WatchlistKey[]>(['watchlist', 'keys'], (prev = []) => [
           ...prev,
-          { tmdbId: first.tmdbId, mediaType: first.mediaType }
+          { tmdbId: first.tmdbId, mediaType: first.mediaType, status: first.status }
         ])
       }
       queryClient.invalidateQueries({ queryKey: ['watchlist', 'items'] })
@@ -166,7 +167,51 @@ export function WatchlistView() {
     }
   })
 
+  const statusMutation = useMutation({
+    mutationFn: ({
+      tmdbId,
+      mediaType,
+      status
+    }: {
+      tmdbId: number
+      mediaType: string
+      status: WatchItemStatus
+    }) => watchlistApi.updateItemStatus(tmdbId, mediaType, status),
+    onMutate: ({ tmdbId, mediaType, status }) => {
+      // Optimistic: the badge and buttons flip immediately.
+      queryClient.setQueryData<WatchlistKey[]>(['watchlist', 'keys'], (prev = []) =>
+        prev.map((k) => (k.tmdbId === tmdbId && k.mediaType === mediaType ? { ...k, status } : k))
+      )
+      queryClient.setQueriesData<InfiniteData<PaginatedWatchlistDetail>>(
+        { queryKey: ['watchlist', 'items'] },
+        (old) =>
+          old && {
+            ...old,
+            pages: old.pages.map((page) => ({
+              ...page,
+              items: page.items.map((item) =>
+                item.tmdbId === tmdbId && item.mediaType === mediaType ? { ...item, status } : item
+              )
+            }))
+          }
+      )
+    },
+    onSuccess: (_, { status }) => {
+      toast.success(status === 'WATCHED' ? 'Marked as watched' : 'Moved to want to watch')
+    },
+    onError: (err) => {
+      queryClient.invalidateQueries({ queryKey: ['watchlist', 'keys'] })
+      queryClient.invalidateQueries({ queryKey: ['watchlist', 'items'] })
+      toast.error(err instanceof ApiError ? err.message : 'Failed to update status')
+    }
+  })
+
   // ── Helpers ───────────────────────────────────────────────────────────────
+
+  const statusByKey = useMemo(
+    () => new Map(watchlistKeys.map((k) => [`${k.tmdbId}-${k.mediaType}`, k.status])),
+    [watchlistKeys]
+  )
 
   const watchlistSet = useMemo(
     () => new Set(watchlistKeys.map((k) => `${k.tmdbId}-${k.mediaType}`)),
@@ -184,7 +229,7 @@ export function WatchlistView() {
     [searchInput]
   )
 
-  const handleAddFromMedia = useCallback((item: MediaItem) => {
+  const handleAddFromMedia = useCallback((item: MediaItem, status: WatchItemStatus) => {
     const dto: AddToWatchlistInput = {
       tmdbId: item.id,
       mediaType: item.mediaType,
@@ -198,7 +243,8 @@ export function WatchlistView() {
       releaseDate: item.releaseDate ?? null,
       originalLanguage: item.originalLanguage,
       adult: item.adult,
-      genreIds: item.genreIds
+      genreIds: item.genreIds,
+      status
     }
     setPendingItem(dto)
     setMultiSelectOpen(true)
@@ -214,6 +260,12 @@ export function WatchlistView() {
     [removeMutation]
   )
 
+  const handleSetStatus = useCallback(
+    (tmdbId: number, mediaType: string, status: WatchItemStatus) =>
+      statusMutation.mutate({ tmdbId, mediaType, status }),
+    [statusMutation]
+  )
+
   const isMutatingKey = useCallback(
     (key: string) =>
       (addMutation.isPending &&
@@ -221,8 +273,18 @@ export function WatchlistView() {
         `${pendingItem.tmdbId}-${pendingItem.mediaType}` === key) ||
       (removeMutation.isPending &&
         removeMutation.variables !== undefined &&
-        `${removeMutation.variables.tmdbId}-${removeMutation.variables.mediaType}` === key),
-    [addMutation.isPending, pendingItem, removeMutation.isPending, removeMutation.variables]
+        `${removeMutation.variables.tmdbId}-${removeMutation.variables.mediaType}` === key) ||
+      (statusMutation.isPending &&
+        statusMutation.variables !== undefined &&
+        `${statusMutation.variables.tmdbId}-${statusMutation.variables.mediaType}` === key),
+    [
+      addMutation.isPending,
+      pendingItem,
+      removeMutation.isPending,
+      removeMutation.variables,
+      statusMutation.isPending,
+      statusMutation.variables
+    ]
   )
 
   // ── Tabs ──────────────────────────────────────────────────────────────────
@@ -291,8 +353,10 @@ export function WatchlistView() {
           const first = saved[0]
           if (first) {
             queryClient.setQueryData<WatchlistKey[]>(['watchlist', 'keys'], (prev = []) => [
-              ...prev,
-              { tmdbId: first.tmdbId, mediaType: first.mediaType }
+              ...prev.filter(
+                (k) => !(k.tmdbId === first.tmdbId && k.mediaType === first.mediaType)
+              ),
+              { tmdbId: first.tmdbId, mediaType: first.mediaType, status: first.status }
             ])
           }
           queryClient.invalidateQueries({ queryKey: ['watchlist', 'items'] })
@@ -370,8 +434,10 @@ export function WatchlistView() {
                       key={`${item.id}-${item.mediaType}`}
                       item={item}
                       inWatchlist={watchlistSet.has(`${item.id}-${item.mediaType}`)}
-                      onAdd={() => handleAddFromMedia(item)}
+                      status={statusByKey.get(`${item.id}-${item.mediaType}`) ?? null}
+                      onAdd={(status) => handleAddFromMedia(item, status)}
                       onRemove={() => handleRemove(item.id, item.mediaType)}
+                      onSetStatus={(status) => handleSetStatus(item.id, item.mediaType, status)}
                       isPending={isMutatingKey(`${item.id}-${item.mediaType}`)}
                     />
                   ))}
@@ -434,6 +500,7 @@ export function WatchlistView() {
                       isFetchingNextPage={isFetchingNextPage}
                       onFetchNextPage={fetchNextPage}
                       onRemove={handleRemove}
+                      onSetStatus={handleSetStatus}
                       isMutatingKey={isMutatingKey}
                     />
                   </>
@@ -462,8 +529,10 @@ export function WatchlistView() {
                         watchlist={wl}
                         filters={watchlistFilters}
                         watchlistSet={watchlistSet}
+                        statusByKey={statusByKey}
                         onAdd={handleAdd}
                         onRemove={handleRemove}
+                        onSetStatus={handleSetStatus}
                         isMutatingKey={isMutatingKey}
                       />
                     ))}
@@ -489,8 +558,10 @@ export function WatchlistView() {
                       key={`${item.id}-${item.mediaType}`}
                       item={item}
                       inWatchlist={watchlistSet.has(`${item.id}-${item.mediaType}`)}
-                      onAdd={() => handleAddFromMedia(item)}
+                      status={statusByKey.get(`${item.id}-${item.mediaType}`) ?? null}
+                      onAdd={(status) => handleAddFromMedia(item, status)}
                       onRemove={() => handleRemove(item.id, item.mediaType)}
+                      onSetStatus={(status) => handleSetStatus(item.id, item.mediaType, status)}
                       isPending={isMutatingKey(`${item.id}-${item.mediaType}`)}
                     />
                   ))}

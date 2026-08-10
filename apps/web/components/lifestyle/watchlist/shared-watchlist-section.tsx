@@ -1,6 +1,6 @@
 'use client'
 
-import type { AddToWatchlistInput, SharedWatchlistMeta } from '@repo/api-client'
+import type { AddToWatchlistInput, SharedWatchlistMeta, WatchItemStatus } from '@repo/api-client'
 import { watchlistApi } from '@repo/api-client'
 import { useInfiniteQuery } from '@tanstack/react-query'
 import { useEffect, useRef } from 'react'
@@ -11,8 +11,11 @@ interface Props {
   watchlist: SharedWatchlistMeta
   filters: WatchlistFilters
   watchlistSet: Set<string>
+  /** The viewer's own watch state per `tmdbId-mediaType` — not the list owner's. */
+  statusByKey: Map<string, WatchItemStatus>
   onAdd: (dto: AddToWatchlistInput) => void
   onRemove: (tmdbId: number, mediaType: string) => void
+  onSetStatus: (tmdbId: number, mediaType: string, status: WatchItemStatus) => void
   isMutatingKey: (key: string) => boolean
 }
 
@@ -20,8 +23,10 @@ export function SharedWatchlistSection({
   watchlist,
   filters,
   watchlistSet,
+  statusByKey,
   onAdd,
   onRemove,
+  onSetStatus,
   isMutatingKey
 }: Props) {
   const sentinelRef = useRef<HTMLDivElement>(null)
@@ -89,7 +94,8 @@ export function SharedWatchlistSection({
                   voteAverage: item.voteAverage
                 }}
                 inWatchlist={watchlistSet.has(`${item.tmdbId}-${item.mediaType}`)}
-                onAdd={() =>
+                status={statusByKey.get(`${item.tmdbId}-${item.mediaType}`) ?? null}
+                onAdd={(status) =>
                   onAdd({
                     tmdbId: item.tmdbId,
                     mediaType: item.mediaType,
@@ -103,10 +109,12 @@ export function SharedWatchlistSection({
                     releaseDate: item.releaseDate ?? null,
                     originalLanguage: item.originalLanguage,
                     adult: item.adult,
-                    genreIds: item.genreIds
+                    genreIds: item.genreIds,
+                    status
                   })
                 }
                 onRemove={() => onRemove(item.tmdbId, item.mediaType)}
+                onSetStatus={(status) => onSetStatus(item.tmdbId, item.mediaType, status)}
                 isPending={isMutatingKey(`${item.tmdbId}-${item.mediaType}`)}
               />
             ))}

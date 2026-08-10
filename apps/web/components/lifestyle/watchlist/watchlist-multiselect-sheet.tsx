@@ -92,6 +92,15 @@ export function WatchlistMultiSelectSheet({ open, onOpenChange, item, onSuccess 
           <p className="text-sm text-muted-foreground">
             Select one or more watchlists to add &ldquo;{item?.title}&rdquo; to.
           </p>
+          {item?.status && (
+            <p className="text-sm text-muted-foreground">
+              It will be saved as{' '}
+              <span className="font-medium text-foreground">
+                {item.status === 'WATCHED' ? 'Watched' : 'Want to Watch'}
+              </span>
+              .
+            </p>
+          )}
         </SheetHeader>
 
         <div className="flex flex-col gap-2 px-4 mt-2">

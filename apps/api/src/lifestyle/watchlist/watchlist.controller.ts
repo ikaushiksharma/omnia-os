@@ -28,6 +28,7 @@ import {
 } from './dto/paginated-watchlist-response.dto'
 import { SearchWatchlistDto } from './dto/search-watchlist.dto'
 import { ShareWatchlistDto } from './dto/share-watchlist.dto'
+import { UpdateWatchlistItemStatusDto } from './dto/update-watchlist-item-status.dto'
 import { WatchlistItemResponseDto } from './dto/watchlist-item-response.dto'
 import { WatchlistService } from './watchlist.service'
 
@@ -141,7 +142,7 @@ export class WatchlistController {
   @Get('keys')
   async getWatchlistKeys(
     @Session() session: UserSession
-  ): Promise<{ tmdbId: number; mediaType: string }[]> {
+  ): Promise<{ tmdbId: number; mediaType: string; status: string }[]> {
     return this.watchlistService.getWatchlistKeys(session.user.id)
   }
 
@@ -153,6 +154,22 @@ export class WatchlistController {
     return plainToInstance(SharedWatchlistMetaResponseDto, watchlists, {
       excludeExtraneousValues: true
     })
+  }
+
+  @Patch(':tmdbId/:mediaType/status')
+  async updateItemStatus(
+    @Session() session: UserSession,
+    @Param('tmdbId', ParseIntPipe) tmdbId: number,
+    @Param('mediaType') mediaType: string,
+    @Body() dto: UpdateWatchlistItemStatusDto
+  ): Promise<WatchlistItemResponseDto> {
+    const item = await this.watchlistService.updateItemStatus(
+      session.user.id,
+      tmdbId,
+      mediaType,
+      dto.status
+    )
+    return plainToInstance(WatchlistItemResponseDto, item, { excludeExtraneousValues: true })
   }
 
   @Get(':id')
