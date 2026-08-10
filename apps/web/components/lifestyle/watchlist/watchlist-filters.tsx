@@ -2,6 +2,7 @@
 
 import { cn } from '@repo/ui/lib/utils'
 import { ChevronDown, ChevronUp } from 'lucide-react'
+import type React from 'react'
 
 export type WatchlistSort = 'createdAt' | 'voteAverage' | 'popularity'
 export type WatchlistOrder = 'asc' | 'desc'
@@ -56,9 +57,11 @@ interface Props {
   filters: WatchlistFilters
   onChange: (filters: WatchlistFilters) => void
   totalItems?: number
+  /** Rendered at the end of the sort row, e.g. the bulk status menu. */
+  action?: React.ReactNode
 }
 
-export function WatchlistFiltersBar({ filters, onChange, totalItems }: Props) {
+export function WatchlistFiltersBar({ filters, onChange, totalItems, action }: Props) {
   const toggleSort = (field: WatchlistSort) => {
     if (filters.sortBy === field) {
       onChange({ ...filters, order: filters.order === 'desc' ? 'asc' : 'desc' })
@@ -130,11 +133,14 @@ export function WatchlistFiltersBar({ filters, onChange, totalItems }: Props) {
           </button>
         ))}
 
-        {totalItems !== undefined && (
-          <span className="ml-auto text-xs text-muted-foreground shrink-0">
-            {totalItems.toLocaleString()} item{totalItems !== 1 ? 's' : ''}
-          </span>
-        )}
+        <div className="ml-auto flex items-center gap-2 shrink-0">
+          {totalItems !== undefined && (
+            <span className="text-xs text-muted-foreground">
+              {totalItems.toLocaleString()} item{totalItems !== 1 ? 's' : ''}
+            </span>
+          )}
+          {action}
+        </div>
       </div>
 
       {/* Row 2: Genre tags */}

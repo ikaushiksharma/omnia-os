@@ -243,5 +243,12 @@ export const watchlistApi = {
     }),
 
   deleteList: (id: string) =>
-    apiFetch<void>(`/lifestyle/watchlist/lists/${id}`, { method: 'DELETE' })
+    apiFetch<void>(`/lifestyle/watchlist/lists/${id}`, { method: 'DELETE' }),
+
+  /** Applies one status to every title in a list. Returns how many rows changed. */
+  setListStatus: (id: string, status: WatchItemStatus) =>
+    apiFetch<{ updated: number }>(`/lifestyle/watchlist/lists/${id}/status`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status })
+    })
 }

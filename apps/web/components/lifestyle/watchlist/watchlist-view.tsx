@@ -11,6 +11,12 @@ import type {
 } from '@repo/api-client'
 import { ApiError, watchlistApi } from '@repo/api-client'
 import { Button } from '@repo/ui/components/button'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger
+} from '@repo/ui/components/dropdown-menu'
 import { Input } from '@repo/ui/components/input'
 import {
   type InfiniteData,
@@ -19,7 +25,7 @@ import {
   useQuery,
   useQueryClient
 } from '@tanstack/react-query'
-import { ListVideo } from 'lucide-react'
+import { Bookmark, Eye, ListChecks, ListVideo, Loader2 } from 'lucide-react'
 import { useCallback, useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import { ManageWatchlistsSheet } from '@/components/lifestyle/watchlist/manage-watchlists-sheet'
@@ -36,6 +42,17 @@ import {
 import { WatchlistMultiSelectSheet } from '@/components/lifestyle/watchlist/watchlist-multiselect-sheet'
 
 type Tab = 'trending' | 'shared' | 'search' | (string & {})
+
+/**
+ * A title holds one status per user, however many lists it appears in, so the
+ * key cache keeps one entry per title rather than appending a second one.
+ */
+function upsertWatchlistKey(prev: WatchlistKey[], next: WatchlistKey): WatchlistKey[] {
+  return [
+    ...prev.filter((k) => !(k.tmdbId === next.tmdbId && k.mediaType === next.mediaType)),
+    next
+  ]
+}
 
 export function WatchlistView() {
   const queryClient = useQueryClient()
@@ -121,10 +138,13 @@ export function WatchlistView() {
     onSuccess: (saved) => {
       const first = saved[0]
       if (first) {
-        queryClient.setQueryData<WatchlistKey[]>(['watchlist', 'keys'], (prev = []) => [
-          ...prev,
-          { tmdbId: first.tmdbId, mediaType: first.mediaType, status: first.status }
-        ])
+        queryClient.setQueryData<WatchlistKey[]>(['watchlist', 'keys'], (prev = []) =>
+          upsertWatchlistKey(prev, {
+            tmdbId: first.tmdbId,
+            mediaType: first.mediaType,
+            status: first.status
+          })
+        )
       }
       queryClient.invalidateQueries({ queryKey: ['watchlist', 'items'] })
       queryClient.invalidateQueries({ queryKey: ['watchlist', 'lists'] })
@@ -206,12 +226,36 @@ export function WatchlistView() {
     }
   })
 
+  const listStatusMutation = useMutation({
+    mutationFn: ({ listId, status }: { listId: string; status: WatchItemStatus }) =>
+      watchlistApi.setListStatus(listId, status),
+    onSuccess: ({ updated }, { status }) => {
+      queryClient.invalidateQueries({ queryKey: ['watchlist', 'keys'] })
+      queryClient.invalidateQueries({ queryKey: ['watchlist', 'items'] })
+      const label = status === 'WATCHED' ? 'watched' : 'want to watch'
+      toast.success(
+        updated === 0
+          ? `Every item was already marked as ${label}`
+          : `Marked ${updated} item${updated === 1 ? '' : 's'} as ${label}`
+      )
+    },
+    onError: (err) => {
+      toast.error(err instanceof ApiError ? err.message : 'Failed to update list')
+    }
+  })
+
   // ── Helpers ───────────────────────────────────────────────────────────────
 
-  const statusByKey = useMemo(
-    () => new Map(watchlistKeys.map((k) => [`${k.tmdbId}-${k.mediaType}`, k.status])),
-    [watchlistKeys]
-  )
+  const statusByKey = useMemo(() => {
+    const map = new Map<string, WatchItemStatus>()
+    for (const k of watchlistKeys) {
+      const key = `${k.tmdbId}-${k.mediaType}`
+      // Should a title still be represented by more than one key, a WATCHED
+      // row must not lose to a WANT_TO_WATCH one that happens to come later.
+      if (map.get(key) !== 'WATCHED') map.set(key, k.status)
+    }
+    return map
+  }, [watchlistKeys])
 
   const watchlistSet = useMemo(
     () => new Set(watchlistKeys.map((k) => `${k.tmdbId}-${k.mediaType}`)),
@@ -352,12 +396,13 @@ export function WatchlistView() {
         onSuccess={(saved) => {
           const first = saved[0]
           if (first) {
-            queryClient.setQueryData<WatchlistKey[]>(['watchlist', 'keys'], (prev = []) => [
-              ...prev.filter(
-                (k) => !(k.tmdbId === first.tmdbId && k.mediaType === first.mediaType)
-              ),
-              { tmdbId: first.tmdbId, mediaType: first.mediaType, status: first.status }
-            ])
+            queryClient.setQueryData<WatchlistKey[]>(['watchlist', 'keys'], (prev = []) =>
+              upsertWatchlistKey(prev, {
+                tmdbId: first.tmdbId,
+                mediaType: first.mediaType,
+                status: first.status
+              })
+            )
           }
           queryClient.invalidateQueries({ queryKey: ['watchlist', 'items'] })
           queryClient.invalidateQueries({ queryKey: ['watchlist', 'lists'] })
@@ -493,6 +538,55 @@ export function WatchlistView() {
                       filters={watchlistFilters}
                       onChange={setWatchlistFilters}
                       totalItems={watchlistTotal}
+                      action={
+                        // Hidden while a genre/type filter narrows the grid: the
+                        // action covers the whole list, not the visible subset.
+                        activeWatchlistId &&
+                        watchlistFilters.genres.length === 0 &&
+                        !watchlistFilters.mediaType && (
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                disabled={listStatusMutation.isPending}
+                                className="h-7 gap-1.5 px-2.5 text-xs"
+                              >
+                                {listStatusMutation.isPending ? (
+                                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                ) : (
+                                  <ListChecks className="h-3.5 w-3.5" />
+                                )}
+                                Mark all
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              <DropdownMenuItem
+                                onClick={() =>
+                                  listStatusMutation.mutate({
+                                    listId: activeWatchlistId,
+                                    status: 'WATCHED'
+                                  })
+                                }
+                              >
+                                <Eye className="h-3.5 w-3.5" />
+                                Mark all as watched
+                              </DropdownMenuItem>
+                              <DropdownMenuItem
+                                onClick={() =>
+                                  listStatusMutation.mutate({
+                                    listId: activeWatchlistId,
+                                    status: 'WANT_TO_WATCH'
+                                  })
+                                }
+                              >
+                                <Bookmark className="h-3.5 w-3.5" />
+                                Mark all as want to watch
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        )
+                      }
                     />
                     <VirtualizedWatchlistGrid
                       items={watchlistItems}

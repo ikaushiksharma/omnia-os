@@ -1,3 +1,4 @@
+import { Transform } from 'class-transformer'
 import {
   IsArray,
   IsBoolean,
@@ -8,7 +9,6 @@ import {
   IsOptional,
   IsString
 } from 'class-validator'
-import { Transform } from 'class-transformer'
 import { MediaType } from './search-watchlist.dto'
 import { WatchItemStatus } from './update-watchlist-item-status.dto'
 

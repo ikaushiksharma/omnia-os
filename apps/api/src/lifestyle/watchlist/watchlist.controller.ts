@@ -15,7 +15,6 @@ import { Session, type UserSession } from '@thallesp/nestjs-better-auth'
 import { plainToInstance } from 'class-transformer'
 import { AddToWatchlistDto } from './dto/add-to-watchlist.dto'
 import { CreateWatchlistDto } from './dto/create-watchlist.dto'
-import { RenameWatchlistDto } from './dto/rename-watchlist.dto'
 import { GetWatchlistQueryDto } from './dto/get-watchlist-query.dto'
 import { ImportWatchlistDto } from './dto/import-watchlist.dto'
 import { InvitationResponseDto } from './dto/invitation-response.dto'
@@ -26,6 +25,7 @@ import {
   SharedWatchlistMetaResponseDto,
   WatchlistListItemResponseDto
 } from './dto/paginated-watchlist-response.dto'
+import { RenameWatchlistDto } from './dto/rename-watchlist.dto'
 import { SearchWatchlistDto } from './dto/search-watchlist.dto'
 import { ShareWatchlistDto } from './dto/share-watchlist.dto'
 import { UpdateWatchlistItemStatusDto } from './dto/update-watchlist-item-status.dto'
@@ -131,6 +131,15 @@ export class WatchlistController {
       { ...watchlist, totalItems: 0 },
       { excludeExtraneousValues: true }
     )
+  }
+
+  @Patch('lists/:id/status')
+  setListItemsStatus(
+    @Session() session: UserSession,
+    @Param('id') id: string,
+    @Body() dto: UpdateWatchlistItemStatusDto
+  ): Promise<{ updated: number }> {
+    return this.watchlistService.setListItemsStatus(id, session.user.id, dto.status)
   }
 
   @Delete('lists/:id')
