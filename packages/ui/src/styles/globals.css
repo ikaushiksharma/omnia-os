@@ -59,6 +59,43 @@
   --chart-4: #7c3aed;
   --chart-5: #03b5d3;
 
+  /* ── Data-viz palette (light) ──────────────────────────────────────────────
+     Deliberately theme-independent: --primary/--chart-* are swapped at runtime
+     by the theme picker, which makes them unusable as a series identity that
+     has to stay legible and colourblind-safe in every theme. These steps were
+     validated as a set against the card surface (lightness band, chroma floor,
+     CVD separation, normal-vision floor, contrast). Do not hand-tweak a single
+     value — re-validate the whole set. */
+  --viz-surface: #fbfaf9;
+
+  /* Categorical — fixed order, never cycled. */
+  --viz-1: #2a78d6;
+  --viz-2: #eb6834;
+  --viz-3: #1baf7a;
+  --viz-4: #eda100;
+
+  /* Ordinal ramp — one hue, low → high. ord-4 carries the most weight. */
+  --viz-ord-1: #86b6ef;
+  --viz-ord-2: #5598e7;
+  --viz-ord-3: #2a78d6;
+  --viz-ord-4: #1c5cab;
+
+  /* Sequential ramp — heatmap magnitude, level 0 = no activity. */
+  --viz-seq-0: rgba(0, 0, 0, 0.06);
+  --viz-seq-1: #cde2fb;
+  --viz-seq-2: #9ec5f4;
+  --viz-seq-3: #5598e7;
+  --viz-seq-4: #1c5cab;
+
+  /* Status — reserved, never reused as a series colour. Always icon + label. */
+  --viz-good: #0ca30c;
+  --viz-warning: #fab219;
+  --viz-serious: #ec835a;
+  --viz-critical: #d03b3b;
+
+  /* De-emphasis — context marks, sparkline tails, unfilled meter tracks. */
+  --viz-muted: #b6b4ad;
+
   /* Typography & Spacing */
   --font-sans: "Inter", ui-sans-serif, sans-serif, system-ui;
   --font-display: "Hanken Grotesk", var(--font-sans);
@@ -117,6 +154,35 @@
   --chart-3: #ffb784;
   --chart-4: #7c3aed;
   --chart-5: #03b5d3;
+
+  /* ── Data-viz palette (dark) ───────────────────────────────────────────────
+     The same hues re-stepped for the dark surface and validated as their own
+     set — never an automatic flip of the light values. */
+  --viz-surface: #1e2223;
+
+  --viz-1: #3987e5;
+  --viz-2: #d95926;
+  --viz-3: #199e70;
+  --viz-4: #c98500;
+
+  /* Ordinal — reversed steps so ord-4 is still the heaviest against the surface. */
+  --viz-ord-1: #256abf;
+  --viz-ord-2: #3987e5;
+  --viz-ord-3: #6da7ec;
+  --viz-ord-4: #9ec5f4;
+
+  --viz-seq-0: rgba(255, 255, 255, 0.06);
+  --viz-seq-1: #184f95;
+  --viz-seq-2: #256abf;
+  --viz-seq-3: #3987e5;
+  --viz-seq-4: #86b6ef;
+
+  --viz-good: #0ca30c;
+  --viz-warning: #fab219;
+  --viz-serious: #ec835a;
+  --viz-critical: #d03b3b;
+
+  --viz-muted: #56554f;
 }
 
 @theme inline {
@@ -144,6 +210,27 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
+
+  /* Data-viz palette — exposed as Tailwind colours (bg-viz-1, text-viz-good, …) */
+  --color-viz-surface: var(--viz-surface);
+  --color-viz-1: var(--viz-1);
+  --color-viz-2: var(--viz-2);
+  --color-viz-3: var(--viz-3);
+  --color-viz-4: var(--viz-4);
+  --color-viz-ord-1: var(--viz-ord-1);
+  --color-viz-ord-2: var(--viz-ord-2);
+  --color-viz-ord-3: var(--viz-ord-3);
+  --color-viz-ord-4: var(--viz-ord-4);
+  --color-viz-seq-0: var(--viz-seq-0);
+  --color-viz-seq-1: var(--viz-seq-1);
+  --color-viz-seq-2: var(--viz-seq-2);
+  --color-viz-seq-3: var(--viz-seq-3);
+  --color-viz-seq-4: var(--viz-seq-4);
+  --color-viz-good: var(--viz-good);
+  --color-viz-warning: var(--viz-warning);
+  --color-viz-serious: var(--viz-serious);
+  --color-viz-critical: var(--viz-critical);
+  --color-viz-muted: var(--viz-muted);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);

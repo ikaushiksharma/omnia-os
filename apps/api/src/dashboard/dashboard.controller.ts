@@ -1,4 +1,4 @@
-import { Controller, Get } from '@nestjs/common'
+import { Controller, DefaultValuePipe, Get, ParseIntPipe, Query } from '@nestjs/common'
 import { Session } from '@thallesp/nestjs-better-auth'
 import { BriefingService } from './briefing.service'
 import { DashboardService } from './dashboard.service'
@@ -13,8 +13,19 @@ export class DashboardController {
   ) {}
 
   @Get()
-  getDashboardData(@Session() session: UserSession) {
-    return this.dashboardService.getDashboardData(session.user.id)
+  getDashboardData(
+    @Session() session: UserSession,
+    @Query('days', new DefaultValuePipe(30), ParseIntPipe) days: number
+  ) {
+    return this.dashboardService.getDashboardData(session.user.id, days)
+  }
+
+  @Get('activity')
+  getActivity(
+    @Session() session: UserSession,
+    @Query('days', new DefaultValuePipe(30), ParseIntPipe) days: number
+  ) {
+    return this.dashboardService.getActivity(session.user.id, days)
   }
 
   @Get('briefing')

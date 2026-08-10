@@ -1,7 +1,20 @@
 export type { CalendarEvent } from './calendar'
 export { calendarApi } from './calendar'
 export { ApiError, apiFetch } from './client'
-export type { DailyBriefing, DashboardData } from './dashboard'
+export type {
+  ActivityMetric,
+  ActivityPoint,
+  ActivityResponse,
+  ActivityTrends,
+  AgendaEntry,
+  DailyBriefing,
+  DashboardData,
+  DashboardHabit,
+  DashboardProject,
+  HeatmapDay,
+  MetricTrend,
+  TaskPriority
+} from './dashboard'
 export { dashboardApi } from './dashboard'
 export type {
   EmailListResponse,
