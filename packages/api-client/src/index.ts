@@ -11,6 +11,8 @@ export type {
   SendEmailInput
 } from './email'
 export { emailApi } from './email'
+export type { DailyFocusStats, FocusSession, SessionType } from './focus'
+export { focusApi } from './focus'
 export type { Habit, HabitLog } from './habits'
 export { analyticsApi, habitsApi, notificationsApi } from './habits'
 export { invitationsApi } from './invitations'

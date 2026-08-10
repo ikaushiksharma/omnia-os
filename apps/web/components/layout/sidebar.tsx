@@ -10,7 +10,6 @@ import {
   SidebarMenuItem
 } from '@repo/ui/components/sidebar'
 import {
-  BarChart3,
   Bookmark,
   CalendarDays,
   Infinity as InfinityIcon,
@@ -22,6 +21,7 @@ import {
   Palette,
   PieChart,
   Radar,
+  Timer,
   User
 } from 'lucide-react'
 import Link from 'next/link'
@@ -55,7 +55,8 @@ const navData: NavGroup[] = [
       { title: 'Notes', icon: Notebook, href: '/productivity/notes' },
       { title: 'Projects', icon: LayoutDashboard, href: '/productivity/projects' },
       { title: 'Calendar', icon: CalendarDays, href: '/productivity/calendar' },
-      { title: 'Todo', icon: LayoutList, href: '/productivity/todo' }
+      { title: 'Todo', icon: LayoutList, href: '/productivity/todo' },
+      { title: 'Focus', icon: Timer, href: '/productivity/focus' }
     ]
   },
 

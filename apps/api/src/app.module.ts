@@ -15,6 +15,7 @@ import { HabitsModule } from './lifestyle/habits/habits.module'
 import { InvitationsModule } from './lifestyle/invitations/invitations.module'
 import { WatchlistModule } from './lifestyle/watchlist/watchlist.module'
 import { CalendarModule } from './productivity/calendar/calendar.module'
+import { FocusModule } from './productivity/focus/focus.module'
 import { NotesModule } from './productivity/notes/notes.module'
 import { TasksModule } from './productivity/tasks/tasks.module'
 import { SearchModule } from './search/search.module'
@@ -34,7 +35,8 @@ import { SearchModule } from './search/search.module'
     AnalyticsModule,
     NotificationsModule,
     SearchModule,
-    CalendarModule
+    CalendarModule,
+    FocusModule
   ],
   controllers: [AppController],
   providers: [AppService, PrismaService]
