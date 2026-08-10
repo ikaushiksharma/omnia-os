@@ -1,8 +1,8 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common'
 import { PrismaService } from '../../common/prisma/prisma.service'
+import { Note } from '../../generated/prisma/client'
 import { CreateNoteDto } from './dto/create-note.dto'
 import { UpdateNoteDto } from './dto/update-note.dto'
-import { Note } from '../../generated/prisma/client'
 @Injectable()
 export class NotesService {
   private readonly logger = new Logger(NotesService.name)
@@ -52,5 +52,53 @@ export class NotesService {
     this.logger.log(`Removing note id=${id} for user ${userId}`)
     await this.findOne(userId, id) // throws NotFoundException if missing
     return this.prisma.note.delete({ where: { id } })
+  }
+
+  // ── Note Linking ──────────────────────────────────────────────────────────
+
+  async syncLinks(userId: string, noteId: number, targetIds: number[]): Promise<void> {
+    await this.findOne(userId, noteId)
+
+    // Delete old links from this source
+    await this.prisma.noteLink.deleteMany({ where: { sourceNoteId: noteId } })
+
+    if (targetIds.length === 0) return
+
+    // Validate all targets belong to user
+    const targets = await this.prisma.note.findMany({
+      where: { id: { in: targetIds }, userId },
+      select: { id: true }
+    })
+    const validIds = targets.map((t) => t.id).filter((id) => id !== noteId)
+
+    await this.prisma.noteLink.createMany({
+      data: validIds.map((targetNoteId) => ({ sourceNoteId: noteId, targetNoteId })),
+      skipDuplicates: true
+    })
+  }
+
+  async getBacklinks(userId: string, noteId: number) {
+    await this.findOne(userId, noteId)
+    const links = await this.prisma.noteLink.findMany({
+      where: { targetNoteId: noteId },
+      include: { sourceNote: { select: { id: true, title: true, updatedAt: true } } }
+    })
+    return links.map((l) => l.sourceNote)
+  }
+
+  async getGraph(userId: string) {
+    const notes = await this.prisma.note.findMany({
+      where: { userId },
+      select: { id: true, title: true }
+    })
+    const links = await this.prisma.noteLink.findMany({
+      where: { sourceNote: { userId } },
+      select: { sourceNoteId: true, targetNoteId: true }
+    })
+
+    return {
+      nodes: notes.map((n) => ({ id: n.id, label: n.title })),
+      edges: links.map((l) => ({ source: l.sourceNoteId, target: l.targetNoteId }))
+    }
   }
 }

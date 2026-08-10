@@ -6,6 +6,7 @@ import { Button } from '@repo/ui/components/button'
 import { Input } from '@repo/ui/components/input'
 import { Skeleton } from '@repo/ui/components/skeleton'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import React, { useCallback, useEffect, useState } from 'react'
 import { toast } from 'sonner'
@@ -63,6 +64,27 @@ const NoteDetailSkeleton = React.memo(function NoteDetailSkeleton() {
   )
 })
 
+// ─── Wikilink helpers ─────────────────────────────────────────────────────────
+
+function extractText(node: Record<string, unknown>): string {
+  if (node.text && typeof node.text === 'string') return node.text
+  if (Array.isArray(node.content)) {
+    return (node.content as Record<string, unknown>[]).map(extractText).join(' ')
+  }
+  return ''
+}
+
+function extractNoteLinks(text: string): number[] {
+  const matches = text.matchAll(/\[\[(\d+)\]\]/g)
+  const ids = new Set<number>()
+  for (const m of matches) {
+    if (m[1] === undefined) continue
+    const id = parseInt(m[1], 10)
+    if (!Number.isNaN(id)) ids.add(id)
+  }
+  return Array.from(ids)
+}
+
 // ─── View ─────────────────────────────────────────────────────────────────────
 
 export function NoteDetailView({ noteId }: { noteId: number }) {
@@ -110,6 +132,20 @@ export function NoteDetailView({ noteId }: { noteId: number }) {
     onError: (err) => {
       toast.error(err instanceof ApiError ? err.message : 'Failed to save note')
     }
+  })
+
+  // ── Sync links mutation ─────────────────────────────────────────────────
+  const { mutate: syncLinks } = useMutation({
+    mutationFn: (targetIds: number[]) => notesApi.syncLinks(noteId, targetIds),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['note-backlinks', noteId] })
+    }
+  })
+
+  // ── Backlinks query ─────────────────────────────────────────────────────
+  const { data: backlinks = [] } = useQuery({
+    queryKey: ['note-backlinks', noteId],
+    queryFn: () => notesApi.getBacklinks(noteId)
   })
 
   // ── Delete mutation ─────────────────────────────────────────────────────
@@ -250,9 +286,34 @@ export function NoteDetailView({ noteId }: { noteId: number }) {
           content={note.content}
           onUpdate={(data) => {
             save({ content: data.content })
+            // Extract [[note-id]] wikilinks from TipTap JSON text nodes
+            const json = data.content
+            const text = extractText(json)
+            const ids = extractNoteLinks(text)
+            syncLinks(ids)
           }}
         />
       </div>
+
+      {/* Backlinks */}
+      {backlinks.length > 0 && (
+        <div className="mt-8 border-t pt-6">
+          <h3 className="text-sm font-semibold mb-3 text-muted-foreground">
+            Backlinks ({backlinks.length})
+          </h3>
+          <div className="space-y-1">
+            {backlinks.map((bl) => (
+              <Link
+                key={bl.id}
+                href={`/productivity/notes/${bl.id}`}
+                className="flex items-center gap-2 text-sm text-primary hover:underline"
+              >
+                ← {bl.title || 'Untitled'}
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   )
 }

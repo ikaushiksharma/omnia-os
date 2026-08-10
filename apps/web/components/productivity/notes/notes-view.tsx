@@ -10,6 +10,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useRouter } from 'next/navigation'
 import React, { useCallback, useMemo, useState } from 'react'
 import { toast } from 'sonner'
+import { NoteGraph } from './note-graph'
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -176,6 +177,7 @@ export function NotesView() {
   const router = useRouter()
   const queryClient = useQueryClient()
   const [search, setSearch] = useState('')
+  const [graphView, setGraphView] = useState(false)
 
   const { data: notes = [], isLoading } = useQuery({
     queryKey: ['notes'],
@@ -227,12 +229,24 @@ export function NotesView() {
             onChange={(e) => setSearch(e.target.value)}
             className="flex-1"
           />
+          <Button
+            variant={graphView ? 'default' : 'outline'}
+            size="sm"
+            onClick={() => setGraphView((v) => !v)}
+            className="shrink-0"
+          >
+            {graphView ? 'List View' : 'Graph View'}
+          </Button>
         </div>
-        <CreateNoteForm onCreated={(id) => router.push(`/productivity/notes/${id}`)} />
+        {!graphView && (
+          <CreateNoteForm onCreated={(id) => router.push(`/productivity/notes/${id}`)} />
+        )}
       </div>
 
       {/* Content */}
-      {isLoading ? (
+      {graphView ? (
+        <NoteGraph />
+      ) : isLoading ? (
         <NoteSkeletons />
       ) : filtered.length === 0 ? (
         <p className="py-12 text-center text-sm text-muted-foreground">

@@ -21,6 +21,11 @@ export interface UpdateNoteInput {
   tags?: string[]
 }
 
+export interface NoteGraphData {
+  nodes: { id: number; label: string }[]
+  edges: { source: number; target: number }[]
+}
+
 export const notesApi = {
   getAll: () => apiFetch<Note[]>('/productivity/notes'),
   getOne: (id: number) => apiFetch<Note>(`/productivity/notes/${id}`),
@@ -34,5 +39,15 @@ export const notesApi = {
       method: 'PATCH',
       body: JSON.stringify(dto)
     }),
-  remove: (id: number) => apiFetch<Note>(`/productivity/notes/${id}`, { method: 'DELETE' })
+  remove: (id: number) => apiFetch<Note>(`/productivity/notes/${id}`, { method: 'DELETE' }),
+  syncLinks: (id: number, targetIds: number[]) =>
+    apiFetch<void>(`/productivity/notes/${id}/links`, {
+      method: 'PUT',
+      body: JSON.stringify({ targetIds })
+    }),
+  getBacklinks: (id: number) =>
+    apiFetch<{ id: number; title: string; updatedAt: string }[]>(
+      `/productivity/notes/${id}/backlinks`
+    ),
+  getGraph: () => apiFetch<NoteGraphData>('/productivity/notes/graph')
 }
