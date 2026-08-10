@@ -2,6 +2,15 @@ import { Expose, Type } from 'class-transformer'
 import { WatchlistItemResponseDto } from './watchlist-item-response.dto'
 import { WatchlistOwnerDto } from './watchlist-response.dto'
 
+/** How a list's items split across the watch states. */
+export class WatchlistStatusCountsDto {
+  @Expose()
+  declare wantToWatch: number
+
+  @Expose()
+  declare watched: number
+}
+
 export class WatchlistListItemResponseDto {
   @Expose()
   declare id: string
@@ -20,6 +29,10 @@ export class WatchlistListItemResponseDto {
 
   @Expose()
   declare totalItems: number
+
+  @Expose()
+  @Type(() => WatchlistStatusCountsDto)
+  declare statusCounts: WatchlistStatusCountsDto
 }
 
 export class PaginatedWatchlistItemsResponseDto {
@@ -75,6 +88,14 @@ export class PaginatedWatchlistDetailResponseDto {
 
   @Expose()
   declare hasNextPage: boolean
+
+  /**
+   * Counts every item in the list regardless of the `status` query param, so the
+   * status filter can show stable totals on the option the user is not on.
+   */
+  @Expose()
+  @Type(() => WatchlistStatusCountsDto)
+  declare statusCounts: WatchlistStatusCountsDto
 }
 
 export class SharedWatchlistMetaResponseDto {

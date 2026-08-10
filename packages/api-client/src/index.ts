@@ -46,14 +46,17 @@ export type {
   PaginatedMediaItems,
   PaginatedWatchlistDetail,
   PaginatedWatchlistItems,
+  SetItemListsInput,
   SharedWatchlistMeta,
   WatchItemStatus,
   WatchlistInfo,
   WatchlistItem,
+  WatchlistItemRef,
   WatchlistKey,
   WatchlistListItem,
   WatchlistOwner,
   WatchlistQueryParams,
-  WatchlistResponse
+  WatchlistResponse,
+  WatchlistStatusCounts
 } from './watchlist'
 export { watchlistApi } from './watchlist'

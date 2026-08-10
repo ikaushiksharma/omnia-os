@@ -1,8 +1,21 @@
 'use client'
 
+import type { WatchItemStatus, WatchlistStatusCounts } from '@repo/api-client'
+import { Button } from '@repo/ui/components/button'
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger
+} from '@repo/ui/components/dropdown-menu'
 import { cn } from '@repo/ui/lib/utils'
-import { ChevronDown, ChevronUp } from 'lucide-react'
+import { ArrowDownWideNarrow, ArrowUpNarrowWide, SlidersHorizontal } from 'lucide-react'
 import type React from 'react'
+import { STATUS_META } from './media-card'
 
 export type WatchlistSort = 'createdAt' | 'voteAverage' | 'popularity'
 export type WatchlistOrder = 'asc' | 'desc'
@@ -12,17 +25,20 @@ export interface WatchlistFilters {
   order: WatchlistOrder
   genres: number[]
   mediaType?: 'movie' | 'tv'
+  /** Undefined shows both watch states. */
+  status?: WatchItemStatus
 }
 
 export const DEFAULT_FILTERS: WatchlistFilters = {
   sortBy: 'createdAt',
   order: 'desc',
   genres: [],
-  mediaType: undefined
+  mediaType: undefined,
+  status: undefined
 }
 
 const SORT_OPTIONS: { value: WatchlistSort; label: string }[] = [
-  { value: 'createdAt', label: 'Date Added' },
+  { value: 'createdAt', label: 'Date added' },
   { value: 'voteAverage', label: 'Rating' },
   { value: 'popularity', label: 'Popularity' }
 ]
@@ -44,12 +60,71 @@ const GENRES: { id: number; name: string }[] = [
   { id: 37, name: 'Western' }
 ]
 
-export function isDefaultFilters(f: WatchlistFilters) {
+/** Whether anything narrows the grid — sort order alone does not. */
+export function hasActiveFilters(f: WatchlistFilters): boolean {
+  return f.genres.length > 0 || f.mediaType !== undefined || f.status !== undefined
+}
+
+export function isDefaultFilters(f: WatchlistFilters): boolean {
   return (
-    f.sortBy === DEFAULT_FILTERS.sortBy &&
-    f.order === DEFAULT_FILTERS.order &&
-    f.genres.length === 0 &&
-    f.mediaType === undefined
+    f.sortBy === DEFAULT_FILTERS.sortBy && f.order === DEFAULT_FILTERS.order && !hasActiveFilters(f)
+  )
+}
+
+/**
+ * The primary way to move through a list. Each option carries its own count so
+ * the split between "still to watch" and "seen" is legible before clicking.
+ */
+export function StatusFilter({
+  value,
+  counts,
+  onChange
+}: {
+  value: WatchItemStatus | undefined
+  counts: WatchlistStatusCounts | undefined
+  onChange: (next: WatchItemStatus | undefined) => void
+}) {
+  const wantToWatch = counts?.wantToWatch ?? 0
+  const watched = counts?.watched ?? 0
+  const options: { key: WatchItemStatus | undefined; label: string; count: number }[] = [
+    { key: undefined, label: 'All', count: wantToWatch + watched },
+    { key: 'WANT_TO_WATCH', label: STATUS_META.WANT_TO_WATCH.label, count: wantToWatch },
+    { key: 'WATCHED', label: STATUS_META.WATCHED.label, count: watched }
+  ]
+
+  return (
+    <fieldset
+      aria-label="Filter by watch status"
+      className="inline-flex items-center gap-1 rounded-lg bg-muted p-1"
+    >
+      {options.map((option) => {
+        const isActive = value === option.key
+        return (
+          <button
+            key={option.label}
+            type="button"
+            aria-pressed={isActive}
+            onClick={() => onChange(option.key)}
+            className={cn(
+              'inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors',
+              isActive
+                ? 'bg-background text-foreground shadow-sm'
+                : 'text-muted-foreground hover:text-foreground'
+            )}
+          >
+            {option.label}
+            <span
+              className={cn(
+                'tabular-nums',
+                isActive ? 'text-muted-foreground' : 'text-muted-foreground/70'
+              )}
+            >
+              {option.count}
+            </span>
+          </button>
+        )
+      })}
+    </fieldset>
   )
 }
 
@@ -57,122 +132,122 @@ interface Props {
   filters: WatchlistFilters
   onChange: (filters: WatchlistFilters) => void
   totalItems?: number
-  /** Rendered at the end of the sort row, e.g. the bulk status menu. */
+  /** Rendered at the end of the row, e.g. the list actions menu. */
   action?: React.ReactNode
 }
 
+/**
+ * Sort, media type and genre collapse into two dropdowns. The previous bar
+ * spent two full rows on fourteen always-visible genre chips.
+ */
 export function WatchlistFiltersBar({ filters, onChange, totalItems, action }: Props) {
-  const toggleSort = (field: WatchlistSort) => {
-    if (filters.sortBy === field) {
-      onChange({ ...filters, order: filters.order === 'desc' ? 'asc' : 'desc' })
-    } else {
-      onChange({ ...filters, sortBy: field, order: 'desc' })
-    }
-  }
+  const activeSort = SORT_OPTIONS.find((o) => o.value === filters.sortBy)
+  const OrderIcon = filters.order === 'desc' ? ArrowDownWideNarrow : ArrowUpNarrowWide
+  const narrowingCount = filters.genres.length + (filters.mediaType ? 1 : 0)
 
-  const toggleGenre = (id: number) => {
-    const next = filters.genres.includes(id)
-      ? filters.genres.filter((g) => g !== id)
-      : [...filters.genres, id]
-    onChange({ ...filters, genres: next })
+  const setGenre = (id: number, checked: boolean) => {
+    onChange({
+      ...filters,
+      genres: checked ? [...filters.genres, id] : filters.genres.filter((g) => g !== id)
+    })
   }
-
-  const toggleMediaType = (type: 'movie' | 'tv') => {
-    onChange({ ...filters, mediaType: filters.mediaType === type ? undefined : type })
-  }
-
-  const hasActiveFilters = filters.genres.length > 0 || filters.mediaType !== undefined
 
   return (
-    <div className="flex flex-col gap-2 mb-5">
-      {/* Row 1: Sort + media type + count */}
-      <div className="flex items-center gap-2 flex-wrap">
-        <span className="text-xs text-muted-foreground font-medium shrink-0">Sort:</span>
-        {SORT_OPTIONS.map((opt) => {
-          const active = filters.sortBy === opt.value
-          return (
-            <button
-              key={opt.value}
-              type="button"
-              onClick={() => toggleSort(opt.value)}
-              className={cn(
-                'inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium transition-colors',
-                active
-                  ? 'bg-foreground text-background'
-                  : 'bg-muted text-muted-foreground hover:text-foreground hover:bg-muted/80'
-              )}
-            >
-              {opt.label}
-              {active &&
-                (filters.order === 'desc' ? (
-                  <ChevronDown className="h-3 w-3" />
-                ) : (
-                  <ChevronUp className="h-3 w-3" />
-                ))}
-            </button>
-          )
-        })}
-
-        <div className="w-px h-4 bg-border mx-1 shrink-0" />
-
-        {(['movie', 'tv'] as const).map((type) => (
-          <button
-            key={type}
-            type="button"
-            onClick={() => toggleMediaType(type)}
-            className={cn(
-              'rounded-full px-3 py-1 text-xs font-medium transition-colors',
-              filters.mediaType === type
-                ? type === 'movie'
-                  ? 'bg-blue-500/80 text-white'
-                  : 'bg-purple-500/80 text-white'
-                : 'bg-muted text-muted-foreground hover:text-foreground hover:bg-muted/80'
-            )}
+    <div className="mb-4 flex flex-wrap items-center gap-2">
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="outline" size="sm" className="h-8 gap-1.5 text-xs">
+            <OrderIcon className="h-3.5 w-3.5" />
+            {activeSort?.label ?? 'Sort'}
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="start">
+          <DropdownMenuLabel>Sort by</DropdownMenuLabel>
+          <DropdownMenuRadioGroup
+            value={filters.sortBy}
+            onValueChange={(value) => onChange({ ...filters, sortBy: value as WatchlistSort })}
           >
-            {type === 'movie' ? 'Movies' : 'TV Shows'}
-          </button>
-        ))}
+            {SORT_OPTIONS.map((option) => (
+              <DropdownMenuRadioItem key={option.value} value={option.value}>
+                {option.label}
+              </DropdownMenuRadioItem>
+            ))}
+          </DropdownMenuRadioGroup>
+          <DropdownMenuSeparator />
+          <DropdownMenuRadioGroup
+            value={filters.order}
+            onValueChange={(value) => onChange({ ...filters, order: value as WatchlistOrder })}
+          >
+            <DropdownMenuRadioItem value="desc">Descending</DropdownMenuRadioItem>
+            <DropdownMenuRadioItem value="asc">Ascending</DropdownMenuRadioItem>
+          </DropdownMenuRadioGroup>
+        </DropdownMenuContent>
+      </DropdownMenu>
 
-        <div className="ml-auto flex items-center gap-2 shrink-0">
-          {totalItems !== undefined && (
-            <span className="text-xs text-muted-foreground">
-              {totalItems.toLocaleString()} item{totalItems !== 1 ? 's' : ''}
-            </span>
-          )}
-          {action}
-        </div>
-      </div>
-
-      {/* Row 2: Genre tags */}
-      <div className="flex items-center gap-2 flex-wrap">
-        <span className="text-xs text-muted-foreground font-medium shrink-0">Genres:</span>
-        {GENRES.map((genre) => {
-          const active = filters.genres.includes(genre.id)
-          return (
-            <button
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button
+            variant={narrowingCount > 0 ? 'default' : 'outline'}
+            size="sm"
+            className="h-8 gap-1.5 text-xs"
+          >
+            <SlidersHorizontal className="h-3.5 w-3.5" />
+            Filters
+            {narrowingCount > 0 && (
+              <span className="rounded-full bg-background/20 px-1.5 text-[10px] font-semibold tabular-nums">
+                {narrowingCount}
+              </span>
+            )}
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="start" className="max-h-[70vh] overflow-y-auto">
+          <DropdownMenuLabel>Type</DropdownMenuLabel>
+          <DropdownMenuRadioGroup
+            value={filters.mediaType ?? 'all'}
+            onValueChange={(value) =>
+              onChange({
+                ...filters,
+                mediaType: value === 'all' ? undefined : (value as 'movie' | 'tv')
+              })
+            }
+          >
+            <DropdownMenuRadioItem value="all">All</DropdownMenuRadioItem>
+            <DropdownMenuRadioItem value="movie">Movies</DropdownMenuRadioItem>
+            <DropdownMenuRadioItem value="tv">TV shows</DropdownMenuRadioItem>
+          </DropdownMenuRadioGroup>
+          <DropdownMenuSeparator />
+          <DropdownMenuLabel>Genres</DropdownMenuLabel>
+          {GENRES.map((genre) => (
+            <DropdownMenuCheckboxItem
               key={genre.id}
-              type="button"
-              onClick={() => toggleGenre(genre.id)}
-              className={cn(
-                'rounded-full px-2.5 py-0.5 text-xs font-medium transition-colors border',
-                active
-                  ? 'bg-foreground text-background border-foreground'
-                  : 'bg-transparent text-muted-foreground border-border hover:border-foreground/40 hover:text-foreground'
-              )}
+              checked={filters.genres.includes(genre.id)}
+              onCheckedChange={(checked) => setGenre(genre.id, checked)}
+              onSelect={(e) => e.preventDefault()}
             >
               {genre.name}
-            </button>
-          )
-        })}
-        {hasActiveFilters && (
-          <button
-            type="button"
-            onClick={() => onChange({ ...filters, genres: [], mediaType: undefined })}
-            className="text-xs text-muted-foreground hover:text-foreground underline ml-1"
-          >
-            Clear filters
-          </button>
+            </DropdownMenuCheckboxItem>
+          ))}
+        </DropdownMenuContent>
+      </DropdownMenu>
+
+      {narrowingCount > 0 && (
+        <Button
+          variant="ghost"
+          size="sm"
+          className="h-8 text-xs text-muted-foreground"
+          onClick={() => onChange({ ...filters, genres: [], mediaType: undefined })}
+        >
+          Clear
+        </Button>
+      )}
+
+      <div className="ml-auto flex shrink-0 items-center gap-2">
+        {totalItems !== undefined && (
+          <span className="text-xs text-muted-foreground tabular-nums">
+            {totalItems.toLocaleString()} item{totalItems !== 1 ? 's' : ''}
+          </span>
         )}
+        {action}
       </div>
     </div>
   )

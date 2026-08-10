@@ -1,38 +1,27 @@
 'use client'
 
-import type { AddToWatchlistInput, SharedWatchlistMeta, WatchItemStatus } from '@repo/api-client'
+import type { SharedWatchlistMeta, WatchlistItem } from '@repo/api-client'
 import { watchlistApi } from '@repo/api-client'
+import { Avatar, AvatarFallback, AvatarImage } from '@repo/ui/components/avatar'
 import { useInfiniteQuery } from '@tanstack/react-query'
+import type React from 'react'
 import { useEffect, useRef } from 'react'
-import { CardSkeletons, MediaCard } from '@/components/lifestyle/watchlist/media-card'
+import { CardSkeletons } from '@/components/lifestyle/watchlist/media-card'
 import type { WatchlistFilters } from './watchlist-filters'
 
 interface Props {
   watchlist: SharedWatchlistMeta
   filters: WatchlistFilters
-  watchlistSet: Set<string>
-  /** The viewer's own watch state per `tmdbId-mediaType` — not the list owner's. */
-  statusByKey: Map<string, WatchItemStatus>
-  onAdd: (dto: AddToWatchlistInput) => void
-  onRemove: (tmdbId: number, mediaType: string) => void
-  onSetStatus: (tmdbId: number, mediaType: string, status: WatchItemStatus) => void
-  isMutatingKey: (key: string) => boolean
+  renderItem: (item: WatchlistItem) => React.ReactNode
 }
 
-export function SharedWatchlistSection({
-  watchlist,
-  filters,
-  watchlistSet,
-  statusByKey,
-  onAdd,
-  onRemove,
-  onSetStatus,
-  isMutatingKey
-}: Props) {
+export function SharedWatchlistSection({ watchlist, filters, renderItem }: Props) {
   const sentinelRef = useRef<HTMLDivElement>(null)
 
   const { data, isLoading, isFetchingNextPage, fetchNextPage, hasNextPage } = useInfiniteQuery({
-    queryKey: ['watchlist', 'shared', watchlist.id, filters],
+    // Kept off the ['watchlist','items'] prefix on purpose: these rows carry the
+    // owner's status, so the viewer's own status patches must not reach them.
+    queryKey: ['watchlist', 'sharedItems', watchlist.id, filters],
     queryFn: ({ pageParam }) =>
       watchlistApi.getById(watchlist.id, {
         page: pageParam as number,
@@ -67,9 +56,15 @@ export function SharedWatchlistSection({
   return (
     <div>
       <div className="mb-3 flex items-center gap-2 flex-wrap">
+        <Avatar className="h-7 w-7">
+          <AvatarImage src={watchlist.user.image ?? undefined} alt="" />
+          <AvatarFallback className="text-[10px]">
+            {watchlist.user.name?.slice(0, 2).toUpperCase() ?? '??'}
+          </AvatarFallback>
+        </Avatar>
         <h3 className="text-base font-semibold">{watchlist.name}</h3>
         <span className="text-xs text-muted-foreground">shared by {watchlist.user.name}</span>
-        <span className="ml-auto text-xs text-muted-foreground shrink-0">
+        <span className="ml-auto text-xs text-muted-foreground shrink-0 tabular-nums">
           {total.toLocaleString()} item{total !== 1 ? 's' : ''}
         </span>
       </div>
@@ -82,41 +77,7 @@ export function SharedWatchlistSection({
         <>
           <div className="grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5">
             {items.map((item) => (
-              <MediaCard
-                key={`${item.tmdbId}-${item.mediaType}`}
-                item={{
-                  id: item.tmdbId,
-                  mediaType: item.mediaType,
-                  title: item.title,
-                  overview: item.overview,
-                  posterUrl: item.posterUrl,
-                  releaseDate: item.releaseDate,
-                  voteAverage: item.voteAverage
-                }}
-                inWatchlist={watchlistSet.has(`${item.tmdbId}-${item.mediaType}`)}
-                status={statusByKey.get(`${item.tmdbId}-${item.mediaType}`) ?? null}
-                onAdd={(status) =>
-                  onAdd({
-                    tmdbId: item.tmdbId,
-                    mediaType: item.mediaType,
-                    title: item.title,
-                    overview: item.overview,
-                    posterUrl: item.posterUrl ?? null,
-                    backdropUrl: item.backdropUrl ?? null,
-                    voteAverage: item.voteAverage,
-                    voteCount: item.voteCount,
-                    popularity: item.popularity,
-                    releaseDate: item.releaseDate ?? null,
-                    originalLanguage: item.originalLanguage,
-                    adult: item.adult,
-                    genreIds: item.genreIds,
-                    status
-                  })
-                }
-                onRemove={() => onRemove(item.tmdbId, item.mediaType)}
-                onSetStatus={(status) => onSetStatus(item.tmdbId, item.mediaType, status)}
-                isPending={isMutatingKey(`${item.tmdbId}-${item.mediaType}`)}
-              />
+              <div key={`${item.tmdbId}-${item.mediaType}`}>{renderItem(item)}</div>
             ))}
           </div>
           <div ref={sentinelRef} className="h-8" />

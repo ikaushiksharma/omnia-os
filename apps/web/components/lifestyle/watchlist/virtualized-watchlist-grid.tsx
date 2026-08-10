@@ -1,10 +1,10 @@
 'use client'
 
-import type { WatchItemStatus, WatchlistItem } from '@repo/api-client'
+import type { WatchlistItem } from '@repo/api-client'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { Loader2 } from 'lucide-react'
+import type React from 'react'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { MediaCard } from './media-card'
 
 /** Columns by container width — mirrors the CSS grid breakpoints */
 function getColCount(width: number): number {
@@ -19,9 +19,9 @@ interface Props {
   hasNextPage: boolean
   isFetchingNextPage: boolean
   onFetchNextPage: () => void
-  onRemove: (tmdbId: number, mediaType: string) => void
-  onSetStatus: (tmdbId: number, mediaType: string, status: WatchItemStatus) => void
-  isMutatingKey: (key: string) => boolean | undefined
+  renderItem: (item: WatchlistItem) => React.ReactNode
+  /** Changes when something above the grid resizes, forcing a margin recompute. */
+  layoutKey?: string
 }
 
 export function VirtualizedWatchlistGrid({
@@ -29,9 +29,8 @@ export function VirtualizedWatchlistGrid({
   hasNextPage,
   isFetchingNextPage,
   onFetchNextPage,
-  onRemove,
-  onSetStatus,
-  isMutatingKey
+  renderItem,
+  layoutKey
 }: Props) {
   const containerRef = useRef<HTMLDivElement>(null)
   // Use state so that finding the scroll container triggers a re-render and
@@ -64,9 +63,13 @@ export function VirtualizedWatchlistGrid({
     setScrollMargin((prev) => (prev !== margin ? margin : prev))
   }, [scrollEl])
 
+  // items.length and layoutKey are triggers, not inputs: anything that changes
+  // the height of the toolbars above the grid moves its offset from the scroll
+  // container, and a stale margin puts every row in the wrong place.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: intentional recompute triggers
   useLayoutEffect(() => {
     computeScrollMargin()
-  }, [computeScrollMargin, items.length]) // Recalculate when filter bar appears
+  }, [computeScrollMargin, items.length, layoutKey])
 
   useEffect(() => {
     if (!scrollEl) return
@@ -95,27 +98,31 @@ export function VirtualizedWatchlistGrid({
   const rowVirtualizer = useVirtualizer({
     count: virtualRowCount,
     getScrollElement: () => scrollEl,
-    estimateSize: () => 435, // 2:3 poster + single-line footer; corrected by measureElement
+    estimateSize: () => 460, // 2:3 poster + two-line footer; corrected by measureElement
     scrollMargin,
     overscan: 2,
     useFlushSync: false // avoid flushSync warnings in React 19
   })
 
-  // Trigger the next page fetch when the loading-row sentinel becomes visible.
+  const virtualRows = rowVirtualizer.getVirtualItems()
+  // Read during render rather than inside the effect: the virtualizer re-renders
+  // on scroll without changing any of the effect's other inputs, so an effect
+  // that only looked at rowCount/hasNextPage never fired again after the first
+  // page and infinite scroll stalled.
+  const lastRenderedIndex = virtualRows.at(-1)?.index ?? -1
+
   useEffect(() => {
-    const virtualItems = rowVirtualizer.getVirtualItems()
-    const last = virtualItems.at(-1)
-    if (last && last.index >= rowCount && hasNextPage && !isFetchingNextPage) {
+    if (lastRenderedIndex >= rowCount && hasNextPage && !isFetchingNextPage) {
       onFetchNextPage()
     }
-  }, [rowCount, hasNextPage, isFetchingNextPage, onFetchNextPage])
+  }, [lastRenderedIndex, rowCount, hasNextPage, isFetchingNextPage, onFetchNextPage])
 
   return (
     <div
       ref={containerRef}
       style={{ height: `${rowVirtualizer.getTotalSize()}px`, position: 'relative' }}
     >
-      {rowVirtualizer.getVirtualItems().map((virtualRow) => {
+      {virtualRows.map((virtualRow) => {
         const isLoadingRow = virtualRow.index >= rowCount
         const rowItems = items.slice(virtualRow.index * cols, (virtualRow.index + 1) * cols)
 
@@ -142,23 +149,7 @@ export function VirtualizedWatchlistGrid({
                 style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}
               >
                 {rowItems.map((item) => (
-                  <MediaCard
-                    key={`${item.tmdbId}-${item.mediaType}`}
-                    item={{
-                      id: item.tmdbId,
-                      mediaType: item.mediaType,
-                      title: item.title,
-                      overview: item.overview,
-                      posterUrl: item.posterUrl,
-                      releaseDate: item.releaseDate,
-                      voteAverage: item.voteAverage
-                    }}
-                    inWatchlist={true}
-                    status={item.status}
-                    onRemove={() => onRemove(item.tmdbId, item.mediaType)}
-                    onSetStatus={(status) => onSetStatus(item.tmdbId, item.mediaType, status)}
-                    isPending={!!isMutatingKey(`${item.tmdbId}-${item.mediaType}`)}
-                  />
+                  <div key={`${item.tmdbId}-${item.mediaType}`}>{renderItem(item)}</div>
                 ))}
               </div>
             )}

@@ -42,11 +42,18 @@ export interface WatchlistKey {
   tmdbId: number
   mediaType: string
   status: WatchItemStatus
+  /** Every list of the user's that holds this title. */
+  listIds: string[]
 }
 
 export interface WatchlistInfo {
   id: string
   name: string
+}
+
+export interface WatchlistStatusCounts {
+  wantToWatch: number
+  watched: number
 }
 
 export interface WatchlistListItem {
@@ -56,6 +63,7 @@ export interface WatchlistListItem {
   createdAt: string
   updatedAt: string
   totalItems: number
+  statusCounts: WatchlistStatusCounts
 }
 
 export interface WatchlistOwner {
@@ -82,6 +90,8 @@ export interface PaginatedWatchlistItems {
   page: number
   limit: number
   hasNextPage: boolean
+  /** Ignores the `status` filter, so the filter can label the option you are not on. */
+  statusCounts: WatchlistStatusCounts
 }
 
 export interface PaginatedWatchlistDetail extends PaginatedWatchlistItems {
@@ -161,6 +171,18 @@ export interface WatchlistQueryParams {
   order?: 'asc' | 'desc'
   genres?: number[]
   mediaType?: 'movie' | 'tv'
+  status?: WatchItemStatus
+}
+
+/** A title, as referenced by the bulk endpoints. */
+export interface WatchlistItemRef {
+  tmdbId: number
+  mediaType: string
+}
+
+export interface SetItemListsInput extends AddToWatchlistInput {
+  /** Becomes the exact set of lists holding the title; `[]` removes it everywhere. */
+  watchlistIds: string[]
 }
 
 function buildWatchlistParams(params?: WatchlistQueryParams): string {
@@ -172,6 +194,7 @@ function buildWatchlistParams(params?: WatchlistQueryParams): string {
   if (params.order) p.set('order', params.order)
   if (params.genres?.length) p.set('genres', params.genres.join(','))
   if (params.mediaType) p.set('mediaType', params.mediaType)
+  if (params.status) p.set('status', params.status)
   const str = p.toString()
   return str ? `?${str}` : ''
 }
@@ -219,6 +242,30 @@ export const watchlistApi = {
     apiFetch<WatchlistItem>(`/lifestyle/watchlist/${tmdbId}/${mediaType}/status`, {
       method: 'PATCH',
       body: JSON.stringify({ status })
+    }),
+
+  /**
+   * Replaces the set of lists holding a title in one call, so the picker's
+   * newly-checked and newly-unchecked boxes are applied together.
+   */
+  setItemLists: ({ tmdbId, mediaType, ...rest }: SetItemListsInput) =>
+    apiFetch<WatchlistItem[]>(`/lifestyle/watchlist/${tmdbId}/${mediaType}/lists`, {
+      method: 'PUT',
+      body: JSON.stringify({ tmdbId, mediaType, ...rest })
+    }),
+
+  /** Applies one status to a hand-picked set of titles, across every list. */
+  bulkUpdateStatus: (items: WatchlistItemRef[], status: WatchItemStatus) =>
+    apiFetch<{ updated: number }>('/lifestyle/watchlist/items/status', {
+      method: 'PATCH',
+      body: JSON.stringify({ items, status })
+    }),
+
+  /** Removes a set of titles from one list, or from every list when omitted. */
+  bulkRemove: (items: WatchlistItemRef[], watchlistId?: string) =>
+    apiFetch<{ removed: number }>('/lifestyle/watchlist/items/remove', {
+      method: 'POST',
+      body: JSON.stringify({ items, watchlistId })
     }),
 
   remove: (tmdbId: number, mediaType: string, watchlistId?: string) => {

@@ -17,11 +17,13 @@ import {
   WatchlistItem
 } from '../../generated/prisma/client'
 import type { AddToWatchlistDto } from './dto/add-to-watchlist.dto'
+import type { BulkRemoveDto, BulkUpdateStatusDto } from './dto/bulk-watchlist-items.dto'
 import type { CreateWatchlistDto } from './dto/create-watchlist.dto'
 import type { GetWatchlistQueryDto } from './dto/get-watchlist-query.dto'
 import type { RenameWatchlistDto } from './dto/rename-watchlist.dto'
 import type { SearchWatchlistDto } from './dto/search-watchlist.dto'
 import { MediaType } from './dto/search-watchlist.dto'
+import type { SetItemListsDto } from './dto/set-item-lists.dto'
 import type { ShareWatchlistDto } from './dto/share-watchlist.dto'
 import type {
   PaginatedMediaItems,
@@ -101,8 +103,8 @@ export class WatchlistService {
     }
   }
 
-  async getWatchlist(userId: string, query: GetWatchlistQueryDto) {
-    this.logger.log(`Fetching paginated watchlist for user ${userId}`)
+  /** Shared parsing of the pagination/sort/filter query used by both list views. */
+  private parseListQuery(query: GetWatchlistQueryDto) {
     const page = Math.max(1, parseInt(query.page ?? '1', 10))
     const limit = Math.min(100, Math.max(1, parseInt(query.limit ?? '20', 10)))
     const sortBy = query.sortBy ?? 'createdAt'
@@ -114,44 +116,94 @@ export class WatchlistService {
           .filter((n) => !Number.isNaN(n) && n > 0)
       : []
 
-    const where = {
-      userId,
+    // Genre and media type narrow the status counts too, so the filter reads as
+    // a breakdown of what is on screen. Only `status` itself is excluded.
+    const scopeWhere = {
       ...(genres.length ? { genreIds: { hasSome: genres } } : {}),
       ...(query.mediaType ? { mediaType: query.mediaType } : {})
     }
 
-    const [items, total] = await this.prisma.$transaction([
+    return {
+      page,
+      limit,
+      orderBy: { [sortBy]: order },
+      scopeWhere,
+      statusWhere: query.status ? { status: query.status } : {}
+    }
+  }
+
+  private async countByStatus(
+    where: Record<string, unknown>
+  ): Promise<{ wantToWatch: number; watched: number }> {
+    const groups = await this.prisma.watchlistItem.groupBy({
+      by: ['status'],
+      where,
+      _count: { _all: true }
+    })
+    const counts = { wantToWatch: 0, watched: 0 }
+    for (const group of groups) {
+      if (group.status === WatchItemStatus.WATCHED) counts.watched = group._count._all
+      else counts.wantToWatch = group._count._all
+    }
+    return counts
+  }
+
+  async getWatchlist(userId: string, query: GetWatchlistQueryDto) {
+    this.logger.log(`Fetching paginated watchlist for user ${userId}`)
+    const { page, limit, orderBy, scopeWhere, statusWhere } = this.parseListQuery(query)
+
+    const scoped = { userId, ...scopeWhere }
+    const where = { ...scoped, ...statusWhere }
+
+    const [items, total, statusCounts] = await Promise.all([
       this.prisma.watchlistItem.findMany({
         where,
-        orderBy: { [sortBy]: order },
+        orderBy,
         skip: (page - 1) * limit,
         take: limit
       }),
-      this.prisma.watchlistItem.count({ where })
+      this.prisma.watchlistItem.count({ where }),
+      this.countByStatus(scoped)
     ])
 
-    return { items, total, page, limit, hasNextPage: page * limit < total }
+    return { items, total, page, limit, hasNextPage: page * limit < total, statusCounts }
   }
 
-  async getWatchlistKeys(
-    userId: string
-  ): Promise<{ tmdbId: number; mediaType: string; status: WatchItemStatus }[]> {
+  async getWatchlistKeys(userId: string): Promise<
+    {
+      tmdbId: number
+      mediaType: string
+      status: WatchItemStatus
+      listIds: string[]
+    }[]
+  > {
     const rows = await this.prisma.watchlistItem.findMany({
       where: { userId },
-      select: { tmdbId: true, mediaType: true, status: true }
+      select: { tmdbId: true, mediaType: true, status: true, watchlistId: true }
     })
 
     // A title can sit in several of the user's lists, which would emit one key
     // per row and let the client resolve an arbitrary row's status. Collapse to
-    // one key per title; WATCHED wins if rows ever disagree.
-    const byKey = new Map<string, { tmdbId: number; mediaType: string; status: WatchItemStatus }>()
+    // one key per title, carrying every list it belongs to so the UI can show
+    // membership and scope a removal to a single list. WATCHED wins if rows
+    // ever disagree.
+    const byKey = new Map<
+      string,
+      { tmdbId: number; mediaType: string; status: WatchItemStatus; listIds: string[] }
+    >()
     for (const row of rows) {
       const key = `${row.tmdbId}-${row.mediaType}`
       const seen = byKey.get(key)
       if (!seen) {
-        byKey.set(key, row)
-      } else if (row.status === WatchItemStatus.WATCHED) {
-        seen.status = WatchItemStatus.WATCHED
+        byKey.set(key, {
+          tmdbId: row.tmdbId,
+          mediaType: row.mediaType,
+          status: row.status,
+          listIds: [row.watchlistId]
+        })
+      } else {
+        seen.listIds.push(row.watchlistId)
+        if (row.status === WatchItemStatus.WATCHED) seen.status = WatchItemStatus.WATCHED
       }
     }
     return [...byKey.values()]
@@ -185,31 +237,20 @@ export class WatchlistService {
       }
     }
 
-    const page = Math.max(1, parseInt(query.page ?? '1', 10))
-    const limit = Math.min(100, Math.max(1, parseInt(query.limit ?? '20', 10)))
-    const sortBy = query.sortBy ?? 'createdAt'
-    const order = (query.order ?? 'desc') as 'asc' | 'desc'
-    const genres = query.genres
-      ? query.genres
-          .split(',')
-          .map(Number)
-          .filter((n) => !Number.isNaN(n) && n > 0)
-      : []
+    const { page, limit, orderBy, scopeWhere, statusWhere } = this.parseListQuery(query)
 
-    const itemWhere = {
-      watchlistId,
-      ...(genres.length ? { genreIds: { hasSome: genres } } : {}),
-      ...(query.mediaType ? { mediaType: query.mediaType } : {})
-    }
+    const scoped = { watchlistId, ...scopeWhere }
+    const itemWhere = { ...scoped, ...statusWhere }
 
-    const [items, total] = await this.prisma.$transaction([
+    const [items, total, statusCounts] = await Promise.all([
       this.prisma.watchlistItem.findMany({
         where: itemWhere,
-        orderBy: { [sortBy]: order },
+        orderBy,
         skip: (page - 1) * limit,
         take: limit
       }),
-      this.prisma.watchlistItem.count({ where: itemWhere })
+      this.prisma.watchlistItem.count({ where: itemWhere }),
+      this.countByStatus(scoped)
     ])
 
     return {
@@ -223,7 +264,8 @@ export class WatchlistService {
       total,
       page,
       limit,
-      hasNextPage: page * limit < total
+      hasNextPage: page * limit < total,
+      statusCounts
     }
   }
 
@@ -289,18 +331,37 @@ export class WatchlistService {
 
   async getUserWatchlists(userId: string) {
     this.logger.log(`Fetching all watchlists for user ${userId}`)
-    const watchlists = await this.prisma.watchlist.findMany({
-      where: { userId },
-      orderBy: { createdAt: 'asc' },
-      include: { _count: { select: { items: true } } }
-    })
+    const [watchlists, groups] = await Promise.all([
+      this.prisma.watchlist.findMany({
+        where: { userId },
+        orderBy: { createdAt: 'asc' },
+        include: { _count: { select: { items: true } } }
+      }),
+      // One grouped query rather than two counts per list, so the rail stays
+      // cheap however many lists the user keeps.
+      this.prisma.watchlistItem.groupBy({
+        by: ['watchlistId', 'status'],
+        where: { userId },
+        _count: { _all: true }
+      })
+    ])
+
+    const countsByList = new Map<string, { wantToWatch: number; watched: number }>()
+    for (const group of groups) {
+      const counts = countsByList.get(group.watchlistId) ?? { wantToWatch: 0, watched: 0 }
+      if (group.status === WatchItemStatus.WATCHED) counts.watched = group._count._all
+      else counts.wantToWatch = group._count._all
+      countsByList.set(group.watchlistId, counts)
+    }
+
     return watchlists.map((w) => ({
       id: w.id,
       name: w.name,
       userId: w.userId,
       createdAt: w.createdAt,
       updatedAt: w.updatedAt,
-      totalItems: w._count.items
+      totalItems: w._count.items,
+      statusCounts: countsByList.get(w.id) ?? { wantToWatch: 0, watched: 0 }
     }))
   }
 
@@ -409,6 +470,157 @@ export class WatchlistService {
     return results
   }
 
+  /**
+   * Makes `dto.watchlistIds` the exact set of lists holding this title: lists
+   * newly checked gain a row, lists unchecked lose theirs, and an empty array
+   * drops the title entirely. One call keeps the picker's add and remove halves
+   * from racing each other.
+   */
+  async setItemLists(userId: string, dto: SetItemListsDto): Promise<WatchlistItem[]> {
+    const targetIds = dto.watchlistIds
+    if (!Array.isArray(targetIds)) {
+      throw new BadRequestException('watchlistIds is required')
+    }
+
+    const unique = [...new Set(targetIds)]
+    if (unique.length > 0) {
+      const owned = await this.prisma.watchlist.findMany({
+        where: { id: { in: unique }, userId },
+        select: { id: true }
+      })
+      if (owned.length !== unique.length) {
+        throw new ForbiddenException('One or more watchlists not found or not owned by you')
+      }
+    }
+
+    const existing = await this.prisma.watchlistItem.findMany({
+      where: { userId, tmdbId: dto.tmdbId, mediaType: dto.mediaType }
+    })
+    const existingIds = new Set(existing.map((row) => row.watchlistId))
+    const targetSet = new Set(unique)
+
+    const toAdd = unique.filter((id) => !existingIds.has(id))
+    const toRemove = existing.filter((row) => !targetSet.has(row.watchlistId))
+
+    // Status belongs to the title, so a title already on record keeps its state
+    // unless the caller explicitly passes a new one.
+    const status =
+      dto.status ??
+      existing.find((row) => row.status === WatchItemStatus.WATCHED)?.status ??
+      WatchItemStatus.WANT_TO_WATCH
+
+    this.logger.log(
+      `Setting lists for tmdbId=${dto.tmdbId} (${dto.mediaType}): +${toAdd.length} -${toRemove.length} for user ${userId}`
+    )
+
+    await this.prisma.$transaction([
+      ...(toRemove.length
+        ? [
+            this.prisma.watchlistItem.deleteMany({
+              where: { id: { in: toRemove.map((row) => row.id) } }
+            })
+          ]
+        : []),
+      ...(toAdd.length
+        ? [
+            this.prisma.watchlistItem.createMany({
+              data: toAdd.map((watchlistId) => ({
+                watchlistId,
+                userId,
+                tmdbId: dto.tmdbId,
+                mediaType: dto.mediaType,
+                title: dto.title,
+                overview: dto.overview,
+                posterUrl: dto.posterUrl ?? null,
+                backdropUrl: dto.backdropUrl ?? null,
+                voteAverage: dto.voteAverage,
+                voteCount: dto.voteCount,
+                popularity: dto.popularity,
+                releaseDate: dto.releaseDate ?? null,
+                originalLanguage: dto.originalLanguage,
+                adult: dto.adult,
+                genreIds: dto.genreIds,
+                status
+              })),
+              skipDuplicates: true
+            })
+          ]
+        : []),
+      // Keeps every surviving row in agreement, including lists untouched by
+      // this request.
+      this.prisma.watchlistItem.updateMany({
+        where: { userId, tmdbId: dto.tmdbId, mediaType: dto.mediaType, status: { not: status } },
+        data: { status }
+      })
+    ])
+
+    return this.prisma.watchlistItem.findMany({
+      where: { userId, tmdbId: dto.tmdbId, mediaType: dto.mediaType }
+    })
+  }
+
+  /** Groups titles by media type so a movie and a show sharing a tmdbId stay apart. */
+  private groupIdsByMediaType(
+    items: { tmdbId: number; mediaType: string }[]
+  ): Map<string, number[]> {
+    const idsByMediaType = new Map<string, number[]>()
+    for (const { tmdbId, mediaType } of items) {
+      const ids = idsByMediaType.get(mediaType)
+      if (ids) ids.push(tmdbId)
+      else idsByMediaType.set(mediaType, [tmdbId])
+    }
+    return idsByMediaType
+  }
+
+  /** Applies one status to a hand-picked set of titles. */
+  async bulkUpdateStatus(userId: string, dto: BulkUpdateStatusDto): Promise<{ updated: number }> {
+    this.logger.log(`Setting ${dto.items.length} title(s) to ${dto.status} for user ${userId}`)
+
+    let updated = 0
+    for (const [mediaType, tmdbIds] of this.groupIdsByMediaType(dto.items)) {
+      // Scoped to userId rather than one list: status belongs to the title, so
+      // a title also held elsewhere moves with it.
+      const { count } = await this.prisma.watchlistItem.updateMany({
+        where: { userId, mediaType, tmdbId: { in: tmdbIds }, status: { not: dto.status } },
+        data: { status: dto.status }
+      })
+      updated += count
+    }
+    return { updated }
+  }
+
+  /** Removes a hand-picked set of titles, from one list or from every list. */
+  async bulkRemove(userId: string, dto: BulkRemoveDto): Promise<{ removed: number }> {
+    let watchlistIds: string[]
+
+    if (dto.watchlistId) {
+      const watchlist = await this.prisma.watchlist.findUnique({ where: { id: dto.watchlistId } })
+      if (!watchlist || watchlist.userId !== userId) {
+        throw new ForbiddenException('Watchlist not found or not owned by you')
+      }
+      watchlistIds = [dto.watchlistId]
+    } else {
+      const owned = await this.prisma.watchlist.findMany({
+        where: { userId },
+        select: { id: true }
+      })
+      watchlistIds = owned.map((w) => w.id)
+    }
+
+    this.logger.log(
+      `Removing ${dto.items.length} title(s) from ${dto.watchlistId ?? 'all lists'} for user ${userId}`
+    )
+
+    let removed = 0
+    for (const [mediaType, tmdbIds] of this.groupIdsByMediaType(dto.items)) {
+      const { count } = await this.prisma.watchlistItem.deleteMany({
+        where: { watchlistId: { in: watchlistIds }, mediaType, tmdbId: { in: tmdbIds } }
+      })
+      removed += count
+    }
+    return { removed }
+  }
+
   /** The status this title already carries in any of the user's lists. */
   private async resolveStatusForTitle(
     userId: string,
@@ -466,17 +678,8 @@ export class WatchlistService {
     })
     if (items.length === 0) return { updated: 0 }
 
-    // Grouped by media type so a movie and a show sharing a tmdbId cannot be
-    // caught by the same id filter.
-    const idsByMediaType = new Map<string, number[]>()
-    for (const { tmdbId, mediaType } of items) {
-      const ids = idsByMediaType.get(mediaType)
-      if (ids) ids.push(tmdbId)
-      else idsByMediaType.set(mediaType, [tmdbId])
-    }
-
     let updated = 0
-    for (const [mediaType, tmdbIds] of idsByMediaType) {
+    for (const [mediaType, tmdbIds] of this.groupIdsByMediaType(items)) {
       // Scoped to userId rather than watchlistId: status belongs to the title,
       // so a title also held in the user's other lists moves with it.
       const { count } = await this.prisma.watchlistItem.updateMany({

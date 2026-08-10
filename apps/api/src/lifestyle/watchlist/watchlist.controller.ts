@@ -9,11 +9,13 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  Put,
   Query
 } from '@nestjs/common'
 import { Session, type UserSession } from '@thallesp/nestjs-better-auth'
 import { plainToInstance } from 'class-transformer'
 import { AddToWatchlistDto } from './dto/add-to-watchlist.dto'
+import { BulkRemoveDto, BulkUpdateStatusDto } from './dto/bulk-watchlist-items.dto'
 import { CreateWatchlistDto } from './dto/create-watchlist.dto'
 import { GetWatchlistQueryDto } from './dto/get-watchlist-query.dto'
 import { ImportWatchlistDto } from './dto/import-watchlist.dto'
@@ -27,6 +29,7 @@ import {
 } from './dto/paginated-watchlist-response.dto'
 import { RenameWatchlistDto } from './dto/rename-watchlist.dto'
 import { SearchWatchlistDto } from './dto/search-watchlist.dto'
+import { SetItemListsDto } from './dto/set-item-lists.dto'
 import { ShareWatchlistDto } from './dto/share-watchlist.dto'
 import { UpdateWatchlistItemStatusDto } from './dto/update-watchlist-item-status.dto'
 import { WatchlistItemResponseDto } from './dto/watchlist-item-response.dto'
@@ -59,6 +62,40 @@ export class WatchlistController {
   @Post('import')
   async importWatchlist(@Session() session: UserSession, @Body() dto: ImportWatchlistDto) {
     return this.watchlistService.importWatchlist(session.user.id, dto.titles)
+  }
+
+  /** Bulk routes are literal-prefixed, so they cannot be swallowed by `:tmdbId`. */
+  @Patch('items/status')
+  bulkUpdateStatus(
+    @Session() session: UserSession,
+    @Body() dto: BulkUpdateStatusDto
+  ): Promise<{ updated: number }> {
+    return this.watchlistService.bulkUpdateStatus(session.user.id, dto)
+  }
+
+  @Post('items/remove')
+  @HttpCode(HttpStatus.OK)
+  bulkRemove(
+    @Session() session: UserSession,
+    @Body() dto: BulkRemoveDto
+  ): Promise<{ removed: number }> {
+    return this.watchlistService.bulkRemove(session.user.id, dto)
+  }
+
+  @Put(':tmdbId/:mediaType/lists')
+  async setItemLists(
+    @Session() session: UserSession,
+    @Param('tmdbId', ParseIntPipe) tmdbId: number,
+    @Param('mediaType') mediaType: string,
+    @Body() dto: SetItemListsDto
+  ): Promise<WatchlistItemResponseDto[]> {
+    // The path is the source of truth for which title is being edited.
+    const items = await this.watchlistService.setItemLists(session.user.id, {
+      ...dto,
+      tmdbId,
+      mediaType: mediaType as SetItemListsDto['mediaType']
+    })
+    return plainToInstance(WatchlistItemResponseDto, items, { excludeExtraneousValues: true })
   }
 
   @Delete(':tmdbId/:mediaType')
@@ -114,7 +151,7 @@ export class WatchlistController {
     const watchlist = await this.watchlistService.createWatchlist(session.user.id, dto)
     return plainToInstance(
       WatchlistListItemResponseDto,
-      { ...watchlist, totalItems: 0 },
+      { ...watchlist, totalItems: 0, statusCounts: { wantToWatch: 0, watched: 0 } },
       { excludeExtraneousValues: true }
     )
   }
@@ -128,7 +165,7 @@ export class WatchlistController {
     const watchlist = await this.watchlistService.renameWatchlist(id, session.user.id, dto)
     return plainToInstance(
       WatchlistListItemResponseDto,
-      { ...watchlist, totalItems: 0 },
+      { ...watchlist, totalItems: 0, statusCounts: { wantToWatch: 0, watched: 0 } },
       { excludeExtraneousValues: true }
     )
   }
@@ -151,7 +188,7 @@ export class WatchlistController {
   @Get('keys')
   async getWatchlistKeys(
     @Session() session: UserSession
-  ): Promise<{ tmdbId: number; mediaType: string; status: string }[]> {
+  ): Promise<{ tmdbId: number; mediaType: string; status: string; listIds: string[] }[]> {
     return this.watchlistService.getWatchlistKeys(session.user.id)
   }
 
