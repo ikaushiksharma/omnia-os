@@ -1,7 +1,7 @@
 export type { CalendarEvent } from './calendar'
 export { calendarApi } from './calendar'
 export { ApiError, apiFetch } from './client'
-export type { DashboardData } from './dashboard'
+export type { DailyBriefing, DashboardData } from './dashboard'
 export { dashboardApi } from './dashboard'
 export type {
   EmailListResponse,

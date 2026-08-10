@@ -45,4 +45,22 @@ export class NotificationsController {
     await this.cronService.handleReminders()
     return { ok: true }
   }
+
+  @Get('cron/briefing')
+  async triggerBriefing(@Headers('authorization') auth: string) {
+    const secret = this.configService.get<string>('CRON_SECRET')
+    const expected = secret ? `Bearer ${secret}` : null
+    if (!expected || auth !== expected) throw new UnauthorizedException('Invalid cron secret')
+    await this.cronService.handleDailyBriefing()
+    return { ok: true }
+  }
+
+  @Get('cron/digest')
+  async triggerDigest(@Headers('authorization') auth: string) {
+    const secret = this.configService.get<string>('CRON_SECRET')
+    const expected = secret ? `Bearer ${secret}` : null
+    if (!expected || auth !== expected) throw new UnauthorizedException('Invalid cron secret')
+    await this.cronService.handleWeeklyDigest()
+    return { ok: true }
+  }
 }

@@ -1,8 +1,10 @@
 import { Injectable, Logger } from '@nestjs/common'
 import { Cron, CronExpression } from '@nestjs/schedule'
-import { PrismaService } from '../../common/prisma/prisma.service'
-import { NotificationsService } from './notifications.service'
 import { format } from 'date-fns'
+import { PrismaService } from '../../common/prisma/prisma.service'
+import { BriefingService } from '../../dashboard/briefing.service'
+import { DigestService } from '../email/digest.service'
+import { NotificationsService } from './notifications.service'
 
 @Injectable()
 export class CronService {
@@ -10,7 +12,9 @@ export class CronService {
 
   constructor(
     private prisma: PrismaService,
-    private notificationsService: NotificationsService
+    private notificationsService: NotificationsService,
+    private briefingService: BriefingService,
+    private digestService: DigestService
   ) {}
 
   @Cron(CronExpression.EVERY_HOUR)
@@ -64,6 +68,42 @@ export class CronService {
             { title, body }
           )
         }
+      }
+    }
+  }
+
+  @Cron('0 7 * * *')
+  async handleDailyBriefing() {
+    this.logger.debug('Running daily briefing cron')
+    const users = await this.prisma.user.findMany({ select: { id: true } })
+    for (const user of users) {
+      try {
+        const briefing = await this.briefingService.getBriefing(user.id)
+        const subscriptions = await this.prisma.pushSubscription.findMany({
+          where: { userId: user.id }
+        })
+        for (const sub of subscriptions) {
+          await this.notificationsService.sendNotification(
+            user.id,
+            { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
+            { title: briefing.greeting, body: briefing.summary }
+          )
+        }
+      } catch (err) {
+        this.logger.error(`Briefing failed for user ${user.id}`, err)
+      }
+    }
+  }
+
+  @Cron('0 20 * * 0')
+  async handleWeeklyDigest() {
+    this.logger.debug('Running weekly digest cron')
+    const users = await this.prisma.user.findMany({ select: { id: true } })
+    for (const user of users) {
+      try {
+        await this.digestService.sendDigest(user.id)
+      } catch (err) {
+        this.logger.error(`Digest failed for user ${user.id}`, err)
       }
     }
   }

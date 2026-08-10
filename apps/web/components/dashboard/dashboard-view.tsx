@@ -11,14 +11,18 @@ import {
   ArrowRight,
   Bookmark,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   FileText,
   LayoutDashboard,
   LayoutList,
+  Mail,
   Notebook,
+  Sparkles,
   TrendingUp
 } from 'lucide-react'
 import Link from 'next/link'
-import React, { useMemo } from 'react'
+import React, { useMemo, useState } from 'react'
 import { Bar, BarChart, CartesianGrid, Cell, Label, Pie, PieChart, XAxis, YAxis } from 'recharts'
 import { useSession } from '@/lib/auth-client'
 
@@ -91,6 +95,14 @@ export function DashboardView() {
     queryFn: dashboardApi.getDashboardData
   })
 
+  const { data: briefing, isLoading: briefingLoading } = useQuery({
+    queryKey: ['briefing', new Date().toDateString()],
+    queryFn: dashboardApi.getBriefing,
+    staleTime: 5 * 60_000
+  })
+
+  const [briefingOpen, setBriefingOpen] = useState(true)
+
   const { data: notes = [], isLoading: notesLoading } = useQuery({
     queryKey: ['notes'],
     queryFn: notesApi.getAll
@@ -145,6 +157,84 @@ export function DashboardView() {
           {getGreeting()}, {firstName} 👋
         </h1>
       </div>
+
+      {/* ── Today's Briefing ── */}
+      <Card>
+        <CardHeader className="pb-2 cursor-pointer" onClick={() => setBriefingOpen((o) => !o)}>
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Sparkles className="size-4 text-primary" />
+              <CardTitle className="text-base">Today's Briefing</CardTitle>
+            </div>
+            {briefingOpen ? (
+              <ChevronUp className="size-4 text-muted-foreground" />
+            ) : (
+              <ChevronDown className="size-4 text-muted-foreground" />
+            )}
+          </div>
+        </CardHeader>
+        {briefingOpen && (
+          <CardContent>
+            {briefingLoading ? (
+              <div className="space-y-2">
+                <Skeleton className="h-4 w-3/4" />
+                <Skeleton className="h-4 w-1/2" />
+              </div>
+            ) : briefing ? (
+              <div className="space-y-3">
+                <p className="text-sm text-muted-foreground">{briefing.summary}</p>
+                {briefing.taskHighlights.length > 0 && (
+                  <div>
+                    <p className="text-xs font-semibold text-foreground mb-1">Task highlights</p>
+                    <ul className="space-y-1">
+                      {briefing.taskHighlights.map((t) => (
+                        <li
+                          key={t.id}
+                          className="text-xs text-muted-foreground flex items-center gap-1.5"
+                        >
+                          <span
+                            className={cn(
+                              'h-1.5 w-1.5 rounded-full shrink-0',
+                              t.priority === 'urgent'
+                                ? 'bg-destructive'
+                                : t.priority === 'high'
+                                  ? 'bg-orange-400'
+                                  : 'bg-muted-foreground'
+                            )}
+                          />
+                          {t.title}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                {briefing.habitReminders.length > 0 && (
+                  <div>
+                    <p className="text-xs font-semibold text-foreground mb-1">Habits pending</p>
+                    <p className="text-xs text-muted-foreground">
+                      {briefing.habitReminders.map((h) => h.name).join(', ')}
+                    </p>
+                  </div>
+                )}
+                {briefing.emailAlerts.length > 0 && (
+                  <div>
+                    <p className="text-xs font-semibold text-foreground mb-1 flex items-center gap-1">
+                      <Mail className="size-3" /> Urgent emails
+                    </p>
+                    <ul className="space-y-1">
+                      {briefing.emailAlerts.map((e) => (
+                        <li key={e.id} className="text-xs text-muted-foreground truncate">
+                          {e.subject} — {e.fromEmail}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            ) : null}
+          </CardContent>
+        )}
+      </Card>
 
       {/* ── Stats row ── */}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -241,8 +331,8 @@ export function DashboardView() {
                       content={<ChartTooltipContent hideLabel />}
                     />
                     <Bar dataKey="value" radius={[4, 4, 0, 0]} maxBarSize={40}>
-                      {priorityChartData.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={entry.fill} />
+                      {priorityChartData.map((entry) => (
+                        <Cell key={entry.name} fill={entry.fill} />
                       ))}
                     </Bar>
                   </BarChart>
