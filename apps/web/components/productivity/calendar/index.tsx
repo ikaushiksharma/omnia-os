@@ -1,6 +1,6 @@
 'use client'
 
-import { type CalendarTask } from '@repo/api-client'
+import { type CalendarEvent, type CalendarTask } from '@repo/api-client'
 import { cn } from '@repo/ui/lib/utils'
 import { CalendarDays, ChevronLeft, ChevronRight, Flag } from 'lucide-react'
 import Link from 'next/link'
@@ -52,7 +52,13 @@ function isSameDay(a: Date, b: Date) {
  * Pure calendar renderer. Receives a flat list of CalendarTask objects that
  * are already filtered (non-completed, have dueDate) by the API.
  */
-export function ProductivityCalendar({ tasks }: { tasks: CalendarTask[] }) {
+export function ProductivityCalendar({
+  tasks,
+  googleEvents = []
+}: {
+  tasks: CalendarTask[]
+  googleEvents?: CalendarEvent[]
+}) {
   const today = new Date()
   const [year, setYear] = useState(today.getFullYear())
   const [month, setMonth] = useState(today.getMonth())
@@ -76,6 +82,11 @@ export function ProductivityCalendar({ tasks }: { tasks: CalendarTask[] }) {
   function tasksOnDay(day: number): CalendarTask[] {
     const date = new Date(year, month, day)
     return filteredTasks.filter((t) => isSameDay(new Date(t.dueDate!), date))
+  }
+
+  function googleEventsOnDay(day: number): CalendarEvent[] {
+    const date = new Date(year, month, day)
+    return googleEvents.filter((e) => isSameDay(new Date(e.startTime), date))
   }
 
   function prevMonth() {
@@ -187,6 +198,7 @@ export function ProductivityCalendar({ tasks }: { tasks: CalendarTask[] }) {
               const isToday = date ? isSameDay(date, today) : false
               const isSelected = date && selected ? isSameDay(date, selected) : false
               const dayTasks = isValid ? tasksOnDay(dayNum) : []
+              const dayGoogleEvents = isValid ? googleEventsOnDay(dayNum) : []
               const isPast = date ? date < today && !isSameDay(date, today) : false
 
               return (
@@ -243,6 +255,15 @@ export function ProductivityCalendar({ tasks }: { tasks: CalendarTask[] }) {
                         +{dayTasks.length - 2} more
                       </span>
                     )}
+                    {dayGoogleEvents.slice(0, 2).map((e) => (
+                      <div
+                        key={e.id}
+                        className="text-[9px] truncate rounded px-1 py-px border border-sky-500/40 bg-sky-500/10 text-sky-600 flex items-center gap-0.5"
+                      >
+                        <span className="inline-block h-1.5 w-1.5 rounded-full shrink-0 bg-sky-500" />
+                        {e.title}
+                      </div>
+                    ))}
                   </div>
                 </button>
               )

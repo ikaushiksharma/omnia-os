@@ -2,6 +2,7 @@ import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/commo
 import { PrismaService } from '../../common/prisma/prisma.service'
 import { calculateNextOccurrence, type RecurrenceRule } from '../../common/utils/recurrence'
 import { Prisma } from '../../generated/prisma/client'
+import { CalendarService } from '../calendar/calendar.service'
 import { CreateProjectDto, UpdateProjectDto } from './dto/project.dto'
 import {
   CreateColumnDto,
@@ -14,7 +15,10 @@ import {
 
 @Injectable()
 export class ProjectsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly calendarService: CalendarService
+  ) {}
 
   // ── Projects ────────────────────────────────────────────────────────────────
 
@@ -151,7 +155,7 @@ export class ProjectsService {
       orderBy: { position: 'desc' },
       select: { position: true }
     })
-    return this.prisma.task.create({
+    const task = await this.prisma.task.create({
       data: {
         projectId,
         columnId: dto.columnId,
@@ -171,6 +175,12 @@ export class ProjectsService {
           : undefined
       }
     })
+
+    if (task.dueDate) {
+      void this.calendarService.pushTaskToCalendar(userId, task.id, task.title, task.dueDate)
+    }
+
+    return task
   }
 
   async updateTask(userId: string, projectId: string, taskId: string, dto: UpdateTaskDto) {
@@ -244,6 +254,10 @@ export class ProjectsService {
           recurrenceParentId: task.id
         }
       })
+    }
+
+    if (task.dueDate && (dto.dueDate !== undefined || dto.title !== undefined)) {
+      void this.calendarService.pushTaskToCalendar(userId, task.id, task.title, task.dueDate)
     }
 
     return task
