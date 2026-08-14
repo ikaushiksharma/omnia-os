@@ -98,6 +98,12 @@ export class WatchlistController {
     return plainToInstance(WatchlistItemResponseDto, items, { excludeExtraneousValues: true })
   }
 
+  @Delete('lists/:id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  deleteWatchlist(@Session() session: UserSession, @Param('id') id: string): Promise<void> {
+    return this.watchlistService.deleteWatchlist(id, session.user.id)
+  }
+
   @Delete(':tmdbId/:mediaType')
   @HttpCode(HttpStatus.NO_CONTENT)
   removeFromWatchlist(
@@ -177,12 +183,6 @@ export class WatchlistController {
     @Body() dto: UpdateWatchlistItemStatusDto
   ): Promise<{ updated: number }> {
     return this.watchlistService.setListItemsStatus(id, session.user.id, dto.status)
-  }
-
-  @Delete('lists/:id')
-  @HttpCode(HttpStatus.NO_CONTENT)
-  deleteWatchlist(@Session() session: UserSession, @Param('id') id: string): Promise<void> {
-    return this.watchlistService.deleteWatchlist(id, session.user.id)
   }
 
   @Get('keys')
