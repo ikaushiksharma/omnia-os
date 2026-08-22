@@ -50,8 +50,13 @@ export const auth: Auth = betterAuth({
         'openid',
         'email',
         'profile',
+        // Gmail scopes
         'https://www.googleapis.com/auth/gmail.modify',
-        'https://www.googleapis.com/auth/gmail.send'
+        'https://www.googleapis.com/auth/gmail.send',
+
+        // Calendar & Events scopes
+        'https://www.googleapis.com/auth/calendar',
+        'https://www.googleapis.com/auth/calendar.events'
       ],
       accessType: 'offline'
     },
