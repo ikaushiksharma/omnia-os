@@ -1,1 +1,17 @@
-bunx biome format --write --staged --no-errors-on-unmatched && git add -A .
+# Formatting only — fast by design. The build gate lives in pre-push.
+# husky runs this with `sh -e`, so any failing command aborts the commit.
+
+# Nothing staged (e.g. `git commit --amend --no-edit`) -> nothing to format.
+if git diff --cached --quiet --diff-filter=ACMR; then
+	exit 0
+fi
+
+# --staged limits biome to the files in the index; the linter stays off so a
+# pre-existing lint error can never block an unrelated commit.
+biome check --write --linter-enabled=false --no-errors-on-unmatched --staged
+
+# Re-stage exactly what was already staged. Never `git add -A`: that sweeps
+# unrelated working-tree changes into the commit.
+# Caveat: for a partially staged file (`git add -p`), this also stages the
+# hunks that were deliberately left out.
+git diff --cached --name-only --diff-filter=ACMR -z | xargs -0 git add --
