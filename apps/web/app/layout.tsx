@@ -5,6 +5,7 @@ import { Toaster } from 'sonner'
 import { LiquidBackground } from '@/components/liquid-background'
 import { Providers } from '@/components/providers'
 import { ThemeProvider } from '@/components/theme-provider'
+import { THEME_INIT_SCRIPT } from '@/lib/theme-presets'
 export const metadata: Metadata = {
   title: 'Omnia OS',
   description:
@@ -23,7 +24,12 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning className={font.className}>
-      <head />
+      <head>
+        {/* Applies the stored preset before first paint. next-themes does the
+            same for the light/dark class; this covers data-theme. */}
+        {/* biome-ignore lint/security/noDangerouslySetInnerHtml: static, build-time constant */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body className="antialiased">
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
           <Providers>

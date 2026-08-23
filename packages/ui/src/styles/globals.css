@@ -17,21 +17,21 @@
   --popover: rgba(255, 255, 255, 0.8);
   --popover-foreground: #1a1a2e;
 
-  /* Dynamic Theme Colors (CSS vars updated by JS) */
-  --primary: #d2bbff;
-  --primary-foreground: #3f008e;
-  --secondary: #4cd7f6;
-  --secondary-foreground: #003640;
+  /* Dynamic Theme Colors (overridden per preset in themes.css) */
+  --primary: #7856d0;
+  --primary-foreground: #ffffff;
+  --secondary: #0e7490;
+  --secondary-foreground: #ffffff;
 
   --muted: rgba(0, 0, 0, 0.05);
   --muted-foreground: #64748b;
-  --accent: rgba(210, 187, 255, 0.2);
-  --accent-foreground: #3f008e;
+  --accent: rgba(120, 86, 208, 0.15);
+  --accent-foreground: #5b21b6;
   --destructive: #ff4757;
   --destructive-foreground: #ffffff;
   --border: rgba(0, 0, 0, 0.1);
   --input: rgba(0, 0, 0, 0.05);
-  --ring: #d2bbff;
+  --ring: #7856d0;
 
   /* Glass-specific tokens */
   --glass-border: rgba(255, 255, 255, 0.8);
@@ -46,11 +46,11 @@
   /* Sidebar */
   --sidebar: rgba(255, 255, 255, 0.4);
   --sidebar-foreground: #1a1a2e;
-  --sidebar-primary: #d2bbff;
-  --sidebar-accent: rgba(210, 187, 255, 0.3);
-  --sidebar-accent-foreground: #3f008e;
+  --sidebar-primary: #7856d0;
+  --sidebar-accent: rgba(120, 86, 208, 0.15);
+  --sidebar-accent-foreground: #5b21b6;
   --sidebar-border: rgba(0, 0, 0, 0.1);
-  --sidebar-ring: #d2bbff;
+  --sidebar-ring: #7856d0;
 
   /* Charts */
   --chart-1: #d2bbff;
@@ -102,6 +102,10 @@
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
   --radius: 0.75rem;
   --spacing: 0.25rem;
+
+  /* Glass blur multiplier. Declared here so .glass-tier-* renders on the
+     first paint — the theme store only overrides it after hydration. */
+  --refraction-intensity: 1;
 }
 
 .dark {
@@ -115,13 +119,13 @@
 
   /* Dynamic Theme Colors */
   --primary: #d2bbff;
-  --primary-foreground: #1a1a2e;
+  --primary-foreground: #2e1065;
   --secondary: #4cd7f6;
   --secondary-foreground: #003640;
 
   --muted: rgba(255, 255, 255, 0.05);
   --muted-foreground: #a0a0a0;
-  --accent: rgba(210, 187, 255, 0.15);
+  --accent: rgba(210, 187, 255, 0.2);
   --accent-foreground: #d2bbff;
   --destructive: #ff4757;
   --destructive-foreground: #ffffff;
@@ -143,7 +147,7 @@
   --sidebar: rgba(255, 255, 255, 0.05);
   --sidebar-foreground: #e0e3e5;
   --sidebar-primary: #d2bbff;
-  --sidebar-accent: rgba(210, 187, 255, 0.15);
+  --sidebar-accent: rgba(210, 187, 255, 0.2);
   --sidebar-accent-foreground: #d2bbff;
   --sidebar-border: rgba(255, 255, 255, 0.1);
   --sidebar-ring: #d2bbff;
