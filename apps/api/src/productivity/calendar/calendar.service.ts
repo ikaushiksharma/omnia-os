@@ -51,6 +51,7 @@ export class CalendarService {
 
     const now = new Date()
     const twoWeeksOut = addDays(now, 14)
+    console.log(twoWeeksOut)
 
     const res = await calendar.events.list({
       calendarId: 'primary',
