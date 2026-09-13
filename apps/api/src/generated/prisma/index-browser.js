@@ -207,14 +207,44 @@ exports.Prisma.WatchlistInvitationScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.NoteFolderScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  name: 'name',
+  parentId: 'parentId',
+  position: 'position',
+  color: 'color',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
 exports.Prisma.NoteScalarFieldEnum = {
   id: 'id',
-  title: 'title',
   userId: 'userId',
+  folderId: 'folderId',
+  title: 'title',
   content: 'content',
+  plainText: 'plainText',
+  excerpt: 'excerpt',
+  wordCount: 'wordCount',
+  tags: 'tags',
+  isPinned: 'isPinned',
+  archivedAt: 'archivedAt',
+  deletedAt: 'deletedAt',
+  dailyDate: 'dailyDate',
+  templateKey: 'templateKey',
+  version: 'version',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt',
-  tags: 'tags'
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.NoteVersionScalarFieldEnum = {
+  id: 'id',
+  noteId: 'noteId',
+  version: 'version',
+  title: 'title',
+  content: 'content',
+  createdAt: 'createdAt'
 };
 
 exports.Prisma.EmailCacheScalarFieldEnum = {
@@ -284,11 +314,20 @@ exports.Prisma.HabitScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
   name: 'name',
+  description: 'description',
+  icon: 'icon',
+  color: 'color',
   type: 'type',
   targetValue: 'targetValue',
+  unit: 'unit',
+  stepValue: 'stepValue',
   frequencyType: 'frequencyType',
   frequencyValues: 'frequencyValues',
   timeOfDay: 'timeOfDay',
+  startDate: 'startDate',
+  position: 'position',
+  archivedAt: 'archivedAt',
+  presetKey: 'presetKey',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
@@ -311,6 +350,7 @@ exports.Prisma.NotificationSettingsScalarFieldEnum = {
   habitId: 'habitId',
   reminderTime: 'reminderTime',
   isEnabled: 'isEnabled',
+  lastSentOn: 'lastSentOn',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
@@ -323,6 +363,14 @@ exports.Prisma.PushSubscriptionScalarFieldEnum = {
   auth: 'auth',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
+};
+
+exports.Prisma.HabitInsightScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  weekStart: 'weekStart',
+  text: 'text',
+  createdAt: 'createdAt'
 };
 
 exports.Prisma.CalendarEventScalarFieldEnum = {
@@ -400,6 +448,31 @@ exports.InvitationStatus = exports.$Enums.InvitationStatus = {
   REJECTED: 'REJECTED'
 };
 
+exports.HabitType = exports.$Enums.HabitType = {
+  boolean: 'boolean',
+  numeric: 'numeric'
+};
+
+exports.HabitFrequency = exports.$Enums.HabitFrequency = {
+  daily: 'daily',
+  specific_days: 'specific_days',
+  times_per_week: 'times_per_week'
+};
+
+exports.HabitTimeOfDay = exports.$Enums.HabitTimeOfDay = {
+  morning: 'morning',
+  afternoon: 'afternoon',
+  evening: 'evening',
+  anytime: 'anytime'
+};
+
+exports.HabitLogStatus = exports.$Enums.HabitLogStatus = {
+  completed: 'completed',
+  partial: 'partial',
+  skipped: 'skipped',
+  missed: 'missed'
+};
+
 exports.Prisma.ModelName = {
   User: 'User',
   Session: 'Session',
@@ -408,7 +481,9 @@ exports.Prisma.ModelName = {
   Watchlist: 'Watchlist',
   WatchlistItem: 'WatchlistItem',
   WatchlistInvitation: 'WatchlistInvitation',
+  NoteFolder: 'NoteFolder',
   Note: 'Note',
+  NoteVersion: 'NoteVersion',
   EmailCache: 'EmailCache',
   Project: 'Project',
   Column: 'Column',
@@ -417,6 +492,7 @@ exports.Prisma.ModelName = {
   HabitLog: 'HabitLog',
   NotificationSettings: 'NotificationSettings',
   PushSubscription: 'PushSubscription',
+  HabitInsight: 'HabitInsight',
   CalendarEvent: 'CalendarEvent',
   FocusSession: 'FocusSession',
   NoteLink: 'NoteLink'

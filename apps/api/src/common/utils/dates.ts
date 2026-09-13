@@ -1,0 +1,52 @@
+import { type DayKey, isDayKey } from '@repo/core'
+
+/** Accepts any zone the runtime's ICU data knows (`Europe/Berlin`, `Asia/Kolkata`, `UTC`, …). */
+export function isValidTimeZone(tz: unknown): tz is string {
+  if (typeof tz !== 'string' || !tz) return false
+  try {
+    new Intl.DateTimeFormat('en-US', { timeZone: tz })
+    return true
+  } catch {
+    return false
+  }
+}
+
+export function resolveTimeZone(tz: string | null | undefined): string {
+  return isValidTimeZone(tz) ? tz : 'UTC'
+}
+
+const partsFormatters = new Map<string, Intl.DateTimeFormat>()
+
+function zonedParts(now: Date, tz: string): Record<string, string> {
+  let fmt = partsFormatters.get(tz)
+  if (!fmt) {
+    fmt = new Intl.DateTimeFormat('en-US', {
+      timeZone: tz,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      hourCycle: 'h23'
+    })
+    partsFormatters.set(tz, fmt)
+  }
+  const out: Record<string, string> = {}
+  for (const p of fmt.formatToParts(now)) out[p.type] = p.value
+  return out
+}
+
+/** The calendar date it currently is in `tz` (UTC when the zone is unknown). */
+export function todayFor(tz: string | null | undefined, now = new Date()): DayKey {
+  const p = zonedParts(now, resolveTimeZone(tz))
+  return `${p.year}-${p.month}-${p.day}`
+}
+
+/** The current local hour in `tz` as `HH:00`, the format reminder times are stored in. */
+export function localHourFor(tz: string | null | undefined, now = new Date()): string {
+  const p = zonedParts(now, resolveTimeZone(tz))
+  return `${p.hour === '24' ? '00' : p.hour}:00`
+}
+
+export function parseDayKeyOrNull(value: unknown): DayKey | null {
+  return isDayKey(value) ? value : null
+}

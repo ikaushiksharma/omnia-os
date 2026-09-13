@@ -3,8 +3,10 @@
 import type { DashboardData } from '@repo/api-client'
 import { Button } from '@repo/ui/components/button'
 import { Skeleton } from '@repo/ui/components/skeleton'
-import { ArrowRight, FileText, NotebookPen } from 'lucide-react'
+import { ArrowRight, FileText, NotebookPen, Plus, Sun } from 'lucide-react'
 import Link from 'next/link'
+import { useCreateNote, useOpenDailyNote } from '@/components/productivity/notes/use-note-actions'
+import { useToday } from '@/lib/hooks/use-today'
 import { CardHead, DashCard, EmptyState } from './shared'
 
 function relativeDay(iso: string) {
@@ -24,6 +26,9 @@ export function NotesCard({
   loading: boolean
 }) {
   const recent = notes?.recent ?? []
+  const today = useToday()
+  const daily = useOpenDailyNote()
+  const create = useCreateNote()
 
   return (
     <DashCard className="min-h-[280px]">
@@ -32,11 +37,35 @@ export function NotesCard({
         description={notes ? `${notes.total} in your library` : 'Loading notes…'}
         icon={NotebookPen}
         action={
-          <Button variant="ghost" size="sm" asChild className="h-7 px-2 text-xs">
-            <Link href="/productivity/notes">
-              All <ArrowRight className="size-3" />
-            </Link>
-          </Button>
+          <div className="flex items-center gap-1">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="size-7"
+              aria-label="Open today’s note"
+              title="Today’s note"
+              disabled={!today || daily.isPending}
+              onClick={() => today && daily.mutate({ today })}
+            >
+              <Sun className="size-3.5" />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="size-7"
+              aria-label="New note"
+              title="New note"
+              disabled={create.isPending}
+              onClick={() => create.mutate({})}
+            >
+              <Plus className="size-3.5" />
+            </Button>
+            <Button variant="ghost" size="sm" asChild className="h-7 px-2 text-xs">
+              <Link href="/productivity/notes">
+                All <ArrowRight className="size-3" />
+              </Link>
+            </Button>
+          </div>
         }
       />
 
@@ -51,8 +80,13 @@ export function NotesCard({
           icon={FileText}
           message="No notes yet."
           action={
-            <Button variant="outline" size="sm" asChild className="mt-1 h-8 rounded-lg text-xs">
-              <Link href="/productivity/notes">Write your first note</Link>
+            <Button
+              variant="outline"
+              size="sm"
+              className="mt-1 h-8 rounded-lg text-xs"
+              onClick={() => create.mutate({})}
+            >
+              Write your first note
             </Button>
           }
         />

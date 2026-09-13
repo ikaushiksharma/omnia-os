@@ -5,7 +5,9 @@ import { AuthModule } from '@thallesp/nestjs-better-auth'
 import { AppController } from './app.controller'
 import { AppService } from './app.service'
 import { auth } from './auth'
-import { PrismaService } from './common/prisma/prisma.service'
+import { AiModule } from './common/ai/ai.module'
+import { ClockModule } from './common/clock/clock.module'
+import { PrismaModule } from './common/prisma/prisma.module'
 import { UserModule } from './common/user/user.module'
 import { EmailModule } from './communications/email/email.module'
 import { NotificationsModule } from './communications/notifications/notifications.module'
@@ -22,7 +24,14 @@ import { SearchModule } from './search/search.module'
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true, envFilePath: '.env' }),
-    AuthModule.forRoot({ auth }),
+    PrismaModule,
+    ClockModule,
+    AiModule,
+    AuthModule.forRoot({
+      auth,
+      // The library replaces Nest's body parser; its default JSON limit (100 kb) rejected long notes.
+      bodyParser: { json: { limit: '2mb' } }
+    }),
     UserModule,
     WatchlistModule,
     InvitationsModule,
@@ -39,6 +48,6 @@ import { SearchModule } from './search/search.module'
     FocusModule
   ],
   controllers: [AppController],
-  providers: [AppService, PrismaService]
+  providers: [AppService]
 })
 export class AppModule {}

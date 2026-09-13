@@ -1,15 +1,27 @@
 import { Injectable, Logger } from '@nestjs/common'
+import { addDaysKey } from '@repo/core'
 import { format, subDays } from 'date-fns'
 import { Resend } from 'resend'
 import { PrismaService } from '../../common/prisma/prisma.service'
+import { todayFor } from '../../common/utils/dates'
+import { HabitsService } from '../../lifestyle/habits/habits.service'
+
+const escapeHtml = (s: string) =>
+  s.replace(
+    /[&<>"']/g,
+    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!
+  )
 
 @Injectable()
 export class DigestService {
   private readonly logger = new Logger(DigestService.name)
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly habits: HabitsService
+  ) {}
 
-  async sendDigest(userId: string): Promise<void> {
+  async sendDigest(userId: string, timezone = 'UTC'): Promise<void> {
     const apiKey = process.env.RESEND_API_KEY
     if (!apiKey) {
       this.logger.warn('RESEND_API_KEY not set — skipping digest')
@@ -22,14 +34,13 @@ export class DigestService {
     })
     if (!user) return
 
-    const sevenDaysAgo = format(subDays(new Date(), 7), 'yyyy-MM-dd')
-    const today = format(new Date(), 'yyyy-MM-dd')
+    // The last seven full days in the user's zone; today is still in progress.
+    const today = todayFor(timezone)
+    const to = addDaysKey(today, -1)
+    const from = addDaysKey(today, -7)
 
-    const [habitLogs, tasks, notes] = await Promise.all([
-      this.prisma.habitLog.findMany({
-        where: { userId, date: { gte: sevenDaysAgo, lte: today } },
-        include: { habit: { select: { name: true } } }
-      }),
+    const [habitRates, tasks, notes] = await Promise.all([
+      this.habits.periodRates(userId, from, to, today),
       this.prisma.task.findMany({
         where: {
           userId,
@@ -39,18 +50,16 @@ export class DigestService {
       this.prisma.note.count({
         where: {
           userId,
+          deletedAt: null,
           createdAt: { gte: subDays(new Date(), 7) }
         }
       })
     ])
 
+    // Skipped days and unscheduled days are neither hits nor misses.
     const habitStats: Record<string, { hit: number; missed: number }> = {}
-    for (const log of habitLogs) {
-      const name = log.habit.name
-      if (!habitStats[name]) habitStats[name] = { hit: 0, missed: 0 }
-      if (log.status === 'completed') habitStats[name].hit++
-      else habitStats[name].missed++
-    }
+    for (const r of habitRates)
+      habitStats[r.name] = { hit: r.completed, missed: r.due - r.completed }
 
     const completedTasks = tasks.filter((t) => t.completedAt !== null).length
     const overdueTasks = tasks.filter(
@@ -84,7 +93,7 @@ export class DigestService {
     const habitRows = Object.entries(habitStats)
       .map(
         ([habit, s]) =>
-          `<tr><td style="padding:6px 12px">${habit}</td><td style="padding:6px 12px;color:#22c55e">${s.hit}</td><td style="padding:6px 12px;color:#ef4444">${s.missed}</td></tr>`
+          `<tr><td style="padding:6px 12px">${escapeHtml(habit)}</td><td style="padding:6px 12px;color:#22c55e">${s.hit}</td><td style="padding:6px 12px;color:#ef4444">${s.missed}</td></tr>`
       )
       .join('')
 
@@ -93,7 +102,7 @@ export class DigestService {
 <head><meta charset="utf-8"/></head>
 <body style="font-family:sans-serif;max-width:600px;margin:auto;padding:24px;background:#0f0f0f;color:#e5e5e5">
   <h1 style="font-size:22px;margin-bottom:4px">Weekly Review</h1>
-  <p style="color:#a1a1aa;margin-top:0">Hi ${name ?? 'there'} — here's your last 7 days.</p>
+  <p style="color:#a1a1aa;margin-top:0">Hi ${escapeHtml(name ?? 'there')} — here's your last 7 days.</p>
 
   <h2 style="font-size:16px;margin-top:24px">Tasks</h2>
   <p>✅ Completed: <strong>${completedTasks}</strong> &nbsp; ⚠️ Overdue: <strong>${overdueTasks}</strong></p>

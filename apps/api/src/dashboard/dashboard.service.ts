@@ -4,12 +4,12 @@ import {
   differenceInCalendarDays,
   endOfDay,
   format,
-  getDay,
   startOfDay,
   startOfWeek,
   subDays
 } from 'date-fns'
 import { PrismaService } from '../common/prisma/prisma.service'
+import { HabitsService } from '../lifestyle/habits/habits.service'
 
 /** Number of days rendered by the activity heatmap. 26 weeks reads well at ~13px cells. */
 const HEATMAP_DAYS = 182
@@ -51,11 +51,15 @@ function delta(current: number, previous: number) {
 
 @Injectable()
 export class DashboardService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly habitsService: HabitsService
+  ) {}
 
   // ── Public API ──────────────────────────────────────────────────────────────
 
-  async getDashboardData(userId: string, rangeDays = DEFAULT_RANGE_DAYS) {
+  /** `clientToday` is the browser's date; habits use it so the card matches the Habit Tracker. */
+  async getDashboardData(userId: string, rangeDays = DEFAULT_RANGE_DAYS, clientToday?: string) {
     const now = new Date()
     const days = this.clampRange(rangeDays)
 
@@ -72,14 +76,15 @@ export class DashboardService {
       notesCount,
       recentNotes,
       notesInWindow,
-      habits,
+      habitsCount,
       habitLogs,
       focusSessions,
       todayEvents,
       watchlistGroups,
       unreadEmails,
       urgentEmails,
-      recentUnreadEmails
+      recentUnreadEmails,
+      habitDay
     ] = await Promise.all([
       this.prisma.task.findMany({
         where: { userId },
@@ -102,9 +107,9 @@ export class DashboardService {
         include: { _count: { select: { tasks: true } } },
         orderBy: { updatedAt: 'desc' }
       }),
-      this.prisma.note.count({ where: { userId } }),
+      this.prisma.note.count({ where: { userId, deletedAt: null, archivedAt: null } }),
       this.prisma.note.findMany({
-        where: { userId },
+        where: { userId, deletedAt: null, archivedAt: null },
         orderBy: { updatedAt: 'desc' },
         take: 5,
         select: { id: true, title: true, tags: true, updatedAt: true }
@@ -113,18 +118,7 @@ export class DashboardService {
         where: { userId, updatedAt: { gte: lookbackStart } },
         select: { updatedAt: true }
       }),
-      this.prisma.habit.findMany({
-        where: { userId },
-        select: {
-          id: true,
-          name: true,
-          type: true,
-          targetValue: true,
-          frequencyType: true,
-          frequencyValues: true,
-          timeOfDay: true
-        }
-      }),
+      this.prisma.habit.count({ where: { userId, archivedAt: null } }),
       this.prisma.habitLog.findMany({
         where: { userId, date: { gte: format(lookbackStart, 'yyyy-MM-dd') } },
         select: { habitId: true, date: true, status: true, value: true }
@@ -159,7 +153,8 @@ export class DashboardService {
         orderBy: { date: 'desc' },
         take: 12,
         select: { id: true, subject: true, fromName: true, fromEmail: true, urgency: true }
-      })
+      }),
+      this.habitsService.day(userId, { today: clientToday })
     ])
 
     // ── Day buckets ───────────────────────────────────────────────────────────
@@ -195,10 +190,6 @@ export class DashboardService {
 
     // ── Agenda: today's calendar events + tasks committed to or due today ──────
     const agenda = this.buildAgenda(todayEvents, openTasks, todayStart, todayEnd)
-
-    // ── Habits ────────────────────────────────────────────────────────────────
-    const habitsToday = this.buildHabitsToday(habits, habitLogs, now, todayKey)
-    const habitsDone = habitsToday.filter((h) => h.status === 'completed').length
 
     // ── Focus ─────────────────────────────────────────────────────────────────
     const todaySessions = focusSessions.filter((s) => s.startedAt >= todayStart)
@@ -268,7 +259,7 @@ export class DashboardService {
         projectsCount: projects.length,
         totalProjectTasks: projects.reduce((s, p) => s + p._count.tasks, 0),
         watchlistCount: watchlist.total,
-        habitsCount: habits.length,
+        habitsCount,
         unreadEmailsCount: unreadEmails
       },
 
@@ -287,12 +278,14 @@ export class DashboardService {
 
       projects: projectSummaries,
       agenda,
+      // Same feed and engine as the Habit Tracker's Today view, so both always agree.
       habits: {
-        total: habits.length,
-        dueToday: habitsToday.length,
-        completedToday: habitsDone,
-        completionRate: pct(habitsDone, habitsToday.length),
-        items: habitsToday
+        date: habitDay.date,
+        total: habitsCount,
+        dueToday: habitDay.summary.total,
+        completedToday: habitDay.summary.done,
+        completionRate: pct(habitDay.summary.done, habitDay.summary.total),
+        items: habitDay.items
       },
       focus,
       notes: {
@@ -549,87 +542,5 @@ export class DashboardService {
         return a.startTime.localeCompare(b.startTime)
       })
       .slice(0, 12)
-  }
-
-  private buildHabitsToday(
-    habits: {
-      id: string
-      name: string
-      type: string
-      targetValue: number | null
-      frequencyType: string
-      frequencyValues: unknown
-      timeOfDay: string
-    }[],
-    logs: { habitId: string; date: string; status: string; value: number | null }[],
-    now: Date,
-    todayKey: DayKey
-  ) {
-    const weekday = getDay(now)
-    const weekStartKey = format(startOfWeek(now, { weekStartsOn: 1 }), 'yyyy-MM-dd')
-
-    const logsByHabit = new Map<string, typeof logs>()
-    for (const log of logs) {
-      const list = logsByHabit.get(log.habitId) ?? []
-      list.push(log)
-      logsByHabit.set(log.habitId, list)
-    }
-
-    return habits
-      .filter((h) => {
-        if (h.frequencyType === 'specific_days') {
-          const days = Array.isArray(h.frequencyValues) ? (h.frequencyValues as number[]) : []
-          return days.includes(weekday)
-        }
-        return true
-      })
-      .map((h) => {
-        const habitLogs = logsByHabit.get(h.id) ?? []
-        const todayLog = habitLogs.find((l) => l.date === todayKey)
-        const doneThisWeek = habitLogs.filter(
-          (l) => l.date >= weekStartKey && l.status === 'completed'
-        ).length
-
-        return {
-          id: h.id,
-          name: h.name,
-          type: h.type,
-          targetValue: h.targetValue,
-          timeOfDay: h.timeOfDay,
-          frequencyType: h.frequencyType,
-          weeklyTarget:
-            h.frequencyType === 'times_per_week' && typeof h.frequencyValues === 'number'
-              ? h.frequencyValues
-              : null,
-          doneThisWeek,
-          status: todayLog?.status ?? null,
-          value: todayLog?.value ?? null,
-          streak: this.habitStreak(habitLogs, now)
-        }
-      })
-      .sort((a, b) => {
-        const done = Number(a.status === 'completed') - Number(b.status === 'completed')
-        if (done !== 0) return done
-        return a.name.localeCompare(b.name)
-      })
-  }
-
-  /** Consecutive completed days ending today (an unlogged today does not break the streak). */
-  private habitStreak(logs: { date: string; status: string }[], now: Date) {
-    const completed = new Set(logs.filter((l) => l.status === 'completed').map((l) => l.date))
-    const skipped = new Set(logs.filter((l) => l.status === 'skipped').map((l) => l.date))
-
-    let streak = 0
-    for (let i = 0; i < HEATMAP_DAYS; i++) {
-      const key = format(subDays(now, i), 'yyyy-MM-dd')
-      if (completed.has(key)) {
-        streak++
-      } else if (skipped.has(key)) {
-        // A deliberate skip pauses the streak rather than ending it.
-      } else if (i > 0) {
-        break
-      }
-    }
-    return streak
   }
 }

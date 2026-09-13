@@ -15,6 +15,7 @@ import {
   Sparkles,
   X
 } from 'lucide-react'
+import Link from 'next/link'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { toast } from 'sonner'
@@ -180,10 +181,14 @@ function EmailCard({ ref: r }: { ref: SearchReference }) {
   )
 }
 
-function NoteCard({ ref: r }: { ref: SearchReference }) {
+function NoteCard({ ref: r, onNavigate }: { ref: SearchReference; onNavigate: () => void }) {
   const meta = (r.meta ?? {}) as NoteMeta
   return (
-    <div className="flex flex-col gap-1 p-3 rounded-xl border border-border/50 bg-card/60 hover:bg-card/80 transition-colors">
+    <Link
+      href={`/productivity/notes/${r.id}`}
+      onClick={onNavigate}
+      className="flex flex-col gap-1 p-3 rounded-xl border border-border/50 bg-card/60 hover:bg-card/80 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    >
       <p className="text-sm font-medium truncate">{r.title}</p>
       {(meta.tags?.length ?? 0) > 0 && (
         <div className="flex flex-wrap gap-1 mt-0.5">
@@ -197,7 +202,7 @@ function NoteCard({ ref: r }: { ref: SearchReference }) {
           ))}
         </div>
       )}
-    </div>
+    </Link>
   )
 }
 
@@ -273,13 +278,24 @@ function MovieCard({ ref: r, onAdded }: { ref: SearchReference; onAdded: () => v
   )
 }
 
-function HabitCard({ ref: r }: { ref: SearchReference }) {
+const HABIT_STATUS_CLASS: Record<string, string> = {
+  completed: 'bg-[var(--viz-good)]',
+  partial: 'bg-[var(--viz-warning)]',
+  missed: 'bg-[var(--viz-critical)]',
+  skipped: 'border border-dashed border-[var(--viz-muted)]'
+}
+
+function HabitCard({ ref: r, onNavigate }: { ref: SearchReference; onNavigate: () => void }) {
   const meta = (r.meta ?? {}) as HabitMeta
   const logs = meta.logs ?? []
   const recent = logs.slice(0, 7).reverse()
 
   return (
-    <div className="flex flex-col gap-2 p-3 rounded-xl border border-border/50 bg-card/60 hover:bg-card/80 transition-colors">
+    <Link
+      href={`/lifestyle/habit-tracker/${r.id}`}
+      onClick={onNavigate}
+      className="flex flex-col gap-2 p-3 rounded-xl border border-border/50 bg-card/60 hover:bg-card/80 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    >
       <div className="flex items-center justify-between">
         <p className="text-sm font-medium truncate flex-1">{r.title}</p>
         <span className="text-xs text-muted-foreground">{r.subtitle}</span>
@@ -287,12 +303,7 @@ function HabitCard({ ref: r }: { ref: SearchReference }) {
       {recent.length > 0 && (
         <div className="flex gap-1">
           {recent.map((log) => {
-            const color =
-              log.status === 'completed'
-                ? 'bg-emerald-500'
-                : log.status === 'failed'
-                  ? 'bg-red-500'
-                  : 'bg-muted'
+            const color = HABIT_STATUS_CLASS[log.status] ?? 'bg-muted'
             return (
               <div
                 key={log.date}
@@ -303,7 +314,7 @@ function HabitCard({ ref: r }: { ref: SearchReference }) {
           })}
         </div>
       )}
-    </div>
+    </Link>
   )
 }
 
@@ -613,13 +624,15 @@ export function SearchDialog() {
                     if (ref.type === 'email')
                       return <EmailCard key={`${ref.type}:${ref.id}`} ref={ref} />
                     if (ref.type === 'note')
-                      return <NoteCard key={`${ref.type}:${ref.id}`} ref={ref} />
+                      return <NoteCard key={`${ref.type}:${ref.id}`} ref={ref} onNavigate={close} />
                     if (ref.type === 'movie')
                       return (
                         <MovieCard key={`${ref.type}:${ref.id}`} ref={ref} onAdded={() => {}} />
                       )
                     if (ref.type === 'habit')
-                      return <HabitCard key={`${ref.type}:${ref.id}`} ref={ref} />
+                      return (
+                        <HabitCard key={`${ref.type}:${ref.id}`} ref={ref} onNavigate={close} />
+                      )
                     return null
                   })}
                 </div>

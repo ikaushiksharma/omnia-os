@@ -80,7 +80,7 @@ const QUICK_LINKS = [
   { href: '/productivity/focus', label: 'Focus', icon: Timer },
   { href: '/productivity/notes', label: 'Note', icon: NotebookPen },
   { href: '/productivity/calendar', label: 'Calendar', icon: CalendarDays },
-  { href: '/lifestyle/habit-tracker/dashboard', label: 'Habits', icon: Repeat2 }
+  { href: '/lifestyle/habit-tracker', label: 'Habits', icon: Repeat2 }
 ]
 
 function QuickLinks() {
@@ -132,7 +132,7 @@ function AttentionChips({ data }: { data?: DashboardData }) {
       icon: Repeat2,
       color: STATUS_COLOR.serious,
       label: `${data.habits.dueToday - data.habits.completedToday} habits pending`,
-      href: '/lifestyle/habit-tracker/dashboard'
+      href: '/lifestyle/habit-tracker'
     },
     {
       key: 'emails',

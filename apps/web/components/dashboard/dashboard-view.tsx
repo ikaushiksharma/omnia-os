@@ -5,6 +5,7 @@ import { dashboardApi } from '@repo/api-client'
 import { useQuery } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
 import { useSession } from '@/lib/auth-client'
+import { useToday } from '@/lib/hooks/use-today'
 import { ActivityHeatmap } from './activity-heatmap'
 import { AgendaCard } from './agenda-card'
 import { FocusCard } from './focus-card'
@@ -31,9 +32,12 @@ export function DashboardView() {
 
   // The full payload is fetched once at the default range; changing the range
   // only refetches the series slice, so the rest of the page never flickers.
+  // `today` keys the payload so a cached yesterday's habits never show as today's.
+  const today = useToday()
   const { data, isLoading } = useQuery({
-    queryKey: ['dashboard', DEFAULT_RANGE],
-    queryFn: () => dashboardApi.getDashboardData(DEFAULT_RANGE)
+    queryKey: ['dashboard', DEFAULT_RANGE, today],
+    queryFn: () => dashboardApi.getDashboardData(DEFAULT_RANGE, today ?? undefined),
+    enabled: Boolean(today)
   })
 
   const { data: activity, isFetching: activityFetching } = useQuery({
@@ -91,7 +95,7 @@ export function DashboardView() {
 
       <div className="grid gap-5 lg:grid-cols-2 xl:grid-cols-3">
         <FocusCard data={data} loading={isLoading} />
-        <HabitsCard habits={data?.habits} loading={isLoading} />
+        <HabitsCard habits={data?.habits} loading={isLoading || !today} />
         <TasksCard data={data} loading={isLoading} />
       </div>
 

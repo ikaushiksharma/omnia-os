@@ -1,11 +1,11 @@
 import { Module } from '@nestjs/common'
-import { PrismaModule } from '../common/prisma/prisma.module'
+import { HabitsModule } from '../lifestyle/habits/habits.module'
 import { BriefingService } from './briefing.service'
 import { DashboardController } from './dashboard.controller'
 import { DashboardService } from './dashboard.service'
 
 @Module({
-  imports: [PrismaModule],
+  imports: [HabitsModule],
   controllers: [DashboardController],
   providers: [DashboardService, BriefingService],
   exports: [BriefingService]

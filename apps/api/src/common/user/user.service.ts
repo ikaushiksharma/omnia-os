@@ -1,11 +1,33 @@
+import { randomUUID } from 'node:crypto'
 import { BadRequestException, Injectable, UnauthorizedException } from '@nestjs/common'
-import { randomUUID } from 'crypto'
 import { hashPassword, verifyPassword } from '../../auth'
 import { PrismaService } from '../prisma/prisma.service'
+import type { UpdateProfileDto } from './dto/update-profile.dto'
+
+const PROFILE_SELECT = {
+  id: true,
+  name: true,
+  email: true,
+  username: true,
+  image: true,
+  timezone: true
+} as const
 
 @Injectable()
 export class UserService {
   constructor(private readonly prisma: PrismaService) {}
+
+  getProfile(userId: string) {
+    return this.prisma.user.findUniqueOrThrow({ where: { id: userId }, select: PROFILE_SELECT })
+  }
+
+  updateProfile(userId: string, dto: UpdateProfileDto) {
+    return this.prisma.user.update({
+      where: { id: userId },
+      data: { timezone: dto.timezone, name: dto.name },
+      select: PROFILE_SELECT
+    })
+  }
 
   /** Returns whether the user has a credential (username+password) account */
   async hasPassword(userId: string): Promise<boolean> {
@@ -25,7 +47,6 @@ export class UserService {
       where: { userId, providerId: 'credential' }
     })
 
-    console.log('found', account)
     if (account?.password) {
       // Credential account exists — require current password
       if (!currentPassword) {

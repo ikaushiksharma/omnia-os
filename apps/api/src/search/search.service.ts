@@ -1,9 +1,11 @@
 import { GoogleGenerativeAI, type Part, SchemaType, type Tool } from '@google/generative-ai'
 import { Injectable, Logger } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
+import { addDaysKey, completionRate, currentStreak, indexLogs, isDayKey } from '@repo/core'
 import axios from 'axios'
-import { format, subDays } from 'date-fns'
+import { ClockService } from '../common/clock/clock.service'
 import { PrismaService } from '../common/prisma/prisma.service'
+import { toLogLike, toSchedule } from '../lifestyle/habits/habits.mapper'
 import type { SearchCategory, SearchReference, SearchResponse } from './dto/search.dto'
 
 // ──────────────────────────────────────────────────────────────────────────
@@ -98,7 +100,7 @@ const TOOLS: Tool[] = [
       {
         name: 'queryHabitsAndLogs',
         description:
-          "Retrieve the user's habits and their recent completion logs. Use when the user asks about habits, streaks, daily routines, or personal tracking.",
+          "Retrieve the user's active habits with their current streak, completion rate over the range, and logs. Log status is one of completed, partial (numeric habit below target), skipped (excused), or missed. Use when the user asks about habits, streaks, daily routines, or personal tracking.",
         parameters: {
           type: SchemaType.OBJECT,
           properties: {
@@ -144,7 +146,8 @@ export class SearchService {
 
   constructor(
     private readonly prisma: PrismaService,
-    private readonly config: ConfigService
+    private readonly config: ConfigService,
+    private readonly clock: ClockService
   ) {}
 
   async ask(userId: string, query: string, category?: SearchCategory): Promise<SearchResponse> {
@@ -163,7 +166,8 @@ export class SearchService {
       tools: allowedTools
     })
 
-    const today = format(new Date(), 'yyyy-MM-dd')
+    // The user's date, not the server's — "today" and "this week" questions depend on it.
+    const today = await this.clock.todayOf(userId)
     const systemPrompt = `You are an intelligent personal assistant integrated into Omnia OS — a productivity and lifestyle app.
 Today's date is ${today}.
 You have access to the user's tasks, notes, emails, watchlist, and habits via function calls.
@@ -300,7 +304,7 @@ Be concise but complete. Use bullet points or short paragraphs. Reference specif
     const query = args.query as string | undefined
 
     const notes = await this.prisma.note.findMany({
-      where: { userId },
+      where: { userId, deletedAt: null },
       orderBy: { updatedAt: 'desc' },
       take: 20,
       select: { id: true, title: true, tags: true, updatedAt: true }
@@ -384,29 +388,42 @@ Be concise but complete. Use bullet points or short paragraphs. Reference specif
   }
 
   private async toolQueryHabitsAndLogs(userId: string, args: Record<string, unknown>) {
-    const endDate = (args.endDate as string) ?? format(new Date(), 'yyyy-MM-dd')
-    const startDate = (args.startDate as string) ?? format(subDays(new Date(), 7), 'yyyy-MM-dd')
+    const today = await this.clock.todayOf(userId)
+    const endDate = isDayKey(args.endDate) && args.endDate <= today ? args.endDate : today
+    const startDate =
+      isDayKey(args.startDate) && args.startDate <= endDate
+        ? args.startDate
+        : addDaysKey(endDate, -6)
 
     const habits = await this.prisma.habit.findMany({
-      where: { userId },
+      where: { userId, archivedAt: null },
+      orderBy: [{ position: 'asc' }, { createdAt: 'asc' }],
       include: {
         logs: {
-          where: {
-            date: { gte: startDate, lte: endDate }
-          },
+          where: { date: { gte: addDaysKey(today, -400), lte: today } },
           orderBy: { date: 'desc' }
         }
       }
     })
 
-    return habits.map((h) => ({
-      id: h.id,
-      name: h.name,
-      type: h.type,
-      frequencyType: h.frequencyType,
-      timeOfDay: h.timeOfDay,
-      logs: h.logs.map((l) => ({ date: l.date, status: l.status, value: l.value, note: l.note }))
-    }))
+    return habits.map((h) => {
+      const schedule = toSchedule(h)
+      const idx = indexLogs(h.logs.map(toLogLike))
+      const rate = completionRate(schedule, idx, startDate, endDate, today)
+      return {
+        id: h.id,
+        name: h.name,
+        icon: h.icon,
+        type: h.type,
+        frequencyType: h.frequencyType,
+        timeOfDay: h.timeOfDay,
+        currentStreak: currentStreak(schedule, idx, today),
+        completionRate: rate,
+        logs: h.logs
+          .filter((l) => l.date >= startDate && l.date <= endDate)
+          .map((l) => ({ date: l.date, status: l.status, value: l.value, note: l.note }))
+      }
+    })
   }
 
   private async toolSearchMoviesAndTv(args: Record<string, unknown>) {
@@ -532,13 +549,12 @@ Be concise but complete. Use bullet points or short paragraphs. Reference specif
 
       case 'queryHabitsAndLogs':
         for (const h of items) {
-          const completed =
-            (h.logs as { status: string }[])?.filter((l) => l.status === 'completed').length ?? 0
+          const rate = h.completionRate as { completed: number; due: number }
           refs.push({
             id: h.id,
             type: 'habit',
             title: h.name,
-            subtitle: `${completed}/${h.logs?.length ?? 0} completions`,
+            subtitle: `${rate.completed}/${rate.due} this period · ${h.currentStreak.length} ${h.currentStreak.unit} streak`,
             meta: {
               frequencyType: h.frequencyType,
               timeOfDay: h.timeOfDay,

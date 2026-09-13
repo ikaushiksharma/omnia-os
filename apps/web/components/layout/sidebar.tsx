@@ -38,15 +38,7 @@ const navData: NavGroup[] = [
     group: 'Lifestyle',
     items: [
       { title: 'Watchlist', icon: Bookmark, href: '/lifestyle/watchlist' },
-      {
-        title: 'Habit Tracker',
-        icon: InfinityIcon,
-        href: '/lifestyle/habit-tracker',
-        children: [
-          { title: 'Daily Habits', href: '/lifestyle/habit-tracker/dashboard' },
-          { title: 'Analytics', href: '/lifestyle/habit-tracker/analytics' }
-        ]
-      }
+      { title: 'Habits', icon: InfinityIcon, href: '/lifestyle/habit-tracker' }
     ]
   },
   {

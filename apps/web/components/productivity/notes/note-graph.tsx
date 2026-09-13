@@ -1,177 +1,282 @@
 'use client'
 
-import { notesApi } from '@repo/api-client'
+import { type NoteGraph as GraphData, notesApi } from '@repo/api-client'
+import { Button } from '@repo/ui/components/button'
+import { Input } from '@repo/ui/components/input'
+import { Skeleton } from '@repo/ui/components/skeleton'
+import { Switch } from '@repo/ui/components/switch'
 import { useQuery } from '@tanstack/react-query'
-import { useEffect, useState } from 'react'
+import {
+  forceCenter,
+  forceCollide,
+  forceLink,
+  forceManyBody,
+  forceSimulation,
+  forceX,
+  forceY,
+  type SimulationLinkDatum,
+  type SimulationNodeDatum
+} from 'd3-force'
+import { ArrowLeft, Minus, Plus, RotateCcw } from 'lucide-react'
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { noteKeys } from './notes-keys'
 
-interface NodePos {
+interface GNode extends SimulationNodeDatum {
   id: number
   label: string
-  x: number
-  y: number
-  vx: number
-  vy: number
+  degree: number
 }
+type GLink = SimulationLinkDatum<GNode>
 
-const W = 800
-const H = 500
-const NODE_R = 20
-const ITERATIONS = 200
+const MAX_NODES = 600
 
-function runForceLayout(
-  nodes: { id: number; label: string }[],
-  edges: { source: number; target: number }[]
-): NodePos[] {
-  const positions: NodePos[] = nodes.map((n, i) => ({
-    id: n.id,
-    label: n.label,
-    x: W / 2 + Math.cos((2 * Math.PI * i) / nodes.length) * 150,
-    y: H / 2 + Math.sin((2 * Math.PI * i) / nodes.length) * 150,
-    vx: 0,
-    vy: 0
-  }))
+function useSimulation(data: GraphData | undefined, showOrphans: boolean) {
+  const [tick, setTick] = useState(0)
+  const graph = useMemo(() => {
+    if (!data) return null
+    const degree = new Map<number, number>()
+    for (const e of data.edges) {
+      degree.set(e.source, (degree.get(e.source) ?? 0) + 1)
+      degree.set(e.target, (degree.get(e.target) ?? 0) + 1)
+    }
+    const nodes: GNode[] = data.nodes
+      .filter((n) => showOrphans || degree.has(n.id))
+      .slice(0, MAX_NODES)
+      .map((n) => ({ id: n.id, label: n.label, degree: degree.get(n.id) ?? 0 }))
+    const ids = new Set(nodes.map((n) => n.id))
+    const links: GLink[] = data.edges
+      .filter((e) => ids.has(e.source) && ids.has(e.target))
+      .map((e) => ({ source: e.source, target: e.target }))
+    return { nodes, links }
+  }, [data, showOrphans])
 
-  for (let iter = 0; iter < ITERATIONS; iter++) {
-    // Repulsion
-    for (let i = 0; i < positions.length; i++) {
-      const a = positions[i]
-      if (!a) continue
-      for (let j = i + 1; j < positions.length; j++) {
-        const b = positions[j]
-        if (!b) continue
-        const dx = b.x - a.x
-        const dy = b.y - a.y
-        const dist = Math.sqrt(dx * dx + dy * dy) || 1
-        const force = 3000 / (dist * dist)
-        a.vx -= (dx / dist) * force
-        a.vy -= (dy / dist) * force
-        b.vx += (dx / dist) * force
-        b.vy += (dy / dist) * force
-      }
+  useEffect(() => {
+    if (!graph) return
+    const sim = forceSimulation(graph.nodes)
+      .force(
+        'link',
+        forceLink<GNode, GLink>(graph.links)
+          .id((d) => d.id)
+          .distance(70)
+          .strength(0.6)
+      )
+      .force('charge', forceManyBody().strength(-160))
+      .force('center', forceCenter(0, 0))
+      // A gentle pull keeps unlinked notes on screen instead of drifting to the edges.
+      .force('x', forceX(0).strength(0.06))
+      .force('y', forceY(0).strength(0.06))
+      .force(
+        'collide',
+        forceCollide<GNode>().radius((d) => 10 + Math.min(d.degree, 8) * 1.5)
+      )
+      .stop()
+    // Tick in animation frames so a large graph never blocks input (the old layout ran
+    // 200 all-pairs iterations synchronously).
+    let frame = 0
+    const step = () => {
+      for (let i = 0; i < 3; i++) sim.tick()
+      setTick((t) => t + 1)
+      if (sim.alpha() > sim.alphaMin()) frame = requestAnimationFrame(step)
     }
-    // Attraction along edges
-    for (const e of edges) {
-      const a = positions.find((p) => p.id === e.source)
-      const b = positions.find((p) => p.id === e.target)
-      if (!a || !b) continue
-      const dx = b.x - a.x
-      const dy = b.y - a.y
-      const dist = Math.sqrt(dx * dx + dy * dy) || 1
-      const force = dist * 0.01
-      a.vx += (dx / dist) * force
-      a.vy += (dy / dist) * force
-      b.vx -= (dx / dist) * force
-      b.vy -= (dy / dist) * force
-    }
-    // Center gravity
-    for (const p of positions) {
-      p.vx += (W / 2 - p.x) * 0.002
-      p.vy += (H / 2 - p.y) * 0.002
-    }
-    // Apply + dampen
-    for (const p of positions) {
-      p.x = Math.max(NODE_R, Math.min(W - NODE_R, p.x + p.vx))
-      p.y = Math.max(NODE_R, Math.min(H - NODE_R, p.y + p.vy))
-      p.vx *= 0.85
-      p.vy *= 0.85
-    }
-  }
+    frame = requestAnimationFrame(step)
+    return () => cancelAnimationFrame(frame)
+  }, [graph])
 
-  return positions
+  return { graph, tick }
 }
 
 export function NoteGraph() {
-  const { data, isLoading } = useQuery({
-    queryKey: ['notes-graph'],
-    queryFn: notesApi.getGraph
-  })
-
-  const [positions, setPositions] = useState<NodePos[]>([])
-  const [hovered, setHovered] = useState<number | null>(null)
-
+  const router = useRouter()
+  const data = useQuery({ queryKey: noteKeys.graph, queryFn: notesApi.graph })
+  const [showOrphans, setShowOrphans] = useState(true)
+  const [filter, setFilter] = useState('')
+  const [hover, setHover] = useState<number | null>(null)
+  const [view, setView] = useState({ x: 0, y: 0, k: 1 })
+  const drag = useRef<{ x: number; y: number; vx: number; vy: number } | null>(null)
+  const boxRef = useRef<HTMLDivElement>(null)
+  const [size, setSize] = useState({ w: 800, h: 600 })
   useEffect(() => {
-    if (!data || data.nodes.length === 0) return
-    const pos = runForceLayout(data.nodes, data.edges)
-    setPositions(pos)
-  }, [data])
+    const el = boxRef.current
+    if (!el) return
+    const ro = new ResizeObserver(([entry]) => {
+      if (entry) setSize({ w: entry.contentRect.width, h: entry.contentRect.height })
+    })
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+  const { graph } = useSimulation(data.data, showOrphans)
 
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center h-64 text-muted-foreground text-sm">
-        Loading graph…
-      </div>
-    )
-  }
+  const neighbours = useMemo(() => {
+    const map = new Map<number, Set<number>>()
+    for (const l of graph?.links ?? []) {
+      const s = (l.source as GNode).id ?? (l.source as number)
+      const t = (l.target as GNode).id ?? (l.target as number)
+      if (!map.has(s)) map.set(s, new Set())
+      if (!map.has(t)) map.set(t, new Set())
+      map.get(s)!.add(t)
+      map.get(t)!.add(s)
+    }
+    return map
+  }, [graph])
 
-  if (!data || data.nodes.length === 0) {
-    return (
-      <div className="flex items-center justify-center h-64 text-muted-foreground text-sm">
-        No linked notes yet. Use <code className="mx-1 bg-muted px-1 rounded">[[note-id]]</code> in
-        notes to create links.
-      </div>
-    )
-  }
+  const q = filter.trim().toLowerCase()
+  const isMatch = (n: GNode) => !q || n.label.toLowerCase().includes(q)
+  const focus = hover
+  const lit = (id: number) => focus === null || id === focus || neighbours.get(focus)?.has(id)
 
   return (
-    <div className="rounded-xl border bg-card overflow-hidden">
-      <svg
-        viewBox={`0 0 ${W} ${H}`}
-        className="w-full h-auto"
-        style={{ maxHeight: H }}
-        aria-label="Note knowledge graph"
-      >
-        {/* Edges */}
-        {data.edges.map((e) => {
-          const edgeKey = `${e.source}-${e.target}`
-          const a = positions.find((p) => p.id === e.source)
-          const b = positions.find((p) => p.id === e.target)
-          if (!a || !b) return null
-          return (
-            <line
-              key={edgeKey}
-              x1={a.x}
-              y1={a.y}
-              x2={b.x}
-              y2={b.y}
-              stroke="hsl(var(--border))"
-              strokeWidth={1.5}
-            />
-          )
-        })}
-
-        {/* Nodes */}
-        {positions.map((p) => (
-          <g key={p.id}>
-            <a
-              href={`/productivity/notes/${p.id}`}
-              onMouseEnter={() => setHovered(p.id)}
-              onMouseLeave={() => setHovered(null)}
+    <div className="flex h-full min-h-0 flex-col">
+      <header className="flex flex-wrap items-center gap-2 border-b border-glass-border p-3">
+        <Button asChild variant="ghost" size="icon" className="size-9">
+          <Link href="/productivity/notes" aria-label="Back to notes">
+            <ArrowLeft />
+          </Link>
+        </Button>
+        <h1 className="font-semibold text-lg">Graph</h1>
+        <span className="text-xs text-muted-foreground">
+          {data.data ? `${data.data.nodes.length} notes · ${data.data.edges.length} links` : ''}
+        </span>
+        <div className="ml-auto flex flex-wrap items-center gap-3">
+          <Input
+            value={filter}
+            onChange={(e) => setFilter(e.target.value)}
+            placeholder="Highlight notes…"
+            aria-label="Highlight notes by title"
+            className="h-8 w-44"
+          />
+          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+            <Switch id="graph-orphans" checked={showOrphans} onCheckedChange={setShowOrphans} />
+            <label htmlFor="graph-orphans">Unlinked notes</label>
+          </div>
+          <div className="flex">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="size-8"
+              aria-label="Zoom out"
+              onClick={() => setView((v) => ({ ...v, k: Math.max(0.2, v.k / 1.25) }))}
             >
-              <circle
-                cx={p.x}
-                cy={p.y}
-                r={NODE_R}
-                fill={hovered === p.id ? 'hsl(var(--primary))' : 'hsl(var(--primary)/0.2)'}
-                stroke="hsl(var(--primary))"
-                strokeWidth={1.5}
-                className="transition-all cursor-pointer"
-              >
-                <title>{p.label}</title>
-              </circle>
-            </a>
-            <text
-              x={p.x}
-              y={p.y + NODE_R + 12}
-              textAnchor="middle"
-              fontSize={10}
-              fill="hsl(var(--muted-foreground))"
-              className="select-none"
+              <Minus />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="size-8"
+              aria-label="Zoom in"
+              onClick={() => setView((v) => ({ ...v, k: Math.min(4, v.k * 1.25) }))}
             >
-              {p.label.length > 16 ? p.label.slice(0, 15) + '…' : p.label}
-            </text>
-          </g>
-        ))}
-      </svg>
+              <Plus />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="size-8"
+              aria-label="Reset view"
+              onClick={() => setView({ x: 0, y: 0, k: 1 })}
+            >
+              <RotateCcw />
+            </Button>
+          </div>
+        </div>
+      </header>
+      <div ref={boxRef} className="relative min-h-0 flex-1">
+        {data.isPending ? (
+          <Skeleton className="m-4 h-[calc(100%-2rem)] rounded-2xl" />
+        ) : !graph || graph.nodes.length === 0 ? (
+          <div className="grid h-full place-items-center p-8 text-center text-sm text-muted-foreground">
+            {data.data?.nodes.length
+              ? 'None of your notes link to each other yet. Type [[ in a note to link one.'
+              : 'No notes yet.'}
+          </div>
+        ) : (
+          <svg
+            role="img"
+            aria-label={`Graph of ${graph.nodes.length} notes and ${graph.links.length} links. Use the notes list for keyboard navigation.`}
+            className="size-full cursor-grab touch-none select-none active:cursor-grabbing"
+            onPointerDown={(e) => {
+              ;(e.target as Element).setPointerCapture?.(e.pointerId)
+              drag.current = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y }
+            }}
+            onPointerMove={(e) => {
+              const d = drag.current
+              if (d)
+                setView((v) => ({ ...v, x: d.vx + e.clientX - d.x, y: d.vy + e.clientY - d.y }))
+            }}
+            onPointerUp={() => {
+              drag.current = null
+            }}
+            onWheel={(e) =>
+              setView((v) => ({
+                ...v,
+                k: Math.min(4, Math.max(0.2, v.k * (e.deltaY < 0 ? 1.1 : 0.9)))
+              }))
+            }
+          >
+            <g
+              transform={`translate(${size.w / 2 + view.x} ${size.h / 2 + view.y}) scale(${view.k})`}
+            >
+              {graph.links.map((l, i) => {
+                const s = l.source as GNode
+                const t = l.target as GNode
+                const on = focus !== null && (s.id === focus || t.id === focus)
+                return (
+                  <line
+                    // biome-ignore lint/suspicious/noArrayIndexKey: links have no id
+                    key={i}
+                    x1={s.x}
+                    y1={s.y}
+                    x2={t.x}
+                    y2={t.y}
+                    stroke={on ? 'var(--primary)' : 'var(--muted-foreground)'}
+                    strokeOpacity={focus === null ? 0.35 : on ? 0.9 : 0.08}
+                    strokeWidth={on ? 1.6 : 1}
+                  />
+                )
+              })}
+              {graph.nodes.map((n) => {
+                const r = 5 + Math.min(n.degree, 8) * 1.2
+                const dim = !lit(n.id) || (q && !isMatch(n))
+                return (
+                  // biome-ignore lint/a11y/noStaticElementInteractions: pointer affordance; the list is the keyboard path
+                  <g
+                    key={n.id}
+                    transform={`translate(${n.x ?? 0} ${n.y ?? 0})`}
+                    className="cursor-pointer"
+                    opacity={dim ? 0.18 : 1}
+                    onPointerEnter={() => setHover(n.id)}
+                    onPointerLeave={() => setHover(null)}
+                    onPointerDown={(e) => e.stopPropagation()}
+                    onClick={() => router.push(`/productivity/notes/${n.id}`)}
+                  >
+                    <circle
+                      r={r}
+                      fill={q && isMatch(n) ? 'var(--viz-warning)' : 'var(--primary)'}
+                      fillOpacity={n.degree ? 0.9 : 0.45}
+                      stroke="var(--background)"
+                      strokeWidth={1.5}
+                    />
+                    {(n.degree >= 3 || hover === n.id || (q && isMatch(n)) || view.k > 1.6) && (
+                      <text
+                        y={r + 11}
+                        textAnchor="middle"
+                        fontSize={11}
+                        fill="var(--foreground)"
+                        paintOrder="stroke"
+                        stroke="var(--background)"
+                        strokeWidth={3}
+                      >
+                        {n.label.length > 28 ? `${n.label.slice(0, 27)}…` : n.label}
+                      </text>
+                    )}
+                  </g>
+                )
+              })}
+            </g>
+          </svg>
+        )}
+      </div>
     </div>
   )
 }

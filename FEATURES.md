@@ -15,7 +15,7 @@ frontend surfaces it**.
 | --- | --- |
 | Monorepo | Turborepo + Bun workspaces (`apps/*`, `packages/*`) |
 | Backend | NestJS 11, Prisma 7 (PostgreSQL via `@prisma/adapter-pg`), Better Auth |
-| Frontend | Next.js 16 (App Router), React 19, Tailwind CSS v4, TanStack Query v5, Zustand |
+| Frontend | Next.js 16 (App Router), React 19, Tailwind CSS v4, TanStack Query v5, TipTap 3 |
 | Shared | `@repo/api-client` (typed fetch layer), `@repo/ui` (shadcn-style components), `@repo/typescript-config` |
 | AI | Google Gemini (`gemini-2.5-flash`) for search, email triage, daily briefing |
 | External | Gmail API, Google Calendar API, TMDB, Resend (email), Web Push (VAPID) |
@@ -27,6 +27,8 @@ apps/
   web/    Next.js app               → http://localhost:8000
 packages/
   api-client/   typed API surface + shared QueryClient + IndexedDB persister
+  core/         pure domain logic shared by API and web: day keys, habit schedule/streak
+                engine, note text/wikilink/template helpers (built with tsup; vitest)
   ui/           shared component library, theme CSS, TipTap styles
   typescript-config/
 ```
@@ -200,25 +202,38 @@ user can capture a task without picking a board.
 
 | Route | Purpose |
 | --- | --- |
-| `POST /`, `GET /`, `GET /:id`, `PATCH /:id`, `DELETE /:id` | CRUD |
-| `PUT /:id/links` | Replace this note's outgoing links (validates targets belong to the user) |
-| `GET /:id/backlinks` | Notes linking *to* this note |
-| `GET /graph` | `{ nodes, edges }` for the whole note graph |
+| `GET /` | Summaries only (never `content`), keyset-paginated: `?status=active\|archived\|trashed&folderId=&tag=&pinned=&daily=&sort=&order=&cursor=&limit=`; pinned first in the active list |
+| `POST /` | Create (`title?`, `content?`, `tags?`, `folderId?`, `templateKey?`) — defaults to a valid empty doc |
+| `GET /:id`, `PATCH /:id` | Read / update. `PATCH` needs `version` when title, content or tags change and returns **409** if the note moved on; pin/folder changes don't |
+| `DELETE /:id`, `POST /:id/restore`, `DELETE /:id/purge`, `POST /trash/empty` | Trash (30-day retention, purged by the hourly cron) |
+| `POST /:id/archive`, `/unarchive`, `/duplicate`, `POST /bulk` | Lifecycle and bulk actions |
+| `GET /search?q=` | Ranked full-text search (prefix matching, highlighted snippets) |
+| `GET /daily?date=&today=` | Get-or-create the daily note |
+| `GET /counts`, `/tags`, `PATCH /tags`, `/graph`, `/refs?ids=`, `/:id/backlinks` | Sidebar counts, tag list/rename/merge, graph, wikilink titles, backlinks |
+| `GET /:id/versions`, `/:id/versions/:v`, `PUT /:id/versions/:v/restore` | Version history |
+| `GET /export`, `POST /import` | JSON backup |
+| `/folders` (+ `/:folderId`, `/reorder`) | Nested folders |
 
-Content is stored as **TipTap JSON** (`Json` column) with a `tags[]` array. `NoteLink` is a
-self-referencing join table with a `(sourceNoteId, targetNoteId)` unique constraint.
+Model: `Note` (`@@map("note")`, user FK, `version`, `plainText`/`excerpt`/`wordCount` derived on
+write, `isPinned`, `archivedAt`, `deletedAt`, `dailyDate`, a generated `tsvector` column with a GIN
+index), `NoteFolder`, `NoteVersion` (a snapshot when an editing session starts or the title changes;
+newest 50 kept) and `NoteLink`. Links are **derived server-side** from wikilink nodes in the same
+transaction as the content write, so they can't disagree with the text.
 
-**Frontend** — `/productivity/notes` and `/productivity/notes/[noteId]`
+**Frontend** — `/productivity/notes`, `/productivity/notes/[noteId]`, `/productivity/notes/graph`
 
-- Rich TipTap 3 editor: StarterKit plus tables, task lists, text align, highlight, color, links,
-  emoji, subscript/superscript, underline, placeholder, and `code-block-lowlight` syntax
-  highlighting.
-- **Wikilinks** — `[[note-id]]` syntax is extracted from the TipTap JSON on save and synced via
-  `PUT /:id/links`; backlinks are shown on the note.
-- **Inline math** — `math-eval.tsx` is a custom ProseMirror plugin using `mathjs`: it evaluates
-  expressions per line as decorations and supports variable assignment (`x = 5`) carried forward in
-  scope, Soulver-style.
-- `note-graph.tsx` — visual graph of notes and their links.
+- Three panes: sidebar (Today's note, All / Pinned / Daily, folder tree, tags, Archive, Trash,
+  import/export), a virtualised list with full-text search and sort, and the editor. The list context
+  lives in the URL. Phones show one pane at a time.
+- **Autosave** (`hooks/use-note-autosave.ts`): one pipeline for title, tags and body; dirty fields
+  only; an IndexedDB draft that is deleted only after the server acknowledges; flush on hide / unload
+  (keepalive) / unmount; stale-draft recovery; a conflict banner on 409 ("Load theirs" / "Keep mine").
+- **Editor** (`editor/`): TipTap 3 with a slim toolbar, a selection bubble menu, `/` slash commands,
+  `[[` wikilinks with title search and "create note", `:` emoji, tables, task lists, highlighted code,
+  **calc blocks** (sandboxed mathjs; results are decorations, never written into the document),
+  find & replace (all matches, case, replace all), Markdown copy/download/import, version history.
+  Wikilinks store the target id and show its current title.
+- `note-graph.tsx` — d3-force layout ticked over animation frames, pan/zoom, neighbour highlighting.
 
 ### 4.4 Calendar
 
@@ -254,33 +269,46 @@ stop, optional task association pulled from My Day, and daily stats that refetch
 
 ### 5.1 Habit Tracker
 
+**Engine — `packages/core/src/habits`.** One pure implementation of scheduling, outcomes, streaks,
+completion rates and weekly progress, used by the API (habits, analytics, dashboard, briefing,
+digest, reminders, AI search) and the web app, so every surface shows the same numbers. It works on
+`YYYY-MM-DD` day keys only (UTC arithmetic on date-only values — DST can't skip or repeat a day).
+Rules: `skipped` pauses a streak, `missed` / a past unlogged scheduled day breaks it, an unlogged
+today is `pending`; `times_per_week` habits streak in weeks and their target shrinks for skipped days.
+
 **Backend — `/api/lifestyle/habits`**
 
-- `POST /`, `GET /`, `GET /:id`, `PATCH /:id`, `DELETE /:id`
-- `POST /:id/logs` — log a day as `completed | skipped | failed`, with an optional numeric `value`
-  and `note`.
-
-`Habit` supports `type: 'boolean' | 'numeric'` with a `targetValue`, and
-`frequencyType: 'daily' | 'specific_days' | 'times_per_week'` where `frequencyValues` holds the
-array or count. `timeOfDay` groups habits into morning/afternoon/evening/anytime.
-`HabitLog` is unique per `(habitId, date)` with `date` stored as a `YYYY-MM-DD` string.
-
-**Backend — `/api/lifestyle/analytics`**
-
-| Route | Returns |
+| Route | Purpose |
 | --- | --- |
-| `GET /heatmap?year=` | Per-day completion counts for a calendar year |
-| `GET /trends` | Completions grouped by habit and date, last 30 days |
-| `GET /summary` | Weekly summary |
-| `GET /streaks` | Current streaks per habit |
+| `GET /`, `POST /`, `GET/PATCH/DELETE /:id` | Habits (no logs embedded). Validated DTOs; `PATCH` can't touch ownership or bookkeeping fields |
+| `PATCH /reorder`, `POST /:id/archive`, `/unarchive` | Ordering and archiving (history kept) |
+| `GET /day?date=&today=` | The Today feed: habits listed that day with log, outcome, current streak and weekly progress |
+| `GET /logs?from=&to=` | Logs for a range (≤ 400 days) |
+| `PUT /:id/logs/:date`, `DELETE /:id/logs/:date` | Log / unlog. Numeric status is derived (`partial` below target, `completed` at it); returns the new streak |
+| `GET /:id/stats` | Stats, month calendar outcomes, weekday breakdown, journal |
+| `GET/PUT /reminders` | Daily check-in and per-habit reminder times |
 
-**Frontend** — `/lifestyle/habit-tracker/dashboard` and `/analytics`
+`/api/lifestyle/analytics/overview` returns completion rate vs the previous period, per-habit rates
+and streaks, a daily trend, a 365-day heatmap with relative intensity, and weekday / time-of-day
+breakdowns; `/insight` returns a cached Gemini reflection on last week (deterministic fallback).
 
-- Zustand store (`lib/store/habits-store.ts`) plus `lib/utils/habit-utils.ts` for local-date handling.
-- `date-selector.tsx` — scrub through days; `habit-list` / `habit-item` — tap to log, numeric input
-  for numeric habits; `habit-form` — create/edit; `habit-details` — per-habit history.
-- `notification-settings.tsx` — reminder time + push subscription.
-- Analytics page: `heatmap-chart`, `trends-chart`, `summary-cards` (Recharts).
+Models: `Habit` (enums, icon, colour, unit, step, start date, position, `archivedAt`), `HabitLog`
+(`date` stays a string with a format CHECK; status `completed | partial | skipped | missed`),
+`NotificationSettings` (unique per user/habit, `lastSentOn`), `HabitInsight`.
+
+**Time zones.** The browser's zone is stored in `User.timezone` (`components/providers/timezone-sync.tsx`);
+the client sends its date as `today`, which the server trusts within ±1 day (`common/clock`).
+
+**Frontend** — `/lifestyle/habit-tracker` (Today · Week · Insights tabs) and `/lifestyle/habit-tracker/[habitId]`
+
+- Today: a week strip with per-day completion rings, grouped habits, 44 px check / numeric stepper,
+  per-habit menu (skip, missed, note, clear, edit, archive).
+- Week: habits × days grid, tap to backfill, arrow-key navigation.
+- Insights: tiles, AI weekly reflection, trend, per-habit rates, weekday and time-of-day bars, heatmap.
+- Create/edit sheet with starter presets, schedule, reminder; Manage sheet for drag reordering and
+  archived habits; detail page with a navigable month calendar and journal.
+- Optimistic writes (`use-habit-actions.ts`) patch every cached view, run in order per habit and roll
+  back precisely on failure.
 
 ### 5.2 Watchlist (Movies & TV)
 
@@ -406,36 +434,33 @@ watchlist directly), habits show recent log status.
 | Route | Purpose |
 | --- | --- |
 | `GET /vapid-public-key` | Public key for the browser subscription |
-| `POST /subscribe` | Store a `PushSubscription` + reminder time |
-| `DELETE /unsubscribe` | Remove by endpoint |
-| `GET /cron/reminders` | Bearer `CRON_SECRET` |
-| `GET /cron/briefing` | Bearer `CRON_SECRET` |
-| `GET /cron/digest` | Bearer `CRON_SECRET` |
+| `POST /subscribe`, `DELETE /unsubscribe` | Store / remove a `PushSubscription` (endpoint is unique) |
+| `GET /subscription?endpoint=` | Whether the server still holds this browser's subscription |
+| `POST /test` | Send a test notification |
+| `GET /cron/hourly` | Bearer `CRON_SECRET` — reminders, briefing, digest and note-trash purge |
+| `GET /cron/reminders`, `/cron/briefing`, `/cron/digest` | Bearer `CRON_SECRET` — individual jobs |
 
-- **Web Push** via `web-push` with VAPID (`VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`).
-  A `410`/`404` from the push service prunes the dead subscription from the DB.
-- Reminder times are normalized to `HH:00` on subscribe so the hourly cron matches exactly.
+- **Web Push** via `web-push` with VAPID. A `410`/`404` prunes the dead subscription.
+- Everything is matched against each user's **local** hour (`User.timezone`): a 20:00 reminder fires
+  at 20:00 where the user is. Reminders are sent only for habits the engine says still need doing
+  today (scheduled, not done, not skipped, weekly target not met), at most once per local day
+  (`lastSentOn`), with a **Mark done** action when a single habit is left.
+- Cron endpoints are `@AllowAnonymous()` (cron calls carry no session) and check the bearer secret,
+  failing closed when `CRON_SECRET` is unset. `apps/api/vercel.json` calls `/api/.../cron/hourly`
+  every hour.
 
-**Scheduled jobs** (`@nestjs/schedule`, `CronService`)
+**Scheduled jobs** (`CronService.handleHourly`): habit reminders; the daily briefing at the user's
+07:00; the weekly digest on Sunday at the user's 20:00; purging notes in the trash for 30 days.
 
-| Schedule | Job |
-| --- | --- |
-| Every hour | Habit reminders — for settings matching the current `HH:00`, push a nudge listing incomplete habits |
-| `0 7 * * *` | Daily briefing push (title = greeting, body = the AI summary) |
-| `0 20 * * 0` | Weekly digest email |
-
-The `/cron/*` HTTP endpoints exist so the same jobs can be driven externally (e.g. Vercel Cron sets
-`Authorization: Bearer <CRON_SECRET>`), guarded by an exact bearer comparison that fails closed when
-`CRON_SECRET` is unset.
-
-**Weekly digest** (`DigestService`, Resend): last-7-days habit hit/miss table, completed vs. overdue
-task counts, and notes created — rendered as a dark-themed HTML email sent every Sunday.
+**Weekly digest** (`DigestService`, Resend): per-habit completed vs. scheduled for the last seven
+days (skips excluded), completed vs. overdue tasks, and notes created.
 
 ### Frontend
 
-`public/sw.js` is a service worker handling `push` (shows the notification with vibration) and
-`notificationclick` (focuses the app). Subscription is managed from
-`components/lifestyle/habit-tracker/notification-settings.tsx`.
+`public/sw.js` shows notifications (with actions), handles **Mark done** by logging the habit
+directly, opens the relevant page otherwise, and re-subscribes on `pushsubscriptionchange`.
+Reminder settings live in the Habits page (bell icon): this device's subscription, the daily
+check-in time, and per-habit reminders.
 
 ---
 

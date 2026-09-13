@@ -1,14 +1,21 @@
 'use client'
 
-import type { DashboardData, DashboardHabit } from '@repo/api-client'
-import { habitsApi } from '@repo/api-client'
+import type { DashboardData, HabitDayItem } from '@repo/api-client'
 import { Button } from '@repo/ui/components/button'
 import { Skeleton } from '@repo/ui/components/skeleton'
 import { cn } from '@repo/ui/lib/utils'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { ArrowRight, Check, Flame, Repeat2, Sprout } from 'lucide-react'
+import { ArrowRight, Flame, Repeat2, Sprout } from 'lucide-react'
 import Link from 'next/link'
-import { toast } from 'sonner'
+import { HabitCheck } from '@/components/lifestyle/habit-tracker/habit-check'
+import {
+  formatAmount,
+  frequencyLabel,
+  isItemDone,
+  streakLabel
+} from '@/components/lifestyle/habit-tracker/habit-display'
+import { HabitIcon } from '@/components/lifestyle/habit-tracker/habit-row'
+import { NumericStepper } from '@/components/lifestyle/habit-tracker/numeric-stepper'
+import { type LogAction, useHabitLog } from '@/components/lifestyle/habit-tracker/use-habit-actions'
 import { CardHead, DashCard, EmptyState, STATUS_COLOR } from './shared'
 
 /** A ring meter — one ratio against a limit, track is a lighter step of the fill. */
@@ -60,66 +67,66 @@ function RingMeter({
   )
 }
 
-function HabitRow({ habit }: { habit: DashboardHabit }) {
-  const queryClient = useQueryClient()
-  const isDone = habit.status === 'completed'
-
-  const log = useMutation({
-    mutationFn: () =>
-      habitsApi.logHabit(habit.id, {
-        date: new Date().toLocaleDateString('en-CA'),
-        status: isDone ? 'failed' : 'completed',
-        ...(habit.type === 'numeric' && !isDone ? { value: habit.targetValue ?? 1 } : {})
-      }),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['dashboard'] })
-      queryClient.invalidateQueries({ queryKey: ['habits'] })
-    },
-    onError: () => toast.error('Could not update that habit')
-  })
+function HabitRow({ item, date }: { item: HabitDayItem; date: string }) {
+  const { habit, outcome, streak, log } = item
+  const mutation = useHabitLog(habit)
+  const write = (action: LogAction) => mutation.mutate({ date, today: date, action })
+  const done = isItemDone(item)
 
   return (
-    <li className="group flex items-center gap-3 rounded-xl px-3 py-2 transition-colors hover:bg-accent/50">
-      <button
-        type="button"
-        onClick={() => log.mutate()}
-        disabled={log.isPending}
-        aria-pressed={isDone}
-        aria-label={`${isDone ? 'Undo' : 'Complete'} ${habit.name}`}
-        className={cn(
-          'flex size-6 shrink-0 items-center justify-center rounded-full border transition-all',
-          isDone
-            ? 'border-transparent text-white'
-            : 'border-glass-border text-transparent hover:border-[var(--viz-good)] hover:text-[var(--viz-good)]'
-        )}
-        style={isDone ? { backgroundColor: STATUS_COLOR.good } : undefined}
+    <li className="flex items-center gap-2.5 rounded-xl px-2 py-1.5 transition-colors hover:bg-accent/50">
+      <Link
+        href={`/lifestyle/habit-tracker/${habit.id}`}
+        className="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
-        <Check className="size-3.5" />
-      </button>
-
-      <div className="min-w-0 flex-1">
-        <p className={cn('truncate text-sm', isDone && 'text-muted-foreground line-through')}>
-          {habit.name}
-        </p>
-        <p className="truncate text-[11px] text-muted-foreground capitalize">
-          {habit.timeOfDay}
-          {habit.weeklyTarget
-            ? ` · ${habit.doneThisWeek}/${habit.weeklyTarget} this week`
-            : habit.targetValue
-              ? ` · target ${habit.targetValue}`
-              : ''}
-        </p>
-      </div>
-
-      {habit.streak > 0 && (
-        <span
-          className="flex shrink-0 items-center gap-1 text-[11px] tabular-nums"
-          style={{ color: STATUS_COLOR.warning }}
-          title={`${habit.streak} day streak`}
-        >
-          <Flame className="size-3" />
-          {habit.streak}
+        <HabitIcon habit={habit} className="size-8 text-base" />
+        <span className="min-w-0">
+          <span className={cn('block truncate text-sm', done && 'text-muted-foreground')}>
+            {habit.name}
+          </span>
+          <span className="block truncate text-[11px] text-muted-foreground">
+            {item.weekly
+              ? `${item.weekly.done}/${item.weekly.target} this week`
+              : habit.type === 'numeric'
+                ? `${formatAmount(log?.value ?? 0)}/${formatAmount(habit.targetValue, habit.unit)}`
+                : frequencyLabel(habit)}
+          </span>
         </span>
+      </Link>
+
+      {streak.length > 0 && (
+        <span
+          className="flex shrink-0 items-center gap-0.5 text-[11px] tabular-nums"
+          style={{ color: STATUS_COLOR.warning }}
+          title={streakLabel(streak)}
+        >
+          <Flame className="size-3" aria-hidden />
+          {streak.length}
+        </span>
+      )}
+
+      {habit.type === 'numeric' && outcome !== 'skipped' && outcome !== 'missed' ? (
+        <NumericStepper
+          habit={habit}
+          log={log}
+          compact
+          onSetValue={(value) =>
+            write(value > 0 ? { kind: 'set', input: { value } } : { kind: 'clear' })
+          }
+        />
+      ) : (
+        <HabitCheck
+          size="sm"
+          outcome={outcome}
+          name={habit.name}
+          onToggle={() =>
+            write(
+              outcome === 'completed'
+                ? { kind: 'clear' }
+                : { kind: 'set', input: { status: 'completed' } }
+            )
+          }
+        />
       )}
     </li>
   )
@@ -144,7 +151,7 @@ export function HabitsCard({
         icon={Repeat2}
         action={
           <Button variant="ghost" size="sm" asChild className="h-7 px-2 text-xs">
-            <Link href="/lifestyle/habit-tracker/dashboard">
+            <Link href="/lifestyle/habit-tracker">
               All <ArrowRight className="size-3" />
             </Link>
           </Button>
@@ -163,7 +170,7 @@ export function HabitsCard({
           message="No habits scheduled today."
           action={
             <Button variant="outline" size="sm" asChild className="mt-1 h-8 rounded-lg text-xs">
-              <Link href="/lifestyle/habit-tracker/dashboard">Build a habit</Link>
+              <Link href="/lifestyle/habit-tracker">Build a habit</Link>
             </Button>
           }
         />
@@ -174,12 +181,12 @@ export function HabitsCard({
             <p className="text-muted-foreground text-xs">
               {habits && habits.completedToday >= habits.dueToday
                 ? 'Every habit logged today. Nice.'
-                : `${(habits?.dueToday ?? 0) - (habits?.completedToday ?? 0)} left to log — tap a circle to check one off.`}
+                : `${(habits?.dueToday ?? 0) - (habits?.completedToday ?? 0)} left — tap to check one off.`}
             </p>
           </div>
           <ul className="flex-1 space-y-0.5 overflow-y-auto px-2 pb-4">
-            {items.map((habit) => (
-              <HabitRow key={habit.id} habit={habit} />
+            {items.map((item) => (
+              <HabitRow key={item.habit.id} item={item} date={habits?.date ?? ''} />
             ))}
           </ul>
         </>

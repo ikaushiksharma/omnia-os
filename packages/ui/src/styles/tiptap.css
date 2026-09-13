@@ -1,221 +1,316 @@
-/* ─── Tiptap / ProseMirror scoped styles ─────────────────────────────────────
-   Tailwind v4 preflight resets list-style, margin, padding on all elements.
-   We restore them here under .tiptap-editor so they don't bleed globally.
+/* ─── Note editor (TipTap / ProseMirror) ─────────────────────────────────────
+   Scoped to .tiptap-editor. Tailwind's preflight strips list styles and margins
+   globally, so they are restored here. Vertical rhythm comes from one rule
+   (`> * + *`); elements don't add their own bottom margins on top of it.
 ────────────────────────────────────────────────────────────────────────────── */
 .tiptap-editor .ProseMirror {
   outline: none;
-  min-height: 24rem;
-  color: var(--card-foreground);
+  min-height: 60vh;
+  color: var(--foreground);
   font-size: 1rem;
-  line-height: 0.75;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+  caret-color: var(--primary);
+  padding-bottom: 30vh; /* room to type near the bottom of the screen */
 }
 
 .tiptap-editor .ProseMirror > * + * {
   margin-top: 0.75em;
 }
 
-/* Headings */
+.tiptap-editor .ProseMirror :is(h1, h2, h3, h4) {
+  line-height: 1.25;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
 .tiptap-editor .ProseMirror h1 {
   font-size: 1.875rem;
-  font-weight: 700;
-  line-height: 1.2;
-  margin-top: 1.5em;
-  margin-bottom: 0.4em;
+  margin-top: 1.4em;
 }
 .tiptap-editor .ProseMirror h2 {
-  font-size: 1.5rem;
-  font-weight: 700;
-  line-height: 1.3;
-  margin-top: 1.25em;
-  margin-bottom: 0.35em;
+  font-size: 1.45rem;
+  margin-top: 1.3em;
 }
 .tiptap-editor .ProseMirror h3 {
-  font-size: 1.25rem;
-  font-weight: 600;
-  line-height: 1.4;
-  margin-top: 1em;
-  margin-bottom: 0.3em;
+  font-size: 1.2rem;
+  margin-top: 1.1em;
 }
 .tiptap-editor .ProseMirror h4 {
-  font-size: 1.1rem;
-  font-weight: 600;
-  line-height: 1.4;
-  margin-top: 0.75em;
-  margin-bottom: 0.25em;
+  font-size: 1.05rem;
+  margin-top: 1em;
+}
+.tiptap-editor .ProseMirror > :first-child {
+  margin-top: 0;
 }
 
-/* Paragraph */
-.tiptap-editor .ProseMirror p {
-  margin-bottom: 0.5em;
-}
-
-/* Lists — explicit style so preflight can't strip them */
+/* Lists */
 .tiptap-editor .ProseMirror ul {
   list-style-type: disc;
   padding-left: 1.5em;
-  margin-top: 0.5em;
-  margin-bottom: 0.75em;
 }
 .tiptap-editor .ProseMirror ol {
   list-style-type: decimal;
   padding-left: 1.5em;
-  margin-top: 0.5em;
-  margin-bottom: 0.75em;
 }
-.tiptap-editor .ProseMirror li {
+.tiptap-editor .ProseMirror li > * + * {
+  margin-top: 0.25em;
+}
+.tiptap-editor .ProseMirror li + li {
   margin-top: 0.2em;
-  margin-bottom: 0.2em;
-  padding-left: 0.25em;
+}
+.tiptap-editor .ProseMirror li::marker {
+  color: var(--muted-foreground);
 }
 .tiptap-editor .ProseMirror ul ul {
   list-style-type: circle;
-  margin-top: 0.2em;
-  margin-bottom: 0;
 }
 .tiptap-editor .ProseMirror ul ul ul {
   list-style-type: square;
 }
 .tiptap-editor .ProseMirror ol ol {
   list-style-type: lower-alpha;
-  margin-top: 0.2em;
-  margin-bottom: 0;
 }
 
 /* Task list */
 .tiptap-editor .ProseMirror ul[data-type="taskList"] {
-  list-style-type: none;
-  padding-left: 0;
+  list-style: none;
+  padding-left: 0.1em;
 }
 .tiptap-editor .ProseMirror ul[data-type="taskList"] li {
   display: flex;
   align-items: flex-start;
-  gap: 0.5em;
-  padding-left: 0;
+  gap: 0.55em;
 }
 .tiptap-editor .ProseMirror ul[data-type="taskList"] li > label {
-  display: flex;
-  align-items: center;
-  margin-top: 0.2em;
+  flex: none;
+  margin-top: 0.3em;
   user-select: none;
 }
 .tiptap-editor .ProseMirror ul[data-type="taskList"] li > label input {
+  width: 1.05em;
+  height: 1.05em;
   margin: 0;
   cursor: pointer;
+  accent-color: var(--primary);
 }
 .tiptap-editor .ProseMirror ul[data-type="taskList"] li > div {
   flex: 1;
+  min-width: 0;
 }
 .tiptap-editor .ProseMirror ul[data-type="taskList"] li[data-checked="true"] > div {
   text-decoration: line-through;
-  opacity: 0.6;
+  color: var(--muted-foreground);
 }
 
 /* Blockquote */
 .tiptap-editor .ProseMirror blockquote {
-  border-left: 4px solid var(--border);
+  border-left: 3px solid color-mix(in srgb, var(--primary) 55%, transparent);
   padding-left: 1em;
-  margin-left: 0;
-  margin-right: 0;
-  font-style: italic;
   color: var(--muted-foreground);
 }
 
 /* Inline code */
-.tiptap-editor .ProseMirror code {
-  background: var(--muted);
-  border-radius: 0.25rem;
-  padding: 0.1em 0.35em;
+.tiptap-editor .ProseMirror :not(pre) > code {
+  background: color-mix(in srgb, var(--foreground) 8%, transparent);
+  border-radius: 0.3rem;
+  padding: 0.12em 0.35em;
   font-size: 0.875em;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
-/* Code block */
+/* Code blocks (lowlight emits highlight.js class names) */
 .tiptap-editor .ProseMirror pre {
-  background: var(--muted);
-  border-radius: 0.375rem;
-  padding: 1em;
+  background: color-mix(in srgb, var(--foreground) 6%, transparent);
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  padding: 0.85em 1em;
   overflow-x: auto;
-  margin-top: 0.75em;
-  margin-bottom: 0.75em;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.85em;
+  line-height: 1.6;
+  tab-size: 2;
 }
 .tiptap-editor .ProseMirror pre code {
-  background: transparent;
+  background: none;
   padding: 0;
-  font-size: 0.875em;
+  font-size: inherit;
+}
+.tiptap-editor .hljs-comment,
+.tiptap-editor .hljs-quote {
+  color: var(--muted-foreground);
+  font-style: italic;
+}
+.tiptap-editor .hljs-keyword,
+.tiptap-editor .hljs-selector-tag,
+.tiptap-editor .hljs-built_in {
+  color: var(--viz-1);
+}
+.tiptap-editor .hljs-string,
+.tiptap-editor .hljs-attr,
+.tiptap-editor .hljs-template-variable {
+  color: var(--viz-3);
+}
+.tiptap-editor .hljs-number,
+.tiptap-editor .hljs-literal,
+.tiptap-editor .hljs-symbol {
+  color: var(--viz-2);
+}
+.tiptap-editor .hljs-title,
+.tiptap-editor .hljs-section,
+.tiptap-editor .hljs-function {
+  color: var(--viz-4);
+}
+.tiptap-editor .hljs-type,
+.tiptap-editor .hljs-meta,
+.tiptap-editor .hljs-tag {
+  color: var(--primary);
 }
 
-/* Highlight */
+/* Calc blocks: results are decorations, never part of the document */
+.tiptap-editor .ProseMirror pre.calc-block {
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--viz-3) 45%, var(--border));
+  white-space: pre-wrap;
+}
+.tiptap-editor .ProseMirror pre.calc-block::before {
+  content: "calc";
+  display: block;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+  margin-bottom: 0.2em;
+}
+.tiptap-editor .calc-result {
+  color: var(--viz-3);
+  font-weight: 600;
+  user-select: none;
+  pointer-events: none;
+  margin-left: 0.75em;
+}
+.tiptap-editor .calc-result.is-error {
+  color: var(--muted-foreground);
+  font-weight: 400;
+}
+
+/* Highlight — tinted so text stays readable in dark themes */
 .tiptap-editor .ProseMirror mark {
-  background-color: var(--color-yellow-200, #fef08a);
-  border-radius: 2px;
-  padding: 0 2px;
+  background-color: color-mix(in srgb, var(--viz-warning) 35%, transparent);
+  color: inherit;
+  border-radius: 0.2em;
+  padding: 0 0.1em;
 }
 
-/* Horizontal rule */
 .tiptap-editor .ProseMirror hr {
   border: none;
   border-top: 1px solid var(--border);
-  margin: 1.5em 0;
+  margin: 1.75em 0;
+}
+.tiptap-editor .ProseMirror hr.ProseMirror-selectednode {
+  border-top-color: var(--primary);
 }
 
-/* Strong / em */
-.tiptap-editor .ProseMirror strong {
-  font-weight: 700;
+/* Tables */
+.tiptap-editor .ProseMirror .tableWrapper {
+  overflow-x: auto;
 }
-.tiptap-editor .ProseMirror em {
-  font-style: italic;
-}
-.tiptap-editor .ProseMirror u {
-  text-decoration: underline;
-}
-.tiptap-editor .ProseMirror s {
-  text-decoration: line-through;
-}
-
-/* Table */
 .tiptap-editor .ProseMirror table {
   border-collapse: collapse;
   width: 100%;
-  margin-top: 0.75em;
-  margin-bottom: 0.75em;
-  overflow: hidden;
+  table-layout: fixed;
 }
-.tiptap-editor .ProseMirror table td,
-.tiptap-editor .ProseMirror table th {
+.tiptap-editor .ProseMirror :is(td, th) {
   border: 1px solid var(--border);
   padding: 0.4em 0.6em;
-  min-width: 1em;
+  min-width: 4em;
   vertical-align: top;
   position: relative;
 }
-.tiptap-editor .ProseMirror table th {
-  background: var(--muted);
+.tiptap-editor .ProseMirror th {
+  background: color-mix(in srgb, var(--foreground) 5%, transparent);
   font-weight: 600;
   text-align: left;
 }
-.tiptap-editor .ProseMirror table .selectedCell::after {
+.tiptap-editor .ProseMirror .selectedCell::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: rgba(210, 187, 255, 0.15);
+  background: color-mix(in srgb, var(--primary) 15%, transparent);
   pointer-events: none;
 }
 
-/* Placeholder */
+/* Placeholders (per empty node) */
+.tiptap-editor .ProseMirror .is-empty::before,
 .tiptap-editor .ProseMirror p.is-editor-empty:first-child::before {
   content: attr(data-placeholder);
-  color: var(--muted-foreground);
+  color: color-mix(in srgb, var(--muted-foreground) 70%, transparent);
   pointer-events: none;
   float: left;
   height: 0;
 }
 
-/* Link */
-.tiptap-editor .ProseMirror a {
+/* Links */
+.tiptap-editor .ProseMirror a:not([data-wikilink]) {
   color: var(--primary);
   text-decoration: underline;
+  text-underline-offset: 0.18em;
   cursor: pointer;
 }
-.tiptap-editor .ProseMirror a:hover {
-  opacity: 0.8;
+
+/* Wikilinks */
+.tiptap-editor .wikilink {
+  display: inline;
+  border-radius: 0.35em;
+  padding: 0.05em 0.3em;
+  color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 12%, transparent);
+  text-decoration: none;
+  cursor: pointer;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.tiptap-editor .wikilink:hover {
+  background: color-mix(in srgb, var(--primary) 20%, transparent);
+}
+.tiptap-editor .wikilink.is-missing {
+  color: var(--muted-foreground);
+  background: transparent;
+  text-decoration: line-through;
+}
+.tiptap-editor .ProseMirror-selectednode .wikilink,
+.tiptap-editor .wikilink.ProseMirror-selectednode {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+
+/* Find & replace */
+.tiptap-editor .search-match {
+  background: color-mix(in srgb, var(--viz-warning) 30%, transparent);
+  border-radius: 2px;
+}
+.tiptap-editor .search-match.is-current {
+  background: color-mix(in srgb, var(--viz-2) 55%, transparent);
+}
+
+/* Suggestion trigger text while a popup is open */
+.tiptap-editor .suggestion-query {
+  color: var(--primary);
+}
+
+.tiptap-editor .ProseMirror[contenteditable="false"] {
+  caret-color: transparent;
+}
+
+@media (max-width: 640px) {
+  .tiptap-editor .ProseMirror {
+    font-size: 1.0625rem;
+  } /* ≥16px avoids iOS zoom on focus */
+}
+
+@media print {
+  .tiptap-editor .ProseMirror {
+    min-height: 0;
+    padding-bottom: 0;
+    color: #000;
+  }
 }

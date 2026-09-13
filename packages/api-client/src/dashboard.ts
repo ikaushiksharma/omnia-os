@@ -1,4 +1,5 @@
 import { apiFetch } from './client'
+import type { HabitDayItem } from './habits'
 
 export type TaskPriority = 'urgent' | 'high' | 'medium' | 'low'
 
@@ -48,20 +49,6 @@ export interface AgendaEntry {
   projectName: string | null
 }
 
-export interface DashboardHabit {
-  id: string
-  name: string
-  type: string
-  targetValue: number | null
-  timeOfDay: string
-  frequencyType: string
-  weeklyTarget: number | null
-  doneThisWeek: number
-  status: 'completed' | 'skipped' | 'failed' | null
-  value: number | null
-  streak: number
-}
-
 export interface DashboardProject {
   id: string
   name: string
@@ -103,11 +90,13 @@ export interface DashboardData {
   agenda: AgendaEntry[]
 
   habits: {
+    /** The day the habit feed is for — the browser's today when it was sent. */
+    date: string
     total: number
     dueToday: number
     completedToday: number
     completionRate: number
-    items: DashboardHabit[]
+    items: HabitDayItem[]
   }
 
   focus: {
@@ -153,7 +142,9 @@ export interface DailyBriefing {
 }
 
 export const dashboardApi = {
-  getDashboardData: (days = 30) => apiFetch<DashboardData>(`/dashboard?days=${days}`),
+  /** `today` is the browser's date so the habits block matches the Habit Tracker exactly. */
+  getDashboardData: (days = 30, today?: string) =>
+    apiFetch<DashboardData>(`/dashboard?days=${days}${today ? `&today=${today}` : ''}`),
   getActivity: (days = 30) => apiFetch<ActivityResponse>(`/dashboard/activity?days=${days}`),
   getBriefing: () => apiFetch<DailyBriefing>('/dashboard/briefing')
 }

@@ -1,7 +1,10 @@
 import { GoogleGenerativeAI } from '@google/generative-ai'
 import { Injectable, Logger } from '@nestjs/common'
-import { endOfDay, format, startOfDay } from 'date-fns'
+import { endOfDay, startOfDay } from 'date-fns'
+import { ClockService } from '../common/clock/clock.service'
 import { PrismaService } from '../common/prisma/prisma.service'
+import { localHourFor } from '../common/utils/dates'
+import { HabitsService } from '../lifestyle/habits/habits.service'
 
 export interface DailyBriefing {
   greeting: string
@@ -15,13 +18,17 @@ export interface DailyBriefing {
 export class BriefingService {
   private readonly logger = new Logger(BriefingService.name)
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly clock: ClockService,
+    private readonly habits: HabitsService
+  ) {}
 
   async getBriefing(userId: string): Promise<DailyBriefing> {
-    const today = format(new Date(), 'yyyy-MM-dd')
     const now = new Date()
+    const timezone = await this.clock.timezoneOf(userId)
 
-    const [urgentTasks, incompleteHabits, urgentEmails, user] = await Promise.all([
+    const [urgentTasks, habitDay, urgentEmails, user] = await Promise.all([
       this.prisma.task.findMany({
         where: {
           userId,
@@ -35,13 +42,8 @@ export class BriefingService {
         orderBy: [{ isUrgent: 'desc' }, { dueDate: 'asc' }],
         take: 5
       }),
-      this.prisma.habit.findMany({
-        where: {
-          userId,
-          logs: { none: { date: today, status: 'completed' } }
-        },
-        take: 5
-      }),
+      // Same engine as every other surface: only habits scheduled today and still open.
+      this.habits.day(userId, {}),
       this.prisma.emailCache.findMany({
         where: { userId, urgency: 'urgent', isRead: false },
         orderBy: { date: 'desc' },
@@ -57,7 +59,10 @@ export class BriefingService {
       dueDate: t.dueDate?.toISOString()
     }))
 
-    const habitReminders = incompleteHabits.map((h) => ({ id: h.id, name: h.name }))
+    const habitReminders = habitDay.items
+      .filter((i) => i.needsAttention)
+      .slice(0, 5)
+      .map((i) => ({ id: i.habit.id, name: i.habit.name }))
 
     const emailAlerts = urgentEmails.map((e) => ({
       id: e.id,
@@ -72,7 +77,7 @@ export class BriefingService {
       emailAlerts
     )
 
-    const hour = now.getHours()
+    const hour = Number(localHourFor(timezone, now).slice(0, 2))
     const greetingWord = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'
     const greeting = `${greetingWord}, ${user?.name ?? 'there'}!`
 

@@ -34,6 +34,7 @@
     "@prisma/adapter-pg": "^7.0.0",
     "@prisma/client": "^7.8.0",
     "@prisma/client-runtime-utils": "^7.8.0",
+    "@repo/core": "*",
     "@thallesp/nestjs-better-auth": "^2.6.0",
     "axios": "^1.16.0",
     "better-auth": "^1.6.11",
@@ -88,6 +89,9 @@
       "**/*.(t|j)s"
     ],
     "coverageDirectory": "../coverage",
-    "testEnvironment": "node"
+    "testEnvironment": "node",
+    "moduleNameMapper": {
+      "^@repo/core$": "<rootDir>/../../../packages/core/src/index.ts"
+    }
   }
 }

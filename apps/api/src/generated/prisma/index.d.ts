@@ -49,10 +49,20 @@ export type WatchlistItem = $Result.DefaultSelection<Prisma.$WatchlistItemPayloa
  */
 export type WatchlistInvitation = $Result.DefaultSelection<Prisma.$WatchlistInvitationPayload>
 /**
+ * Model NoteFolder
+ * A folder in the notes sidebar. Deleting one moves its notes to "no folder" and removes subfolders.
+ */
+export type NoteFolder = $Result.DefaultSelection<Prisma.$NoteFolderPayload>
+/**
  * Model Note
  * 
  */
 export type Note = $Result.DefaultSelection<Prisma.$NotePayload>
+/**
+ * Model NoteVersion
+ * Point-in-time snapshots for version history (newest 50 kept per note).
+ */
+export type NoteVersion = $Result.DefaultSelection<Prisma.$NoteVersionPayload>
 /**
  * Model EmailCache
  * 
@@ -94,6 +104,11 @@ export type NotificationSettings = $Result.DefaultSelection<Prisma.$Notification
  */
 export type PushSubscription = $Result.DefaultSelection<Prisma.$PushSubscriptionPayload>
 /**
+ * Model HabitInsight
+ * Cached Gemini summary of a user's week of habits, one per week.
+ */
+export type HabitInsight = $Result.DefaultSelection<Prisma.$HabitInsightPayload>
+/**
  * Model CalendarEvent
  * 
  */
@@ -129,6 +144,43 @@ export const WatchItemStatus: {
 
 export type WatchItemStatus = (typeof WatchItemStatus)[keyof typeof WatchItemStatus]
 
+
+export const HabitType: {
+  boolean: 'boolean',
+  numeric: 'numeric'
+};
+
+export type HabitType = (typeof HabitType)[keyof typeof HabitType]
+
+
+export const HabitFrequency: {
+  daily: 'daily',
+  specific_days: 'specific_days',
+  times_per_week: 'times_per_week'
+};
+
+export type HabitFrequency = (typeof HabitFrequency)[keyof typeof HabitFrequency]
+
+
+export const HabitTimeOfDay: {
+  morning: 'morning',
+  afternoon: 'afternoon',
+  evening: 'evening',
+  anytime: 'anytime'
+};
+
+export type HabitTimeOfDay = (typeof HabitTimeOfDay)[keyof typeof HabitTimeOfDay]
+
+
+export const HabitLogStatus: {
+  completed: 'completed',
+  partial: 'partial',
+  skipped: 'skipped',
+  missed: 'missed'
+};
+
+export type HabitLogStatus = (typeof HabitLogStatus)[keyof typeof HabitLogStatus]
+
 }
 
 export type InvitationStatus = $Enums.InvitationStatus
@@ -138,6 +190,22 @@ export const InvitationStatus: typeof $Enums.InvitationStatus
 export type WatchItemStatus = $Enums.WatchItemStatus
 
 export const WatchItemStatus: typeof $Enums.WatchItemStatus
+
+export type HabitType = $Enums.HabitType
+
+export const HabitType: typeof $Enums.HabitType
+
+export type HabitFrequency = $Enums.HabitFrequency
+
+export const HabitFrequency: typeof $Enums.HabitFrequency
+
+export type HabitTimeOfDay = $Enums.HabitTimeOfDay
+
+export const HabitTimeOfDay: typeof $Enums.HabitTimeOfDay
+
+export type HabitLogStatus = $Enums.HabitLogStatus
+
+export const HabitLogStatus: typeof $Enums.HabitLogStatus
 
 /**
  * ##  Prisma Client ʲˢ
@@ -331,6 +399,16 @@ export class PrismaClient<
   get watchlistInvitation(): Prisma.WatchlistInvitationDelegate<ExtArgs, ClientOptions>;
 
   /**
+   * `prisma.noteFolder`: Exposes CRUD operations for the **NoteFolder** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more NoteFolders
+    * const noteFolders = await prisma.noteFolder.findMany()
+    * ```
+    */
+  get noteFolder(): Prisma.NoteFolderDelegate<ExtArgs, ClientOptions>;
+
+  /**
    * `prisma.note`: Exposes CRUD operations for the **Note** model.
     * Example usage:
     * ```ts
@@ -339,6 +417,16 @@ export class PrismaClient<
     * ```
     */
   get note(): Prisma.NoteDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.noteVersion`: Exposes CRUD operations for the **NoteVersion** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more NoteVersions
+    * const noteVersions = await prisma.noteVersion.findMany()
+    * ```
+    */
+  get noteVersion(): Prisma.NoteVersionDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.emailCache`: Exposes CRUD operations for the **EmailCache** model.
@@ -419,6 +507,16 @@ export class PrismaClient<
     * ```
     */
   get pushSubscription(): Prisma.PushSubscriptionDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.habitInsight`: Exposes CRUD operations for the **HabitInsight** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more HabitInsights
+    * const habitInsights = await prisma.habitInsight.findMany()
+    * ```
+    */
+  get habitInsight(): Prisma.HabitInsightDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.calendarEvent`: Exposes CRUD operations for the **CalendarEvent** model.
@@ -890,7 +988,9 @@ export namespace Prisma {
     Watchlist: 'Watchlist',
     WatchlistItem: 'WatchlistItem',
     WatchlistInvitation: 'WatchlistInvitation',
+    NoteFolder: 'NoteFolder',
     Note: 'Note',
+    NoteVersion: 'NoteVersion',
     EmailCache: 'EmailCache',
     Project: 'Project',
     Column: 'Column',
@@ -899,6 +999,7 @@ export namespace Prisma {
     HabitLog: 'HabitLog',
     NotificationSettings: 'NotificationSettings',
     PushSubscription: 'PushSubscription',
+    HabitInsight: 'HabitInsight',
     CalendarEvent: 'CalendarEvent',
     FocusSession: 'FocusSession',
     NoteLink: 'NoteLink'
@@ -917,7 +1018,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "session" | "account" | "verification" | "watchlist" | "watchlistItem" | "watchlistInvitation" | "note" | "emailCache" | "project" | "column" | "task" | "habit" | "habitLog" | "notificationSettings" | "pushSubscription" | "calendarEvent" | "focusSession" | "noteLink"
+      modelProps: "user" | "session" | "account" | "verification" | "watchlist" | "watchlistItem" | "watchlistInvitation" | "noteFolder" | "note" | "noteVersion" | "emailCache" | "project" | "column" | "task" | "habit" | "habitLog" | "notificationSettings" | "pushSubscription" | "habitInsight" | "calendarEvent" | "focusSession" | "noteLink"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -1439,6 +1540,80 @@ export namespace Prisma {
           }
         }
       }
+      NoteFolder: {
+        payload: Prisma.$NoteFolderPayload<ExtArgs>
+        fields: Prisma.NoteFolderFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.NoteFolderFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$NoteFolderPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.NoteFolderFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$NoteFolderPayload>
+          }
+          findFirst: {
+            args: Prisma.NoteFolderFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$NoteFolderPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.NoteFolderFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$NoteFolderPayload>
+          }
+          findMany: {
+            args: Prisma.NoteFolderFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$NoteFolderPayload>[]
+          }
+          create: {
+            args: Prisma.NoteFolderCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$NoteFolderPayload>
+          }
+          createMany: {
+            args: Prisma.NoteFolderCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.NoteFolderCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$NoteFolderPayload>[]
+          }
+          delete: {
+            args: Prisma.NoteFolderDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$NoteFolderPayload>
+          }
+          update: {
+            args: Prisma.NoteFolderUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$NoteFolderPayload>
+          }
+          deleteMany: {
+            args: Prisma.NoteFolderDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.NoteFolderUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.NoteFolderUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$NoteFolderPayload>[]
+          }
+          upsert: {
+            args: Prisma.NoteFolderUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$NoteFolderPayload>
+          }
+          aggregate: {
+            args: Prisma.NoteFolderAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateNoteFolder>
+          }
+          groupBy: {
+            args: Prisma.NoteFolderGroupByArgs<ExtArgs>
+            result: $Utils.Optional<NoteFolderGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.NoteFolderCountArgs<ExtArgs>
+            result: $Utils.Optional<NoteFolderCountAggregateOutputType> | number
+          }
+        }
+      }
       Note: {
         payload: Prisma.$NotePayload<ExtArgs>
         fields: Prisma.NoteFieldRefs
@@ -1510,6 +1685,80 @@ export namespace Prisma {
           count: {
             args: Prisma.NoteCountArgs<ExtArgs>
             result: $Utils.Optional<NoteCountAggregateOutputType> | number
+          }
+        }
+      }
+      NoteVersion: {
+        payload: Prisma.$NoteVersionPayload<ExtArgs>
+        fields: Prisma.NoteVersionFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.NoteVersionFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$NoteVersionPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.NoteVersionFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$NoteVersionPayload>
+          }
+          findFirst: {
+            args: Prisma.NoteVersionFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$NoteVersionPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.NoteVersionFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$NoteVersionPayload>
+          }
+          findMany: {
+            args: Prisma.NoteVersionFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$NoteVersionPayload>[]
+          }
+          create: {
+            args: Prisma.NoteVersionCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$NoteVersionPayload>
+          }
+          createMany: {
+            args: Prisma.NoteVersionCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.NoteVersionCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$NoteVersionPayload>[]
+          }
+          delete: {
+            args: Prisma.NoteVersionDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$NoteVersionPayload>
+          }
+          update: {
+            args: Prisma.NoteVersionUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$NoteVersionPayload>
+          }
+          deleteMany: {
+            args: Prisma.NoteVersionDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.NoteVersionUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.NoteVersionUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$NoteVersionPayload>[]
+          }
+          upsert: {
+            args: Prisma.NoteVersionUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$NoteVersionPayload>
+          }
+          aggregate: {
+            args: Prisma.NoteVersionAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateNoteVersion>
+          }
+          groupBy: {
+            args: Prisma.NoteVersionGroupByArgs<ExtArgs>
+            result: $Utils.Optional<NoteVersionGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.NoteVersionCountArgs<ExtArgs>
+            result: $Utils.Optional<NoteVersionCountAggregateOutputType> | number
           }
         }
       }
@@ -2105,6 +2354,80 @@ export namespace Prisma {
           }
         }
       }
+      HabitInsight: {
+        payload: Prisma.$HabitInsightPayload<ExtArgs>
+        fields: Prisma.HabitInsightFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.HabitInsightFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$HabitInsightPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.HabitInsightFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$HabitInsightPayload>
+          }
+          findFirst: {
+            args: Prisma.HabitInsightFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$HabitInsightPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.HabitInsightFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$HabitInsightPayload>
+          }
+          findMany: {
+            args: Prisma.HabitInsightFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$HabitInsightPayload>[]
+          }
+          create: {
+            args: Prisma.HabitInsightCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$HabitInsightPayload>
+          }
+          createMany: {
+            args: Prisma.HabitInsightCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.HabitInsightCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$HabitInsightPayload>[]
+          }
+          delete: {
+            args: Prisma.HabitInsightDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$HabitInsightPayload>
+          }
+          update: {
+            args: Prisma.HabitInsightUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$HabitInsightPayload>
+          }
+          deleteMany: {
+            args: Prisma.HabitInsightDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.HabitInsightUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.HabitInsightUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$HabitInsightPayload>[]
+          }
+          upsert: {
+            args: Prisma.HabitInsightUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$HabitInsightPayload>
+          }
+          aggregate: {
+            args: Prisma.HabitInsightAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateHabitInsight>
+          }
+          groupBy: {
+            args: Prisma.HabitInsightGroupByArgs<ExtArgs>
+            result: $Utils.Optional<HabitInsightGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.HabitInsightCountArgs<ExtArgs>
+            result: $Utils.Optional<HabitInsightCountAggregateOutputType> | number
+          }
+        }
+      }
       CalendarEvent: {
         payload: Prisma.$CalendarEventPayload<ExtArgs>
         fields: Prisma.CalendarEventFieldRefs
@@ -2442,7 +2765,9 @@ export namespace Prisma {
     watchlist?: WatchlistOmit
     watchlistItem?: WatchlistItemOmit
     watchlistInvitation?: WatchlistInvitationOmit
+    noteFolder?: NoteFolderOmit
     note?: NoteOmit
+    noteVersion?: NoteVersionOmit
     emailCache?: EmailCacheOmit
     project?: ProjectOmit
     column?: ColumnOmit
@@ -2451,6 +2776,7 @@ export namespace Prisma {
     habitLog?: HabitLogOmit
     notificationSettings?: NotificationSettingsOmit
     pushSubscription?: PushSubscriptionOmit
+    habitInsight?: HabitInsightOmit
     calendarEvent?: CalendarEventOmit
     focusSession?: FocusSessionOmit
     noteLink?: NoteLinkOmit
@@ -2543,6 +2869,9 @@ export namespace Prisma {
     habitLogs: number
     notificationSettings: number
     pushSubscriptions: number
+    habitInsights: number
+    notes: number
+    noteFolders: number
     calendarEvents: number
     focusSessions: number
   }
@@ -2557,6 +2886,9 @@ export namespace Prisma {
     habitLogs?: boolean | UserCountOutputTypeCountHabitLogsArgs
     notificationSettings?: boolean | UserCountOutputTypeCountNotificationSettingsArgs
     pushSubscriptions?: boolean | UserCountOutputTypeCountPushSubscriptionsArgs
+    habitInsights?: boolean | UserCountOutputTypeCountHabitInsightsArgs
+    notes?: boolean | UserCountOutputTypeCountNotesArgs
+    noteFolders?: boolean | UserCountOutputTypeCountNoteFoldersArgs
     calendarEvents?: boolean | UserCountOutputTypeCountCalendarEventsArgs
     focusSessions?: boolean | UserCountOutputTypeCountFocusSessionsArgs
   }
@@ -2638,6 +2970,27 @@ export namespace Prisma {
   /**
    * UserCountOutputType without action
    */
+  export type UserCountOutputTypeCountHabitInsightsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: HabitInsightWhereInput
+  }
+
+  /**
+   * UserCountOutputType without action
+   */
+  export type UserCountOutputTypeCountNotesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: NoteWhereInput
+  }
+
+  /**
+   * UserCountOutputType without action
+   */
+  export type UserCountOutputTypeCountNoteFoldersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: NoteFolderWhereInput
+  }
+
+  /**
+   * UserCountOutputType without action
+   */
   export type UserCountOutputTypeCountCalendarEventsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: CalendarEventWhereInput
   }
@@ -2691,15 +3044,57 @@ export namespace Prisma {
 
 
   /**
+   * Count Type NoteFolderCountOutputType
+   */
+
+  export type NoteFolderCountOutputType = {
+    children: number
+    notes: number
+  }
+
+  export type NoteFolderCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    children?: boolean | NoteFolderCountOutputTypeCountChildrenArgs
+    notes?: boolean | NoteFolderCountOutputTypeCountNotesArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * NoteFolderCountOutputType without action
+   */
+  export type NoteFolderCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the NoteFolderCountOutputType
+     */
+    select?: NoteFolderCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * NoteFolderCountOutputType without action
+   */
+  export type NoteFolderCountOutputTypeCountChildrenArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: NoteFolderWhereInput
+  }
+
+  /**
+   * NoteFolderCountOutputType without action
+   */
+  export type NoteFolderCountOutputTypeCountNotesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: NoteWhereInput
+  }
+
+
+  /**
    * Count Type NoteCountOutputType
    */
 
   export type NoteCountOutputType = {
+    versions: number
     sourceLinks: number
     targetLinks: number
   }
 
   export type NoteCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    versions?: boolean | NoteCountOutputTypeCountVersionsArgs
     sourceLinks?: boolean | NoteCountOutputTypeCountSourceLinksArgs
     targetLinks?: boolean | NoteCountOutputTypeCountTargetLinksArgs
   }
@@ -2713,6 +3108,13 @@ export namespace Prisma {
      * Select specific fields to fetch from the NoteCountOutputType
      */
     select?: NoteCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * NoteCountOutputType without action
+   */
+  export type NoteCountOutputTypeCountVersionsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: NoteVersionWhereInput
   }
 
   /**
@@ -3081,6 +3483,9 @@ export namespace Prisma {
     habitLogs?: boolean | User$habitLogsArgs<ExtArgs>
     notificationSettings?: boolean | User$notificationSettingsArgs<ExtArgs>
     pushSubscriptions?: boolean | User$pushSubscriptionsArgs<ExtArgs>
+    habitInsights?: boolean | User$habitInsightsArgs<ExtArgs>
+    notes?: boolean | User$notesArgs<ExtArgs>
+    noteFolders?: boolean | User$noteFoldersArgs<ExtArgs>
     calendarEvents?: boolean | User$calendarEventsArgs<ExtArgs>
     focusSessions?: boolean | User$focusSessionsArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
@@ -3133,6 +3538,9 @@ export namespace Prisma {
     habitLogs?: boolean | User$habitLogsArgs<ExtArgs>
     notificationSettings?: boolean | User$notificationSettingsArgs<ExtArgs>
     pushSubscriptions?: boolean | User$pushSubscriptionsArgs<ExtArgs>
+    habitInsights?: boolean | User$habitInsightsArgs<ExtArgs>
+    notes?: boolean | User$notesArgs<ExtArgs>
+    noteFolders?: boolean | User$noteFoldersArgs<ExtArgs>
     calendarEvents?: boolean | User$calendarEventsArgs<ExtArgs>
     focusSessions?: boolean | User$focusSessionsArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
@@ -3152,6 +3560,9 @@ export namespace Prisma {
       habitLogs: Prisma.$HabitLogPayload<ExtArgs>[]
       notificationSettings: Prisma.$NotificationSettingsPayload<ExtArgs>[]
       pushSubscriptions: Prisma.$PushSubscriptionPayload<ExtArgs>[]
+      habitInsights: Prisma.$HabitInsightPayload<ExtArgs>[]
+      notes: Prisma.$NotePayload<ExtArgs>[]
+      noteFolders: Prisma.$NoteFolderPayload<ExtArgs>[]
       calendarEvents: Prisma.$CalendarEventPayload<ExtArgs>[]
       focusSessions: Prisma.$FocusSessionPayload<ExtArgs>[]
     }
@@ -3568,6 +3979,9 @@ export namespace Prisma {
     habitLogs<T extends User$habitLogsArgs<ExtArgs> = {}>(args?: Subset<T, User$habitLogsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$HabitLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     notificationSettings<T extends User$notificationSettingsArgs<ExtArgs> = {}>(args?: Subset<T, User$notificationSettingsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$NotificationSettingsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     pushSubscriptions<T extends User$pushSubscriptionsArgs<ExtArgs> = {}>(args?: Subset<T, User$pushSubscriptionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PushSubscriptionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    habitInsights<T extends User$habitInsightsArgs<ExtArgs> = {}>(args?: Subset<T, User$habitInsightsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$HabitInsightPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    notes<T extends User$notesArgs<ExtArgs> = {}>(args?: Subset<T, User$notesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$NotePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    noteFolders<T extends User$noteFoldersArgs<ExtArgs> = {}>(args?: Subset<T, User$noteFoldersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$NoteFolderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     calendarEvents<T extends User$calendarEventsArgs<ExtArgs> = {}>(args?: Subset<T, User$calendarEventsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CalendarEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     focusSessions<T extends User$focusSessionsArgs<ExtArgs> = {}>(args?: Subset<T, User$focusSessionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FocusSessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
@@ -4214,6 +4628,78 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: PushSubscriptionScalarFieldEnum | PushSubscriptionScalarFieldEnum[]
+  }
+
+  /**
+   * User.habitInsights
+   */
+  export type User$habitInsightsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the HabitInsight
+     */
+    select?: HabitInsightSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the HabitInsight
+     */
+    omit?: HabitInsightOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: HabitInsightInclude<ExtArgs> | null
+    where?: HabitInsightWhereInput
+    orderBy?: HabitInsightOrderByWithRelationInput | HabitInsightOrderByWithRelationInput[]
+    cursor?: HabitInsightWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: HabitInsightScalarFieldEnum | HabitInsightScalarFieldEnum[]
+  }
+
+  /**
+   * User.notes
+   */
+  export type User$notesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Note
+     */
+    select?: NoteSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Note
+     */
+    omit?: NoteOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: NoteInclude<ExtArgs> | null
+    where?: NoteWhereInput
+    orderBy?: NoteOrderByWithRelationInput | NoteOrderByWithRelationInput[]
+    cursor?: NoteWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: NoteScalarFieldEnum | NoteScalarFieldEnum[]
+  }
+
+  /**
+   * User.noteFolders
+   */
+  export type User$noteFoldersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the NoteFolder
+     */
+    select?: NoteFolderSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the NoteFolder
+     */
+    omit?: NoteFolderOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: NoteFolderInclude<ExtArgs> | null
+    where?: NoteFolderWhereInput
+    orderBy?: NoteFolderOrderByWithRelationInput | NoteFolderOrderByWithRelationInput[]
+    cursor?: NoteFolderWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: NoteFolderScalarFieldEnum | NoteFolderScalarFieldEnum[]
   }
 
   /**
@@ -11074,6 +11560,1227 @@ export namespace Prisma {
 
 
   /**
+   * Model NoteFolder
+   */
+
+  export type AggregateNoteFolder = {
+    _count: NoteFolderCountAggregateOutputType | null
+    _avg: NoteFolderAvgAggregateOutputType | null
+    _sum: NoteFolderSumAggregateOutputType | null
+    _min: NoteFolderMinAggregateOutputType | null
+    _max: NoteFolderMaxAggregateOutputType | null
+  }
+
+  export type NoteFolderAvgAggregateOutputType = {
+    position: number | null
+  }
+
+  export type NoteFolderSumAggregateOutputType = {
+    position: number | null
+  }
+
+  export type NoteFolderMinAggregateOutputType = {
+    id: string | null
+    userId: string | null
+    name: string | null
+    parentId: string | null
+    position: number | null
+    color: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type NoteFolderMaxAggregateOutputType = {
+    id: string | null
+    userId: string | null
+    name: string | null
+    parentId: string | null
+    position: number | null
+    color: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type NoteFolderCountAggregateOutputType = {
+    id: number
+    userId: number
+    name: number
+    parentId: number
+    position: number
+    color: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type NoteFolderAvgAggregateInputType = {
+    position?: true
+  }
+
+  export type NoteFolderSumAggregateInputType = {
+    position?: true
+  }
+
+  export type NoteFolderMinAggregateInputType = {
+    id?: true
+    userId?: true
+    name?: true
+    parentId?: true
+    position?: true
+    color?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type NoteFolderMaxAggregateInputType = {
+    id?: true
+    userId?: true
+    name?: true
+    parentId?: true
+    position?: true
+    color?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type NoteFolderCountAggregateInputType = {
+    id?: true
+    userId?: true
+    name?: true
+    parentId?: true
+    position?: true
+    color?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type NoteFolderAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which NoteFolder to aggregate.
+     */
+    where?: NoteFolderWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of NoteFolders to fetch.
+     */
+    orderBy?: NoteFolderOrderByWithRelationInput | NoteFolderOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: NoteFolderWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` NoteFolders from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` NoteFolders.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned NoteFolders
+    **/
+    _count?: true | NoteFolderCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: NoteFolderAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: NoteFolderSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: NoteFolderMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: NoteFolderMaxAggregateInputType
+  }
+
+  export type GetNoteFolderAggregateType<T extends NoteFolderAggregateArgs> = {
+        [P in keyof T & keyof AggregateNoteFolder]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateNoteFolder[P]>
+      : GetScalarType<T[P], AggregateNoteFolder[P]>
+  }
+
+
+
+
+  export type NoteFolderGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: NoteFolderWhereInput
+    orderBy?: NoteFolderOrderByWithAggregationInput | NoteFolderOrderByWithAggregationInput[]
+    by: NoteFolderScalarFieldEnum[] | NoteFolderScalarFieldEnum
+    having?: NoteFolderScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: NoteFolderCountAggregateInputType | true
+    _avg?: NoteFolderAvgAggregateInputType
+    _sum?: NoteFolderSumAggregateInputType
+    _min?: NoteFolderMinAggregateInputType
+    _max?: NoteFolderMaxAggregateInputType
+  }
+
+  export type NoteFolderGroupByOutputType = {
+    id: string
+    userId: string
+    name: string
+    parentId: string | null
+    position: number
+    color: string | null
+    createdAt: Date
+    updatedAt: Date
+    _count: NoteFolderCountAggregateOutputType | null
+    _avg: NoteFolderAvgAggregateOutputType | null
+    _sum: NoteFolderSumAggregateOutputType | null
+    _min: NoteFolderMinAggregateOutputType | null
+    _max: NoteFolderMaxAggregateOutputType | null
+  }
+
+  type GetNoteFolderGroupByPayload<T extends NoteFolderGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<NoteFolderGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof NoteFolderGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], NoteFolderGroupByOutputType[P]>
+            : GetScalarType<T[P], NoteFolderGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type NoteFolderSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    name?: boolean
+    parentId?: boolean
+    position?: boolean
+    color?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+    parent?: boolean | NoteFolder$parentArgs<ExtArgs>
+    children?: boolean | NoteFolder$childrenArgs<ExtArgs>
+    notes?: boolean | NoteFolder$notesArgs<ExtArgs>
+    _count?: boolean | NoteFolderCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["noteFolder"]>
+
+  export type NoteFolderSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    name?: boolean
+    parentId?: boolean
+    position?: boolean
+    color?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+    parent?: boolean | NoteFolder$parentArgs<ExtArgs>
+  }, ExtArgs["result"]["noteFolder"]>
+
+  export type NoteFolderSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    name?: boolean
+    parentId?: boolean
+    position?: boolean
+    color?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+    parent?: boolean | NoteFolder$parentArgs<ExtArgs>
+  }, ExtArgs["result"]["noteFolder"]>
+
+  export type NoteFolderSelectScalar = {
+    id?: boolean
+    userId?: boolean
+    name?: boolean
+    parentId?: boolean
+    position?: boolean
+    color?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type NoteFolderOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "name" | "parentId" | "position" | "color" | "createdAt" | "updatedAt", ExtArgs["result"]["noteFolder"]>
+  export type NoteFolderInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+    parent?: boolean | NoteFolder$parentArgs<ExtArgs>
+    children?: boolean | NoteFolder$childrenArgs<ExtArgs>
+    notes?: boolean | NoteFolder$notesArgs<ExtArgs>
+    _count?: boolean | NoteFolderCountOutputTypeDefaultArgs<ExtArgs>
+  }
+  export type NoteFolderIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+    parent?: boolean | NoteFolder$parentArgs<ExtArgs>
+  }
+  export type NoteFolderIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+    parent?: boolean | NoteFolder$parentArgs<ExtArgs>
+  }
+
+  export type $NoteFolderPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "NoteFolder"
+    objects: {
+      user: Prisma.$UserPayload<ExtArgs>
+      parent: Prisma.$NoteFolderPayload<ExtArgs> | null
+      children: Prisma.$NoteFolderPayload<ExtArgs>[]
+      notes: Prisma.$NotePayload<ExtArgs>[]
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      userId: string
+      name: string
+      parentId: string | null
+      position: number
+      color: string | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["noteFolder"]>
+    composites: {}
+  }
+
+  type NoteFolderGetPayload<S extends boolean | null | undefined | NoteFolderDefaultArgs> = $Result.GetResult<Prisma.$NoteFolderPayload, S>
+
+  type NoteFolderCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<NoteFolderFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: NoteFolderCountAggregateInputType | true
+    }
+
+  export interface NoteFolderDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['NoteFolder'], meta: { name: 'NoteFolder' } }
+    /**
+     * Find zero or one NoteFolder that matches the filter.
+     * @param {NoteFolderFindUniqueArgs} args - Arguments to find a NoteFolder
+     * @example
+     * // Get one NoteFolder
+     * const noteFolder = await prisma.noteFolder.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends NoteFolderFindUniqueArgs>(args: SelectSubset<T, NoteFolderFindUniqueArgs<ExtArgs>>): Prisma__NoteFolderClient<$Result.GetResult<Prisma.$NoteFolderPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one NoteFolder that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {NoteFolderFindUniqueOrThrowArgs} args - Arguments to find a NoteFolder
+     * @example
+     * // Get one NoteFolder
+     * const noteFolder = await prisma.noteFolder.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends NoteFolderFindUniqueOrThrowArgs>(args: SelectSubset<T, NoteFolderFindUniqueOrThrowArgs<ExtArgs>>): Prisma__NoteFolderClient<$Result.GetResult<Prisma.$NoteFolderPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first NoteFolder that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {NoteFolderFindFirstArgs} args - Arguments to find a NoteFolder
+     * @example
+     * // Get one NoteFolder
+     * const noteFolder = await prisma.noteFolder.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends NoteFolderFindFirstArgs>(args?: SelectSubset<T, NoteFolderFindFirstArgs<ExtArgs>>): Prisma__NoteFolderClient<$Result.GetResult<Prisma.$NoteFolderPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first NoteFolder that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {NoteFolderFindFirstOrThrowArgs} args - Arguments to find a NoteFolder
+     * @example
+     * // Get one NoteFolder
+     * const noteFolder = await prisma.noteFolder.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends NoteFolderFindFirstOrThrowArgs>(args?: SelectSubset<T, NoteFolderFindFirstOrThrowArgs<ExtArgs>>): Prisma__NoteFolderClient<$Result.GetResult<Prisma.$NoteFolderPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more NoteFolders that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {NoteFolderFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all NoteFolders
+     * const noteFolders = await prisma.noteFolder.findMany()
+     * 
+     * // Get first 10 NoteFolders
+     * const noteFolders = await prisma.noteFolder.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const noteFolderWithIdOnly = await prisma.noteFolder.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends NoteFolderFindManyArgs>(args?: SelectSubset<T, NoteFolderFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$NoteFolderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a NoteFolder.
+     * @param {NoteFolderCreateArgs} args - Arguments to create a NoteFolder.
+     * @example
+     * // Create one NoteFolder
+     * const NoteFolder = await prisma.noteFolder.create({
+     *   data: {
+     *     // ... data to create a NoteFolder
+     *   }
+     * })
+     * 
+     */
+    create<T extends NoteFolderCreateArgs>(args: SelectSubset<T, NoteFolderCreateArgs<ExtArgs>>): Prisma__NoteFolderClient<$Result.GetResult<Prisma.$NoteFolderPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many NoteFolders.
+     * @param {NoteFolderCreateManyArgs} args - Arguments to create many NoteFolders.
+     * @example
+     * // Create many NoteFolders
+     * const noteFolder = await prisma.noteFolder.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends NoteFolderCreateManyArgs>(args?: SelectSubset<T, NoteFolderCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many NoteFolders and returns the data saved in the database.
+     * @param {NoteFolderCreateManyAndReturnArgs} args - Arguments to create many NoteFolders.
+     * @example
+     * // Create many NoteFolders
+     * const noteFolder = await prisma.noteFolder.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many NoteFolders and only return the `id`
+     * const noteFolderWithIdOnly = await prisma.noteFolder.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends NoteFolderCreateManyAndReturnArgs>(args?: SelectSubset<T, NoteFolderCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$NoteFolderPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a NoteFolder.
+     * @param {NoteFolderDeleteArgs} args - Arguments to delete one NoteFolder.
+     * @example
+     * // Delete one NoteFolder
+     * const NoteFolder = await prisma.noteFolder.delete({
+     *   where: {
+     *     // ... filter to delete one NoteFolder
+     *   }
+     * })
+     * 
+     */
+    delete<T extends NoteFolderDeleteArgs>(args: SelectSubset<T, NoteFolderDeleteArgs<ExtArgs>>): Prisma__NoteFolderClient<$Result.GetResult<Prisma.$NoteFolderPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one NoteFolder.
+     * @param {NoteFolderUpdateArgs} args - Arguments to update one NoteFolder.
+     * @example
+     * // Update one NoteFolder
+     * const noteFolder = await prisma.noteFolder.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends NoteFolderUpdateArgs>(args: SelectSubset<T, NoteFolderUpdateArgs<ExtArgs>>): Prisma__NoteFolderClient<$Result.GetResult<Prisma.$NoteFolderPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more NoteFolders.
+     * @param {NoteFolderDeleteManyArgs} args - Arguments to filter NoteFolders to delete.
+     * @example
+     * // Delete a few NoteFolders
+     * const { count } = await prisma.noteFolder.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends NoteFolderDeleteManyArgs>(args?: SelectSubset<T, NoteFolderDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more NoteFolders.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {NoteFolderUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many NoteFolders
+     * const noteFolder = await prisma.noteFolder.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends NoteFolderUpdateManyArgs>(args: SelectSubset<T, NoteFolderUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more NoteFolders and returns the data updated in the database.
+     * @param {NoteFolderUpdateManyAndReturnArgs} args - Arguments to update many NoteFolders.
+     * @example
+     * // Update many NoteFolders
+     * const noteFolder = await prisma.noteFolder.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more NoteFolders and only return the `id`
+     * const noteFolderWithIdOnly = await prisma.noteFolder.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends NoteFolderUpdateManyAndReturnArgs>(args: SelectSubset<T, NoteFolderUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$NoteFolderPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one NoteFolder.
+     * @param {NoteFolderUpsertArgs} args - Arguments to update or create a NoteFolder.
+     * @example
+     * // Update or create a NoteFolder
+     * const noteFolder = await prisma.noteFolder.upsert({
+     *   create: {
+     *     // ... data to create a NoteFolder
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the NoteFolder we want to update
+     *   }
+     * })
+     */
+    upsert<T extends NoteFolderUpsertArgs>(args: SelectSubset<T, NoteFolderUpsertArgs<ExtArgs>>): Prisma__NoteFolderClient<$Result.GetResult<Prisma.$NoteFolderPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of NoteFolders.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {NoteFolderCountArgs} args - Arguments to filter NoteFolders to count.
+     * @example
+     * // Count the number of NoteFolders
+     * const count = await prisma.noteFolder.count({
+     *   where: {
+     *     // ... the filter for the NoteFolders we want to count
+     *   }
+     * })
+    **/
+    count<T extends NoteFolderCountArgs>(
+      args?: Subset<T, NoteFolderCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], NoteFolderCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a NoteFolder.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {NoteFolderAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends NoteFolderAggregateArgs>(args: Subset<T, NoteFolderAggregateArgs>): Prisma.PrismaPromise<GetNoteFolderAggregateType<T>>
+
+    /**
+     * Group by NoteFolder.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {NoteFolderGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends NoteFolderGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: NoteFolderGroupByArgs['orderBy'] }
+        : { orderBy?: NoteFolderGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, NoteFolderGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetNoteFolderGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the NoteFolder model
+   */
+  readonly fields: NoteFolderFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for NoteFolder.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__NoteFolderClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    user<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    parent<T extends NoteFolder$parentArgs<ExtArgs> = {}>(args?: Subset<T, NoteFolder$parentArgs<ExtArgs>>): Prisma__NoteFolderClient<$Result.GetResult<Prisma.$NoteFolderPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    children<T extends NoteFolder$childrenArgs<ExtArgs> = {}>(args?: Subset<T, NoteFolder$childrenArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$NoteFolderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    notes<T extends NoteFolder$notesArgs<ExtArgs> = {}>(args?: Subset<T, NoteFolder$notesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$NotePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the NoteFolder model
+   */
+  interface NoteFolderFieldRefs {
+    readonly id: FieldRef<"NoteFolder", 'String'>
+    readonly userId: FieldRef<"NoteFolder", 'String'>
+    readonly name: FieldRef<"NoteFolder", 'String'>
+    readonly parentId: FieldRef<"NoteFolder", 'String'>
+    readonly position: FieldRef<"NoteFolder", 'Int'>
+    readonly color: FieldRef<"NoteFolder", 'String'>
+    readonly createdAt: FieldRef<"NoteFolder", 'DateTime'>
+    readonly updatedAt: FieldRef<"NoteFolder", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * NoteFolder findUnique
+   */
+  export type NoteFolderFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the NoteFolder
+     */
+    select?: NoteFolderSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the NoteFolder
+     */
+    omit?: NoteFolderOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: NoteFolderInclude<ExtArgs> | null
+    /**
+     * Filter, which NoteFolder to fetch.
+     */
+    where: NoteFolderWhereUniqueInput
+  }
+
+  /**
+   * NoteFolder findUniqueOrThrow
+   */
+  export type NoteFolderFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the NoteFolder
+     */
+    select?: NoteFolderSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the NoteFolder
+     */
+    omit?: NoteFolderOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: NoteFolderInclude<ExtArgs> | null
+    /**
+     * Filter, which NoteFolder to fetch.
+     */
+    where: NoteFolderWhereUniqueInput
+  }
+
+  /**
+   * NoteFolder findFirst
+   */
+  export type NoteFolderFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the NoteFolder
+     */
+    select?: NoteFolderSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the NoteFolder
+     */
+    omit?: NoteFolderOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: NoteFolderInclude<ExtArgs> | null
+    /**
+     * Filter, which NoteFolder to fetch.
+     */
+    where?: NoteFolderWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of NoteFolders to fetch.
+     */
+    orderBy?: NoteFolderOrderByWithRelationInput | NoteFolderOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for NoteFolders.
+     */
+    cursor?: NoteFolderWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` NoteFolders from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` NoteFolders.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of NoteFolders.
+     */
+    distinct?: NoteFolderScalarFieldEnum | NoteFolderScalarFieldEnum[]
+  }
+
+  /**
+   * NoteFolder findFirstOrThrow
+   */
+  export type NoteFolderFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the NoteFolder
+     */
+    select?: NoteFolderSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the NoteFolder
+     */
+    omit?: NoteFolderOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: NoteFolderInclude<ExtArgs> | null
+    /**
+     * Filter, which NoteFolder to fetch.
+     */
+    where?: NoteFolderWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of NoteFolders to fetch.
+     */
+    orderBy?: NoteFolderOrderByWithRelationInput | NoteFolderOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for NoteFolders.
+     */
+    cursor?: NoteFolderWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` NoteFolders from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` NoteFolders.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of NoteFolders.
+     */
+    distinct?: NoteFolderScalarFieldEnum | NoteFolderScalarFieldEnum[]
+  }
+
+  /**
+   * NoteFolder findMany
+   */
+  export type NoteFolderFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the NoteFolder
+     */
+    select?: NoteFolderSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the NoteFolder
+     */
+    omit?: NoteFolderOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: NoteFolderInclude<ExtArgs> | null
+    /**
+     * Filter, which NoteFolders to fetch.
+     */
+    where?: NoteFolderWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of NoteFolders to fetch.
+     */
+    orderBy?: NoteFolderOrderByWithRelationInput | NoteFolderOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing NoteFolders.
+     */
+    cursor?: NoteFolderWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` NoteFolders from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` NoteFolders.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of NoteFolders.
+     */
+    distinct?: NoteFolderScalarFieldEnum | NoteFolderScalarFieldEnum[]
+  }
+
+  /**
+   * NoteFolder create
+   */
+  export type NoteFolderCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the NoteFolder
+     */
+    select?: NoteFolderSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the NoteFolder
+     */
+    omit?: NoteFolderOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: NoteFolderInclude<ExtArgs> | null
+    /**
+     * The data needed to create a NoteFolder.
+     */
+    data: XOR<NoteFolderCreateInput, NoteFolderUncheckedCreateInput>
+  }
+
+  /**
+   * NoteFolder createMany
+   */
+  export type NoteFolderCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many NoteFolders.
+     */
+    data: NoteFolderCreateManyInput | NoteFolderCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * NoteFolder createManyAndReturn
+   */
+  export type NoteFolderCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the NoteFolder
+     */
+    select?: NoteFolderSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the NoteFolder
+     */
+    omit?: NoteFolderOmit<ExtArgs> | null
+    /**
+     * The data used to create many NoteFolders.
+     */
+    data: NoteFolderCreateManyInput | NoteFolderCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: NoteFolderIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * NoteFolder update
+   */
+  export type NoteFolderUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the NoteFolder
+     */
+    select?: NoteFolderSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the NoteFolder
+     */
+    omit?: NoteFolderOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: NoteFolderInclude<ExtArgs> | null
+    /**
+     * The data needed to update a NoteFolder.
+     */
+    data: XOR<NoteFolderUpdateInput, NoteFolderUncheckedUpdateInput>
+    /**
+     * Choose, which NoteFolder to update.
+     */
+    where: NoteFolderWhereUniqueInput
+  }
+
+  /**
+   * NoteFolder updateMany
+   */
+  export type NoteFolderUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update NoteFolders.
+     */
+    data: XOR<NoteFolderUpdateManyMutationInput, NoteFolderUncheckedUpdateManyInput>
+    /**
+     * Filter which NoteFolders to update
+     */
+    where?: NoteFolderWhereInput
+    /**
+     * Limit how many NoteFolders to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * NoteFolder updateManyAndReturn
+   */
+  export type NoteFolderUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the NoteFolder
+     */
+    select?: NoteFolderSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the NoteFolder
+     */
+    omit?: NoteFolderOmit<ExtArgs> | null
+    /**
+     * The data used to update NoteFolders.
+     */
+    data: XOR<NoteFolderUpdateManyMutationInput, NoteFolderUncheckedUpdateManyInput>
+    /**
+     * Filter which NoteFolders to update
+     */
+    where?: NoteFolderWhereInput
+    /**
+     * Limit how many NoteFolders to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: NoteFolderIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * NoteFolder upsert
+   */
+  export type NoteFolderUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the NoteFolder
+     */
+    select?: NoteFolderSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the NoteFolder
+     */
+    omit?: NoteFolderOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: NoteFolderInclude<ExtArgs> | null
+    /**
+     * The filter to search for the NoteFolder to update in case it exists.
+     */
+    where: NoteFolderWhereUniqueInput
+    /**
+     * In case the NoteFolder found by the `where` argument doesn't exist, create a new NoteFolder with this data.
+     */
+    create: XOR<NoteFolderCreateInput, NoteFolderUncheckedCreateInput>
+    /**
+     * In case the NoteFolder was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<NoteFolderUpdateInput, NoteFolderUncheckedUpdateInput>
+  }
+
+  /**
+   * NoteFolder delete
+   */
+  export type NoteFolderDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the NoteFolder
+     */
+    select?: NoteFolderSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the NoteFolder
+     */
+    omit?: NoteFolderOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: NoteFolderInclude<ExtArgs> | null
+    /**
+     * Filter which NoteFolder to delete.
+     */
+    where: NoteFolderWhereUniqueInput
+  }
+
+  /**
+   * NoteFolder deleteMany
+   */
+  export type NoteFolderDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which NoteFolders to delete
+     */
+    where?: NoteFolderWhereInput
+    /**
+     * Limit how many NoteFolders to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * NoteFolder.parent
+   */
+  export type NoteFolder$parentArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the NoteFolder
+     */
+    select?: NoteFolderSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the NoteFolder
+     */
+    omit?: NoteFolderOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: NoteFolderInclude<ExtArgs> | null
+    where?: NoteFolderWhereInput
+  }
+
+  /**
+   * NoteFolder.children
+   */
+  export type NoteFolder$childrenArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the NoteFolder
+     */
+    select?: NoteFolderSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the NoteFolder
+     */
+    omit?: NoteFolderOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: NoteFolderInclude<ExtArgs> | null
+    where?: NoteFolderWhereInput
+    orderBy?: NoteFolderOrderByWithRelationInput | NoteFolderOrderByWithRelationInput[]
+    cursor?: NoteFolderWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: NoteFolderScalarFieldEnum | NoteFolderScalarFieldEnum[]
+  }
+
+  /**
+   * NoteFolder.notes
+   */
+  export type NoteFolder$notesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Note
+     */
+    select?: NoteSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Note
+     */
+    omit?: NoteOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: NoteInclude<ExtArgs> | null
+    where?: NoteWhereInput
+    orderBy?: NoteOrderByWithRelationInput | NoteOrderByWithRelationInput[]
+    cursor?: NoteWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: NoteScalarFieldEnum | NoteScalarFieldEnum[]
+  }
+
+  /**
+   * NoteFolder without action
+   */
+  export type NoteFolderDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the NoteFolder
+     */
+    select?: NoteFolderSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the NoteFolder
+     */
+    omit?: NoteFolderOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: NoteFolderInclude<ExtArgs> | null
+  }
+
+
+  /**
    * Model Note
    */
 
@@ -11087,72 +12794,140 @@ export namespace Prisma {
 
   export type NoteAvgAggregateOutputType = {
     id: number | null
+    wordCount: number | null
+    version: number | null
   }
 
   export type NoteSumAggregateOutputType = {
     id: number | null
+    wordCount: number | null
+    version: number | null
   }
 
   export type NoteMinAggregateOutputType = {
     id: number | null
-    title: string | null
     userId: string | null
+    folderId: string | null
+    title: string | null
+    plainText: string | null
+    excerpt: string | null
+    wordCount: number | null
+    isPinned: boolean | null
+    archivedAt: Date | null
+    deletedAt: Date | null
+    dailyDate: string | null
+    templateKey: string | null
+    version: number | null
     createdAt: Date | null
     updatedAt: Date | null
   }
 
   export type NoteMaxAggregateOutputType = {
     id: number | null
-    title: string | null
     userId: string | null
+    folderId: string | null
+    title: string | null
+    plainText: string | null
+    excerpt: string | null
+    wordCount: number | null
+    isPinned: boolean | null
+    archivedAt: Date | null
+    deletedAt: Date | null
+    dailyDate: string | null
+    templateKey: string | null
+    version: number | null
     createdAt: Date | null
     updatedAt: Date | null
   }
 
   export type NoteCountAggregateOutputType = {
     id: number
-    title: number
     userId: number
+    folderId: number
+    title: number
     content: number
+    plainText: number
+    excerpt: number
+    wordCount: number
+    tags: number
+    isPinned: number
+    archivedAt: number
+    deletedAt: number
+    dailyDate: number
+    templateKey: number
+    version: number
     createdAt: number
     updatedAt: number
-    tags: number
     _all: number
   }
 
 
   export type NoteAvgAggregateInputType = {
     id?: true
+    wordCount?: true
+    version?: true
   }
 
   export type NoteSumAggregateInputType = {
     id?: true
+    wordCount?: true
+    version?: true
   }
 
   export type NoteMinAggregateInputType = {
     id?: true
-    title?: true
     userId?: true
+    folderId?: true
+    title?: true
+    plainText?: true
+    excerpt?: true
+    wordCount?: true
+    isPinned?: true
+    archivedAt?: true
+    deletedAt?: true
+    dailyDate?: true
+    templateKey?: true
+    version?: true
     createdAt?: true
     updatedAt?: true
   }
 
   export type NoteMaxAggregateInputType = {
     id?: true
-    title?: true
     userId?: true
+    folderId?: true
+    title?: true
+    plainText?: true
+    excerpt?: true
+    wordCount?: true
+    isPinned?: true
+    archivedAt?: true
+    deletedAt?: true
+    dailyDate?: true
+    templateKey?: true
+    version?: true
     createdAt?: true
     updatedAt?: true
   }
 
   export type NoteCountAggregateInputType = {
     id?: true
-    title?: true
     userId?: true
+    folderId?: true
+    title?: true
     content?: true
+    plainText?: true
+    excerpt?: true
+    wordCount?: true
+    tags?: true
+    isPinned?: true
+    archivedAt?: true
+    deletedAt?: true
+    dailyDate?: true
+    templateKey?: true
+    version?: true
     createdAt?: true
     updatedAt?: true
-    tags?: true
     _all?: true
   }
 
@@ -11244,12 +13019,22 @@ export namespace Prisma {
 
   export type NoteGroupByOutputType = {
     id: number
-    title: string
     userId: string
+    folderId: string | null
+    title: string
     content: JsonValue
+    plainText: string
+    excerpt: string
+    wordCount: number
+    tags: string[]
+    isPinned: boolean
+    archivedAt: Date | null
+    deletedAt: Date | null
+    dailyDate: string | null
+    templateKey: string | null
+    version: number
     createdAt: Date
     updatedAt: Date
-    tags: string[]
     _count: NoteCountAggregateOutputType | null
     _avg: NoteAvgAggregateOutputType | null
     _sum: NoteSumAggregateOutputType | null
@@ -11273,12 +13058,25 @@ export namespace Prisma {
 
   export type NoteSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
-    title?: boolean
     userId?: boolean
+    folderId?: boolean
+    title?: boolean
     content?: boolean
+    plainText?: boolean
+    excerpt?: boolean
+    wordCount?: boolean
+    tags?: boolean
+    isPinned?: boolean
+    archivedAt?: boolean
+    deletedAt?: boolean
+    dailyDate?: boolean
+    templateKey?: boolean
+    version?: boolean
     createdAt?: boolean
     updatedAt?: boolean
-    tags?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+    folder?: boolean | Note$folderArgs<ExtArgs>
+    versions?: boolean | Note$versionsArgs<ExtArgs>
     sourceLinks?: boolean | Note$sourceLinksArgs<ExtArgs>
     targetLinks?: boolean | Note$targetLinksArgs<ExtArgs>
     _count?: boolean | NoteCountOutputTypeDefaultArgs<ExtArgs>
@@ -11286,57 +13084,131 @@ export namespace Prisma {
 
   export type NoteSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
-    title?: boolean
     userId?: boolean
+    folderId?: boolean
+    title?: boolean
     content?: boolean
+    plainText?: boolean
+    excerpt?: boolean
+    wordCount?: boolean
+    tags?: boolean
+    isPinned?: boolean
+    archivedAt?: boolean
+    deletedAt?: boolean
+    dailyDate?: boolean
+    templateKey?: boolean
+    version?: boolean
     createdAt?: boolean
     updatedAt?: boolean
-    tags?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+    folder?: boolean | Note$folderArgs<ExtArgs>
   }, ExtArgs["result"]["note"]>
 
   export type NoteSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
-    title?: boolean
     userId?: boolean
+    folderId?: boolean
+    title?: boolean
     content?: boolean
+    plainText?: boolean
+    excerpt?: boolean
+    wordCount?: boolean
+    tags?: boolean
+    isPinned?: boolean
+    archivedAt?: boolean
+    deletedAt?: boolean
+    dailyDate?: boolean
+    templateKey?: boolean
+    version?: boolean
     createdAt?: boolean
     updatedAt?: boolean
-    tags?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+    folder?: boolean | Note$folderArgs<ExtArgs>
   }, ExtArgs["result"]["note"]>
 
   export type NoteSelectScalar = {
     id?: boolean
-    title?: boolean
     userId?: boolean
+    folderId?: boolean
+    title?: boolean
     content?: boolean
+    plainText?: boolean
+    excerpt?: boolean
+    wordCount?: boolean
+    tags?: boolean
+    isPinned?: boolean
+    archivedAt?: boolean
+    deletedAt?: boolean
+    dailyDate?: boolean
+    templateKey?: boolean
+    version?: boolean
     createdAt?: boolean
     updatedAt?: boolean
-    tags?: boolean
   }
 
-  export type NoteOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "title" | "userId" | "content" | "createdAt" | "updatedAt" | "tags", ExtArgs["result"]["note"]>
+  export type NoteOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "folderId" | "title" | "content" | "plainText" | "excerpt" | "wordCount" | "tags" | "isPinned" | "archivedAt" | "deletedAt" | "dailyDate" | "templateKey" | "version" | "createdAt" | "updatedAt", ExtArgs["result"]["note"]>
   export type NoteInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+    folder?: boolean | Note$folderArgs<ExtArgs>
+    versions?: boolean | Note$versionsArgs<ExtArgs>
     sourceLinks?: boolean | Note$sourceLinksArgs<ExtArgs>
     targetLinks?: boolean | Note$targetLinksArgs<ExtArgs>
     _count?: boolean | NoteCountOutputTypeDefaultArgs<ExtArgs>
   }
-  export type NoteIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
-  export type NoteIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+  export type NoteIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+    folder?: boolean | Note$folderArgs<ExtArgs>
+  }
+  export type NoteIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+    folder?: boolean | Note$folderArgs<ExtArgs>
+  }
 
   export type $NotePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "Note"
     objects: {
+      user: Prisma.$UserPayload<ExtArgs>
+      folder: Prisma.$NoteFolderPayload<ExtArgs> | null
+      versions: Prisma.$NoteVersionPayload<ExtArgs>[]
       sourceLinks: Prisma.$NoteLinkPayload<ExtArgs>[]
       targetLinks: Prisma.$NoteLinkPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
+      /**
+       * Int because note URLs and wikilink nodes reference it.
+       */
       id: number
-      title: string
       userId: string
+      folderId: string | null
+      title: string
+      /**
+       * TipTap/ProseMirror JSON.
+       */
       content: Prisma.JsonValue
+      /**
+       * Derived from `content` on every write: search, excerpts, word counts.
+       */
+      plainText: string
+      excerpt: string
+      wordCount: number
+      tags: string[]
+      isPinned: boolean
+      archivedAt: Date | null
+      /**
+       * Soft delete: in the trash until purged (30 days).
+       */
+      deletedAt: Date | null
+      /**
+       * YYYY-MM-DD for a daily note; unique per user.
+       */
+      dailyDate: string | null
+      templateKey: string | null
+      /**
+       * Bumped on every title/content/tags write; a stale version gets 409 Conflict.
+       */
+      version: number
       createdAt: Date
       updatedAt: Date
-      tags: string[]
     }, ExtArgs["result"]["note"]>
     composites: {}
   }
@@ -11731,6 +13603,9 @@ export namespace Prisma {
    */
   export interface Prisma__NoteClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
+    user<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    folder<T extends Note$folderArgs<ExtArgs> = {}>(args?: Subset<T, Note$folderArgs<ExtArgs>>): Prisma__NoteFolderClient<$Result.GetResult<Prisma.$NoteFolderPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    versions<T extends Note$versionsArgs<ExtArgs> = {}>(args?: Subset<T, Note$versionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$NoteVersionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     sourceLinks<T extends Note$sourceLinksArgs<ExtArgs> = {}>(args?: Subset<T, Note$sourceLinksArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$NoteLinkPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     targetLinks<T extends Note$targetLinksArgs<ExtArgs> = {}>(args?: Subset<T, Note$targetLinksArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$NoteLinkPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
@@ -11763,12 +13638,22 @@ export namespace Prisma {
    */
   interface NoteFieldRefs {
     readonly id: FieldRef<"Note", 'Int'>
-    readonly title: FieldRef<"Note", 'String'>
     readonly userId: FieldRef<"Note", 'String'>
+    readonly folderId: FieldRef<"Note", 'String'>
+    readonly title: FieldRef<"Note", 'String'>
     readonly content: FieldRef<"Note", 'Json'>
+    readonly plainText: FieldRef<"Note", 'String'>
+    readonly excerpt: FieldRef<"Note", 'String'>
+    readonly wordCount: FieldRef<"Note", 'Int'>
+    readonly tags: FieldRef<"Note", 'String[]'>
+    readonly isPinned: FieldRef<"Note", 'Boolean'>
+    readonly archivedAt: FieldRef<"Note", 'DateTime'>
+    readonly deletedAt: FieldRef<"Note", 'DateTime'>
+    readonly dailyDate: FieldRef<"Note", 'String'>
+    readonly templateKey: FieldRef<"Note", 'String'>
+    readonly version: FieldRef<"Note", 'Int'>
     readonly createdAt: FieldRef<"Note", 'DateTime'>
     readonly updatedAt: FieldRef<"Note", 'DateTime'>
-    readonly tags: FieldRef<"Note", 'String[]'>
   }
     
 
@@ -12023,6 +13908,10 @@ export namespace Prisma {
      */
     data: NoteCreateManyInput | NoteCreateManyInput[]
     skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: NoteIncludeCreateManyAndReturn<ExtArgs> | null
   }
 
   /**
@@ -12093,6 +13982,10 @@ export namespace Prisma {
      * Limit how many Notes to update.
      */
     limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: NoteIncludeUpdateManyAndReturn<ExtArgs> | null
   }
 
   /**
@@ -12162,6 +14055,49 @@ export namespace Prisma {
   }
 
   /**
+   * Note.folder
+   */
+  export type Note$folderArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the NoteFolder
+     */
+    select?: NoteFolderSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the NoteFolder
+     */
+    omit?: NoteFolderOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: NoteFolderInclude<ExtArgs> | null
+    where?: NoteFolderWhereInput
+  }
+
+  /**
+   * Note.versions
+   */
+  export type Note$versionsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the NoteVersion
+     */
+    select?: NoteVersionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the NoteVersion
+     */
+    omit?: NoteVersionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: NoteVersionInclude<ExtArgs> | null
+    where?: NoteVersionWhereInput
+    orderBy?: NoteVersionOrderByWithRelationInput | NoteVersionOrderByWithRelationInput[]
+    cursor?: NoteVersionWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: NoteVersionScalarFieldEnum | NoteVersionScalarFieldEnum[]
+  }
+
+  /**
    * Note.sourceLinks
    */
   export type Note$sourceLinksArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -12225,6 +14161,1116 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: NoteInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model NoteVersion
+   */
+
+  export type AggregateNoteVersion = {
+    _count: NoteVersionCountAggregateOutputType | null
+    _avg: NoteVersionAvgAggregateOutputType | null
+    _sum: NoteVersionSumAggregateOutputType | null
+    _min: NoteVersionMinAggregateOutputType | null
+    _max: NoteVersionMaxAggregateOutputType | null
+  }
+
+  export type NoteVersionAvgAggregateOutputType = {
+    noteId: number | null
+    version: number | null
+  }
+
+  export type NoteVersionSumAggregateOutputType = {
+    noteId: number | null
+    version: number | null
+  }
+
+  export type NoteVersionMinAggregateOutputType = {
+    id: string | null
+    noteId: number | null
+    version: number | null
+    title: string | null
+    createdAt: Date | null
+  }
+
+  export type NoteVersionMaxAggregateOutputType = {
+    id: string | null
+    noteId: number | null
+    version: number | null
+    title: string | null
+    createdAt: Date | null
+  }
+
+  export type NoteVersionCountAggregateOutputType = {
+    id: number
+    noteId: number
+    version: number
+    title: number
+    content: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type NoteVersionAvgAggregateInputType = {
+    noteId?: true
+    version?: true
+  }
+
+  export type NoteVersionSumAggregateInputType = {
+    noteId?: true
+    version?: true
+  }
+
+  export type NoteVersionMinAggregateInputType = {
+    id?: true
+    noteId?: true
+    version?: true
+    title?: true
+    createdAt?: true
+  }
+
+  export type NoteVersionMaxAggregateInputType = {
+    id?: true
+    noteId?: true
+    version?: true
+    title?: true
+    createdAt?: true
+  }
+
+  export type NoteVersionCountAggregateInputType = {
+    id?: true
+    noteId?: true
+    version?: true
+    title?: true
+    content?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type NoteVersionAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which NoteVersion to aggregate.
+     */
+    where?: NoteVersionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of NoteVersions to fetch.
+     */
+    orderBy?: NoteVersionOrderByWithRelationInput | NoteVersionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: NoteVersionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` NoteVersions from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` NoteVersions.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned NoteVersions
+    **/
+    _count?: true | NoteVersionCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: NoteVersionAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: NoteVersionSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: NoteVersionMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: NoteVersionMaxAggregateInputType
+  }
+
+  export type GetNoteVersionAggregateType<T extends NoteVersionAggregateArgs> = {
+        [P in keyof T & keyof AggregateNoteVersion]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateNoteVersion[P]>
+      : GetScalarType<T[P], AggregateNoteVersion[P]>
+  }
+
+
+
+
+  export type NoteVersionGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: NoteVersionWhereInput
+    orderBy?: NoteVersionOrderByWithAggregationInput | NoteVersionOrderByWithAggregationInput[]
+    by: NoteVersionScalarFieldEnum[] | NoteVersionScalarFieldEnum
+    having?: NoteVersionScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: NoteVersionCountAggregateInputType | true
+    _avg?: NoteVersionAvgAggregateInputType
+    _sum?: NoteVersionSumAggregateInputType
+    _min?: NoteVersionMinAggregateInputType
+    _max?: NoteVersionMaxAggregateInputType
+  }
+
+  export type NoteVersionGroupByOutputType = {
+    id: string
+    noteId: number
+    version: number
+    title: string
+    content: JsonValue
+    createdAt: Date
+    _count: NoteVersionCountAggregateOutputType | null
+    _avg: NoteVersionAvgAggregateOutputType | null
+    _sum: NoteVersionSumAggregateOutputType | null
+    _min: NoteVersionMinAggregateOutputType | null
+    _max: NoteVersionMaxAggregateOutputType | null
+  }
+
+  type GetNoteVersionGroupByPayload<T extends NoteVersionGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<NoteVersionGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof NoteVersionGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], NoteVersionGroupByOutputType[P]>
+            : GetScalarType<T[P], NoteVersionGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type NoteVersionSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    noteId?: boolean
+    version?: boolean
+    title?: boolean
+    content?: boolean
+    createdAt?: boolean
+    note?: boolean | NoteDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["noteVersion"]>
+
+  export type NoteVersionSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    noteId?: boolean
+    version?: boolean
+    title?: boolean
+    content?: boolean
+    createdAt?: boolean
+    note?: boolean | NoteDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["noteVersion"]>
+
+  export type NoteVersionSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    noteId?: boolean
+    version?: boolean
+    title?: boolean
+    content?: boolean
+    createdAt?: boolean
+    note?: boolean | NoteDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["noteVersion"]>
+
+  export type NoteVersionSelectScalar = {
+    id?: boolean
+    noteId?: boolean
+    version?: boolean
+    title?: boolean
+    content?: boolean
+    createdAt?: boolean
+  }
+
+  export type NoteVersionOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "noteId" | "version" | "title" | "content" | "createdAt", ExtArgs["result"]["noteVersion"]>
+  export type NoteVersionInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    note?: boolean | NoteDefaultArgs<ExtArgs>
+  }
+  export type NoteVersionIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    note?: boolean | NoteDefaultArgs<ExtArgs>
+  }
+  export type NoteVersionIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    note?: boolean | NoteDefaultArgs<ExtArgs>
+  }
+
+  export type $NoteVersionPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "NoteVersion"
+    objects: {
+      note: Prisma.$NotePayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      noteId: number
+      version: number
+      title: string
+      content: Prisma.JsonValue
+      createdAt: Date
+    }, ExtArgs["result"]["noteVersion"]>
+    composites: {}
+  }
+
+  type NoteVersionGetPayload<S extends boolean | null | undefined | NoteVersionDefaultArgs> = $Result.GetResult<Prisma.$NoteVersionPayload, S>
+
+  type NoteVersionCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<NoteVersionFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: NoteVersionCountAggregateInputType | true
+    }
+
+  export interface NoteVersionDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['NoteVersion'], meta: { name: 'NoteVersion' } }
+    /**
+     * Find zero or one NoteVersion that matches the filter.
+     * @param {NoteVersionFindUniqueArgs} args - Arguments to find a NoteVersion
+     * @example
+     * // Get one NoteVersion
+     * const noteVersion = await prisma.noteVersion.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends NoteVersionFindUniqueArgs>(args: SelectSubset<T, NoteVersionFindUniqueArgs<ExtArgs>>): Prisma__NoteVersionClient<$Result.GetResult<Prisma.$NoteVersionPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one NoteVersion that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {NoteVersionFindUniqueOrThrowArgs} args - Arguments to find a NoteVersion
+     * @example
+     * // Get one NoteVersion
+     * const noteVersion = await prisma.noteVersion.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends NoteVersionFindUniqueOrThrowArgs>(args: SelectSubset<T, NoteVersionFindUniqueOrThrowArgs<ExtArgs>>): Prisma__NoteVersionClient<$Result.GetResult<Prisma.$NoteVersionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first NoteVersion that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {NoteVersionFindFirstArgs} args - Arguments to find a NoteVersion
+     * @example
+     * // Get one NoteVersion
+     * const noteVersion = await prisma.noteVersion.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends NoteVersionFindFirstArgs>(args?: SelectSubset<T, NoteVersionFindFirstArgs<ExtArgs>>): Prisma__NoteVersionClient<$Result.GetResult<Prisma.$NoteVersionPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first NoteVersion that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {NoteVersionFindFirstOrThrowArgs} args - Arguments to find a NoteVersion
+     * @example
+     * // Get one NoteVersion
+     * const noteVersion = await prisma.noteVersion.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends NoteVersionFindFirstOrThrowArgs>(args?: SelectSubset<T, NoteVersionFindFirstOrThrowArgs<ExtArgs>>): Prisma__NoteVersionClient<$Result.GetResult<Prisma.$NoteVersionPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more NoteVersions that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {NoteVersionFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all NoteVersions
+     * const noteVersions = await prisma.noteVersion.findMany()
+     * 
+     * // Get first 10 NoteVersions
+     * const noteVersions = await prisma.noteVersion.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const noteVersionWithIdOnly = await prisma.noteVersion.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends NoteVersionFindManyArgs>(args?: SelectSubset<T, NoteVersionFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$NoteVersionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a NoteVersion.
+     * @param {NoteVersionCreateArgs} args - Arguments to create a NoteVersion.
+     * @example
+     * // Create one NoteVersion
+     * const NoteVersion = await prisma.noteVersion.create({
+     *   data: {
+     *     // ... data to create a NoteVersion
+     *   }
+     * })
+     * 
+     */
+    create<T extends NoteVersionCreateArgs>(args: SelectSubset<T, NoteVersionCreateArgs<ExtArgs>>): Prisma__NoteVersionClient<$Result.GetResult<Prisma.$NoteVersionPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many NoteVersions.
+     * @param {NoteVersionCreateManyArgs} args - Arguments to create many NoteVersions.
+     * @example
+     * // Create many NoteVersions
+     * const noteVersion = await prisma.noteVersion.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends NoteVersionCreateManyArgs>(args?: SelectSubset<T, NoteVersionCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many NoteVersions and returns the data saved in the database.
+     * @param {NoteVersionCreateManyAndReturnArgs} args - Arguments to create many NoteVersions.
+     * @example
+     * // Create many NoteVersions
+     * const noteVersion = await prisma.noteVersion.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many NoteVersions and only return the `id`
+     * const noteVersionWithIdOnly = await prisma.noteVersion.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends NoteVersionCreateManyAndReturnArgs>(args?: SelectSubset<T, NoteVersionCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$NoteVersionPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a NoteVersion.
+     * @param {NoteVersionDeleteArgs} args - Arguments to delete one NoteVersion.
+     * @example
+     * // Delete one NoteVersion
+     * const NoteVersion = await prisma.noteVersion.delete({
+     *   where: {
+     *     // ... filter to delete one NoteVersion
+     *   }
+     * })
+     * 
+     */
+    delete<T extends NoteVersionDeleteArgs>(args: SelectSubset<T, NoteVersionDeleteArgs<ExtArgs>>): Prisma__NoteVersionClient<$Result.GetResult<Prisma.$NoteVersionPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one NoteVersion.
+     * @param {NoteVersionUpdateArgs} args - Arguments to update one NoteVersion.
+     * @example
+     * // Update one NoteVersion
+     * const noteVersion = await prisma.noteVersion.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends NoteVersionUpdateArgs>(args: SelectSubset<T, NoteVersionUpdateArgs<ExtArgs>>): Prisma__NoteVersionClient<$Result.GetResult<Prisma.$NoteVersionPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more NoteVersions.
+     * @param {NoteVersionDeleteManyArgs} args - Arguments to filter NoteVersions to delete.
+     * @example
+     * // Delete a few NoteVersions
+     * const { count } = await prisma.noteVersion.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends NoteVersionDeleteManyArgs>(args?: SelectSubset<T, NoteVersionDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more NoteVersions.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {NoteVersionUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many NoteVersions
+     * const noteVersion = await prisma.noteVersion.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends NoteVersionUpdateManyArgs>(args: SelectSubset<T, NoteVersionUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more NoteVersions and returns the data updated in the database.
+     * @param {NoteVersionUpdateManyAndReturnArgs} args - Arguments to update many NoteVersions.
+     * @example
+     * // Update many NoteVersions
+     * const noteVersion = await prisma.noteVersion.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more NoteVersions and only return the `id`
+     * const noteVersionWithIdOnly = await prisma.noteVersion.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends NoteVersionUpdateManyAndReturnArgs>(args: SelectSubset<T, NoteVersionUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$NoteVersionPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one NoteVersion.
+     * @param {NoteVersionUpsertArgs} args - Arguments to update or create a NoteVersion.
+     * @example
+     * // Update or create a NoteVersion
+     * const noteVersion = await prisma.noteVersion.upsert({
+     *   create: {
+     *     // ... data to create a NoteVersion
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the NoteVersion we want to update
+     *   }
+     * })
+     */
+    upsert<T extends NoteVersionUpsertArgs>(args: SelectSubset<T, NoteVersionUpsertArgs<ExtArgs>>): Prisma__NoteVersionClient<$Result.GetResult<Prisma.$NoteVersionPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of NoteVersions.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {NoteVersionCountArgs} args - Arguments to filter NoteVersions to count.
+     * @example
+     * // Count the number of NoteVersions
+     * const count = await prisma.noteVersion.count({
+     *   where: {
+     *     // ... the filter for the NoteVersions we want to count
+     *   }
+     * })
+    **/
+    count<T extends NoteVersionCountArgs>(
+      args?: Subset<T, NoteVersionCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], NoteVersionCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a NoteVersion.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {NoteVersionAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends NoteVersionAggregateArgs>(args: Subset<T, NoteVersionAggregateArgs>): Prisma.PrismaPromise<GetNoteVersionAggregateType<T>>
+
+    /**
+     * Group by NoteVersion.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {NoteVersionGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends NoteVersionGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: NoteVersionGroupByArgs['orderBy'] }
+        : { orderBy?: NoteVersionGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, NoteVersionGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetNoteVersionGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the NoteVersion model
+   */
+  readonly fields: NoteVersionFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for NoteVersion.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__NoteVersionClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    note<T extends NoteDefaultArgs<ExtArgs> = {}>(args?: Subset<T, NoteDefaultArgs<ExtArgs>>): Prisma__NoteClient<$Result.GetResult<Prisma.$NotePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the NoteVersion model
+   */
+  interface NoteVersionFieldRefs {
+    readonly id: FieldRef<"NoteVersion", 'String'>
+    readonly noteId: FieldRef<"NoteVersion", 'Int'>
+    readonly version: FieldRef<"NoteVersion", 'Int'>
+    readonly title: FieldRef<"NoteVersion", 'String'>
+    readonly content: FieldRef<"NoteVersion", 'Json'>
+    readonly createdAt: FieldRef<"NoteVersion", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * NoteVersion findUnique
+   */
+  export type NoteVersionFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the NoteVersion
+     */
+    select?: NoteVersionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the NoteVersion
+     */
+    omit?: NoteVersionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: NoteVersionInclude<ExtArgs> | null
+    /**
+     * Filter, which NoteVersion to fetch.
+     */
+    where: NoteVersionWhereUniqueInput
+  }
+
+  /**
+   * NoteVersion findUniqueOrThrow
+   */
+  export type NoteVersionFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the NoteVersion
+     */
+    select?: NoteVersionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the NoteVersion
+     */
+    omit?: NoteVersionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: NoteVersionInclude<ExtArgs> | null
+    /**
+     * Filter, which NoteVersion to fetch.
+     */
+    where: NoteVersionWhereUniqueInput
+  }
+
+  /**
+   * NoteVersion findFirst
+   */
+  export type NoteVersionFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the NoteVersion
+     */
+    select?: NoteVersionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the NoteVersion
+     */
+    omit?: NoteVersionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: NoteVersionInclude<ExtArgs> | null
+    /**
+     * Filter, which NoteVersion to fetch.
+     */
+    where?: NoteVersionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of NoteVersions to fetch.
+     */
+    orderBy?: NoteVersionOrderByWithRelationInput | NoteVersionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for NoteVersions.
+     */
+    cursor?: NoteVersionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` NoteVersions from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` NoteVersions.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of NoteVersions.
+     */
+    distinct?: NoteVersionScalarFieldEnum | NoteVersionScalarFieldEnum[]
+  }
+
+  /**
+   * NoteVersion findFirstOrThrow
+   */
+  export type NoteVersionFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the NoteVersion
+     */
+    select?: NoteVersionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the NoteVersion
+     */
+    omit?: NoteVersionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: NoteVersionInclude<ExtArgs> | null
+    /**
+     * Filter, which NoteVersion to fetch.
+     */
+    where?: NoteVersionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of NoteVersions to fetch.
+     */
+    orderBy?: NoteVersionOrderByWithRelationInput | NoteVersionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for NoteVersions.
+     */
+    cursor?: NoteVersionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` NoteVersions from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` NoteVersions.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of NoteVersions.
+     */
+    distinct?: NoteVersionScalarFieldEnum | NoteVersionScalarFieldEnum[]
+  }
+
+  /**
+   * NoteVersion findMany
+   */
+  export type NoteVersionFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the NoteVersion
+     */
+    select?: NoteVersionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the NoteVersion
+     */
+    omit?: NoteVersionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: NoteVersionInclude<ExtArgs> | null
+    /**
+     * Filter, which NoteVersions to fetch.
+     */
+    where?: NoteVersionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of NoteVersions to fetch.
+     */
+    orderBy?: NoteVersionOrderByWithRelationInput | NoteVersionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing NoteVersions.
+     */
+    cursor?: NoteVersionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` NoteVersions from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` NoteVersions.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of NoteVersions.
+     */
+    distinct?: NoteVersionScalarFieldEnum | NoteVersionScalarFieldEnum[]
+  }
+
+  /**
+   * NoteVersion create
+   */
+  export type NoteVersionCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the NoteVersion
+     */
+    select?: NoteVersionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the NoteVersion
+     */
+    omit?: NoteVersionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: NoteVersionInclude<ExtArgs> | null
+    /**
+     * The data needed to create a NoteVersion.
+     */
+    data: XOR<NoteVersionCreateInput, NoteVersionUncheckedCreateInput>
+  }
+
+  /**
+   * NoteVersion createMany
+   */
+  export type NoteVersionCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many NoteVersions.
+     */
+    data: NoteVersionCreateManyInput | NoteVersionCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * NoteVersion createManyAndReturn
+   */
+  export type NoteVersionCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the NoteVersion
+     */
+    select?: NoteVersionSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the NoteVersion
+     */
+    omit?: NoteVersionOmit<ExtArgs> | null
+    /**
+     * The data used to create many NoteVersions.
+     */
+    data: NoteVersionCreateManyInput | NoteVersionCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: NoteVersionIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * NoteVersion update
+   */
+  export type NoteVersionUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the NoteVersion
+     */
+    select?: NoteVersionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the NoteVersion
+     */
+    omit?: NoteVersionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: NoteVersionInclude<ExtArgs> | null
+    /**
+     * The data needed to update a NoteVersion.
+     */
+    data: XOR<NoteVersionUpdateInput, NoteVersionUncheckedUpdateInput>
+    /**
+     * Choose, which NoteVersion to update.
+     */
+    where: NoteVersionWhereUniqueInput
+  }
+
+  /**
+   * NoteVersion updateMany
+   */
+  export type NoteVersionUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update NoteVersions.
+     */
+    data: XOR<NoteVersionUpdateManyMutationInput, NoteVersionUncheckedUpdateManyInput>
+    /**
+     * Filter which NoteVersions to update
+     */
+    where?: NoteVersionWhereInput
+    /**
+     * Limit how many NoteVersions to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * NoteVersion updateManyAndReturn
+   */
+  export type NoteVersionUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the NoteVersion
+     */
+    select?: NoteVersionSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the NoteVersion
+     */
+    omit?: NoteVersionOmit<ExtArgs> | null
+    /**
+     * The data used to update NoteVersions.
+     */
+    data: XOR<NoteVersionUpdateManyMutationInput, NoteVersionUncheckedUpdateManyInput>
+    /**
+     * Filter which NoteVersions to update
+     */
+    where?: NoteVersionWhereInput
+    /**
+     * Limit how many NoteVersions to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: NoteVersionIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * NoteVersion upsert
+   */
+  export type NoteVersionUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the NoteVersion
+     */
+    select?: NoteVersionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the NoteVersion
+     */
+    omit?: NoteVersionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: NoteVersionInclude<ExtArgs> | null
+    /**
+     * The filter to search for the NoteVersion to update in case it exists.
+     */
+    where: NoteVersionWhereUniqueInput
+    /**
+     * In case the NoteVersion found by the `where` argument doesn't exist, create a new NoteVersion with this data.
+     */
+    create: XOR<NoteVersionCreateInput, NoteVersionUncheckedCreateInput>
+    /**
+     * In case the NoteVersion was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<NoteVersionUpdateInput, NoteVersionUncheckedUpdateInput>
+  }
+
+  /**
+   * NoteVersion delete
+   */
+  export type NoteVersionDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the NoteVersion
+     */
+    select?: NoteVersionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the NoteVersion
+     */
+    omit?: NoteVersionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: NoteVersionInclude<ExtArgs> | null
+    /**
+     * Filter which NoteVersion to delete.
+     */
+    where: NoteVersionWhereUniqueInput
+  }
+
+  /**
+   * NoteVersion deleteMany
+   */
+  export type NoteVersionDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which NoteVersions to delete
+     */
+    where?: NoteVersionWhereInput
+    /**
+     * Limit how many NoteVersions to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * NoteVersion without action
+   */
+  export type NoteVersionDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the NoteVersion
+     */
+    select?: NoteVersionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the NoteVersion
+     */
+    omit?: NoteVersionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: NoteVersionInclude<ExtArgs> | null
   }
 
 
@@ -17025,20 +20071,33 @@ export namespace Prisma {
 
   export type HabitAvgAggregateOutputType = {
     targetValue: number | null
+    stepValue: number | null
+    position: number | null
   }
 
   export type HabitSumAggregateOutputType = {
     targetValue: number | null
+    stepValue: number | null
+    position: number | null
   }
 
   export type HabitMinAggregateOutputType = {
     id: string | null
     userId: string | null
     name: string | null
-    type: string | null
+    description: string | null
+    icon: string | null
+    color: string | null
+    type: $Enums.HabitType | null
     targetValue: number | null
-    frequencyType: string | null
-    timeOfDay: string | null
+    unit: string | null
+    stepValue: number | null
+    frequencyType: $Enums.HabitFrequency | null
+    timeOfDay: $Enums.HabitTimeOfDay | null
+    startDate: string | null
+    position: number | null
+    archivedAt: Date | null
+    presetKey: string | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -17047,10 +20106,19 @@ export namespace Prisma {
     id: string | null
     userId: string | null
     name: string | null
-    type: string | null
+    description: string | null
+    icon: string | null
+    color: string | null
+    type: $Enums.HabitType | null
     targetValue: number | null
-    frequencyType: string | null
-    timeOfDay: string | null
+    unit: string | null
+    stepValue: number | null
+    frequencyType: $Enums.HabitFrequency | null
+    timeOfDay: $Enums.HabitTimeOfDay | null
+    startDate: string | null
+    position: number | null
+    archivedAt: Date | null
+    presetKey: string | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -17059,11 +20127,20 @@ export namespace Prisma {
     id: number
     userId: number
     name: number
+    description: number
+    icon: number
+    color: number
     type: number
     targetValue: number
+    unit: number
+    stepValue: number
     frequencyType: number
     frequencyValues: number
     timeOfDay: number
+    startDate: number
+    position: number
+    archivedAt: number
+    presetKey: number
     createdAt: number
     updatedAt: number
     _all: number
@@ -17072,20 +20149,33 @@ export namespace Prisma {
 
   export type HabitAvgAggregateInputType = {
     targetValue?: true
+    stepValue?: true
+    position?: true
   }
 
   export type HabitSumAggregateInputType = {
     targetValue?: true
+    stepValue?: true
+    position?: true
   }
 
   export type HabitMinAggregateInputType = {
     id?: true
     userId?: true
     name?: true
+    description?: true
+    icon?: true
+    color?: true
     type?: true
     targetValue?: true
+    unit?: true
+    stepValue?: true
     frequencyType?: true
     timeOfDay?: true
+    startDate?: true
+    position?: true
+    archivedAt?: true
+    presetKey?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -17094,10 +20184,19 @@ export namespace Prisma {
     id?: true
     userId?: true
     name?: true
+    description?: true
+    icon?: true
+    color?: true
     type?: true
     targetValue?: true
+    unit?: true
+    stepValue?: true
     frequencyType?: true
     timeOfDay?: true
+    startDate?: true
+    position?: true
+    archivedAt?: true
+    presetKey?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -17106,11 +20205,20 @@ export namespace Prisma {
     id?: true
     userId?: true
     name?: true
+    description?: true
+    icon?: true
+    color?: true
     type?: true
     targetValue?: true
+    unit?: true
+    stepValue?: true
     frequencyType?: true
     frequencyValues?: true
     timeOfDay?: true
+    startDate?: true
+    position?: true
+    archivedAt?: true
+    presetKey?: true
     createdAt?: true
     updatedAt?: true
     _all?: true
@@ -17206,11 +20314,20 @@ export namespace Prisma {
     id: string
     userId: string
     name: string
-    type: string
+    description: string | null
+    icon: string | null
+    color: string | null
+    type: $Enums.HabitType
     targetValue: number | null
-    frequencyType: string
-    frequencyValues: JsonValue
-    timeOfDay: string
+    unit: string | null
+    stepValue: number | null
+    frequencyType: $Enums.HabitFrequency
+    frequencyValues: JsonValue | null
+    timeOfDay: $Enums.HabitTimeOfDay
+    startDate: string
+    position: number
+    archivedAt: Date | null
+    presetKey: string | null
     createdAt: Date
     updatedAt: Date
     _count: HabitCountAggregateOutputType | null
@@ -17238,11 +20355,20 @@ export namespace Prisma {
     id?: boolean
     userId?: boolean
     name?: boolean
+    description?: boolean
+    icon?: boolean
+    color?: boolean
     type?: boolean
     targetValue?: boolean
+    unit?: boolean
+    stepValue?: boolean
     frequencyType?: boolean
     frequencyValues?: boolean
     timeOfDay?: boolean
+    startDate?: boolean
+    position?: boolean
+    archivedAt?: boolean
+    presetKey?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     user?: boolean | UserDefaultArgs<ExtArgs>
@@ -17255,11 +20381,20 @@ export namespace Prisma {
     id?: boolean
     userId?: boolean
     name?: boolean
+    description?: boolean
+    icon?: boolean
+    color?: boolean
     type?: boolean
     targetValue?: boolean
+    unit?: boolean
+    stepValue?: boolean
     frequencyType?: boolean
     frequencyValues?: boolean
     timeOfDay?: boolean
+    startDate?: boolean
+    position?: boolean
+    archivedAt?: boolean
+    presetKey?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     user?: boolean | UserDefaultArgs<ExtArgs>
@@ -17269,11 +20404,20 @@ export namespace Prisma {
     id?: boolean
     userId?: boolean
     name?: boolean
+    description?: boolean
+    icon?: boolean
+    color?: boolean
     type?: boolean
     targetValue?: boolean
+    unit?: boolean
+    stepValue?: boolean
     frequencyType?: boolean
     frequencyValues?: boolean
     timeOfDay?: boolean
+    startDate?: boolean
+    position?: boolean
+    archivedAt?: boolean
+    presetKey?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     user?: boolean | UserDefaultArgs<ExtArgs>
@@ -17283,16 +20427,25 @@ export namespace Prisma {
     id?: boolean
     userId?: boolean
     name?: boolean
+    description?: boolean
+    icon?: boolean
+    color?: boolean
     type?: boolean
     targetValue?: boolean
+    unit?: boolean
+    stepValue?: boolean
     frequencyType?: boolean
     frequencyValues?: boolean
     timeOfDay?: boolean
+    startDate?: boolean
+    position?: boolean
+    archivedAt?: boolean
+    presetKey?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type HabitOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "name" | "type" | "targetValue" | "frequencyType" | "frequencyValues" | "timeOfDay" | "createdAt" | "updatedAt", ExtArgs["result"]["habit"]>
+  export type HabitOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "name" | "description" | "icon" | "color" | "type" | "targetValue" | "unit" | "stepValue" | "frequencyType" | "frequencyValues" | "timeOfDay" | "startDate" | "position" | "archivedAt" | "presetKey" | "createdAt" | "updatedAt", ExtArgs["result"]["habit"]>
   export type HabitInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     user?: boolean | UserDefaultArgs<ExtArgs>
     logs?: boolean | Habit$logsArgs<ExtArgs>
@@ -17317,11 +20470,32 @@ export namespace Prisma {
       id: string
       userId: string
       name: string
-      type: string
+      description: string | null
+      icon: string | null
+      color: string | null
+      type: $Enums.HabitType
+      /**
+       * Numeric habits: the daily goal. Null means any positive value counts.
+       */
       targetValue: number | null
-      frequencyType: string
-      frequencyValues: Prisma.JsonValue
-      timeOfDay: string
+      unit: string | null
+      /**
+       * Numeric habits: the increment of the +/- stepper.
+       */
+      stepValue: number | null
+      frequencyType: $Enums.HabitFrequency
+      /**
+       * Weekdays 0-6 for specific_days, a count 1-7 for times_per_week, null for daily.
+       */
+      frequencyValues: Prisma.JsonValue | null
+      timeOfDay: $Enums.HabitTimeOfDay
+      /**
+       * YYYY-MM-DD in the user's zone. Days before it are neither due nor missed.
+       */
+      startDate: string
+      position: number
+      archivedAt: Date | null
+      presetKey: string | null
       createdAt: Date
       updatedAt: Date
     }, ExtArgs["result"]["habit"]>
@@ -17753,11 +20927,20 @@ export namespace Prisma {
     readonly id: FieldRef<"Habit", 'String'>
     readonly userId: FieldRef<"Habit", 'String'>
     readonly name: FieldRef<"Habit", 'String'>
-    readonly type: FieldRef<"Habit", 'String'>
+    readonly description: FieldRef<"Habit", 'String'>
+    readonly icon: FieldRef<"Habit", 'String'>
+    readonly color: FieldRef<"Habit", 'String'>
+    readonly type: FieldRef<"Habit", 'HabitType'>
     readonly targetValue: FieldRef<"Habit", 'Float'>
-    readonly frequencyType: FieldRef<"Habit", 'String'>
+    readonly unit: FieldRef<"Habit", 'String'>
+    readonly stepValue: FieldRef<"Habit", 'Float'>
+    readonly frequencyType: FieldRef<"Habit", 'HabitFrequency'>
     readonly frequencyValues: FieldRef<"Habit", 'Json'>
-    readonly timeOfDay: FieldRef<"Habit", 'String'>
+    readonly timeOfDay: FieldRef<"Habit", 'HabitTimeOfDay'>
+    readonly startDate: FieldRef<"Habit", 'String'>
+    readonly position: FieldRef<"Habit", 'Int'>
+    readonly archivedAt: FieldRef<"Habit", 'DateTime'>
+    readonly presetKey: FieldRef<"Habit", 'String'>
     readonly createdAt: FieldRef<"Habit", 'DateTime'>
     readonly updatedAt: FieldRef<"Habit", 'DateTime'>
   }
@@ -18252,7 +21435,7 @@ export namespace Prisma {
     habitId: string | null
     userId: string | null
     date: string | null
-    status: string | null
+    status: $Enums.HabitLogStatus | null
     value: number | null
     note: string | null
     createdAt: Date | null
@@ -18264,7 +21447,7 @@ export namespace Prisma {
     habitId: string | null
     userId: string | null
     date: string | null
-    status: string | null
+    status: $Enums.HabitLogStatus | null
     value: number | null
     note: string | null
     createdAt: Date | null
@@ -18421,7 +21604,7 @@ export namespace Prisma {
     habitId: string
     userId: string
     date: string
-    status: string
+    status: $Enums.HabitLogStatus
     value: number | null
     note: string | null
     createdAt: Date
@@ -18525,8 +21708,12 @@ export namespace Prisma {
       id: string
       habitId: string
       userId: string
+      /**
+       * YYYY-MM-DD wall-clock date in the user's zone (a CHECK constraint enforces the format).
+       * Deliberately not @db.Date: the pg adapter would surface it as a UTC-midnight Date.
+       */
       date: string
-      status: string
+      status: $Enums.HabitLogStatus
       value: number | null
       note: string | null
       createdAt: Date
@@ -18960,7 +22147,7 @@ export namespace Prisma {
     readonly habitId: FieldRef<"HabitLog", 'String'>
     readonly userId: FieldRef<"HabitLog", 'String'>
     readonly date: FieldRef<"HabitLog", 'String'>
-    readonly status: FieldRef<"HabitLog", 'String'>
+    readonly status: FieldRef<"HabitLog", 'HabitLogStatus'>
     readonly value: FieldRef<"HabitLog", 'Float'>
     readonly note: FieldRef<"HabitLog", 'String'>
     readonly createdAt: FieldRef<"HabitLog", 'DateTime'>
@@ -19400,6 +22587,7 @@ export namespace Prisma {
     habitId: string | null
     reminderTime: string | null
     isEnabled: boolean | null
+    lastSentOn: string | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -19410,6 +22598,7 @@ export namespace Prisma {
     habitId: string | null
     reminderTime: string | null
     isEnabled: boolean | null
+    lastSentOn: string | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -19420,6 +22609,7 @@ export namespace Prisma {
     habitId: number
     reminderTime: number
     isEnabled: number
+    lastSentOn: number
     createdAt: number
     updatedAt: number
     _all: number
@@ -19432,6 +22622,7 @@ export namespace Prisma {
     habitId?: true
     reminderTime?: true
     isEnabled?: true
+    lastSentOn?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -19442,6 +22633,7 @@ export namespace Prisma {
     habitId?: true
     reminderTime?: true
     isEnabled?: true
+    lastSentOn?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -19452,6 +22644,7 @@ export namespace Prisma {
     habitId?: true
     reminderTime?: true
     isEnabled?: true
+    lastSentOn?: true
     createdAt?: true
     updatedAt?: true
     _all?: true
@@ -19535,6 +22728,7 @@ export namespace Prisma {
     habitId: string | null
     reminderTime: string
     isEnabled: boolean
+    lastSentOn: string | null
     createdAt: Date
     updatedAt: Date
     _count: NotificationSettingsCountAggregateOutputType | null
@@ -19562,6 +22756,7 @@ export namespace Prisma {
     habitId?: boolean
     reminderTime?: boolean
     isEnabled?: boolean
+    lastSentOn?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     user?: boolean | UserDefaultArgs<ExtArgs>
@@ -19574,6 +22769,7 @@ export namespace Prisma {
     habitId?: boolean
     reminderTime?: boolean
     isEnabled?: boolean
+    lastSentOn?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     user?: boolean | UserDefaultArgs<ExtArgs>
@@ -19586,6 +22782,7 @@ export namespace Prisma {
     habitId?: boolean
     reminderTime?: boolean
     isEnabled?: boolean
+    lastSentOn?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     user?: boolean | UserDefaultArgs<ExtArgs>
@@ -19598,11 +22795,12 @@ export namespace Prisma {
     habitId?: boolean
     reminderTime?: boolean
     isEnabled?: boolean
+    lastSentOn?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type NotificationSettingsOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "habitId" | "reminderTime" | "isEnabled" | "createdAt" | "updatedAt", ExtArgs["result"]["notificationSettings"]>
+  export type NotificationSettingsOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "habitId" | "reminderTime" | "isEnabled" | "lastSentOn" | "createdAt" | "updatedAt", ExtArgs["result"]["notificationSettings"]>
   export type NotificationSettingsInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     user?: boolean | UserDefaultArgs<ExtArgs>
     habit?: boolean | NotificationSettings$habitArgs<ExtArgs>
@@ -19625,9 +22823,19 @@ export namespace Prisma {
     scalars: $Extensions.GetPayloadResult<{
       id: string
       userId: string
+      /**
+       * Null for the user's daily summary reminder; set for a per-habit reminder.
+       */
       habitId: string | null
+      /**
+       * HH:00 in the user's zone — the cron runs hourly.
+       */
       reminderTime: string
       isEnabled: boolean
+      /**
+       * YYYY-MM-DD of the last send, so a re-fired cron never double-notifies.
+       */
+      lastSentOn: string | null
       createdAt: Date
       updatedAt: Date
     }, ExtArgs["result"]["notificationSettings"]>
@@ -20060,6 +23268,7 @@ export namespace Prisma {
     readonly habitId: FieldRef<"NotificationSettings", 'String'>
     readonly reminderTime: FieldRef<"NotificationSettings", 'String'>
     readonly isEnabled: FieldRef<"NotificationSettings", 'Boolean'>
+    readonly lastSentOn: FieldRef<"NotificationSettings", 'String'>
     readonly createdAt: FieldRef<"NotificationSettings", 'DateTime'>
     readonly updatedAt: FieldRef<"NotificationSettings", 'DateTime'>
   }
@@ -21586,6 +24795,1069 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: PushSubscriptionInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model HabitInsight
+   */
+
+  export type AggregateHabitInsight = {
+    _count: HabitInsightCountAggregateOutputType | null
+    _min: HabitInsightMinAggregateOutputType | null
+    _max: HabitInsightMaxAggregateOutputType | null
+  }
+
+  export type HabitInsightMinAggregateOutputType = {
+    id: string | null
+    userId: string | null
+    weekStart: string | null
+    text: string | null
+    createdAt: Date | null
+  }
+
+  export type HabitInsightMaxAggregateOutputType = {
+    id: string | null
+    userId: string | null
+    weekStart: string | null
+    text: string | null
+    createdAt: Date | null
+  }
+
+  export type HabitInsightCountAggregateOutputType = {
+    id: number
+    userId: number
+    weekStart: number
+    text: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type HabitInsightMinAggregateInputType = {
+    id?: true
+    userId?: true
+    weekStart?: true
+    text?: true
+    createdAt?: true
+  }
+
+  export type HabitInsightMaxAggregateInputType = {
+    id?: true
+    userId?: true
+    weekStart?: true
+    text?: true
+    createdAt?: true
+  }
+
+  export type HabitInsightCountAggregateInputType = {
+    id?: true
+    userId?: true
+    weekStart?: true
+    text?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type HabitInsightAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which HabitInsight to aggregate.
+     */
+    where?: HabitInsightWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of HabitInsights to fetch.
+     */
+    orderBy?: HabitInsightOrderByWithRelationInput | HabitInsightOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: HabitInsightWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` HabitInsights from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` HabitInsights.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned HabitInsights
+    **/
+    _count?: true | HabitInsightCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: HabitInsightMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: HabitInsightMaxAggregateInputType
+  }
+
+  export type GetHabitInsightAggregateType<T extends HabitInsightAggregateArgs> = {
+        [P in keyof T & keyof AggregateHabitInsight]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateHabitInsight[P]>
+      : GetScalarType<T[P], AggregateHabitInsight[P]>
+  }
+
+
+
+
+  export type HabitInsightGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: HabitInsightWhereInput
+    orderBy?: HabitInsightOrderByWithAggregationInput | HabitInsightOrderByWithAggregationInput[]
+    by: HabitInsightScalarFieldEnum[] | HabitInsightScalarFieldEnum
+    having?: HabitInsightScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: HabitInsightCountAggregateInputType | true
+    _min?: HabitInsightMinAggregateInputType
+    _max?: HabitInsightMaxAggregateInputType
+  }
+
+  export type HabitInsightGroupByOutputType = {
+    id: string
+    userId: string
+    weekStart: string
+    text: string
+    createdAt: Date
+    _count: HabitInsightCountAggregateOutputType | null
+    _min: HabitInsightMinAggregateOutputType | null
+    _max: HabitInsightMaxAggregateOutputType | null
+  }
+
+  type GetHabitInsightGroupByPayload<T extends HabitInsightGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<HabitInsightGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof HabitInsightGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], HabitInsightGroupByOutputType[P]>
+            : GetScalarType<T[P], HabitInsightGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type HabitInsightSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    weekStart?: boolean
+    text?: boolean
+    createdAt?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["habitInsight"]>
+
+  export type HabitInsightSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    weekStart?: boolean
+    text?: boolean
+    createdAt?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["habitInsight"]>
+
+  export type HabitInsightSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    weekStart?: boolean
+    text?: boolean
+    createdAt?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["habitInsight"]>
+
+  export type HabitInsightSelectScalar = {
+    id?: boolean
+    userId?: boolean
+    weekStart?: boolean
+    text?: boolean
+    createdAt?: boolean
+  }
+
+  export type HabitInsightOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "weekStart" | "text" | "createdAt", ExtArgs["result"]["habitInsight"]>
+  export type HabitInsightInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }
+  export type HabitInsightIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }
+  export type HabitInsightIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }
+
+  export type $HabitInsightPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "HabitInsight"
+    objects: {
+      user: Prisma.$UserPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      userId: string
+      weekStart: string
+      text: string
+      createdAt: Date
+    }, ExtArgs["result"]["habitInsight"]>
+    composites: {}
+  }
+
+  type HabitInsightGetPayload<S extends boolean | null | undefined | HabitInsightDefaultArgs> = $Result.GetResult<Prisma.$HabitInsightPayload, S>
+
+  type HabitInsightCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<HabitInsightFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: HabitInsightCountAggregateInputType | true
+    }
+
+  export interface HabitInsightDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['HabitInsight'], meta: { name: 'HabitInsight' } }
+    /**
+     * Find zero or one HabitInsight that matches the filter.
+     * @param {HabitInsightFindUniqueArgs} args - Arguments to find a HabitInsight
+     * @example
+     * // Get one HabitInsight
+     * const habitInsight = await prisma.habitInsight.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends HabitInsightFindUniqueArgs>(args: SelectSubset<T, HabitInsightFindUniqueArgs<ExtArgs>>): Prisma__HabitInsightClient<$Result.GetResult<Prisma.$HabitInsightPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one HabitInsight that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {HabitInsightFindUniqueOrThrowArgs} args - Arguments to find a HabitInsight
+     * @example
+     * // Get one HabitInsight
+     * const habitInsight = await prisma.habitInsight.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends HabitInsightFindUniqueOrThrowArgs>(args: SelectSubset<T, HabitInsightFindUniqueOrThrowArgs<ExtArgs>>): Prisma__HabitInsightClient<$Result.GetResult<Prisma.$HabitInsightPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first HabitInsight that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {HabitInsightFindFirstArgs} args - Arguments to find a HabitInsight
+     * @example
+     * // Get one HabitInsight
+     * const habitInsight = await prisma.habitInsight.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends HabitInsightFindFirstArgs>(args?: SelectSubset<T, HabitInsightFindFirstArgs<ExtArgs>>): Prisma__HabitInsightClient<$Result.GetResult<Prisma.$HabitInsightPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first HabitInsight that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {HabitInsightFindFirstOrThrowArgs} args - Arguments to find a HabitInsight
+     * @example
+     * // Get one HabitInsight
+     * const habitInsight = await prisma.habitInsight.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends HabitInsightFindFirstOrThrowArgs>(args?: SelectSubset<T, HabitInsightFindFirstOrThrowArgs<ExtArgs>>): Prisma__HabitInsightClient<$Result.GetResult<Prisma.$HabitInsightPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more HabitInsights that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {HabitInsightFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all HabitInsights
+     * const habitInsights = await prisma.habitInsight.findMany()
+     * 
+     * // Get first 10 HabitInsights
+     * const habitInsights = await prisma.habitInsight.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const habitInsightWithIdOnly = await prisma.habitInsight.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends HabitInsightFindManyArgs>(args?: SelectSubset<T, HabitInsightFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$HabitInsightPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a HabitInsight.
+     * @param {HabitInsightCreateArgs} args - Arguments to create a HabitInsight.
+     * @example
+     * // Create one HabitInsight
+     * const HabitInsight = await prisma.habitInsight.create({
+     *   data: {
+     *     // ... data to create a HabitInsight
+     *   }
+     * })
+     * 
+     */
+    create<T extends HabitInsightCreateArgs>(args: SelectSubset<T, HabitInsightCreateArgs<ExtArgs>>): Prisma__HabitInsightClient<$Result.GetResult<Prisma.$HabitInsightPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many HabitInsights.
+     * @param {HabitInsightCreateManyArgs} args - Arguments to create many HabitInsights.
+     * @example
+     * // Create many HabitInsights
+     * const habitInsight = await prisma.habitInsight.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends HabitInsightCreateManyArgs>(args?: SelectSubset<T, HabitInsightCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many HabitInsights and returns the data saved in the database.
+     * @param {HabitInsightCreateManyAndReturnArgs} args - Arguments to create many HabitInsights.
+     * @example
+     * // Create many HabitInsights
+     * const habitInsight = await prisma.habitInsight.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many HabitInsights and only return the `id`
+     * const habitInsightWithIdOnly = await prisma.habitInsight.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends HabitInsightCreateManyAndReturnArgs>(args?: SelectSubset<T, HabitInsightCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$HabitInsightPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a HabitInsight.
+     * @param {HabitInsightDeleteArgs} args - Arguments to delete one HabitInsight.
+     * @example
+     * // Delete one HabitInsight
+     * const HabitInsight = await prisma.habitInsight.delete({
+     *   where: {
+     *     // ... filter to delete one HabitInsight
+     *   }
+     * })
+     * 
+     */
+    delete<T extends HabitInsightDeleteArgs>(args: SelectSubset<T, HabitInsightDeleteArgs<ExtArgs>>): Prisma__HabitInsightClient<$Result.GetResult<Prisma.$HabitInsightPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one HabitInsight.
+     * @param {HabitInsightUpdateArgs} args - Arguments to update one HabitInsight.
+     * @example
+     * // Update one HabitInsight
+     * const habitInsight = await prisma.habitInsight.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends HabitInsightUpdateArgs>(args: SelectSubset<T, HabitInsightUpdateArgs<ExtArgs>>): Prisma__HabitInsightClient<$Result.GetResult<Prisma.$HabitInsightPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more HabitInsights.
+     * @param {HabitInsightDeleteManyArgs} args - Arguments to filter HabitInsights to delete.
+     * @example
+     * // Delete a few HabitInsights
+     * const { count } = await prisma.habitInsight.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends HabitInsightDeleteManyArgs>(args?: SelectSubset<T, HabitInsightDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more HabitInsights.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {HabitInsightUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many HabitInsights
+     * const habitInsight = await prisma.habitInsight.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends HabitInsightUpdateManyArgs>(args: SelectSubset<T, HabitInsightUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more HabitInsights and returns the data updated in the database.
+     * @param {HabitInsightUpdateManyAndReturnArgs} args - Arguments to update many HabitInsights.
+     * @example
+     * // Update many HabitInsights
+     * const habitInsight = await prisma.habitInsight.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more HabitInsights and only return the `id`
+     * const habitInsightWithIdOnly = await prisma.habitInsight.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends HabitInsightUpdateManyAndReturnArgs>(args: SelectSubset<T, HabitInsightUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$HabitInsightPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one HabitInsight.
+     * @param {HabitInsightUpsertArgs} args - Arguments to update or create a HabitInsight.
+     * @example
+     * // Update or create a HabitInsight
+     * const habitInsight = await prisma.habitInsight.upsert({
+     *   create: {
+     *     // ... data to create a HabitInsight
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the HabitInsight we want to update
+     *   }
+     * })
+     */
+    upsert<T extends HabitInsightUpsertArgs>(args: SelectSubset<T, HabitInsightUpsertArgs<ExtArgs>>): Prisma__HabitInsightClient<$Result.GetResult<Prisma.$HabitInsightPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of HabitInsights.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {HabitInsightCountArgs} args - Arguments to filter HabitInsights to count.
+     * @example
+     * // Count the number of HabitInsights
+     * const count = await prisma.habitInsight.count({
+     *   where: {
+     *     // ... the filter for the HabitInsights we want to count
+     *   }
+     * })
+    **/
+    count<T extends HabitInsightCountArgs>(
+      args?: Subset<T, HabitInsightCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], HabitInsightCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a HabitInsight.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {HabitInsightAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends HabitInsightAggregateArgs>(args: Subset<T, HabitInsightAggregateArgs>): Prisma.PrismaPromise<GetHabitInsightAggregateType<T>>
+
+    /**
+     * Group by HabitInsight.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {HabitInsightGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends HabitInsightGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: HabitInsightGroupByArgs['orderBy'] }
+        : { orderBy?: HabitInsightGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, HabitInsightGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetHabitInsightGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the HabitInsight model
+   */
+  readonly fields: HabitInsightFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for HabitInsight.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__HabitInsightClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    user<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the HabitInsight model
+   */
+  interface HabitInsightFieldRefs {
+    readonly id: FieldRef<"HabitInsight", 'String'>
+    readonly userId: FieldRef<"HabitInsight", 'String'>
+    readonly weekStart: FieldRef<"HabitInsight", 'String'>
+    readonly text: FieldRef<"HabitInsight", 'String'>
+    readonly createdAt: FieldRef<"HabitInsight", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * HabitInsight findUnique
+   */
+  export type HabitInsightFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the HabitInsight
+     */
+    select?: HabitInsightSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the HabitInsight
+     */
+    omit?: HabitInsightOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: HabitInsightInclude<ExtArgs> | null
+    /**
+     * Filter, which HabitInsight to fetch.
+     */
+    where: HabitInsightWhereUniqueInput
+  }
+
+  /**
+   * HabitInsight findUniqueOrThrow
+   */
+  export type HabitInsightFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the HabitInsight
+     */
+    select?: HabitInsightSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the HabitInsight
+     */
+    omit?: HabitInsightOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: HabitInsightInclude<ExtArgs> | null
+    /**
+     * Filter, which HabitInsight to fetch.
+     */
+    where: HabitInsightWhereUniqueInput
+  }
+
+  /**
+   * HabitInsight findFirst
+   */
+  export type HabitInsightFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the HabitInsight
+     */
+    select?: HabitInsightSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the HabitInsight
+     */
+    omit?: HabitInsightOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: HabitInsightInclude<ExtArgs> | null
+    /**
+     * Filter, which HabitInsight to fetch.
+     */
+    where?: HabitInsightWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of HabitInsights to fetch.
+     */
+    orderBy?: HabitInsightOrderByWithRelationInput | HabitInsightOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for HabitInsights.
+     */
+    cursor?: HabitInsightWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` HabitInsights from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` HabitInsights.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of HabitInsights.
+     */
+    distinct?: HabitInsightScalarFieldEnum | HabitInsightScalarFieldEnum[]
+  }
+
+  /**
+   * HabitInsight findFirstOrThrow
+   */
+  export type HabitInsightFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the HabitInsight
+     */
+    select?: HabitInsightSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the HabitInsight
+     */
+    omit?: HabitInsightOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: HabitInsightInclude<ExtArgs> | null
+    /**
+     * Filter, which HabitInsight to fetch.
+     */
+    where?: HabitInsightWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of HabitInsights to fetch.
+     */
+    orderBy?: HabitInsightOrderByWithRelationInput | HabitInsightOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for HabitInsights.
+     */
+    cursor?: HabitInsightWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` HabitInsights from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` HabitInsights.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of HabitInsights.
+     */
+    distinct?: HabitInsightScalarFieldEnum | HabitInsightScalarFieldEnum[]
+  }
+
+  /**
+   * HabitInsight findMany
+   */
+  export type HabitInsightFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the HabitInsight
+     */
+    select?: HabitInsightSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the HabitInsight
+     */
+    omit?: HabitInsightOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: HabitInsightInclude<ExtArgs> | null
+    /**
+     * Filter, which HabitInsights to fetch.
+     */
+    where?: HabitInsightWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of HabitInsights to fetch.
+     */
+    orderBy?: HabitInsightOrderByWithRelationInput | HabitInsightOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing HabitInsights.
+     */
+    cursor?: HabitInsightWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` HabitInsights from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` HabitInsights.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of HabitInsights.
+     */
+    distinct?: HabitInsightScalarFieldEnum | HabitInsightScalarFieldEnum[]
+  }
+
+  /**
+   * HabitInsight create
+   */
+  export type HabitInsightCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the HabitInsight
+     */
+    select?: HabitInsightSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the HabitInsight
+     */
+    omit?: HabitInsightOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: HabitInsightInclude<ExtArgs> | null
+    /**
+     * The data needed to create a HabitInsight.
+     */
+    data: XOR<HabitInsightCreateInput, HabitInsightUncheckedCreateInput>
+  }
+
+  /**
+   * HabitInsight createMany
+   */
+  export type HabitInsightCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many HabitInsights.
+     */
+    data: HabitInsightCreateManyInput | HabitInsightCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * HabitInsight createManyAndReturn
+   */
+  export type HabitInsightCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the HabitInsight
+     */
+    select?: HabitInsightSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the HabitInsight
+     */
+    omit?: HabitInsightOmit<ExtArgs> | null
+    /**
+     * The data used to create many HabitInsights.
+     */
+    data: HabitInsightCreateManyInput | HabitInsightCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: HabitInsightIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * HabitInsight update
+   */
+  export type HabitInsightUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the HabitInsight
+     */
+    select?: HabitInsightSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the HabitInsight
+     */
+    omit?: HabitInsightOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: HabitInsightInclude<ExtArgs> | null
+    /**
+     * The data needed to update a HabitInsight.
+     */
+    data: XOR<HabitInsightUpdateInput, HabitInsightUncheckedUpdateInput>
+    /**
+     * Choose, which HabitInsight to update.
+     */
+    where: HabitInsightWhereUniqueInput
+  }
+
+  /**
+   * HabitInsight updateMany
+   */
+  export type HabitInsightUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update HabitInsights.
+     */
+    data: XOR<HabitInsightUpdateManyMutationInput, HabitInsightUncheckedUpdateManyInput>
+    /**
+     * Filter which HabitInsights to update
+     */
+    where?: HabitInsightWhereInput
+    /**
+     * Limit how many HabitInsights to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * HabitInsight updateManyAndReturn
+   */
+  export type HabitInsightUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the HabitInsight
+     */
+    select?: HabitInsightSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the HabitInsight
+     */
+    omit?: HabitInsightOmit<ExtArgs> | null
+    /**
+     * The data used to update HabitInsights.
+     */
+    data: XOR<HabitInsightUpdateManyMutationInput, HabitInsightUncheckedUpdateManyInput>
+    /**
+     * Filter which HabitInsights to update
+     */
+    where?: HabitInsightWhereInput
+    /**
+     * Limit how many HabitInsights to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: HabitInsightIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * HabitInsight upsert
+   */
+  export type HabitInsightUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the HabitInsight
+     */
+    select?: HabitInsightSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the HabitInsight
+     */
+    omit?: HabitInsightOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: HabitInsightInclude<ExtArgs> | null
+    /**
+     * The filter to search for the HabitInsight to update in case it exists.
+     */
+    where: HabitInsightWhereUniqueInput
+    /**
+     * In case the HabitInsight found by the `where` argument doesn't exist, create a new HabitInsight with this data.
+     */
+    create: XOR<HabitInsightCreateInput, HabitInsightUncheckedCreateInput>
+    /**
+     * In case the HabitInsight was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<HabitInsightUpdateInput, HabitInsightUncheckedUpdateInput>
+  }
+
+  /**
+   * HabitInsight delete
+   */
+  export type HabitInsightDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the HabitInsight
+     */
+    select?: HabitInsightSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the HabitInsight
+     */
+    omit?: HabitInsightOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: HabitInsightInclude<ExtArgs> | null
+    /**
+     * Filter which HabitInsight to delete.
+     */
+    where: HabitInsightWhereUniqueInput
+  }
+
+  /**
+   * HabitInsight deleteMany
+   */
+  export type HabitInsightDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which HabitInsights to delete
+     */
+    where?: HabitInsightWhereInput
+    /**
+     * Limit how many HabitInsights to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * HabitInsight without action
+   */
+  export type HabitInsightDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the HabitInsight
+     */
+    select?: HabitInsightSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the HabitInsight
+     */
+    omit?: HabitInsightOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: HabitInsightInclude<ExtArgs> | null
   }
 
 
@@ -25127,17 +29399,53 @@ export namespace Prisma {
   export type WatchlistInvitationScalarFieldEnum = (typeof WatchlistInvitationScalarFieldEnum)[keyof typeof WatchlistInvitationScalarFieldEnum]
 
 
+  export const NoteFolderScalarFieldEnum: {
+    id: 'id',
+    userId: 'userId',
+    name: 'name',
+    parentId: 'parentId',
+    position: 'position',
+    color: 'color',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type NoteFolderScalarFieldEnum = (typeof NoteFolderScalarFieldEnum)[keyof typeof NoteFolderScalarFieldEnum]
+
+
   export const NoteScalarFieldEnum: {
     id: 'id',
-    title: 'title',
     userId: 'userId',
+    folderId: 'folderId',
+    title: 'title',
     content: 'content',
+    plainText: 'plainText',
+    excerpt: 'excerpt',
+    wordCount: 'wordCount',
+    tags: 'tags',
+    isPinned: 'isPinned',
+    archivedAt: 'archivedAt',
+    deletedAt: 'deletedAt',
+    dailyDate: 'dailyDate',
+    templateKey: 'templateKey',
+    version: 'version',
     createdAt: 'createdAt',
-    updatedAt: 'updatedAt',
-    tags: 'tags'
+    updatedAt: 'updatedAt'
   };
 
   export type NoteScalarFieldEnum = (typeof NoteScalarFieldEnum)[keyof typeof NoteScalarFieldEnum]
+
+
+  export const NoteVersionScalarFieldEnum: {
+    id: 'id',
+    noteId: 'noteId',
+    version: 'version',
+    title: 'title',
+    content: 'content',
+    createdAt: 'createdAt'
+  };
+
+  export type NoteVersionScalarFieldEnum = (typeof NoteVersionScalarFieldEnum)[keyof typeof NoteVersionScalarFieldEnum]
 
 
   export const EmailCacheScalarFieldEnum: {
@@ -25219,11 +29527,20 @@ export namespace Prisma {
     id: 'id',
     userId: 'userId',
     name: 'name',
+    description: 'description',
+    icon: 'icon',
+    color: 'color',
     type: 'type',
     targetValue: 'targetValue',
+    unit: 'unit',
+    stepValue: 'stepValue',
     frequencyType: 'frequencyType',
     frequencyValues: 'frequencyValues',
     timeOfDay: 'timeOfDay',
+    startDate: 'startDate',
+    position: 'position',
+    archivedAt: 'archivedAt',
+    presetKey: 'presetKey',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
   };
@@ -25252,6 +29569,7 @@ export namespace Prisma {
     habitId: 'habitId',
     reminderTime: 'reminderTime',
     isEnabled: 'isEnabled',
+    lastSentOn: 'lastSentOn',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
   };
@@ -25270,6 +29588,17 @@ export namespace Prisma {
   };
 
   export type PushSubscriptionScalarFieldEnum = (typeof PushSubscriptionScalarFieldEnum)[keyof typeof PushSubscriptionScalarFieldEnum]
+
+
+  export const HabitInsightScalarFieldEnum: {
+    id: 'id',
+    userId: 'userId',
+    weekStart: 'weekStart',
+    text: 'text',
+    createdAt: 'createdAt'
+  };
+
+  export type HabitInsightScalarFieldEnum = (typeof HabitInsightScalarFieldEnum)[keyof typeof HabitInsightScalarFieldEnum]
 
 
   export const CalendarEventScalarFieldEnum: {
@@ -25472,6 +29801,62 @@ export namespace Prisma {
    */
   export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QueryMode'>
     
+
+
+  /**
+   * Reference to a field of type 'HabitType'
+   */
+  export type EnumHabitTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'HabitType'>
+    
+
+
+  /**
+   * Reference to a field of type 'HabitType[]'
+   */
+  export type ListEnumHabitTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'HabitType[]'>
+    
+
+
+  /**
+   * Reference to a field of type 'HabitFrequency'
+   */
+  export type EnumHabitFrequencyFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'HabitFrequency'>
+    
+
+
+  /**
+   * Reference to a field of type 'HabitFrequency[]'
+   */
+  export type ListEnumHabitFrequencyFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'HabitFrequency[]'>
+    
+
+
+  /**
+   * Reference to a field of type 'HabitTimeOfDay'
+   */
+  export type EnumHabitTimeOfDayFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'HabitTimeOfDay'>
+    
+
+
+  /**
+   * Reference to a field of type 'HabitTimeOfDay[]'
+   */
+  export type ListEnumHabitTimeOfDayFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'HabitTimeOfDay[]'>
+    
+
+
+  /**
+   * Reference to a field of type 'HabitLogStatus'
+   */
+  export type EnumHabitLogStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'HabitLogStatus'>
+    
+
+
+  /**
+   * Reference to a field of type 'HabitLogStatus[]'
+   */
+  export type ListEnumHabitLogStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'HabitLogStatus[]'>
+    
   /**
    * Deep Input Types
    */
@@ -25499,6 +29884,9 @@ export namespace Prisma {
     habitLogs?: HabitLogListRelationFilter
     notificationSettings?: NotificationSettingsListRelationFilter
     pushSubscriptions?: PushSubscriptionListRelationFilter
+    habitInsights?: HabitInsightListRelationFilter
+    notes?: NoteListRelationFilter
+    noteFolders?: NoteFolderListRelationFilter
     calendarEvents?: CalendarEventListRelationFilter
     focusSessions?: FocusSessionListRelationFilter
   }
@@ -25522,6 +29910,9 @@ export namespace Prisma {
     habitLogs?: HabitLogOrderByRelationAggregateInput
     notificationSettings?: NotificationSettingsOrderByRelationAggregateInput
     pushSubscriptions?: PushSubscriptionOrderByRelationAggregateInput
+    habitInsights?: HabitInsightOrderByRelationAggregateInput
+    notes?: NoteOrderByRelationAggregateInput
+    noteFolders?: NoteFolderOrderByRelationAggregateInput
     calendarEvents?: CalendarEventOrderByRelationAggregateInput
     focusSessions?: FocusSessionOrderByRelationAggregateInput
   }
@@ -25548,6 +29939,9 @@ export namespace Prisma {
     habitLogs?: HabitLogListRelationFilter
     notificationSettings?: NotificationSettingsListRelationFilter
     pushSubscriptions?: PushSubscriptionListRelationFilter
+    habitInsights?: HabitInsightListRelationFilter
+    notes?: NoteListRelationFilter
+    noteFolders?: NoteFolderListRelationFilter
     calendarEvents?: CalendarEventListRelationFilter
     focusSessions?: FocusSessionListRelationFilter
   }, "id" | "email" | "username">
@@ -26061,56 +30455,187 @@ export namespace Prisma {
     updatedAt?: DateTimeWithAggregatesFilter<"WatchlistInvitation"> | Date | string
   }
 
+  export type NoteFolderWhereInput = {
+    AND?: NoteFolderWhereInput | NoteFolderWhereInput[]
+    OR?: NoteFolderWhereInput[]
+    NOT?: NoteFolderWhereInput | NoteFolderWhereInput[]
+    id?: StringFilter<"NoteFolder"> | string
+    userId?: StringFilter<"NoteFolder"> | string
+    name?: StringFilter<"NoteFolder"> | string
+    parentId?: StringNullableFilter<"NoteFolder"> | string | null
+    position?: IntFilter<"NoteFolder"> | number
+    color?: StringNullableFilter<"NoteFolder"> | string | null
+    createdAt?: DateTimeFilter<"NoteFolder"> | Date | string
+    updatedAt?: DateTimeFilter<"NoteFolder"> | Date | string
+    user?: XOR<UserScalarRelationFilter, UserWhereInput>
+    parent?: XOR<NoteFolderNullableScalarRelationFilter, NoteFolderWhereInput> | null
+    children?: NoteFolderListRelationFilter
+    notes?: NoteListRelationFilter
+  }
+
+  export type NoteFolderOrderByWithRelationInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    name?: SortOrder
+    parentId?: SortOrderInput | SortOrder
+    position?: SortOrder
+    color?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    user?: UserOrderByWithRelationInput
+    parent?: NoteFolderOrderByWithRelationInput
+    children?: NoteFolderOrderByRelationAggregateInput
+    notes?: NoteOrderByRelationAggregateInput
+  }
+
+  export type NoteFolderWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: NoteFolderWhereInput | NoteFolderWhereInput[]
+    OR?: NoteFolderWhereInput[]
+    NOT?: NoteFolderWhereInput | NoteFolderWhereInput[]
+    userId?: StringFilter<"NoteFolder"> | string
+    name?: StringFilter<"NoteFolder"> | string
+    parentId?: StringNullableFilter<"NoteFolder"> | string | null
+    position?: IntFilter<"NoteFolder"> | number
+    color?: StringNullableFilter<"NoteFolder"> | string | null
+    createdAt?: DateTimeFilter<"NoteFolder"> | Date | string
+    updatedAt?: DateTimeFilter<"NoteFolder"> | Date | string
+    user?: XOR<UserScalarRelationFilter, UserWhereInput>
+    parent?: XOR<NoteFolderNullableScalarRelationFilter, NoteFolderWhereInput> | null
+    children?: NoteFolderListRelationFilter
+    notes?: NoteListRelationFilter
+  }, "id">
+
+  export type NoteFolderOrderByWithAggregationInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    name?: SortOrder
+    parentId?: SortOrderInput | SortOrder
+    position?: SortOrder
+    color?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: NoteFolderCountOrderByAggregateInput
+    _avg?: NoteFolderAvgOrderByAggregateInput
+    _max?: NoteFolderMaxOrderByAggregateInput
+    _min?: NoteFolderMinOrderByAggregateInput
+    _sum?: NoteFolderSumOrderByAggregateInput
+  }
+
+  export type NoteFolderScalarWhereWithAggregatesInput = {
+    AND?: NoteFolderScalarWhereWithAggregatesInput | NoteFolderScalarWhereWithAggregatesInput[]
+    OR?: NoteFolderScalarWhereWithAggregatesInput[]
+    NOT?: NoteFolderScalarWhereWithAggregatesInput | NoteFolderScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"NoteFolder"> | string
+    userId?: StringWithAggregatesFilter<"NoteFolder"> | string
+    name?: StringWithAggregatesFilter<"NoteFolder"> | string
+    parentId?: StringNullableWithAggregatesFilter<"NoteFolder"> | string | null
+    position?: IntWithAggregatesFilter<"NoteFolder"> | number
+    color?: StringNullableWithAggregatesFilter<"NoteFolder"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"NoteFolder"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"NoteFolder"> | Date | string
+  }
+
   export type NoteWhereInput = {
     AND?: NoteWhereInput | NoteWhereInput[]
     OR?: NoteWhereInput[]
     NOT?: NoteWhereInput | NoteWhereInput[]
     id?: IntFilter<"Note"> | number
-    title?: StringFilter<"Note"> | string
     userId?: StringFilter<"Note"> | string
+    folderId?: StringNullableFilter<"Note"> | string | null
+    title?: StringFilter<"Note"> | string
     content?: JsonFilter<"Note">
+    plainText?: StringFilter<"Note"> | string
+    excerpt?: StringFilter<"Note"> | string
+    wordCount?: IntFilter<"Note"> | number
+    tags?: StringNullableListFilter<"Note">
+    isPinned?: BoolFilter<"Note"> | boolean
+    archivedAt?: DateTimeNullableFilter<"Note"> | Date | string | null
+    deletedAt?: DateTimeNullableFilter<"Note"> | Date | string | null
+    dailyDate?: StringNullableFilter<"Note"> | string | null
+    templateKey?: StringNullableFilter<"Note"> | string | null
+    version?: IntFilter<"Note"> | number
     createdAt?: DateTimeFilter<"Note"> | Date | string
     updatedAt?: DateTimeFilter<"Note"> | Date | string
-    tags?: StringNullableListFilter<"Note">
+    user?: XOR<UserScalarRelationFilter, UserWhereInput>
+    folder?: XOR<NoteFolderNullableScalarRelationFilter, NoteFolderWhereInput> | null
+    versions?: NoteVersionListRelationFilter
     sourceLinks?: NoteLinkListRelationFilter
     targetLinks?: NoteLinkListRelationFilter
   }
 
   export type NoteOrderByWithRelationInput = {
     id?: SortOrder
-    title?: SortOrder
     userId?: SortOrder
+    folderId?: SortOrderInput | SortOrder
+    title?: SortOrder
     content?: SortOrder
+    plainText?: SortOrder
+    excerpt?: SortOrder
+    wordCount?: SortOrder
+    tags?: SortOrder
+    isPinned?: SortOrder
+    archivedAt?: SortOrderInput | SortOrder
+    deletedAt?: SortOrderInput | SortOrder
+    dailyDate?: SortOrderInput | SortOrder
+    templateKey?: SortOrderInput | SortOrder
+    version?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
-    tags?: SortOrder
+    user?: UserOrderByWithRelationInput
+    folder?: NoteFolderOrderByWithRelationInput
+    versions?: NoteVersionOrderByRelationAggregateInput
     sourceLinks?: NoteLinkOrderByRelationAggregateInput
     targetLinks?: NoteLinkOrderByRelationAggregateInput
   }
 
   export type NoteWhereUniqueInput = Prisma.AtLeast<{
     id?: number
+    userId_dailyDate?: NoteUserIdDailyDateCompoundUniqueInput
     AND?: NoteWhereInput | NoteWhereInput[]
     OR?: NoteWhereInput[]
     NOT?: NoteWhereInput | NoteWhereInput[]
-    title?: StringFilter<"Note"> | string
     userId?: StringFilter<"Note"> | string
+    folderId?: StringNullableFilter<"Note"> | string | null
+    title?: StringFilter<"Note"> | string
     content?: JsonFilter<"Note">
+    plainText?: StringFilter<"Note"> | string
+    excerpt?: StringFilter<"Note"> | string
+    wordCount?: IntFilter<"Note"> | number
+    tags?: StringNullableListFilter<"Note">
+    isPinned?: BoolFilter<"Note"> | boolean
+    archivedAt?: DateTimeNullableFilter<"Note"> | Date | string | null
+    deletedAt?: DateTimeNullableFilter<"Note"> | Date | string | null
+    dailyDate?: StringNullableFilter<"Note"> | string | null
+    templateKey?: StringNullableFilter<"Note"> | string | null
+    version?: IntFilter<"Note"> | number
     createdAt?: DateTimeFilter<"Note"> | Date | string
     updatedAt?: DateTimeFilter<"Note"> | Date | string
-    tags?: StringNullableListFilter<"Note">
+    user?: XOR<UserScalarRelationFilter, UserWhereInput>
+    folder?: XOR<NoteFolderNullableScalarRelationFilter, NoteFolderWhereInput> | null
+    versions?: NoteVersionListRelationFilter
     sourceLinks?: NoteLinkListRelationFilter
     targetLinks?: NoteLinkListRelationFilter
-  }, "id" | "id">
+  }, "id" | "userId_dailyDate">
 
   export type NoteOrderByWithAggregationInput = {
     id?: SortOrder
-    title?: SortOrder
     userId?: SortOrder
+    folderId?: SortOrderInput | SortOrder
+    title?: SortOrder
     content?: SortOrder
+    plainText?: SortOrder
+    excerpt?: SortOrder
+    wordCount?: SortOrder
+    tags?: SortOrder
+    isPinned?: SortOrder
+    archivedAt?: SortOrderInput | SortOrder
+    deletedAt?: SortOrderInput | SortOrder
+    dailyDate?: SortOrderInput | SortOrder
+    templateKey?: SortOrderInput | SortOrder
+    version?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
-    tags?: SortOrder
     _count?: NoteCountOrderByAggregateInput
     _avg?: NoteAvgOrderByAggregateInput
     _max?: NoteMaxOrderByAggregateInput
@@ -26123,12 +30648,85 @@ export namespace Prisma {
     OR?: NoteScalarWhereWithAggregatesInput[]
     NOT?: NoteScalarWhereWithAggregatesInput | NoteScalarWhereWithAggregatesInput[]
     id?: IntWithAggregatesFilter<"Note"> | number
-    title?: StringWithAggregatesFilter<"Note"> | string
     userId?: StringWithAggregatesFilter<"Note"> | string
+    folderId?: StringNullableWithAggregatesFilter<"Note"> | string | null
+    title?: StringWithAggregatesFilter<"Note"> | string
     content?: JsonWithAggregatesFilter<"Note">
+    plainText?: StringWithAggregatesFilter<"Note"> | string
+    excerpt?: StringWithAggregatesFilter<"Note"> | string
+    wordCount?: IntWithAggregatesFilter<"Note"> | number
+    tags?: StringNullableListFilter<"Note">
+    isPinned?: BoolWithAggregatesFilter<"Note"> | boolean
+    archivedAt?: DateTimeNullableWithAggregatesFilter<"Note"> | Date | string | null
+    deletedAt?: DateTimeNullableWithAggregatesFilter<"Note"> | Date | string | null
+    dailyDate?: StringNullableWithAggregatesFilter<"Note"> | string | null
+    templateKey?: StringNullableWithAggregatesFilter<"Note"> | string | null
+    version?: IntWithAggregatesFilter<"Note"> | number
     createdAt?: DateTimeWithAggregatesFilter<"Note"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"Note"> | Date | string
-    tags?: StringNullableListFilter<"Note">
+  }
+
+  export type NoteVersionWhereInput = {
+    AND?: NoteVersionWhereInput | NoteVersionWhereInput[]
+    OR?: NoteVersionWhereInput[]
+    NOT?: NoteVersionWhereInput | NoteVersionWhereInput[]
+    id?: StringFilter<"NoteVersion"> | string
+    noteId?: IntFilter<"NoteVersion"> | number
+    version?: IntFilter<"NoteVersion"> | number
+    title?: StringFilter<"NoteVersion"> | string
+    content?: JsonFilter<"NoteVersion">
+    createdAt?: DateTimeFilter<"NoteVersion"> | Date | string
+    note?: XOR<NoteScalarRelationFilter, NoteWhereInput>
+  }
+
+  export type NoteVersionOrderByWithRelationInput = {
+    id?: SortOrder
+    noteId?: SortOrder
+    version?: SortOrder
+    title?: SortOrder
+    content?: SortOrder
+    createdAt?: SortOrder
+    note?: NoteOrderByWithRelationInput
+  }
+
+  export type NoteVersionWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    noteId_version?: NoteVersionNoteIdVersionCompoundUniqueInput
+    AND?: NoteVersionWhereInput | NoteVersionWhereInput[]
+    OR?: NoteVersionWhereInput[]
+    NOT?: NoteVersionWhereInput | NoteVersionWhereInput[]
+    noteId?: IntFilter<"NoteVersion"> | number
+    version?: IntFilter<"NoteVersion"> | number
+    title?: StringFilter<"NoteVersion"> | string
+    content?: JsonFilter<"NoteVersion">
+    createdAt?: DateTimeFilter<"NoteVersion"> | Date | string
+    note?: XOR<NoteScalarRelationFilter, NoteWhereInput>
+  }, "id" | "noteId_version">
+
+  export type NoteVersionOrderByWithAggregationInput = {
+    id?: SortOrder
+    noteId?: SortOrder
+    version?: SortOrder
+    title?: SortOrder
+    content?: SortOrder
+    createdAt?: SortOrder
+    _count?: NoteVersionCountOrderByAggregateInput
+    _avg?: NoteVersionAvgOrderByAggregateInput
+    _max?: NoteVersionMaxOrderByAggregateInput
+    _min?: NoteVersionMinOrderByAggregateInput
+    _sum?: NoteVersionSumOrderByAggregateInput
+  }
+
+  export type NoteVersionScalarWhereWithAggregatesInput = {
+    AND?: NoteVersionScalarWhereWithAggregatesInput | NoteVersionScalarWhereWithAggregatesInput[]
+    OR?: NoteVersionScalarWhereWithAggregatesInput[]
+    NOT?: NoteVersionScalarWhereWithAggregatesInput | NoteVersionScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"NoteVersion"> | string
+    noteId?: IntWithAggregatesFilter<"NoteVersion"> | number
+    version?: IntWithAggregatesFilter<"NoteVersion"> | number
+    title?: StringWithAggregatesFilter<"NoteVersion"> | string
+    content?: JsonWithAggregatesFilter<"NoteVersion">
+    createdAt?: DateTimeWithAggregatesFilter<"NoteVersion"> | Date | string
   }
 
   export type EmailCacheWhereInput = {
@@ -26529,11 +31127,20 @@ export namespace Prisma {
     id?: StringFilter<"Habit"> | string
     userId?: StringFilter<"Habit"> | string
     name?: StringFilter<"Habit"> | string
-    type?: StringFilter<"Habit"> | string
+    description?: StringNullableFilter<"Habit"> | string | null
+    icon?: StringNullableFilter<"Habit"> | string | null
+    color?: StringNullableFilter<"Habit"> | string | null
+    type?: EnumHabitTypeFilter<"Habit"> | $Enums.HabitType
     targetValue?: FloatNullableFilter<"Habit"> | number | null
-    frequencyType?: StringFilter<"Habit"> | string
-    frequencyValues?: JsonFilter<"Habit">
-    timeOfDay?: StringFilter<"Habit"> | string
+    unit?: StringNullableFilter<"Habit"> | string | null
+    stepValue?: FloatNullableFilter<"Habit"> | number | null
+    frequencyType?: EnumHabitFrequencyFilter<"Habit"> | $Enums.HabitFrequency
+    frequencyValues?: JsonNullableFilter<"Habit">
+    timeOfDay?: EnumHabitTimeOfDayFilter<"Habit"> | $Enums.HabitTimeOfDay
+    startDate?: StringFilter<"Habit"> | string
+    position?: IntFilter<"Habit"> | number
+    archivedAt?: DateTimeNullableFilter<"Habit"> | Date | string | null
+    presetKey?: StringNullableFilter<"Habit"> | string | null
     createdAt?: DateTimeFilter<"Habit"> | Date | string
     updatedAt?: DateTimeFilter<"Habit"> | Date | string
     user?: XOR<UserScalarRelationFilter, UserWhereInput>
@@ -26545,11 +31152,20 @@ export namespace Prisma {
     id?: SortOrder
     userId?: SortOrder
     name?: SortOrder
+    description?: SortOrderInput | SortOrder
+    icon?: SortOrderInput | SortOrder
+    color?: SortOrderInput | SortOrder
     type?: SortOrder
     targetValue?: SortOrderInput | SortOrder
+    unit?: SortOrderInput | SortOrder
+    stepValue?: SortOrderInput | SortOrder
     frequencyType?: SortOrder
-    frequencyValues?: SortOrder
+    frequencyValues?: SortOrderInput | SortOrder
     timeOfDay?: SortOrder
+    startDate?: SortOrder
+    position?: SortOrder
+    archivedAt?: SortOrderInput | SortOrder
+    presetKey?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     user?: UserOrderByWithRelationInput
@@ -26564,11 +31180,20 @@ export namespace Prisma {
     NOT?: HabitWhereInput | HabitWhereInput[]
     userId?: StringFilter<"Habit"> | string
     name?: StringFilter<"Habit"> | string
-    type?: StringFilter<"Habit"> | string
+    description?: StringNullableFilter<"Habit"> | string | null
+    icon?: StringNullableFilter<"Habit"> | string | null
+    color?: StringNullableFilter<"Habit"> | string | null
+    type?: EnumHabitTypeFilter<"Habit"> | $Enums.HabitType
     targetValue?: FloatNullableFilter<"Habit"> | number | null
-    frequencyType?: StringFilter<"Habit"> | string
-    frequencyValues?: JsonFilter<"Habit">
-    timeOfDay?: StringFilter<"Habit"> | string
+    unit?: StringNullableFilter<"Habit"> | string | null
+    stepValue?: FloatNullableFilter<"Habit"> | number | null
+    frequencyType?: EnumHabitFrequencyFilter<"Habit"> | $Enums.HabitFrequency
+    frequencyValues?: JsonNullableFilter<"Habit">
+    timeOfDay?: EnumHabitTimeOfDayFilter<"Habit"> | $Enums.HabitTimeOfDay
+    startDate?: StringFilter<"Habit"> | string
+    position?: IntFilter<"Habit"> | number
+    archivedAt?: DateTimeNullableFilter<"Habit"> | Date | string | null
+    presetKey?: StringNullableFilter<"Habit"> | string | null
     createdAt?: DateTimeFilter<"Habit"> | Date | string
     updatedAt?: DateTimeFilter<"Habit"> | Date | string
     user?: XOR<UserScalarRelationFilter, UserWhereInput>
@@ -26580,11 +31205,20 @@ export namespace Prisma {
     id?: SortOrder
     userId?: SortOrder
     name?: SortOrder
+    description?: SortOrderInput | SortOrder
+    icon?: SortOrderInput | SortOrder
+    color?: SortOrderInput | SortOrder
     type?: SortOrder
     targetValue?: SortOrderInput | SortOrder
+    unit?: SortOrderInput | SortOrder
+    stepValue?: SortOrderInput | SortOrder
     frequencyType?: SortOrder
-    frequencyValues?: SortOrder
+    frequencyValues?: SortOrderInput | SortOrder
     timeOfDay?: SortOrder
+    startDate?: SortOrder
+    position?: SortOrder
+    archivedAt?: SortOrderInput | SortOrder
+    presetKey?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     _count?: HabitCountOrderByAggregateInput
@@ -26601,11 +31235,20 @@ export namespace Prisma {
     id?: StringWithAggregatesFilter<"Habit"> | string
     userId?: StringWithAggregatesFilter<"Habit"> | string
     name?: StringWithAggregatesFilter<"Habit"> | string
-    type?: StringWithAggregatesFilter<"Habit"> | string
+    description?: StringNullableWithAggregatesFilter<"Habit"> | string | null
+    icon?: StringNullableWithAggregatesFilter<"Habit"> | string | null
+    color?: StringNullableWithAggregatesFilter<"Habit"> | string | null
+    type?: EnumHabitTypeWithAggregatesFilter<"Habit"> | $Enums.HabitType
     targetValue?: FloatNullableWithAggregatesFilter<"Habit"> | number | null
-    frequencyType?: StringWithAggregatesFilter<"Habit"> | string
-    frequencyValues?: JsonWithAggregatesFilter<"Habit">
-    timeOfDay?: StringWithAggregatesFilter<"Habit"> | string
+    unit?: StringNullableWithAggregatesFilter<"Habit"> | string | null
+    stepValue?: FloatNullableWithAggregatesFilter<"Habit"> | number | null
+    frequencyType?: EnumHabitFrequencyWithAggregatesFilter<"Habit"> | $Enums.HabitFrequency
+    frequencyValues?: JsonNullableWithAggregatesFilter<"Habit">
+    timeOfDay?: EnumHabitTimeOfDayWithAggregatesFilter<"Habit"> | $Enums.HabitTimeOfDay
+    startDate?: StringWithAggregatesFilter<"Habit"> | string
+    position?: IntWithAggregatesFilter<"Habit"> | number
+    archivedAt?: DateTimeNullableWithAggregatesFilter<"Habit"> | Date | string | null
+    presetKey?: StringNullableWithAggregatesFilter<"Habit"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"Habit"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"Habit"> | Date | string
   }
@@ -26618,7 +31261,7 @@ export namespace Prisma {
     habitId?: StringFilter<"HabitLog"> | string
     userId?: StringFilter<"HabitLog"> | string
     date?: StringFilter<"HabitLog"> | string
-    status?: StringFilter<"HabitLog"> | string
+    status?: EnumHabitLogStatusFilter<"HabitLog"> | $Enums.HabitLogStatus
     value?: FloatNullableFilter<"HabitLog"> | number | null
     note?: StringNullableFilter<"HabitLog"> | string | null
     createdAt?: DateTimeFilter<"HabitLog"> | Date | string
@@ -26650,7 +31293,7 @@ export namespace Prisma {
     habitId?: StringFilter<"HabitLog"> | string
     userId?: StringFilter<"HabitLog"> | string
     date?: StringFilter<"HabitLog"> | string
-    status?: StringFilter<"HabitLog"> | string
+    status?: EnumHabitLogStatusFilter<"HabitLog"> | $Enums.HabitLogStatus
     value?: FloatNullableFilter<"HabitLog"> | number | null
     note?: StringNullableFilter<"HabitLog"> | string | null
     createdAt?: DateTimeFilter<"HabitLog"> | Date | string
@@ -26684,7 +31327,7 @@ export namespace Prisma {
     habitId?: StringWithAggregatesFilter<"HabitLog"> | string
     userId?: StringWithAggregatesFilter<"HabitLog"> | string
     date?: StringWithAggregatesFilter<"HabitLog"> | string
-    status?: StringWithAggregatesFilter<"HabitLog"> | string
+    status?: EnumHabitLogStatusWithAggregatesFilter<"HabitLog"> | $Enums.HabitLogStatus
     value?: FloatNullableWithAggregatesFilter<"HabitLog"> | number | null
     note?: StringNullableWithAggregatesFilter<"HabitLog"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"HabitLog"> | Date | string
@@ -26700,6 +31343,7 @@ export namespace Prisma {
     habitId?: StringNullableFilter<"NotificationSettings"> | string | null
     reminderTime?: StringFilter<"NotificationSettings"> | string
     isEnabled?: BoolFilter<"NotificationSettings"> | boolean
+    lastSentOn?: StringNullableFilter<"NotificationSettings"> | string | null
     createdAt?: DateTimeFilter<"NotificationSettings"> | Date | string
     updatedAt?: DateTimeFilter<"NotificationSettings"> | Date | string
     user?: XOR<UserScalarRelationFilter, UserWhereInput>
@@ -26712,6 +31356,7 @@ export namespace Prisma {
     habitId?: SortOrderInput | SortOrder
     reminderTime?: SortOrder
     isEnabled?: SortOrder
+    lastSentOn?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     user?: UserOrderByWithRelationInput
@@ -26720,6 +31365,7 @@ export namespace Prisma {
 
   export type NotificationSettingsWhereUniqueInput = Prisma.AtLeast<{
     id?: string
+    userId_habitId?: NotificationSettingsUserIdHabitIdCompoundUniqueInput
     AND?: NotificationSettingsWhereInput | NotificationSettingsWhereInput[]
     OR?: NotificationSettingsWhereInput[]
     NOT?: NotificationSettingsWhereInput | NotificationSettingsWhereInput[]
@@ -26727,11 +31373,12 @@ export namespace Prisma {
     habitId?: StringNullableFilter<"NotificationSettings"> | string | null
     reminderTime?: StringFilter<"NotificationSettings"> | string
     isEnabled?: BoolFilter<"NotificationSettings"> | boolean
+    lastSentOn?: StringNullableFilter<"NotificationSettings"> | string | null
     createdAt?: DateTimeFilter<"NotificationSettings"> | Date | string
     updatedAt?: DateTimeFilter<"NotificationSettings"> | Date | string
     user?: XOR<UserScalarRelationFilter, UserWhereInput>
     habit?: XOR<HabitNullableScalarRelationFilter, HabitWhereInput> | null
-  }, "id">
+  }, "id" | "userId_habitId">
 
   export type NotificationSettingsOrderByWithAggregationInput = {
     id?: SortOrder
@@ -26739,6 +31386,7 @@ export namespace Prisma {
     habitId?: SortOrderInput | SortOrder
     reminderTime?: SortOrder
     isEnabled?: SortOrder
+    lastSentOn?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     _count?: NotificationSettingsCountOrderByAggregateInput
@@ -26755,6 +31403,7 @@ export namespace Prisma {
     habitId?: StringNullableWithAggregatesFilter<"NotificationSettings"> | string | null
     reminderTime?: StringWithAggregatesFilter<"NotificationSettings"> | string
     isEnabled?: BoolWithAggregatesFilter<"NotificationSettings"> | boolean
+    lastSentOn?: StringNullableWithAggregatesFilter<"NotificationSettings"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"NotificationSettings"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"NotificationSettings"> | Date | string
   }
@@ -26786,17 +31435,17 @@ export namespace Prisma {
 
   export type PushSubscriptionWhereUniqueInput = Prisma.AtLeast<{
     id?: string
+    endpoint?: string
     AND?: PushSubscriptionWhereInput | PushSubscriptionWhereInput[]
     OR?: PushSubscriptionWhereInput[]
     NOT?: PushSubscriptionWhereInput | PushSubscriptionWhereInput[]
     userId?: StringFilter<"PushSubscription"> | string
-    endpoint?: StringFilter<"PushSubscription"> | string
     p256dh?: StringFilter<"PushSubscription"> | string
     auth?: StringFilter<"PushSubscription"> | string
     createdAt?: DateTimeFilter<"PushSubscription"> | Date | string
     updatedAt?: DateTimeFilter<"PushSubscription"> | Date | string
     user?: XOR<UserScalarRelationFilter, UserWhereInput>
-  }, "id">
+  }, "id" | "endpoint">
 
   export type PushSubscriptionOrderByWithAggregationInput = {
     id?: SortOrder
@@ -26822,6 +31471,62 @@ export namespace Prisma {
     auth?: StringWithAggregatesFilter<"PushSubscription"> | string
     createdAt?: DateTimeWithAggregatesFilter<"PushSubscription"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"PushSubscription"> | Date | string
+  }
+
+  export type HabitInsightWhereInput = {
+    AND?: HabitInsightWhereInput | HabitInsightWhereInput[]
+    OR?: HabitInsightWhereInput[]
+    NOT?: HabitInsightWhereInput | HabitInsightWhereInput[]
+    id?: StringFilter<"HabitInsight"> | string
+    userId?: StringFilter<"HabitInsight"> | string
+    weekStart?: StringFilter<"HabitInsight"> | string
+    text?: StringFilter<"HabitInsight"> | string
+    createdAt?: DateTimeFilter<"HabitInsight"> | Date | string
+    user?: XOR<UserScalarRelationFilter, UserWhereInput>
+  }
+
+  export type HabitInsightOrderByWithRelationInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    weekStart?: SortOrder
+    text?: SortOrder
+    createdAt?: SortOrder
+    user?: UserOrderByWithRelationInput
+  }
+
+  export type HabitInsightWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    userId_weekStart?: HabitInsightUserIdWeekStartCompoundUniqueInput
+    AND?: HabitInsightWhereInput | HabitInsightWhereInput[]
+    OR?: HabitInsightWhereInput[]
+    NOT?: HabitInsightWhereInput | HabitInsightWhereInput[]
+    userId?: StringFilter<"HabitInsight"> | string
+    weekStart?: StringFilter<"HabitInsight"> | string
+    text?: StringFilter<"HabitInsight"> | string
+    createdAt?: DateTimeFilter<"HabitInsight"> | Date | string
+    user?: XOR<UserScalarRelationFilter, UserWhereInput>
+  }, "id" | "userId_weekStart">
+
+  export type HabitInsightOrderByWithAggregationInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    weekStart?: SortOrder
+    text?: SortOrder
+    createdAt?: SortOrder
+    _count?: HabitInsightCountOrderByAggregateInput
+    _max?: HabitInsightMaxOrderByAggregateInput
+    _min?: HabitInsightMinOrderByAggregateInput
+  }
+
+  export type HabitInsightScalarWhereWithAggregatesInput = {
+    AND?: HabitInsightScalarWhereWithAggregatesInput | HabitInsightScalarWhereWithAggregatesInput[]
+    OR?: HabitInsightScalarWhereWithAggregatesInput[]
+    NOT?: HabitInsightScalarWhereWithAggregatesInput | HabitInsightScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"HabitInsight"> | string
+    userId?: StringWithAggregatesFilter<"HabitInsight"> | string
+    weekStart?: StringWithAggregatesFilter<"HabitInsight"> | string
+    text?: StringWithAggregatesFilter<"HabitInsight"> | string
+    createdAt?: DateTimeWithAggregatesFilter<"HabitInsight"> | Date | string
   }
 
   export type CalendarEventWhereInput = {
@@ -27071,6 +31776,9 @@ export namespace Prisma {
     habitLogs?: HabitLogCreateNestedManyWithoutUserInput
     notificationSettings?: NotificationSettingsCreateNestedManyWithoutUserInput
     pushSubscriptions?: PushSubscriptionCreateNestedManyWithoutUserInput
+    habitInsights?: HabitInsightCreateNestedManyWithoutUserInput
+    notes?: NoteCreateNestedManyWithoutUserInput
+    noteFolders?: NoteFolderCreateNestedManyWithoutUserInput
     calendarEvents?: CalendarEventCreateNestedManyWithoutUserInput
     focusSessions?: FocusSessionCreateNestedManyWithoutUserInput
   }
@@ -27094,6 +31802,9 @@ export namespace Prisma {
     habitLogs?: HabitLogUncheckedCreateNestedManyWithoutUserInput
     notificationSettings?: NotificationSettingsUncheckedCreateNestedManyWithoutUserInput
     pushSubscriptions?: PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+    habitInsights?: HabitInsightUncheckedCreateNestedManyWithoutUserInput
+    notes?: NoteUncheckedCreateNestedManyWithoutUserInput
+    noteFolders?: NoteFolderUncheckedCreateNestedManyWithoutUserInput
     calendarEvents?: CalendarEventUncheckedCreateNestedManyWithoutUserInput
     focusSessions?: FocusSessionUncheckedCreateNestedManyWithoutUserInput
   }
@@ -27117,6 +31828,9 @@ export namespace Prisma {
     habitLogs?: HabitLogUpdateManyWithoutUserNestedInput
     notificationSettings?: NotificationSettingsUpdateManyWithoutUserNestedInput
     pushSubscriptions?: PushSubscriptionUpdateManyWithoutUserNestedInput
+    habitInsights?: HabitInsightUpdateManyWithoutUserNestedInput
+    notes?: NoteUpdateManyWithoutUserNestedInput
+    noteFolders?: NoteFolderUpdateManyWithoutUserNestedInput
     calendarEvents?: CalendarEventUpdateManyWithoutUserNestedInput
     focusSessions?: FocusSessionUpdateManyWithoutUserNestedInput
   }
@@ -27140,6 +31854,9 @@ export namespace Prisma {
     habitLogs?: HabitLogUncheckedUpdateManyWithoutUserNestedInput
     notificationSettings?: NotificationSettingsUncheckedUpdateManyWithoutUserNestedInput
     pushSubscriptions?: PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+    habitInsights?: HabitInsightUncheckedUpdateManyWithoutUserNestedInput
+    notes?: NoteUncheckedUpdateManyWithoutUserNestedInput
+    noteFolders?: NoteFolderUncheckedUpdateManyWithoutUserNestedInput
     calendarEvents?: CalendarEventUncheckedUpdateManyWithoutUserNestedInput
     focusSessions?: FocusSessionUncheckedUpdateManyWithoutUserNestedInput
   }
@@ -27703,79 +32420,296 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
-  export type NoteCreateInput = {
-    title: string
-    userId: string
-    content: JsonNullValueInput | InputJsonValue
+  export type NoteFolderCreateInput = {
+    id?: string
+    name: string
+    position?: number
+    color?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    user: UserCreateNestedOneWithoutNoteFoldersInput
+    parent?: NoteFolderCreateNestedOneWithoutChildrenInput
+    children?: NoteFolderCreateNestedManyWithoutParentInput
+    notes?: NoteCreateNestedManyWithoutFolderInput
+  }
+
+  export type NoteFolderUncheckedCreateInput = {
+    id?: string
+    userId: string
+    name: string
+    parentId?: string | null
+    position?: number
+    color?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    children?: NoteFolderUncheckedCreateNestedManyWithoutParentInput
+    notes?: NoteUncheckedCreateNestedManyWithoutFolderInput
+  }
+
+  export type NoteFolderUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    color?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    user?: UserUpdateOneRequiredWithoutNoteFoldersNestedInput
+    parent?: NoteFolderUpdateOneWithoutChildrenNestedInput
+    children?: NoteFolderUpdateManyWithoutParentNestedInput
+    notes?: NoteUpdateManyWithoutFolderNestedInput
+  }
+
+  export type NoteFolderUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    parentId?: NullableStringFieldUpdateOperationsInput | string | null
+    position?: IntFieldUpdateOperationsInput | number
+    color?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    children?: NoteFolderUncheckedUpdateManyWithoutParentNestedInput
+    notes?: NoteUncheckedUpdateManyWithoutFolderNestedInput
+  }
+
+  export type NoteFolderCreateManyInput = {
+    id?: string
+    userId: string
+    name: string
+    parentId?: string | null
+    position?: number
+    color?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type NoteFolderUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    color?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type NoteFolderUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    parentId?: NullableStringFieldUpdateOperationsInput | string | null
+    position?: IntFieldUpdateOperationsInput | number
+    color?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type NoteCreateInput = {
+    title: string
+    content: JsonNullValueInput | InputJsonValue
+    plainText?: string
+    excerpt?: string
+    wordCount?: number
     tags?: NoteCreatetagsInput | string[]
+    isPinned?: boolean
+    archivedAt?: Date | string | null
+    deletedAt?: Date | string | null
+    dailyDate?: string | null
+    templateKey?: string | null
+    version?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    user: UserCreateNestedOneWithoutNotesInput
+    folder?: NoteFolderCreateNestedOneWithoutNotesInput
+    versions?: NoteVersionCreateNestedManyWithoutNoteInput
     sourceLinks?: NoteLinkCreateNestedManyWithoutSourceNoteInput
     targetLinks?: NoteLinkCreateNestedManyWithoutTargetNoteInput
   }
 
   export type NoteUncheckedCreateInput = {
     id?: number
-    title: string
     userId: string
+    folderId?: string | null
+    title: string
     content: JsonNullValueInput | InputJsonValue
+    plainText?: string
+    excerpt?: string
+    wordCount?: number
+    tags?: NoteCreatetagsInput | string[]
+    isPinned?: boolean
+    archivedAt?: Date | string | null
+    deletedAt?: Date | string | null
+    dailyDate?: string | null
+    templateKey?: string | null
+    version?: number
     createdAt?: Date | string
     updatedAt?: Date | string
-    tags?: NoteCreatetagsInput | string[]
+    versions?: NoteVersionUncheckedCreateNestedManyWithoutNoteInput
     sourceLinks?: NoteLinkUncheckedCreateNestedManyWithoutSourceNoteInput
     targetLinks?: NoteLinkUncheckedCreateNestedManyWithoutTargetNoteInput
   }
 
   export type NoteUpdateInput = {
     title?: StringFieldUpdateOperationsInput | string
-    userId?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
+    plainText?: StringFieldUpdateOperationsInput | string
+    excerpt?: StringFieldUpdateOperationsInput | string
+    wordCount?: IntFieldUpdateOperationsInput | number
+    tags?: NoteUpdatetagsInput | string[]
+    isPinned?: BoolFieldUpdateOperationsInput | boolean
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dailyDate?: NullableStringFieldUpdateOperationsInput | string | null
+    templateKey?: NullableStringFieldUpdateOperationsInput | string | null
+    version?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    tags?: NoteUpdatetagsInput | string[]
+    user?: UserUpdateOneRequiredWithoutNotesNestedInput
+    folder?: NoteFolderUpdateOneWithoutNotesNestedInput
+    versions?: NoteVersionUpdateManyWithoutNoteNestedInput
     sourceLinks?: NoteLinkUpdateManyWithoutSourceNoteNestedInput
     targetLinks?: NoteLinkUpdateManyWithoutTargetNoteNestedInput
   }
 
   export type NoteUncheckedUpdateInput = {
     id?: IntFieldUpdateOperationsInput | number
-    title?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
+    folderId?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
+    plainText?: StringFieldUpdateOperationsInput | string
+    excerpt?: StringFieldUpdateOperationsInput | string
+    wordCount?: IntFieldUpdateOperationsInput | number
+    tags?: NoteUpdatetagsInput | string[]
+    isPinned?: BoolFieldUpdateOperationsInput | boolean
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dailyDate?: NullableStringFieldUpdateOperationsInput | string | null
+    templateKey?: NullableStringFieldUpdateOperationsInput | string | null
+    version?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    tags?: NoteUpdatetagsInput | string[]
+    versions?: NoteVersionUncheckedUpdateManyWithoutNoteNestedInput
     sourceLinks?: NoteLinkUncheckedUpdateManyWithoutSourceNoteNestedInput
     targetLinks?: NoteLinkUncheckedUpdateManyWithoutTargetNoteNestedInput
   }
 
   export type NoteCreateManyInput = {
     id?: number
-    title: string
     userId: string
+    folderId?: string | null
+    title: string
     content: JsonNullValueInput | InputJsonValue
+    plainText?: string
+    excerpt?: string
+    wordCount?: number
+    tags?: NoteCreatetagsInput | string[]
+    isPinned?: boolean
+    archivedAt?: Date | string | null
+    deletedAt?: Date | string | null
+    dailyDate?: string | null
+    templateKey?: string | null
+    version?: number
     createdAt?: Date | string
     updatedAt?: Date | string
-    tags?: NoteCreatetagsInput | string[]
   }
 
   export type NoteUpdateManyMutationInput = {
     title?: StringFieldUpdateOperationsInput | string
-    userId?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
+    plainText?: StringFieldUpdateOperationsInput | string
+    excerpt?: StringFieldUpdateOperationsInput | string
+    wordCount?: IntFieldUpdateOperationsInput | number
+    tags?: NoteUpdatetagsInput | string[]
+    isPinned?: BoolFieldUpdateOperationsInput | boolean
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dailyDate?: NullableStringFieldUpdateOperationsInput | string | null
+    templateKey?: NullableStringFieldUpdateOperationsInput | string | null
+    version?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    tags?: NoteUpdatetagsInput | string[]
   }
 
   export type NoteUncheckedUpdateManyInput = {
     id?: IntFieldUpdateOperationsInput | number
-    title?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
+    folderId?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
+    plainText?: StringFieldUpdateOperationsInput | string
+    excerpt?: StringFieldUpdateOperationsInput | string
+    wordCount?: IntFieldUpdateOperationsInput | number
+    tags?: NoteUpdatetagsInput | string[]
+    isPinned?: BoolFieldUpdateOperationsInput | boolean
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dailyDate?: NullableStringFieldUpdateOperationsInput | string | null
+    templateKey?: NullableStringFieldUpdateOperationsInput | string | null
+    version?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    tags?: NoteUpdatetagsInput | string[]
+  }
+
+  export type NoteVersionCreateInput = {
+    id?: string
+    version: number
+    title: string
+    content: JsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    note: NoteCreateNestedOneWithoutVersionsInput
+  }
+
+  export type NoteVersionUncheckedCreateInput = {
+    id?: string
+    noteId: number
+    version: number
+    title: string
+    content: JsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+  }
+
+  export type NoteVersionUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    version?: IntFieldUpdateOperationsInput | number
+    title?: StringFieldUpdateOperationsInput | string
+    content?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    note?: NoteUpdateOneRequiredWithoutVersionsNestedInput
+  }
+
+  export type NoteVersionUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    noteId?: IntFieldUpdateOperationsInput | number
+    version?: IntFieldUpdateOperationsInput | number
+    title?: StringFieldUpdateOperationsInput | string
+    content?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type NoteVersionCreateManyInput = {
+    id?: string
+    noteId: number
+    version: number
+    title: string
+    content: JsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+  }
+
+  export type NoteVersionUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    version?: IntFieldUpdateOperationsInput | number
+    title?: StringFieldUpdateOperationsInput | string
+    content?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type NoteVersionUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    noteId?: IntFieldUpdateOperationsInput | number
+    version?: IntFieldUpdateOperationsInput | number
+    title?: StringFieldUpdateOperationsInput | string
+    content?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type EmailCacheCreateInput = {
@@ -28234,11 +33168,20 @@ export namespace Prisma {
   export type HabitCreateInput = {
     id?: string
     name: string
-    type: string
+    description?: string | null
+    icon?: string | null
+    color?: string | null
+    type: $Enums.HabitType
     targetValue?: number | null
-    frequencyType: string
-    frequencyValues: JsonNullValueInput | InputJsonValue
-    timeOfDay: string
+    unit?: string | null
+    stepValue?: number | null
+    frequencyType: $Enums.HabitFrequency
+    frequencyValues?: NullableJsonNullValueInput | InputJsonValue
+    timeOfDay?: $Enums.HabitTimeOfDay
+    startDate: string
+    position?: number
+    archivedAt?: Date | string | null
+    presetKey?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     user: UserCreateNestedOneWithoutHabitsInput
@@ -28250,11 +33193,20 @@ export namespace Prisma {
     id?: string
     userId: string
     name: string
-    type: string
+    description?: string | null
+    icon?: string | null
+    color?: string | null
+    type: $Enums.HabitType
     targetValue?: number | null
-    frequencyType: string
-    frequencyValues: JsonNullValueInput | InputJsonValue
-    timeOfDay: string
+    unit?: string | null
+    stepValue?: number | null
+    frequencyType: $Enums.HabitFrequency
+    frequencyValues?: NullableJsonNullValueInput | InputJsonValue
+    timeOfDay?: $Enums.HabitTimeOfDay
+    startDate: string
+    position?: number
+    archivedAt?: Date | string | null
+    presetKey?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     logs?: HabitLogUncheckedCreateNestedManyWithoutHabitInput
@@ -28264,11 +33216,20 @@ export namespace Prisma {
   export type HabitUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
-    type?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    icon?: NullableStringFieldUpdateOperationsInput | string | null
+    color?: NullableStringFieldUpdateOperationsInput | string | null
+    type?: EnumHabitTypeFieldUpdateOperationsInput | $Enums.HabitType
     targetValue?: NullableFloatFieldUpdateOperationsInput | number | null
-    frequencyType?: StringFieldUpdateOperationsInput | string
-    frequencyValues?: JsonNullValueInput | InputJsonValue
-    timeOfDay?: StringFieldUpdateOperationsInput | string
+    unit?: NullableStringFieldUpdateOperationsInput | string | null
+    stepValue?: NullableFloatFieldUpdateOperationsInput | number | null
+    frequencyType?: EnumHabitFrequencyFieldUpdateOperationsInput | $Enums.HabitFrequency
+    frequencyValues?: NullableJsonNullValueInput | InputJsonValue
+    timeOfDay?: EnumHabitTimeOfDayFieldUpdateOperationsInput | $Enums.HabitTimeOfDay
+    startDate?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    presetKey?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     user?: UserUpdateOneRequiredWithoutHabitsNestedInput
@@ -28280,11 +33241,20 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
-    type?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    icon?: NullableStringFieldUpdateOperationsInput | string | null
+    color?: NullableStringFieldUpdateOperationsInput | string | null
+    type?: EnumHabitTypeFieldUpdateOperationsInput | $Enums.HabitType
     targetValue?: NullableFloatFieldUpdateOperationsInput | number | null
-    frequencyType?: StringFieldUpdateOperationsInput | string
-    frequencyValues?: JsonNullValueInput | InputJsonValue
-    timeOfDay?: StringFieldUpdateOperationsInput | string
+    unit?: NullableStringFieldUpdateOperationsInput | string | null
+    stepValue?: NullableFloatFieldUpdateOperationsInput | number | null
+    frequencyType?: EnumHabitFrequencyFieldUpdateOperationsInput | $Enums.HabitFrequency
+    frequencyValues?: NullableJsonNullValueInput | InputJsonValue
+    timeOfDay?: EnumHabitTimeOfDayFieldUpdateOperationsInput | $Enums.HabitTimeOfDay
+    startDate?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    presetKey?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     logs?: HabitLogUncheckedUpdateManyWithoutHabitNestedInput
@@ -28295,11 +33265,20 @@ export namespace Prisma {
     id?: string
     userId: string
     name: string
-    type: string
+    description?: string | null
+    icon?: string | null
+    color?: string | null
+    type: $Enums.HabitType
     targetValue?: number | null
-    frequencyType: string
-    frequencyValues: JsonNullValueInput | InputJsonValue
-    timeOfDay: string
+    unit?: string | null
+    stepValue?: number | null
+    frequencyType: $Enums.HabitFrequency
+    frequencyValues?: NullableJsonNullValueInput | InputJsonValue
+    timeOfDay?: $Enums.HabitTimeOfDay
+    startDate: string
+    position?: number
+    archivedAt?: Date | string | null
+    presetKey?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -28307,11 +33286,20 @@ export namespace Prisma {
   export type HabitUpdateManyMutationInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
-    type?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    icon?: NullableStringFieldUpdateOperationsInput | string | null
+    color?: NullableStringFieldUpdateOperationsInput | string | null
+    type?: EnumHabitTypeFieldUpdateOperationsInput | $Enums.HabitType
     targetValue?: NullableFloatFieldUpdateOperationsInput | number | null
-    frequencyType?: StringFieldUpdateOperationsInput | string
-    frequencyValues?: JsonNullValueInput | InputJsonValue
-    timeOfDay?: StringFieldUpdateOperationsInput | string
+    unit?: NullableStringFieldUpdateOperationsInput | string | null
+    stepValue?: NullableFloatFieldUpdateOperationsInput | number | null
+    frequencyType?: EnumHabitFrequencyFieldUpdateOperationsInput | $Enums.HabitFrequency
+    frequencyValues?: NullableJsonNullValueInput | InputJsonValue
+    timeOfDay?: EnumHabitTimeOfDayFieldUpdateOperationsInput | $Enums.HabitTimeOfDay
+    startDate?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    presetKey?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -28320,11 +33308,20 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
-    type?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    icon?: NullableStringFieldUpdateOperationsInput | string | null
+    color?: NullableStringFieldUpdateOperationsInput | string | null
+    type?: EnumHabitTypeFieldUpdateOperationsInput | $Enums.HabitType
     targetValue?: NullableFloatFieldUpdateOperationsInput | number | null
-    frequencyType?: StringFieldUpdateOperationsInput | string
-    frequencyValues?: JsonNullValueInput | InputJsonValue
-    timeOfDay?: StringFieldUpdateOperationsInput | string
+    unit?: NullableStringFieldUpdateOperationsInput | string | null
+    stepValue?: NullableFloatFieldUpdateOperationsInput | number | null
+    frequencyType?: EnumHabitFrequencyFieldUpdateOperationsInput | $Enums.HabitFrequency
+    frequencyValues?: NullableJsonNullValueInput | InputJsonValue
+    timeOfDay?: EnumHabitTimeOfDayFieldUpdateOperationsInput | $Enums.HabitTimeOfDay
+    startDate?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    presetKey?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -28332,7 +33329,7 @@ export namespace Prisma {
   export type HabitLogCreateInput = {
     id?: string
     date: string
-    status: string
+    status: $Enums.HabitLogStatus
     value?: number | null
     note?: string | null
     createdAt?: Date | string
@@ -28346,7 +33343,7 @@ export namespace Prisma {
     habitId: string
     userId: string
     date: string
-    status: string
+    status: $Enums.HabitLogStatus
     value?: number | null
     note?: string | null
     createdAt?: Date | string
@@ -28356,7 +33353,7 @@ export namespace Prisma {
   export type HabitLogUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
     date?: StringFieldUpdateOperationsInput | string
-    status?: StringFieldUpdateOperationsInput | string
+    status?: EnumHabitLogStatusFieldUpdateOperationsInput | $Enums.HabitLogStatus
     value?: NullableFloatFieldUpdateOperationsInput | number | null
     note?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -28370,7 +33367,7 @@ export namespace Prisma {
     habitId?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
     date?: StringFieldUpdateOperationsInput | string
-    status?: StringFieldUpdateOperationsInput | string
+    status?: EnumHabitLogStatusFieldUpdateOperationsInput | $Enums.HabitLogStatus
     value?: NullableFloatFieldUpdateOperationsInput | number | null
     note?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -28382,7 +33379,7 @@ export namespace Prisma {
     habitId: string
     userId: string
     date: string
-    status: string
+    status: $Enums.HabitLogStatus
     value?: number | null
     note?: string | null
     createdAt?: Date | string
@@ -28392,7 +33389,7 @@ export namespace Prisma {
   export type HabitLogUpdateManyMutationInput = {
     id?: StringFieldUpdateOperationsInput | string
     date?: StringFieldUpdateOperationsInput | string
-    status?: StringFieldUpdateOperationsInput | string
+    status?: EnumHabitLogStatusFieldUpdateOperationsInput | $Enums.HabitLogStatus
     value?: NullableFloatFieldUpdateOperationsInput | number | null
     note?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -28404,7 +33401,7 @@ export namespace Prisma {
     habitId?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
     date?: StringFieldUpdateOperationsInput | string
-    status?: StringFieldUpdateOperationsInput | string
+    status?: EnumHabitLogStatusFieldUpdateOperationsInput | $Enums.HabitLogStatus
     value?: NullableFloatFieldUpdateOperationsInput | number | null
     note?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -28415,6 +33412,7 @@ export namespace Prisma {
     id?: string
     reminderTime: string
     isEnabled?: boolean
+    lastSentOn?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     user: UserCreateNestedOneWithoutNotificationSettingsInput
@@ -28427,6 +33425,7 @@ export namespace Prisma {
     habitId?: string | null
     reminderTime: string
     isEnabled?: boolean
+    lastSentOn?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -28435,6 +33434,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     reminderTime?: StringFieldUpdateOperationsInput | string
     isEnabled?: BoolFieldUpdateOperationsInput | boolean
+    lastSentOn?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     user?: UserUpdateOneRequiredWithoutNotificationSettingsNestedInput
@@ -28447,6 +33447,7 @@ export namespace Prisma {
     habitId?: NullableStringFieldUpdateOperationsInput | string | null
     reminderTime?: StringFieldUpdateOperationsInput | string
     isEnabled?: BoolFieldUpdateOperationsInput | boolean
+    lastSentOn?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -28457,6 +33458,7 @@ export namespace Prisma {
     habitId?: string | null
     reminderTime: string
     isEnabled?: boolean
+    lastSentOn?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -28465,6 +33467,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     reminderTime?: StringFieldUpdateOperationsInput | string
     isEnabled?: BoolFieldUpdateOperationsInput | boolean
+    lastSentOn?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -28475,6 +33478,7 @@ export namespace Prisma {
     habitId?: NullableStringFieldUpdateOperationsInput | string | null
     reminderTime?: StringFieldUpdateOperationsInput | string
     isEnabled?: BoolFieldUpdateOperationsInput | boolean
+    lastSentOn?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -28546,6 +33550,61 @@ export namespace Prisma {
     auth?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type HabitInsightCreateInput = {
+    id?: string
+    weekStart: string
+    text: string
+    createdAt?: Date | string
+    user: UserCreateNestedOneWithoutHabitInsightsInput
+  }
+
+  export type HabitInsightUncheckedCreateInput = {
+    id?: string
+    userId: string
+    weekStart: string
+    text: string
+    createdAt?: Date | string
+  }
+
+  export type HabitInsightUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    weekStart?: StringFieldUpdateOperationsInput | string
+    text?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    user?: UserUpdateOneRequiredWithoutHabitInsightsNestedInput
+  }
+
+  export type HabitInsightUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    weekStart?: StringFieldUpdateOperationsInput | string
+    text?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type HabitInsightCreateManyInput = {
+    id?: string
+    userId: string
+    weekStart: string
+    text: string
+    createdAt?: Date | string
+  }
+
+  export type HabitInsightUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    weekStart?: StringFieldUpdateOperationsInput | string
+    text?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type HabitInsightUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    weekStart?: StringFieldUpdateOperationsInput | string
+    text?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type CalendarEventCreateInput = {
@@ -28880,6 +33939,24 @@ export namespace Prisma {
     none?: PushSubscriptionWhereInput
   }
 
+  export type HabitInsightListRelationFilter = {
+    every?: HabitInsightWhereInput
+    some?: HabitInsightWhereInput
+    none?: HabitInsightWhereInput
+  }
+
+  export type NoteListRelationFilter = {
+    every?: NoteWhereInput
+    some?: NoteWhereInput
+    none?: NoteWhereInput
+  }
+
+  export type NoteFolderListRelationFilter = {
+    every?: NoteFolderWhereInput
+    some?: NoteFolderWhereInput
+    none?: NoteFolderWhereInput
+  }
+
   export type CalendarEventListRelationFilter = {
     every?: CalendarEventWhereInput
     some?: CalendarEventWhereInput
@@ -28926,6 +34003,18 @@ export namespace Prisma {
   }
 
   export type PushSubscriptionOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type HabitInsightOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type NoteOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type NoteFolderOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -29428,6 +34517,52 @@ export namespace Prisma {
     _min?: NestedEnumInvitationStatusFilter<$PrismaModel>
     _max?: NestedEnumInvitationStatusFilter<$PrismaModel>
   }
+
+  export type NoteFolderNullableScalarRelationFilter = {
+    is?: NoteFolderWhereInput | null
+    isNot?: NoteFolderWhereInput | null
+  }
+
+  export type NoteFolderCountOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    name?: SortOrder
+    parentId?: SortOrder
+    position?: SortOrder
+    color?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type NoteFolderAvgOrderByAggregateInput = {
+    position?: SortOrder
+  }
+
+  export type NoteFolderMaxOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    name?: SortOrder
+    parentId?: SortOrder
+    position?: SortOrder
+    color?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type NoteFolderMinOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    name?: SortOrder
+    parentId?: SortOrder
+    position?: SortOrder
+    color?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type NoteFolderSumOrderByAggregateInput = {
+    position?: SortOrder
+  }
   export type JsonFilter<$PrismaModel = never> =
     | PatchUndefined<
         Either<Required<JsonFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonFilterBase<$PrismaModel>>, 'path'>>,
@@ -29460,48 +34595,97 @@ export namespace Prisma {
     isEmpty?: boolean
   }
 
+  export type NoteVersionListRelationFilter = {
+    every?: NoteVersionWhereInput
+    some?: NoteVersionWhereInput
+    none?: NoteVersionWhereInput
+  }
+
   export type NoteLinkListRelationFilter = {
     every?: NoteLinkWhereInput
     some?: NoteLinkWhereInput
     none?: NoteLinkWhereInput
   }
 
+  export type NoteVersionOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
   export type NoteLinkOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
+  export type NoteUserIdDailyDateCompoundUniqueInput = {
+    userId: string
+    dailyDate: string
+  }
+
   export type NoteCountOrderByAggregateInput = {
     id?: SortOrder
-    title?: SortOrder
     userId?: SortOrder
+    folderId?: SortOrder
+    title?: SortOrder
     content?: SortOrder
+    plainText?: SortOrder
+    excerpt?: SortOrder
+    wordCount?: SortOrder
+    tags?: SortOrder
+    isPinned?: SortOrder
+    archivedAt?: SortOrder
+    deletedAt?: SortOrder
+    dailyDate?: SortOrder
+    templateKey?: SortOrder
+    version?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
-    tags?: SortOrder
   }
 
   export type NoteAvgOrderByAggregateInput = {
     id?: SortOrder
+    wordCount?: SortOrder
+    version?: SortOrder
   }
 
   export type NoteMaxOrderByAggregateInput = {
     id?: SortOrder
-    title?: SortOrder
     userId?: SortOrder
+    folderId?: SortOrder
+    title?: SortOrder
+    plainText?: SortOrder
+    excerpt?: SortOrder
+    wordCount?: SortOrder
+    isPinned?: SortOrder
+    archivedAt?: SortOrder
+    deletedAt?: SortOrder
+    dailyDate?: SortOrder
+    templateKey?: SortOrder
+    version?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
 
   export type NoteMinOrderByAggregateInput = {
     id?: SortOrder
-    title?: SortOrder
     userId?: SortOrder
+    folderId?: SortOrder
+    title?: SortOrder
+    plainText?: SortOrder
+    excerpt?: SortOrder
+    wordCount?: SortOrder
+    isPinned?: SortOrder
+    archivedAt?: SortOrder
+    deletedAt?: SortOrder
+    dailyDate?: SortOrder
+    templateKey?: SortOrder
+    version?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
 
   export type NoteSumOrderByAggregateInput = {
     id?: SortOrder
+    wordCount?: SortOrder
+    version?: SortOrder
   }
   export type JsonWithAggregatesFilter<$PrismaModel = never> =
     | PatchUndefined<
@@ -29528,6 +34712,51 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedJsonFilter<$PrismaModel>
     _max?: NestedJsonFilter<$PrismaModel>
+  }
+
+  export type NoteScalarRelationFilter = {
+    is?: NoteWhereInput
+    isNot?: NoteWhereInput
+  }
+
+  export type NoteVersionNoteIdVersionCompoundUniqueInput = {
+    noteId: number
+    version: number
+  }
+
+  export type NoteVersionCountOrderByAggregateInput = {
+    id?: SortOrder
+    noteId?: SortOrder
+    version?: SortOrder
+    title?: SortOrder
+    content?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type NoteVersionAvgOrderByAggregateInput = {
+    noteId?: SortOrder
+    version?: SortOrder
+  }
+
+  export type NoteVersionMaxOrderByAggregateInput = {
+    id?: SortOrder
+    noteId?: SortOrder
+    version?: SortOrder
+    title?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type NoteVersionMinOrderByAggregateInput = {
+    id?: SortOrder
+    noteId?: SortOrder
+    version?: SortOrder
+    title?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type NoteVersionSumOrderByAggregateInput = {
+    noteId?: SortOrder
+    version?: SortOrder
   }
 
   export type EmailCacheCountOrderByAggregateInput = {
@@ -29813,6 +35042,13 @@ export namespace Prisma {
     _max?: NestedJsonNullableFilter<$PrismaModel>
   }
 
+  export type EnumHabitTypeFilter<$PrismaModel = never> = {
+    equals?: $Enums.HabitType | EnumHabitTypeFieldRefInput<$PrismaModel>
+    in?: $Enums.HabitType[] | ListEnumHabitTypeFieldRefInput<$PrismaModel>
+    notIn?: $Enums.HabitType[] | ListEnumHabitTypeFieldRefInput<$PrismaModel>
+    not?: NestedEnumHabitTypeFilter<$PrismaModel> | $Enums.HabitType
+  }
+
   export type FloatNullableFilter<$PrismaModel = never> = {
     equals?: number | FloatFieldRefInput<$PrismaModel> | null
     in?: number[] | ListFloatFieldRefInput<$PrismaModel> | null
@@ -29824,31 +35060,65 @@ export namespace Prisma {
     not?: NestedFloatNullableFilter<$PrismaModel> | number | null
   }
 
+  export type EnumHabitFrequencyFilter<$PrismaModel = never> = {
+    equals?: $Enums.HabitFrequency | EnumHabitFrequencyFieldRefInput<$PrismaModel>
+    in?: $Enums.HabitFrequency[] | ListEnumHabitFrequencyFieldRefInput<$PrismaModel>
+    notIn?: $Enums.HabitFrequency[] | ListEnumHabitFrequencyFieldRefInput<$PrismaModel>
+    not?: NestedEnumHabitFrequencyFilter<$PrismaModel> | $Enums.HabitFrequency
+  }
+
+  export type EnumHabitTimeOfDayFilter<$PrismaModel = never> = {
+    equals?: $Enums.HabitTimeOfDay | EnumHabitTimeOfDayFieldRefInput<$PrismaModel>
+    in?: $Enums.HabitTimeOfDay[] | ListEnumHabitTimeOfDayFieldRefInput<$PrismaModel>
+    notIn?: $Enums.HabitTimeOfDay[] | ListEnumHabitTimeOfDayFieldRefInput<$PrismaModel>
+    not?: NestedEnumHabitTimeOfDayFilter<$PrismaModel> | $Enums.HabitTimeOfDay
+  }
+
   export type HabitCountOrderByAggregateInput = {
     id?: SortOrder
     userId?: SortOrder
     name?: SortOrder
+    description?: SortOrder
+    icon?: SortOrder
+    color?: SortOrder
     type?: SortOrder
     targetValue?: SortOrder
+    unit?: SortOrder
+    stepValue?: SortOrder
     frequencyType?: SortOrder
     frequencyValues?: SortOrder
     timeOfDay?: SortOrder
+    startDate?: SortOrder
+    position?: SortOrder
+    archivedAt?: SortOrder
+    presetKey?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
 
   export type HabitAvgOrderByAggregateInput = {
     targetValue?: SortOrder
+    stepValue?: SortOrder
+    position?: SortOrder
   }
 
   export type HabitMaxOrderByAggregateInput = {
     id?: SortOrder
     userId?: SortOrder
     name?: SortOrder
+    description?: SortOrder
+    icon?: SortOrder
+    color?: SortOrder
     type?: SortOrder
     targetValue?: SortOrder
+    unit?: SortOrder
+    stepValue?: SortOrder
     frequencyType?: SortOrder
     timeOfDay?: SortOrder
+    startDate?: SortOrder
+    position?: SortOrder
+    archivedAt?: SortOrder
+    presetKey?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -29857,16 +35127,37 @@ export namespace Prisma {
     id?: SortOrder
     userId?: SortOrder
     name?: SortOrder
+    description?: SortOrder
+    icon?: SortOrder
+    color?: SortOrder
     type?: SortOrder
     targetValue?: SortOrder
+    unit?: SortOrder
+    stepValue?: SortOrder
     frequencyType?: SortOrder
     timeOfDay?: SortOrder
+    startDate?: SortOrder
+    position?: SortOrder
+    archivedAt?: SortOrder
+    presetKey?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
 
   export type HabitSumOrderByAggregateInput = {
     targetValue?: SortOrder
+    stepValue?: SortOrder
+    position?: SortOrder
+  }
+
+  export type EnumHabitTypeWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.HabitType | EnumHabitTypeFieldRefInput<$PrismaModel>
+    in?: $Enums.HabitType[] | ListEnumHabitTypeFieldRefInput<$PrismaModel>
+    notIn?: $Enums.HabitType[] | ListEnumHabitTypeFieldRefInput<$PrismaModel>
+    not?: NestedEnumHabitTypeWithAggregatesFilter<$PrismaModel> | $Enums.HabitType
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumHabitTypeFilter<$PrismaModel>
+    _max?: NestedEnumHabitTypeFilter<$PrismaModel>
   }
 
   export type FloatNullableWithAggregatesFilter<$PrismaModel = never> = {
@@ -29883,6 +35174,33 @@ export namespace Prisma {
     _sum?: NestedFloatNullableFilter<$PrismaModel>
     _min?: NestedFloatNullableFilter<$PrismaModel>
     _max?: NestedFloatNullableFilter<$PrismaModel>
+  }
+
+  export type EnumHabitFrequencyWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.HabitFrequency | EnumHabitFrequencyFieldRefInput<$PrismaModel>
+    in?: $Enums.HabitFrequency[] | ListEnumHabitFrequencyFieldRefInput<$PrismaModel>
+    notIn?: $Enums.HabitFrequency[] | ListEnumHabitFrequencyFieldRefInput<$PrismaModel>
+    not?: NestedEnumHabitFrequencyWithAggregatesFilter<$PrismaModel> | $Enums.HabitFrequency
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumHabitFrequencyFilter<$PrismaModel>
+    _max?: NestedEnumHabitFrequencyFilter<$PrismaModel>
+  }
+
+  export type EnumHabitTimeOfDayWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.HabitTimeOfDay | EnumHabitTimeOfDayFieldRefInput<$PrismaModel>
+    in?: $Enums.HabitTimeOfDay[] | ListEnumHabitTimeOfDayFieldRefInput<$PrismaModel>
+    notIn?: $Enums.HabitTimeOfDay[] | ListEnumHabitTimeOfDayFieldRefInput<$PrismaModel>
+    not?: NestedEnumHabitTimeOfDayWithAggregatesFilter<$PrismaModel> | $Enums.HabitTimeOfDay
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumHabitTimeOfDayFilter<$PrismaModel>
+    _max?: NestedEnumHabitTimeOfDayFilter<$PrismaModel>
+  }
+
+  export type EnumHabitLogStatusFilter<$PrismaModel = never> = {
+    equals?: $Enums.HabitLogStatus | EnumHabitLogStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.HabitLogStatus[] | ListEnumHabitLogStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.HabitLogStatus[] | ListEnumHabitLogStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumHabitLogStatusFilter<$PrismaModel> | $Enums.HabitLogStatus
   }
 
   export type HabitScalarRelationFilter = {
@@ -29939,9 +35257,24 @@ export namespace Prisma {
     value?: SortOrder
   }
 
+  export type EnumHabitLogStatusWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.HabitLogStatus | EnumHabitLogStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.HabitLogStatus[] | ListEnumHabitLogStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.HabitLogStatus[] | ListEnumHabitLogStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumHabitLogStatusWithAggregatesFilter<$PrismaModel> | $Enums.HabitLogStatus
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumHabitLogStatusFilter<$PrismaModel>
+    _max?: NestedEnumHabitLogStatusFilter<$PrismaModel>
+  }
+
   export type HabitNullableScalarRelationFilter = {
     is?: HabitWhereInput | null
     isNot?: HabitWhereInput | null
+  }
+
+  export type NotificationSettingsUserIdHabitIdCompoundUniqueInput = {
+    userId: string
+    habitId: string
   }
 
   export type NotificationSettingsCountOrderByAggregateInput = {
@@ -29950,6 +35283,7 @@ export namespace Prisma {
     habitId?: SortOrder
     reminderTime?: SortOrder
     isEnabled?: SortOrder
+    lastSentOn?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -29960,6 +35294,7 @@ export namespace Prisma {
     habitId?: SortOrder
     reminderTime?: SortOrder
     isEnabled?: SortOrder
+    lastSentOn?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -29970,6 +35305,7 @@ export namespace Prisma {
     habitId?: SortOrder
     reminderTime?: SortOrder
     isEnabled?: SortOrder
+    lastSentOn?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -30002,6 +35338,35 @@ export namespace Prisma {
     auth?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+  }
+
+  export type HabitInsightUserIdWeekStartCompoundUniqueInput = {
+    userId: string
+    weekStart: string
+  }
+
+  export type HabitInsightCountOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    weekStart?: SortOrder
+    text?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type HabitInsightMaxOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    weekStart?: SortOrder
+    text?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type HabitInsightMinOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    weekStart?: SortOrder
+    text?: SortOrder
+    createdAt?: SortOrder
   }
 
   export type CalendarEventCountOrderByAggregateInput = {
@@ -30123,11 +35488,6 @@ export namespace Prisma {
     _max?: NestedIntNullableFilter<$PrismaModel>
   }
 
-  export type NoteScalarRelationFilter = {
-    is?: NoteWhereInput
-    isNot?: NoteWhereInput
-  }
-
   export type NoteLinkSourceNoteIdTargetNoteIdCompoundUniqueInput = {
     sourceNoteId: number
     targetNoteId: number
@@ -30229,6 +35589,27 @@ export namespace Prisma {
     connect?: PushSubscriptionWhereUniqueInput | PushSubscriptionWhereUniqueInput[]
   }
 
+  export type HabitInsightCreateNestedManyWithoutUserInput = {
+    create?: XOR<HabitInsightCreateWithoutUserInput, HabitInsightUncheckedCreateWithoutUserInput> | HabitInsightCreateWithoutUserInput[] | HabitInsightUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: HabitInsightCreateOrConnectWithoutUserInput | HabitInsightCreateOrConnectWithoutUserInput[]
+    createMany?: HabitInsightCreateManyUserInputEnvelope
+    connect?: HabitInsightWhereUniqueInput | HabitInsightWhereUniqueInput[]
+  }
+
+  export type NoteCreateNestedManyWithoutUserInput = {
+    create?: XOR<NoteCreateWithoutUserInput, NoteUncheckedCreateWithoutUserInput> | NoteCreateWithoutUserInput[] | NoteUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: NoteCreateOrConnectWithoutUserInput | NoteCreateOrConnectWithoutUserInput[]
+    createMany?: NoteCreateManyUserInputEnvelope
+    connect?: NoteWhereUniqueInput | NoteWhereUniqueInput[]
+  }
+
+  export type NoteFolderCreateNestedManyWithoutUserInput = {
+    create?: XOR<NoteFolderCreateWithoutUserInput, NoteFolderUncheckedCreateWithoutUserInput> | NoteFolderCreateWithoutUserInput[] | NoteFolderUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: NoteFolderCreateOrConnectWithoutUserInput | NoteFolderCreateOrConnectWithoutUserInput[]
+    createMany?: NoteFolderCreateManyUserInputEnvelope
+    connect?: NoteFolderWhereUniqueInput | NoteFolderWhereUniqueInput[]
+  }
+
   export type CalendarEventCreateNestedManyWithoutUserInput = {
     create?: XOR<CalendarEventCreateWithoutUserInput, CalendarEventUncheckedCreateWithoutUserInput> | CalendarEventCreateWithoutUserInput[] | CalendarEventUncheckedCreateWithoutUserInput[]
     connectOrCreate?: CalendarEventCreateOrConnectWithoutUserInput | CalendarEventCreateOrConnectWithoutUserInput[]
@@ -30304,6 +35685,27 @@ export namespace Prisma {
     connectOrCreate?: PushSubscriptionCreateOrConnectWithoutUserInput | PushSubscriptionCreateOrConnectWithoutUserInput[]
     createMany?: PushSubscriptionCreateManyUserInputEnvelope
     connect?: PushSubscriptionWhereUniqueInput | PushSubscriptionWhereUniqueInput[]
+  }
+
+  export type HabitInsightUncheckedCreateNestedManyWithoutUserInput = {
+    create?: XOR<HabitInsightCreateWithoutUserInput, HabitInsightUncheckedCreateWithoutUserInput> | HabitInsightCreateWithoutUserInput[] | HabitInsightUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: HabitInsightCreateOrConnectWithoutUserInput | HabitInsightCreateOrConnectWithoutUserInput[]
+    createMany?: HabitInsightCreateManyUserInputEnvelope
+    connect?: HabitInsightWhereUniqueInput | HabitInsightWhereUniqueInput[]
+  }
+
+  export type NoteUncheckedCreateNestedManyWithoutUserInput = {
+    create?: XOR<NoteCreateWithoutUserInput, NoteUncheckedCreateWithoutUserInput> | NoteCreateWithoutUserInput[] | NoteUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: NoteCreateOrConnectWithoutUserInput | NoteCreateOrConnectWithoutUserInput[]
+    createMany?: NoteCreateManyUserInputEnvelope
+    connect?: NoteWhereUniqueInput | NoteWhereUniqueInput[]
+  }
+
+  export type NoteFolderUncheckedCreateNestedManyWithoutUserInput = {
+    create?: XOR<NoteFolderCreateWithoutUserInput, NoteFolderUncheckedCreateWithoutUserInput> | NoteFolderCreateWithoutUserInput[] | NoteFolderUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: NoteFolderCreateOrConnectWithoutUserInput | NoteFolderCreateOrConnectWithoutUserInput[]
+    createMany?: NoteFolderCreateManyUserInputEnvelope
+    connect?: NoteFolderWhereUniqueInput | NoteFolderWhereUniqueInput[]
   }
 
   export type CalendarEventUncheckedCreateNestedManyWithoutUserInput = {
@@ -30462,6 +35864,48 @@ export namespace Prisma {
     deleteMany?: PushSubscriptionScalarWhereInput | PushSubscriptionScalarWhereInput[]
   }
 
+  export type HabitInsightUpdateManyWithoutUserNestedInput = {
+    create?: XOR<HabitInsightCreateWithoutUserInput, HabitInsightUncheckedCreateWithoutUserInput> | HabitInsightCreateWithoutUserInput[] | HabitInsightUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: HabitInsightCreateOrConnectWithoutUserInput | HabitInsightCreateOrConnectWithoutUserInput[]
+    upsert?: HabitInsightUpsertWithWhereUniqueWithoutUserInput | HabitInsightUpsertWithWhereUniqueWithoutUserInput[]
+    createMany?: HabitInsightCreateManyUserInputEnvelope
+    set?: HabitInsightWhereUniqueInput | HabitInsightWhereUniqueInput[]
+    disconnect?: HabitInsightWhereUniqueInput | HabitInsightWhereUniqueInput[]
+    delete?: HabitInsightWhereUniqueInput | HabitInsightWhereUniqueInput[]
+    connect?: HabitInsightWhereUniqueInput | HabitInsightWhereUniqueInput[]
+    update?: HabitInsightUpdateWithWhereUniqueWithoutUserInput | HabitInsightUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: HabitInsightUpdateManyWithWhereWithoutUserInput | HabitInsightUpdateManyWithWhereWithoutUserInput[]
+    deleteMany?: HabitInsightScalarWhereInput | HabitInsightScalarWhereInput[]
+  }
+
+  export type NoteUpdateManyWithoutUserNestedInput = {
+    create?: XOR<NoteCreateWithoutUserInput, NoteUncheckedCreateWithoutUserInput> | NoteCreateWithoutUserInput[] | NoteUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: NoteCreateOrConnectWithoutUserInput | NoteCreateOrConnectWithoutUserInput[]
+    upsert?: NoteUpsertWithWhereUniqueWithoutUserInput | NoteUpsertWithWhereUniqueWithoutUserInput[]
+    createMany?: NoteCreateManyUserInputEnvelope
+    set?: NoteWhereUniqueInput | NoteWhereUniqueInput[]
+    disconnect?: NoteWhereUniqueInput | NoteWhereUniqueInput[]
+    delete?: NoteWhereUniqueInput | NoteWhereUniqueInput[]
+    connect?: NoteWhereUniqueInput | NoteWhereUniqueInput[]
+    update?: NoteUpdateWithWhereUniqueWithoutUserInput | NoteUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: NoteUpdateManyWithWhereWithoutUserInput | NoteUpdateManyWithWhereWithoutUserInput[]
+    deleteMany?: NoteScalarWhereInput | NoteScalarWhereInput[]
+  }
+
+  export type NoteFolderUpdateManyWithoutUserNestedInput = {
+    create?: XOR<NoteFolderCreateWithoutUserInput, NoteFolderUncheckedCreateWithoutUserInput> | NoteFolderCreateWithoutUserInput[] | NoteFolderUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: NoteFolderCreateOrConnectWithoutUserInput | NoteFolderCreateOrConnectWithoutUserInput[]
+    upsert?: NoteFolderUpsertWithWhereUniqueWithoutUserInput | NoteFolderUpsertWithWhereUniqueWithoutUserInput[]
+    createMany?: NoteFolderCreateManyUserInputEnvelope
+    set?: NoteFolderWhereUniqueInput | NoteFolderWhereUniqueInput[]
+    disconnect?: NoteFolderWhereUniqueInput | NoteFolderWhereUniqueInput[]
+    delete?: NoteFolderWhereUniqueInput | NoteFolderWhereUniqueInput[]
+    connect?: NoteFolderWhereUniqueInput | NoteFolderWhereUniqueInput[]
+    update?: NoteFolderUpdateWithWhereUniqueWithoutUserInput | NoteFolderUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: NoteFolderUpdateManyWithWhereWithoutUserInput | NoteFolderUpdateManyWithWhereWithoutUserInput[]
+    deleteMany?: NoteFolderScalarWhereInput | NoteFolderScalarWhereInput[]
+  }
+
   export type CalendarEventUpdateManyWithoutUserNestedInput = {
     create?: XOR<CalendarEventCreateWithoutUserInput, CalendarEventUncheckedCreateWithoutUserInput> | CalendarEventCreateWithoutUserInput[] | CalendarEventUncheckedCreateWithoutUserInput[]
     connectOrCreate?: CalendarEventCreateOrConnectWithoutUserInput | CalendarEventCreateOrConnectWithoutUserInput[]
@@ -30614,6 +36058,48 @@ export namespace Prisma {
     update?: PushSubscriptionUpdateWithWhereUniqueWithoutUserInput | PushSubscriptionUpdateWithWhereUniqueWithoutUserInput[]
     updateMany?: PushSubscriptionUpdateManyWithWhereWithoutUserInput | PushSubscriptionUpdateManyWithWhereWithoutUserInput[]
     deleteMany?: PushSubscriptionScalarWhereInput | PushSubscriptionScalarWhereInput[]
+  }
+
+  export type HabitInsightUncheckedUpdateManyWithoutUserNestedInput = {
+    create?: XOR<HabitInsightCreateWithoutUserInput, HabitInsightUncheckedCreateWithoutUserInput> | HabitInsightCreateWithoutUserInput[] | HabitInsightUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: HabitInsightCreateOrConnectWithoutUserInput | HabitInsightCreateOrConnectWithoutUserInput[]
+    upsert?: HabitInsightUpsertWithWhereUniqueWithoutUserInput | HabitInsightUpsertWithWhereUniqueWithoutUserInput[]
+    createMany?: HabitInsightCreateManyUserInputEnvelope
+    set?: HabitInsightWhereUniqueInput | HabitInsightWhereUniqueInput[]
+    disconnect?: HabitInsightWhereUniqueInput | HabitInsightWhereUniqueInput[]
+    delete?: HabitInsightWhereUniqueInput | HabitInsightWhereUniqueInput[]
+    connect?: HabitInsightWhereUniqueInput | HabitInsightWhereUniqueInput[]
+    update?: HabitInsightUpdateWithWhereUniqueWithoutUserInput | HabitInsightUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: HabitInsightUpdateManyWithWhereWithoutUserInput | HabitInsightUpdateManyWithWhereWithoutUserInput[]
+    deleteMany?: HabitInsightScalarWhereInput | HabitInsightScalarWhereInput[]
+  }
+
+  export type NoteUncheckedUpdateManyWithoutUserNestedInput = {
+    create?: XOR<NoteCreateWithoutUserInput, NoteUncheckedCreateWithoutUserInput> | NoteCreateWithoutUserInput[] | NoteUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: NoteCreateOrConnectWithoutUserInput | NoteCreateOrConnectWithoutUserInput[]
+    upsert?: NoteUpsertWithWhereUniqueWithoutUserInput | NoteUpsertWithWhereUniqueWithoutUserInput[]
+    createMany?: NoteCreateManyUserInputEnvelope
+    set?: NoteWhereUniqueInput | NoteWhereUniqueInput[]
+    disconnect?: NoteWhereUniqueInput | NoteWhereUniqueInput[]
+    delete?: NoteWhereUniqueInput | NoteWhereUniqueInput[]
+    connect?: NoteWhereUniqueInput | NoteWhereUniqueInput[]
+    update?: NoteUpdateWithWhereUniqueWithoutUserInput | NoteUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: NoteUpdateManyWithWhereWithoutUserInput | NoteUpdateManyWithWhereWithoutUserInput[]
+    deleteMany?: NoteScalarWhereInput | NoteScalarWhereInput[]
+  }
+
+  export type NoteFolderUncheckedUpdateManyWithoutUserNestedInput = {
+    create?: XOR<NoteFolderCreateWithoutUserInput, NoteFolderUncheckedCreateWithoutUserInput> | NoteFolderCreateWithoutUserInput[] | NoteFolderUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: NoteFolderCreateOrConnectWithoutUserInput | NoteFolderCreateOrConnectWithoutUserInput[]
+    upsert?: NoteFolderUpsertWithWhereUniqueWithoutUserInput | NoteFolderUpsertWithWhereUniqueWithoutUserInput[]
+    createMany?: NoteFolderCreateManyUserInputEnvelope
+    set?: NoteFolderWhereUniqueInput | NoteFolderWhereUniqueInput[]
+    disconnect?: NoteFolderWhereUniqueInput | NoteFolderWhereUniqueInput[]
+    delete?: NoteFolderWhereUniqueInput | NoteFolderWhereUniqueInput[]
+    connect?: NoteFolderWhereUniqueInput | NoteFolderWhereUniqueInput[]
+    update?: NoteFolderUpdateWithWhereUniqueWithoutUserInput | NoteFolderUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: NoteFolderUpdateManyWithWhereWithoutUserInput | NoteFolderUpdateManyWithWhereWithoutUserInput[]
+    deleteMany?: NoteFolderScalarWhereInput | NoteFolderScalarWhereInput[]
   }
 
   export type CalendarEventUncheckedUpdateManyWithoutUserNestedInput = {
@@ -30863,8 +36349,141 @@ export namespace Prisma {
     update?: XOR<XOR<UserUpdateToOneWithWhereWithoutReceivedInvitationsInput, UserUpdateWithoutReceivedInvitationsInput>, UserUncheckedUpdateWithoutReceivedInvitationsInput>
   }
 
+  export type UserCreateNestedOneWithoutNoteFoldersInput = {
+    create?: XOR<UserCreateWithoutNoteFoldersInput, UserUncheckedCreateWithoutNoteFoldersInput>
+    connectOrCreate?: UserCreateOrConnectWithoutNoteFoldersInput
+    connect?: UserWhereUniqueInput
+  }
+
+  export type NoteFolderCreateNestedOneWithoutChildrenInput = {
+    create?: XOR<NoteFolderCreateWithoutChildrenInput, NoteFolderUncheckedCreateWithoutChildrenInput>
+    connectOrCreate?: NoteFolderCreateOrConnectWithoutChildrenInput
+    connect?: NoteFolderWhereUniqueInput
+  }
+
+  export type NoteFolderCreateNestedManyWithoutParentInput = {
+    create?: XOR<NoteFolderCreateWithoutParentInput, NoteFolderUncheckedCreateWithoutParentInput> | NoteFolderCreateWithoutParentInput[] | NoteFolderUncheckedCreateWithoutParentInput[]
+    connectOrCreate?: NoteFolderCreateOrConnectWithoutParentInput | NoteFolderCreateOrConnectWithoutParentInput[]
+    createMany?: NoteFolderCreateManyParentInputEnvelope
+    connect?: NoteFolderWhereUniqueInput | NoteFolderWhereUniqueInput[]
+  }
+
+  export type NoteCreateNestedManyWithoutFolderInput = {
+    create?: XOR<NoteCreateWithoutFolderInput, NoteUncheckedCreateWithoutFolderInput> | NoteCreateWithoutFolderInput[] | NoteUncheckedCreateWithoutFolderInput[]
+    connectOrCreate?: NoteCreateOrConnectWithoutFolderInput | NoteCreateOrConnectWithoutFolderInput[]
+    createMany?: NoteCreateManyFolderInputEnvelope
+    connect?: NoteWhereUniqueInput | NoteWhereUniqueInput[]
+  }
+
+  export type NoteFolderUncheckedCreateNestedManyWithoutParentInput = {
+    create?: XOR<NoteFolderCreateWithoutParentInput, NoteFolderUncheckedCreateWithoutParentInput> | NoteFolderCreateWithoutParentInput[] | NoteFolderUncheckedCreateWithoutParentInput[]
+    connectOrCreate?: NoteFolderCreateOrConnectWithoutParentInput | NoteFolderCreateOrConnectWithoutParentInput[]
+    createMany?: NoteFolderCreateManyParentInputEnvelope
+    connect?: NoteFolderWhereUniqueInput | NoteFolderWhereUniqueInput[]
+  }
+
+  export type NoteUncheckedCreateNestedManyWithoutFolderInput = {
+    create?: XOR<NoteCreateWithoutFolderInput, NoteUncheckedCreateWithoutFolderInput> | NoteCreateWithoutFolderInput[] | NoteUncheckedCreateWithoutFolderInput[]
+    connectOrCreate?: NoteCreateOrConnectWithoutFolderInput | NoteCreateOrConnectWithoutFolderInput[]
+    createMany?: NoteCreateManyFolderInputEnvelope
+    connect?: NoteWhereUniqueInput | NoteWhereUniqueInput[]
+  }
+
+  export type UserUpdateOneRequiredWithoutNoteFoldersNestedInput = {
+    create?: XOR<UserCreateWithoutNoteFoldersInput, UserUncheckedCreateWithoutNoteFoldersInput>
+    connectOrCreate?: UserCreateOrConnectWithoutNoteFoldersInput
+    upsert?: UserUpsertWithoutNoteFoldersInput
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutNoteFoldersInput, UserUpdateWithoutNoteFoldersInput>, UserUncheckedUpdateWithoutNoteFoldersInput>
+  }
+
+  export type NoteFolderUpdateOneWithoutChildrenNestedInput = {
+    create?: XOR<NoteFolderCreateWithoutChildrenInput, NoteFolderUncheckedCreateWithoutChildrenInput>
+    connectOrCreate?: NoteFolderCreateOrConnectWithoutChildrenInput
+    upsert?: NoteFolderUpsertWithoutChildrenInput
+    disconnect?: NoteFolderWhereInput | boolean
+    delete?: NoteFolderWhereInput | boolean
+    connect?: NoteFolderWhereUniqueInput
+    update?: XOR<XOR<NoteFolderUpdateToOneWithWhereWithoutChildrenInput, NoteFolderUpdateWithoutChildrenInput>, NoteFolderUncheckedUpdateWithoutChildrenInput>
+  }
+
+  export type NoteFolderUpdateManyWithoutParentNestedInput = {
+    create?: XOR<NoteFolderCreateWithoutParentInput, NoteFolderUncheckedCreateWithoutParentInput> | NoteFolderCreateWithoutParentInput[] | NoteFolderUncheckedCreateWithoutParentInput[]
+    connectOrCreate?: NoteFolderCreateOrConnectWithoutParentInput | NoteFolderCreateOrConnectWithoutParentInput[]
+    upsert?: NoteFolderUpsertWithWhereUniqueWithoutParentInput | NoteFolderUpsertWithWhereUniqueWithoutParentInput[]
+    createMany?: NoteFolderCreateManyParentInputEnvelope
+    set?: NoteFolderWhereUniqueInput | NoteFolderWhereUniqueInput[]
+    disconnect?: NoteFolderWhereUniqueInput | NoteFolderWhereUniqueInput[]
+    delete?: NoteFolderWhereUniqueInput | NoteFolderWhereUniqueInput[]
+    connect?: NoteFolderWhereUniqueInput | NoteFolderWhereUniqueInput[]
+    update?: NoteFolderUpdateWithWhereUniqueWithoutParentInput | NoteFolderUpdateWithWhereUniqueWithoutParentInput[]
+    updateMany?: NoteFolderUpdateManyWithWhereWithoutParentInput | NoteFolderUpdateManyWithWhereWithoutParentInput[]
+    deleteMany?: NoteFolderScalarWhereInput | NoteFolderScalarWhereInput[]
+  }
+
+  export type NoteUpdateManyWithoutFolderNestedInput = {
+    create?: XOR<NoteCreateWithoutFolderInput, NoteUncheckedCreateWithoutFolderInput> | NoteCreateWithoutFolderInput[] | NoteUncheckedCreateWithoutFolderInput[]
+    connectOrCreate?: NoteCreateOrConnectWithoutFolderInput | NoteCreateOrConnectWithoutFolderInput[]
+    upsert?: NoteUpsertWithWhereUniqueWithoutFolderInput | NoteUpsertWithWhereUniqueWithoutFolderInput[]
+    createMany?: NoteCreateManyFolderInputEnvelope
+    set?: NoteWhereUniqueInput | NoteWhereUniqueInput[]
+    disconnect?: NoteWhereUniqueInput | NoteWhereUniqueInput[]
+    delete?: NoteWhereUniqueInput | NoteWhereUniqueInput[]
+    connect?: NoteWhereUniqueInput | NoteWhereUniqueInput[]
+    update?: NoteUpdateWithWhereUniqueWithoutFolderInput | NoteUpdateWithWhereUniqueWithoutFolderInput[]
+    updateMany?: NoteUpdateManyWithWhereWithoutFolderInput | NoteUpdateManyWithWhereWithoutFolderInput[]
+    deleteMany?: NoteScalarWhereInput | NoteScalarWhereInput[]
+  }
+
+  export type NoteFolderUncheckedUpdateManyWithoutParentNestedInput = {
+    create?: XOR<NoteFolderCreateWithoutParentInput, NoteFolderUncheckedCreateWithoutParentInput> | NoteFolderCreateWithoutParentInput[] | NoteFolderUncheckedCreateWithoutParentInput[]
+    connectOrCreate?: NoteFolderCreateOrConnectWithoutParentInput | NoteFolderCreateOrConnectWithoutParentInput[]
+    upsert?: NoteFolderUpsertWithWhereUniqueWithoutParentInput | NoteFolderUpsertWithWhereUniqueWithoutParentInput[]
+    createMany?: NoteFolderCreateManyParentInputEnvelope
+    set?: NoteFolderWhereUniqueInput | NoteFolderWhereUniqueInput[]
+    disconnect?: NoteFolderWhereUniqueInput | NoteFolderWhereUniqueInput[]
+    delete?: NoteFolderWhereUniqueInput | NoteFolderWhereUniqueInput[]
+    connect?: NoteFolderWhereUniqueInput | NoteFolderWhereUniqueInput[]
+    update?: NoteFolderUpdateWithWhereUniqueWithoutParentInput | NoteFolderUpdateWithWhereUniqueWithoutParentInput[]
+    updateMany?: NoteFolderUpdateManyWithWhereWithoutParentInput | NoteFolderUpdateManyWithWhereWithoutParentInput[]
+    deleteMany?: NoteFolderScalarWhereInput | NoteFolderScalarWhereInput[]
+  }
+
+  export type NoteUncheckedUpdateManyWithoutFolderNestedInput = {
+    create?: XOR<NoteCreateWithoutFolderInput, NoteUncheckedCreateWithoutFolderInput> | NoteCreateWithoutFolderInput[] | NoteUncheckedCreateWithoutFolderInput[]
+    connectOrCreate?: NoteCreateOrConnectWithoutFolderInput | NoteCreateOrConnectWithoutFolderInput[]
+    upsert?: NoteUpsertWithWhereUniqueWithoutFolderInput | NoteUpsertWithWhereUniqueWithoutFolderInput[]
+    createMany?: NoteCreateManyFolderInputEnvelope
+    set?: NoteWhereUniqueInput | NoteWhereUniqueInput[]
+    disconnect?: NoteWhereUniqueInput | NoteWhereUniqueInput[]
+    delete?: NoteWhereUniqueInput | NoteWhereUniqueInput[]
+    connect?: NoteWhereUniqueInput | NoteWhereUniqueInput[]
+    update?: NoteUpdateWithWhereUniqueWithoutFolderInput | NoteUpdateWithWhereUniqueWithoutFolderInput[]
+    updateMany?: NoteUpdateManyWithWhereWithoutFolderInput | NoteUpdateManyWithWhereWithoutFolderInput[]
+    deleteMany?: NoteScalarWhereInput | NoteScalarWhereInput[]
+  }
+
   export type NoteCreatetagsInput = {
     set: string[]
+  }
+
+  export type UserCreateNestedOneWithoutNotesInput = {
+    create?: XOR<UserCreateWithoutNotesInput, UserUncheckedCreateWithoutNotesInput>
+    connectOrCreate?: UserCreateOrConnectWithoutNotesInput
+    connect?: UserWhereUniqueInput
+  }
+
+  export type NoteFolderCreateNestedOneWithoutNotesInput = {
+    create?: XOR<NoteFolderCreateWithoutNotesInput, NoteFolderUncheckedCreateWithoutNotesInput>
+    connectOrCreate?: NoteFolderCreateOrConnectWithoutNotesInput
+    connect?: NoteFolderWhereUniqueInput
+  }
+
+  export type NoteVersionCreateNestedManyWithoutNoteInput = {
+    create?: XOR<NoteVersionCreateWithoutNoteInput, NoteVersionUncheckedCreateWithoutNoteInput> | NoteVersionCreateWithoutNoteInput[] | NoteVersionUncheckedCreateWithoutNoteInput[]
+    connectOrCreate?: NoteVersionCreateOrConnectWithoutNoteInput | NoteVersionCreateOrConnectWithoutNoteInput[]
+    createMany?: NoteVersionCreateManyNoteInputEnvelope
+    connect?: NoteVersionWhereUniqueInput | NoteVersionWhereUniqueInput[]
   }
 
   export type NoteLinkCreateNestedManyWithoutSourceNoteInput = {
@@ -30879,6 +36498,13 @@ export namespace Prisma {
     connectOrCreate?: NoteLinkCreateOrConnectWithoutTargetNoteInput | NoteLinkCreateOrConnectWithoutTargetNoteInput[]
     createMany?: NoteLinkCreateManyTargetNoteInputEnvelope
     connect?: NoteLinkWhereUniqueInput | NoteLinkWhereUniqueInput[]
+  }
+
+  export type NoteVersionUncheckedCreateNestedManyWithoutNoteInput = {
+    create?: XOR<NoteVersionCreateWithoutNoteInput, NoteVersionUncheckedCreateWithoutNoteInput> | NoteVersionCreateWithoutNoteInput[] | NoteVersionUncheckedCreateWithoutNoteInput[]
+    connectOrCreate?: NoteVersionCreateOrConnectWithoutNoteInput | NoteVersionCreateOrConnectWithoutNoteInput[]
+    createMany?: NoteVersionCreateManyNoteInputEnvelope
+    connect?: NoteVersionWhereUniqueInput | NoteVersionWhereUniqueInput[]
   }
 
   export type NoteLinkUncheckedCreateNestedManyWithoutSourceNoteInput = {
@@ -30898,6 +36524,38 @@ export namespace Prisma {
   export type NoteUpdatetagsInput = {
     set?: string[]
     push?: string | string[]
+  }
+
+  export type UserUpdateOneRequiredWithoutNotesNestedInput = {
+    create?: XOR<UserCreateWithoutNotesInput, UserUncheckedCreateWithoutNotesInput>
+    connectOrCreate?: UserCreateOrConnectWithoutNotesInput
+    upsert?: UserUpsertWithoutNotesInput
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutNotesInput, UserUpdateWithoutNotesInput>, UserUncheckedUpdateWithoutNotesInput>
+  }
+
+  export type NoteFolderUpdateOneWithoutNotesNestedInput = {
+    create?: XOR<NoteFolderCreateWithoutNotesInput, NoteFolderUncheckedCreateWithoutNotesInput>
+    connectOrCreate?: NoteFolderCreateOrConnectWithoutNotesInput
+    upsert?: NoteFolderUpsertWithoutNotesInput
+    disconnect?: NoteFolderWhereInput | boolean
+    delete?: NoteFolderWhereInput | boolean
+    connect?: NoteFolderWhereUniqueInput
+    update?: XOR<XOR<NoteFolderUpdateToOneWithWhereWithoutNotesInput, NoteFolderUpdateWithoutNotesInput>, NoteFolderUncheckedUpdateWithoutNotesInput>
+  }
+
+  export type NoteVersionUpdateManyWithoutNoteNestedInput = {
+    create?: XOR<NoteVersionCreateWithoutNoteInput, NoteVersionUncheckedCreateWithoutNoteInput> | NoteVersionCreateWithoutNoteInput[] | NoteVersionUncheckedCreateWithoutNoteInput[]
+    connectOrCreate?: NoteVersionCreateOrConnectWithoutNoteInput | NoteVersionCreateOrConnectWithoutNoteInput[]
+    upsert?: NoteVersionUpsertWithWhereUniqueWithoutNoteInput | NoteVersionUpsertWithWhereUniqueWithoutNoteInput[]
+    createMany?: NoteVersionCreateManyNoteInputEnvelope
+    set?: NoteVersionWhereUniqueInput | NoteVersionWhereUniqueInput[]
+    disconnect?: NoteVersionWhereUniqueInput | NoteVersionWhereUniqueInput[]
+    delete?: NoteVersionWhereUniqueInput | NoteVersionWhereUniqueInput[]
+    connect?: NoteVersionWhereUniqueInput | NoteVersionWhereUniqueInput[]
+    update?: NoteVersionUpdateWithWhereUniqueWithoutNoteInput | NoteVersionUpdateWithWhereUniqueWithoutNoteInput[]
+    updateMany?: NoteVersionUpdateManyWithWhereWithoutNoteInput | NoteVersionUpdateManyWithWhereWithoutNoteInput[]
+    deleteMany?: NoteVersionScalarWhereInput | NoteVersionScalarWhereInput[]
   }
 
   export type NoteLinkUpdateManyWithoutSourceNoteNestedInput = {
@@ -30928,6 +36586,20 @@ export namespace Prisma {
     deleteMany?: NoteLinkScalarWhereInput | NoteLinkScalarWhereInput[]
   }
 
+  export type NoteVersionUncheckedUpdateManyWithoutNoteNestedInput = {
+    create?: XOR<NoteVersionCreateWithoutNoteInput, NoteVersionUncheckedCreateWithoutNoteInput> | NoteVersionCreateWithoutNoteInput[] | NoteVersionUncheckedCreateWithoutNoteInput[]
+    connectOrCreate?: NoteVersionCreateOrConnectWithoutNoteInput | NoteVersionCreateOrConnectWithoutNoteInput[]
+    upsert?: NoteVersionUpsertWithWhereUniqueWithoutNoteInput | NoteVersionUpsertWithWhereUniqueWithoutNoteInput[]
+    createMany?: NoteVersionCreateManyNoteInputEnvelope
+    set?: NoteVersionWhereUniqueInput | NoteVersionWhereUniqueInput[]
+    disconnect?: NoteVersionWhereUniqueInput | NoteVersionWhereUniqueInput[]
+    delete?: NoteVersionWhereUniqueInput | NoteVersionWhereUniqueInput[]
+    connect?: NoteVersionWhereUniqueInput | NoteVersionWhereUniqueInput[]
+    update?: NoteVersionUpdateWithWhereUniqueWithoutNoteInput | NoteVersionUpdateWithWhereUniqueWithoutNoteInput[]
+    updateMany?: NoteVersionUpdateManyWithWhereWithoutNoteInput | NoteVersionUpdateManyWithWhereWithoutNoteInput[]
+    deleteMany?: NoteVersionScalarWhereInput | NoteVersionScalarWhereInput[]
+  }
+
   export type NoteLinkUncheckedUpdateManyWithoutSourceNoteNestedInput = {
     create?: XOR<NoteLinkCreateWithoutSourceNoteInput, NoteLinkUncheckedCreateWithoutSourceNoteInput> | NoteLinkCreateWithoutSourceNoteInput[] | NoteLinkUncheckedCreateWithoutSourceNoteInput[]
     connectOrCreate?: NoteLinkCreateOrConnectWithoutSourceNoteInput | NoteLinkCreateOrConnectWithoutSourceNoteInput[]
@@ -30954,6 +36626,20 @@ export namespace Prisma {
     update?: NoteLinkUpdateWithWhereUniqueWithoutTargetNoteInput | NoteLinkUpdateWithWhereUniqueWithoutTargetNoteInput[]
     updateMany?: NoteLinkUpdateManyWithWhereWithoutTargetNoteInput | NoteLinkUpdateManyWithWhereWithoutTargetNoteInput[]
     deleteMany?: NoteLinkScalarWhereInput | NoteLinkScalarWhereInput[]
+  }
+
+  export type NoteCreateNestedOneWithoutVersionsInput = {
+    create?: XOR<NoteCreateWithoutVersionsInput, NoteUncheckedCreateWithoutVersionsInput>
+    connectOrCreate?: NoteCreateOrConnectWithoutVersionsInput
+    connect?: NoteWhereUniqueInput
+  }
+
+  export type NoteUpdateOneRequiredWithoutVersionsNestedInput = {
+    create?: XOR<NoteCreateWithoutVersionsInput, NoteUncheckedCreateWithoutVersionsInput>
+    connectOrCreate?: NoteCreateOrConnectWithoutVersionsInput
+    upsert?: NoteUpsertWithoutVersionsInput
+    connect?: NoteWhereUniqueInput
+    update?: XOR<XOR<NoteUpdateToOneWithWhereWithoutVersionsInput, NoteUpdateWithoutVersionsInput>, NoteUncheckedUpdateWithoutVersionsInput>
   }
 
   export type EmailCacheCreatelabelsInput = {
@@ -31234,12 +36920,24 @@ export namespace Prisma {
     connect?: NotificationSettingsWhereUniqueInput | NotificationSettingsWhereUniqueInput[]
   }
 
+  export type EnumHabitTypeFieldUpdateOperationsInput = {
+    set?: $Enums.HabitType
+  }
+
   export type NullableFloatFieldUpdateOperationsInput = {
     set?: number | null
     increment?: number
     decrement?: number
     multiply?: number
     divide?: number
+  }
+
+  export type EnumHabitFrequencyFieldUpdateOperationsInput = {
+    set?: $Enums.HabitFrequency
+  }
+
+  export type EnumHabitTimeOfDayFieldUpdateOperationsInput = {
+    set?: $Enums.HabitTimeOfDay
   }
 
   export type UserUpdateOneRequiredWithoutHabitsNestedInput = {
@@ -31318,6 +37016,10 @@ export namespace Prisma {
     connect?: UserWhereUniqueInput
   }
 
+  export type EnumHabitLogStatusFieldUpdateOperationsInput = {
+    set?: $Enums.HabitLogStatus
+  }
+
   export type HabitUpdateOneRequiredWithoutLogsNestedInput = {
     create?: XOR<HabitCreateWithoutLogsInput, HabitUncheckedCreateWithoutLogsInput>
     connectOrCreate?: HabitCreateOrConnectWithoutLogsInput
@@ -31376,6 +37078,20 @@ export namespace Prisma {
     upsert?: UserUpsertWithoutPushSubscriptionsInput
     connect?: UserWhereUniqueInput
     update?: XOR<XOR<UserUpdateToOneWithWhereWithoutPushSubscriptionsInput, UserUpdateWithoutPushSubscriptionsInput>, UserUncheckedUpdateWithoutPushSubscriptionsInput>
+  }
+
+  export type UserCreateNestedOneWithoutHabitInsightsInput = {
+    create?: XOR<UserCreateWithoutHabitInsightsInput, UserUncheckedCreateWithoutHabitInsightsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutHabitInsightsInput
+    connect?: UserWhereUniqueInput
+  }
+
+  export type UserUpdateOneRequiredWithoutHabitInsightsNestedInput = {
+    create?: XOR<UserCreateWithoutHabitInsightsInput, UserUncheckedCreateWithoutHabitInsightsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutHabitInsightsInput
+    upsert?: UserUpsertWithoutHabitInsightsInput
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutHabitInsightsInput, UserUpdateWithoutHabitInsightsInput>, UserUncheckedUpdateWithoutHabitInsightsInput>
   }
 
   export type UserCreateNestedOneWithoutCalendarEventsInput = {
@@ -31712,6 +37428,13 @@ export namespace Prisma {
     not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
   }
 
+  export type NestedEnumHabitTypeFilter<$PrismaModel = never> = {
+    equals?: $Enums.HabitType | EnumHabitTypeFieldRefInput<$PrismaModel>
+    in?: $Enums.HabitType[] | ListEnumHabitTypeFieldRefInput<$PrismaModel>
+    notIn?: $Enums.HabitType[] | ListEnumHabitTypeFieldRefInput<$PrismaModel>
+    not?: NestedEnumHabitTypeFilter<$PrismaModel> | $Enums.HabitType
+  }
+
   export type NestedFloatNullableFilter<$PrismaModel = never> = {
     equals?: number | FloatFieldRefInput<$PrismaModel> | null
     in?: number[] | ListFloatFieldRefInput<$PrismaModel> | null
@@ -31721,6 +37444,30 @@ export namespace Prisma {
     gt?: number | FloatFieldRefInput<$PrismaModel>
     gte?: number | FloatFieldRefInput<$PrismaModel>
     not?: NestedFloatNullableFilter<$PrismaModel> | number | null
+  }
+
+  export type NestedEnumHabitFrequencyFilter<$PrismaModel = never> = {
+    equals?: $Enums.HabitFrequency | EnumHabitFrequencyFieldRefInput<$PrismaModel>
+    in?: $Enums.HabitFrequency[] | ListEnumHabitFrequencyFieldRefInput<$PrismaModel>
+    notIn?: $Enums.HabitFrequency[] | ListEnumHabitFrequencyFieldRefInput<$PrismaModel>
+    not?: NestedEnumHabitFrequencyFilter<$PrismaModel> | $Enums.HabitFrequency
+  }
+
+  export type NestedEnumHabitTimeOfDayFilter<$PrismaModel = never> = {
+    equals?: $Enums.HabitTimeOfDay | EnumHabitTimeOfDayFieldRefInput<$PrismaModel>
+    in?: $Enums.HabitTimeOfDay[] | ListEnumHabitTimeOfDayFieldRefInput<$PrismaModel>
+    notIn?: $Enums.HabitTimeOfDay[] | ListEnumHabitTimeOfDayFieldRefInput<$PrismaModel>
+    not?: NestedEnumHabitTimeOfDayFilter<$PrismaModel> | $Enums.HabitTimeOfDay
+  }
+
+  export type NestedEnumHabitTypeWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.HabitType | EnumHabitTypeFieldRefInput<$PrismaModel>
+    in?: $Enums.HabitType[] | ListEnumHabitTypeFieldRefInput<$PrismaModel>
+    notIn?: $Enums.HabitType[] | ListEnumHabitTypeFieldRefInput<$PrismaModel>
+    not?: NestedEnumHabitTypeWithAggregatesFilter<$PrismaModel> | $Enums.HabitType
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumHabitTypeFilter<$PrismaModel>
+    _max?: NestedEnumHabitTypeFilter<$PrismaModel>
   }
 
   export type NestedFloatNullableWithAggregatesFilter<$PrismaModel = never> = {
@@ -31737,6 +37484,43 @@ export namespace Prisma {
     _sum?: NestedFloatNullableFilter<$PrismaModel>
     _min?: NestedFloatNullableFilter<$PrismaModel>
     _max?: NestedFloatNullableFilter<$PrismaModel>
+  }
+
+  export type NestedEnumHabitFrequencyWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.HabitFrequency | EnumHabitFrequencyFieldRefInput<$PrismaModel>
+    in?: $Enums.HabitFrequency[] | ListEnumHabitFrequencyFieldRefInput<$PrismaModel>
+    notIn?: $Enums.HabitFrequency[] | ListEnumHabitFrequencyFieldRefInput<$PrismaModel>
+    not?: NestedEnumHabitFrequencyWithAggregatesFilter<$PrismaModel> | $Enums.HabitFrequency
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumHabitFrequencyFilter<$PrismaModel>
+    _max?: NestedEnumHabitFrequencyFilter<$PrismaModel>
+  }
+
+  export type NestedEnumHabitTimeOfDayWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.HabitTimeOfDay | EnumHabitTimeOfDayFieldRefInput<$PrismaModel>
+    in?: $Enums.HabitTimeOfDay[] | ListEnumHabitTimeOfDayFieldRefInput<$PrismaModel>
+    notIn?: $Enums.HabitTimeOfDay[] | ListEnumHabitTimeOfDayFieldRefInput<$PrismaModel>
+    not?: NestedEnumHabitTimeOfDayWithAggregatesFilter<$PrismaModel> | $Enums.HabitTimeOfDay
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumHabitTimeOfDayFilter<$PrismaModel>
+    _max?: NestedEnumHabitTimeOfDayFilter<$PrismaModel>
+  }
+
+  export type NestedEnumHabitLogStatusFilter<$PrismaModel = never> = {
+    equals?: $Enums.HabitLogStatus | EnumHabitLogStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.HabitLogStatus[] | ListEnumHabitLogStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.HabitLogStatus[] | ListEnumHabitLogStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumHabitLogStatusFilter<$PrismaModel> | $Enums.HabitLogStatus
+  }
+
+  export type NestedEnumHabitLogStatusWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.HabitLogStatus | EnumHabitLogStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.HabitLogStatus[] | ListEnumHabitLogStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.HabitLogStatus[] | ListEnumHabitLogStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumHabitLogStatusWithAggregatesFilter<$PrismaModel> | $Enums.HabitLogStatus
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumHabitLogStatusFilter<$PrismaModel>
+    _max?: NestedEnumHabitLogStatusFilter<$PrismaModel>
   }
 
   export type NestedIntNullableWithAggregatesFilter<$PrismaModel = never> = {
@@ -31912,11 +37696,20 @@ export namespace Prisma {
   export type HabitCreateWithoutUserInput = {
     id?: string
     name: string
-    type: string
+    description?: string | null
+    icon?: string | null
+    color?: string | null
+    type: $Enums.HabitType
     targetValue?: number | null
-    frequencyType: string
-    frequencyValues: JsonNullValueInput | InputJsonValue
-    timeOfDay: string
+    unit?: string | null
+    stepValue?: number | null
+    frequencyType: $Enums.HabitFrequency
+    frequencyValues?: NullableJsonNullValueInput | InputJsonValue
+    timeOfDay?: $Enums.HabitTimeOfDay
+    startDate: string
+    position?: number
+    archivedAt?: Date | string | null
+    presetKey?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     logs?: HabitLogCreateNestedManyWithoutHabitInput
@@ -31926,11 +37719,20 @@ export namespace Prisma {
   export type HabitUncheckedCreateWithoutUserInput = {
     id?: string
     name: string
-    type: string
+    description?: string | null
+    icon?: string | null
+    color?: string | null
+    type: $Enums.HabitType
     targetValue?: number | null
-    frequencyType: string
-    frequencyValues: JsonNullValueInput | InputJsonValue
-    timeOfDay: string
+    unit?: string | null
+    stepValue?: number | null
+    frequencyType: $Enums.HabitFrequency
+    frequencyValues?: NullableJsonNullValueInput | InputJsonValue
+    timeOfDay?: $Enums.HabitTimeOfDay
+    startDate: string
+    position?: number
+    archivedAt?: Date | string | null
+    presetKey?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     logs?: HabitLogUncheckedCreateNestedManyWithoutHabitInput
@@ -31950,7 +37752,7 @@ export namespace Prisma {
   export type HabitLogCreateWithoutUserInput = {
     id?: string
     date: string
-    status: string
+    status: $Enums.HabitLogStatus
     value?: number | null
     note?: string | null
     createdAt?: Date | string
@@ -31962,7 +37764,7 @@ export namespace Prisma {
     id?: string
     habitId: string
     date: string
-    status: string
+    status: $Enums.HabitLogStatus
     value?: number | null
     note?: string | null
     createdAt?: Date | string
@@ -31983,6 +37785,7 @@ export namespace Prisma {
     id?: string
     reminderTime: string
     isEnabled?: boolean
+    lastSentOn?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     habit?: HabitCreateNestedOneWithoutNotificationSettingsInput
@@ -31993,6 +37796,7 @@ export namespace Prisma {
     habitId?: string | null
     reminderTime: string
     isEnabled?: boolean
+    lastSentOn?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -32032,6 +37836,117 @@ export namespace Prisma {
 
   export type PushSubscriptionCreateManyUserInputEnvelope = {
     data: PushSubscriptionCreateManyUserInput | PushSubscriptionCreateManyUserInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type HabitInsightCreateWithoutUserInput = {
+    id?: string
+    weekStart: string
+    text: string
+    createdAt?: Date | string
+  }
+
+  export type HabitInsightUncheckedCreateWithoutUserInput = {
+    id?: string
+    weekStart: string
+    text: string
+    createdAt?: Date | string
+  }
+
+  export type HabitInsightCreateOrConnectWithoutUserInput = {
+    where: HabitInsightWhereUniqueInput
+    create: XOR<HabitInsightCreateWithoutUserInput, HabitInsightUncheckedCreateWithoutUserInput>
+  }
+
+  export type HabitInsightCreateManyUserInputEnvelope = {
+    data: HabitInsightCreateManyUserInput | HabitInsightCreateManyUserInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type NoteCreateWithoutUserInput = {
+    title: string
+    content: JsonNullValueInput | InputJsonValue
+    plainText?: string
+    excerpt?: string
+    wordCount?: number
+    tags?: NoteCreatetagsInput | string[]
+    isPinned?: boolean
+    archivedAt?: Date | string | null
+    deletedAt?: Date | string | null
+    dailyDate?: string | null
+    templateKey?: string | null
+    version?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    folder?: NoteFolderCreateNestedOneWithoutNotesInput
+    versions?: NoteVersionCreateNestedManyWithoutNoteInput
+    sourceLinks?: NoteLinkCreateNestedManyWithoutSourceNoteInput
+    targetLinks?: NoteLinkCreateNestedManyWithoutTargetNoteInput
+  }
+
+  export type NoteUncheckedCreateWithoutUserInput = {
+    id?: number
+    folderId?: string | null
+    title: string
+    content: JsonNullValueInput | InputJsonValue
+    plainText?: string
+    excerpt?: string
+    wordCount?: number
+    tags?: NoteCreatetagsInput | string[]
+    isPinned?: boolean
+    archivedAt?: Date | string | null
+    deletedAt?: Date | string | null
+    dailyDate?: string | null
+    templateKey?: string | null
+    version?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    versions?: NoteVersionUncheckedCreateNestedManyWithoutNoteInput
+    sourceLinks?: NoteLinkUncheckedCreateNestedManyWithoutSourceNoteInput
+    targetLinks?: NoteLinkUncheckedCreateNestedManyWithoutTargetNoteInput
+  }
+
+  export type NoteCreateOrConnectWithoutUserInput = {
+    where: NoteWhereUniqueInput
+    create: XOR<NoteCreateWithoutUserInput, NoteUncheckedCreateWithoutUserInput>
+  }
+
+  export type NoteCreateManyUserInputEnvelope = {
+    data: NoteCreateManyUserInput | NoteCreateManyUserInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type NoteFolderCreateWithoutUserInput = {
+    id?: string
+    name: string
+    position?: number
+    color?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    parent?: NoteFolderCreateNestedOneWithoutChildrenInput
+    children?: NoteFolderCreateNestedManyWithoutParentInput
+    notes?: NoteCreateNestedManyWithoutFolderInput
+  }
+
+  export type NoteFolderUncheckedCreateWithoutUserInput = {
+    id?: string
+    name: string
+    parentId?: string | null
+    position?: number
+    color?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    children?: NoteFolderUncheckedCreateNestedManyWithoutParentInput
+    notes?: NoteUncheckedCreateNestedManyWithoutFolderInput
+  }
+
+  export type NoteFolderCreateOrConnectWithoutUserInput = {
+    where: NoteFolderWhereUniqueInput
+    create: XOR<NoteFolderCreateWithoutUserInput, NoteFolderUncheckedCreateWithoutUserInput>
+  }
+
+  export type NoteFolderCreateManyUserInputEnvelope = {
+    data: NoteFolderCreateManyUserInput | NoteFolderCreateManyUserInput[]
     skipDuplicates?: boolean
   }
 
@@ -32267,11 +38182,20 @@ export namespace Prisma {
     id?: StringFilter<"Habit"> | string
     userId?: StringFilter<"Habit"> | string
     name?: StringFilter<"Habit"> | string
-    type?: StringFilter<"Habit"> | string
+    description?: StringNullableFilter<"Habit"> | string | null
+    icon?: StringNullableFilter<"Habit"> | string | null
+    color?: StringNullableFilter<"Habit"> | string | null
+    type?: EnumHabitTypeFilter<"Habit"> | $Enums.HabitType
     targetValue?: FloatNullableFilter<"Habit"> | number | null
-    frequencyType?: StringFilter<"Habit"> | string
-    frequencyValues?: JsonFilter<"Habit">
-    timeOfDay?: StringFilter<"Habit"> | string
+    unit?: StringNullableFilter<"Habit"> | string | null
+    stepValue?: FloatNullableFilter<"Habit"> | number | null
+    frequencyType?: EnumHabitFrequencyFilter<"Habit"> | $Enums.HabitFrequency
+    frequencyValues?: JsonNullableFilter<"Habit">
+    timeOfDay?: EnumHabitTimeOfDayFilter<"Habit"> | $Enums.HabitTimeOfDay
+    startDate?: StringFilter<"Habit"> | string
+    position?: IntFilter<"Habit"> | number
+    archivedAt?: DateTimeNullableFilter<"Habit"> | Date | string | null
+    presetKey?: StringNullableFilter<"Habit"> | string | null
     createdAt?: DateTimeFilter<"Habit"> | Date | string
     updatedAt?: DateTimeFilter<"Habit"> | Date | string
   }
@@ -32300,7 +38224,7 @@ export namespace Prisma {
     habitId?: StringFilter<"HabitLog"> | string
     userId?: StringFilter<"HabitLog"> | string
     date?: StringFilter<"HabitLog"> | string
-    status?: StringFilter<"HabitLog"> | string
+    status?: EnumHabitLogStatusFilter<"HabitLog"> | $Enums.HabitLogStatus
     value?: FloatNullableFilter<"HabitLog"> | number | null
     note?: StringNullableFilter<"HabitLog"> | string | null
     createdAt?: DateTimeFilter<"HabitLog"> | Date | string
@@ -32332,6 +38256,7 @@ export namespace Prisma {
     habitId?: StringNullableFilter<"NotificationSettings"> | string | null
     reminderTime?: StringFilter<"NotificationSettings"> | string
     isEnabled?: BoolFilter<"NotificationSettings"> | boolean
+    lastSentOn?: StringNullableFilter<"NotificationSettings"> | string | null
     createdAt?: DateTimeFilter<"NotificationSettings"> | Date | string
     updatedAt?: DateTimeFilter<"NotificationSettings"> | Date | string
   }
@@ -32363,6 +38288,102 @@ export namespace Prisma {
     auth?: StringFilter<"PushSubscription"> | string
     createdAt?: DateTimeFilter<"PushSubscription"> | Date | string
     updatedAt?: DateTimeFilter<"PushSubscription"> | Date | string
+  }
+
+  export type HabitInsightUpsertWithWhereUniqueWithoutUserInput = {
+    where: HabitInsightWhereUniqueInput
+    update: XOR<HabitInsightUpdateWithoutUserInput, HabitInsightUncheckedUpdateWithoutUserInput>
+    create: XOR<HabitInsightCreateWithoutUserInput, HabitInsightUncheckedCreateWithoutUserInput>
+  }
+
+  export type HabitInsightUpdateWithWhereUniqueWithoutUserInput = {
+    where: HabitInsightWhereUniqueInput
+    data: XOR<HabitInsightUpdateWithoutUserInput, HabitInsightUncheckedUpdateWithoutUserInput>
+  }
+
+  export type HabitInsightUpdateManyWithWhereWithoutUserInput = {
+    where: HabitInsightScalarWhereInput
+    data: XOR<HabitInsightUpdateManyMutationInput, HabitInsightUncheckedUpdateManyWithoutUserInput>
+  }
+
+  export type HabitInsightScalarWhereInput = {
+    AND?: HabitInsightScalarWhereInput | HabitInsightScalarWhereInput[]
+    OR?: HabitInsightScalarWhereInput[]
+    NOT?: HabitInsightScalarWhereInput | HabitInsightScalarWhereInput[]
+    id?: StringFilter<"HabitInsight"> | string
+    userId?: StringFilter<"HabitInsight"> | string
+    weekStart?: StringFilter<"HabitInsight"> | string
+    text?: StringFilter<"HabitInsight"> | string
+    createdAt?: DateTimeFilter<"HabitInsight"> | Date | string
+  }
+
+  export type NoteUpsertWithWhereUniqueWithoutUserInput = {
+    where: NoteWhereUniqueInput
+    update: XOR<NoteUpdateWithoutUserInput, NoteUncheckedUpdateWithoutUserInput>
+    create: XOR<NoteCreateWithoutUserInput, NoteUncheckedCreateWithoutUserInput>
+  }
+
+  export type NoteUpdateWithWhereUniqueWithoutUserInput = {
+    where: NoteWhereUniqueInput
+    data: XOR<NoteUpdateWithoutUserInput, NoteUncheckedUpdateWithoutUserInput>
+  }
+
+  export type NoteUpdateManyWithWhereWithoutUserInput = {
+    where: NoteScalarWhereInput
+    data: XOR<NoteUpdateManyMutationInput, NoteUncheckedUpdateManyWithoutUserInput>
+  }
+
+  export type NoteScalarWhereInput = {
+    AND?: NoteScalarWhereInput | NoteScalarWhereInput[]
+    OR?: NoteScalarWhereInput[]
+    NOT?: NoteScalarWhereInput | NoteScalarWhereInput[]
+    id?: IntFilter<"Note"> | number
+    userId?: StringFilter<"Note"> | string
+    folderId?: StringNullableFilter<"Note"> | string | null
+    title?: StringFilter<"Note"> | string
+    content?: JsonFilter<"Note">
+    plainText?: StringFilter<"Note"> | string
+    excerpt?: StringFilter<"Note"> | string
+    wordCount?: IntFilter<"Note"> | number
+    tags?: StringNullableListFilter<"Note">
+    isPinned?: BoolFilter<"Note"> | boolean
+    archivedAt?: DateTimeNullableFilter<"Note"> | Date | string | null
+    deletedAt?: DateTimeNullableFilter<"Note"> | Date | string | null
+    dailyDate?: StringNullableFilter<"Note"> | string | null
+    templateKey?: StringNullableFilter<"Note"> | string | null
+    version?: IntFilter<"Note"> | number
+    createdAt?: DateTimeFilter<"Note"> | Date | string
+    updatedAt?: DateTimeFilter<"Note"> | Date | string
+  }
+
+  export type NoteFolderUpsertWithWhereUniqueWithoutUserInput = {
+    where: NoteFolderWhereUniqueInput
+    update: XOR<NoteFolderUpdateWithoutUserInput, NoteFolderUncheckedUpdateWithoutUserInput>
+    create: XOR<NoteFolderCreateWithoutUserInput, NoteFolderUncheckedCreateWithoutUserInput>
+  }
+
+  export type NoteFolderUpdateWithWhereUniqueWithoutUserInput = {
+    where: NoteFolderWhereUniqueInput
+    data: XOR<NoteFolderUpdateWithoutUserInput, NoteFolderUncheckedUpdateWithoutUserInput>
+  }
+
+  export type NoteFolderUpdateManyWithWhereWithoutUserInput = {
+    where: NoteFolderScalarWhereInput
+    data: XOR<NoteFolderUpdateManyMutationInput, NoteFolderUncheckedUpdateManyWithoutUserInput>
+  }
+
+  export type NoteFolderScalarWhereInput = {
+    AND?: NoteFolderScalarWhereInput | NoteFolderScalarWhereInput[]
+    OR?: NoteFolderScalarWhereInput[]
+    NOT?: NoteFolderScalarWhereInput | NoteFolderScalarWhereInput[]
+    id?: StringFilter<"NoteFolder"> | string
+    userId?: StringFilter<"NoteFolder"> | string
+    name?: StringFilter<"NoteFolder"> | string
+    parentId?: StringNullableFilter<"NoteFolder"> | string | null
+    position?: IntFilter<"NoteFolder"> | number
+    color?: StringNullableFilter<"NoteFolder"> | string | null
+    createdAt?: DateTimeFilter<"NoteFolder"> | Date | string
+    updatedAt?: DateTimeFilter<"NoteFolder"> | Date | string
   }
 
   export type CalendarEventUpsertWithWhereUniqueWithoutUserInput = {
@@ -32449,6 +38470,9 @@ export namespace Prisma {
     habitLogs?: HabitLogCreateNestedManyWithoutUserInput
     notificationSettings?: NotificationSettingsCreateNestedManyWithoutUserInput
     pushSubscriptions?: PushSubscriptionCreateNestedManyWithoutUserInput
+    habitInsights?: HabitInsightCreateNestedManyWithoutUserInput
+    notes?: NoteCreateNestedManyWithoutUserInput
+    noteFolders?: NoteFolderCreateNestedManyWithoutUserInput
     calendarEvents?: CalendarEventCreateNestedManyWithoutUserInput
     focusSessions?: FocusSessionCreateNestedManyWithoutUserInput
   }
@@ -32471,6 +38495,9 @@ export namespace Prisma {
     habitLogs?: HabitLogUncheckedCreateNestedManyWithoutUserInput
     notificationSettings?: NotificationSettingsUncheckedCreateNestedManyWithoutUserInput
     pushSubscriptions?: PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+    habitInsights?: HabitInsightUncheckedCreateNestedManyWithoutUserInput
+    notes?: NoteUncheckedCreateNestedManyWithoutUserInput
+    noteFolders?: NoteFolderUncheckedCreateNestedManyWithoutUserInput
     calendarEvents?: CalendarEventUncheckedCreateNestedManyWithoutUserInput
     focusSessions?: FocusSessionUncheckedCreateNestedManyWithoutUserInput
   }
@@ -32509,6 +38536,9 @@ export namespace Prisma {
     habitLogs?: HabitLogUpdateManyWithoutUserNestedInput
     notificationSettings?: NotificationSettingsUpdateManyWithoutUserNestedInput
     pushSubscriptions?: PushSubscriptionUpdateManyWithoutUserNestedInput
+    habitInsights?: HabitInsightUpdateManyWithoutUserNestedInput
+    notes?: NoteUpdateManyWithoutUserNestedInput
+    noteFolders?: NoteFolderUpdateManyWithoutUserNestedInput
     calendarEvents?: CalendarEventUpdateManyWithoutUserNestedInput
     focusSessions?: FocusSessionUpdateManyWithoutUserNestedInput
   }
@@ -32531,6 +38561,9 @@ export namespace Prisma {
     habitLogs?: HabitLogUncheckedUpdateManyWithoutUserNestedInput
     notificationSettings?: NotificationSettingsUncheckedUpdateManyWithoutUserNestedInput
     pushSubscriptions?: PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+    habitInsights?: HabitInsightUncheckedUpdateManyWithoutUserNestedInput
+    notes?: NoteUncheckedUpdateManyWithoutUserNestedInput
+    noteFolders?: NoteFolderUncheckedUpdateManyWithoutUserNestedInput
     calendarEvents?: CalendarEventUncheckedUpdateManyWithoutUserNestedInput
     focusSessions?: FocusSessionUncheckedUpdateManyWithoutUserNestedInput
   }
@@ -32553,6 +38586,9 @@ export namespace Prisma {
     habitLogs?: HabitLogCreateNestedManyWithoutUserInput
     notificationSettings?: NotificationSettingsCreateNestedManyWithoutUserInput
     pushSubscriptions?: PushSubscriptionCreateNestedManyWithoutUserInput
+    habitInsights?: HabitInsightCreateNestedManyWithoutUserInput
+    notes?: NoteCreateNestedManyWithoutUserInput
+    noteFolders?: NoteFolderCreateNestedManyWithoutUserInput
     calendarEvents?: CalendarEventCreateNestedManyWithoutUserInput
     focusSessions?: FocusSessionCreateNestedManyWithoutUserInput
   }
@@ -32575,6 +38611,9 @@ export namespace Prisma {
     habitLogs?: HabitLogUncheckedCreateNestedManyWithoutUserInput
     notificationSettings?: NotificationSettingsUncheckedCreateNestedManyWithoutUserInput
     pushSubscriptions?: PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+    habitInsights?: HabitInsightUncheckedCreateNestedManyWithoutUserInput
+    notes?: NoteUncheckedCreateNestedManyWithoutUserInput
+    noteFolders?: NoteFolderUncheckedCreateNestedManyWithoutUserInput
     calendarEvents?: CalendarEventUncheckedCreateNestedManyWithoutUserInput
     focusSessions?: FocusSessionUncheckedCreateNestedManyWithoutUserInput
   }
@@ -32613,6 +38652,9 @@ export namespace Prisma {
     habitLogs?: HabitLogUpdateManyWithoutUserNestedInput
     notificationSettings?: NotificationSettingsUpdateManyWithoutUserNestedInput
     pushSubscriptions?: PushSubscriptionUpdateManyWithoutUserNestedInput
+    habitInsights?: HabitInsightUpdateManyWithoutUserNestedInput
+    notes?: NoteUpdateManyWithoutUserNestedInput
+    noteFolders?: NoteFolderUpdateManyWithoutUserNestedInput
     calendarEvents?: CalendarEventUpdateManyWithoutUserNestedInput
     focusSessions?: FocusSessionUpdateManyWithoutUserNestedInput
   }
@@ -32635,6 +38677,9 @@ export namespace Prisma {
     habitLogs?: HabitLogUncheckedUpdateManyWithoutUserNestedInput
     notificationSettings?: NotificationSettingsUncheckedUpdateManyWithoutUserNestedInput
     pushSubscriptions?: PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+    habitInsights?: HabitInsightUncheckedUpdateManyWithoutUserNestedInput
+    notes?: NoteUncheckedUpdateManyWithoutUserNestedInput
+    noteFolders?: NoteFolderUncheckedUpdateManyWithoutUserNestedInput
     calendarEvents?: CalendarEventUncheckedUpdateManyWithoutUserNestedInput
     focusSessions?: FocusSessionUncheckedUpdateManyWithoutUserNestedInput
   }
@@ -32657,6 +38702,9 @@ export namespace Prisma {
     habitLogs?: HabitLogCreateNestedManyWithoutUserInput
     notificationSettings?: NotificationSettingsCreateNestedManyWithoutUserInput
     pushSubscriptions?: PushSubscriptionCreateNestedManyWithoutUserInput
+    habitInsights?: HabitInsightCreateNestedManyWithoutUserInput
+    notes?: NoteCreateNestedManyWithoutUserInput
+    noteFolders?: NoteFolderCreateNestedManyWithoutUserInput
     calendarEvents?: CalendarEventCreateNestedManyWithoutUserInput
     focusSessions?: FocusSessionCreateNestedManyWithoutUserInput
   }
@@ -32679,6 +38727,9 @@ export namespace Prisma {
     habitLogs?: HabitLogUncheckedCreateNestedManyWithoutUserInput
     notificationSettings?: NotificationSettingsUncheckedCreateNestedManyWithoutUserInput
     pushSubscriptions?: PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+    habitInsights?: HabitInsightUncheckedCreateNestedManyWithoutUserInput
+    notes?: NoteUncheckedCreateNestedManyWithoutUserInput
+    noteFolders?: NoteFolderUncheckedCreateNestedManyWithoutUserInput
     calendarEvents?: CalendarEventUncheckedCreateNestedManyWithoutUserInput
     focusSessions?: FocusSessionUncheckedCreateNestedManyWithoutUserInput
   }
@@ -32794,6 +38845,9 @@ export namespace Prisma {
     habitLogs?: HabitLogUpdateManyWithoutUserNestedInput
     notificationSettings?: NotificationSettingsUpdateManyWithoutUserNestedInput
     pushSubscriptions?: PushSubscriptionUpdateManyWithoutUserNestedInput
+    habitInsights?: HabitInsightUpdateManyWithoutUserNestedInput
+    notes?: NoteUpdateManyWithoutUserNestedInput
+    noteFolders?: NoteFolderUpdateManyWithoutUserNestedInput
     calendarEvents?: CalendarEventUpdateManyWithoutUserNestedInput
     focusSessions?: FocusSessionUpdateManyWithoutUserNestedInput
   }
@@ -32816,6 +38870,9 @@ export namespace Prisma {
     habitLogs?: HabitLogUncheckedUpdateManyWithoutUserNestedInput
     notificationSettings?: NotificationSettingsUncheckedUpdateManyWithoutUserNestedInput
     pushSubscriptions?: PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+    habitInsights?: HabitInsightUncheckedUpdateManyWithoutUserNestedInput
+    notes?: NoteUncheckedUpdateManyWithoutUserNestedInput
+    noteFolders?: NoteFolderUncheckedUpdateManyWithoutUserNestedInput
     calendarEvents?: CalendarEventUncheckedUpdateManyWithoutUserNestedInput
     focusSessions?: FocusSessionUncheckedUpdateManyWithoutUserNestedInput
   }
@@ -32969,6 +39026,9 @@ export namespace Prisma {
     habitLogs?: HabitLogCreateNestedManyWithoutUserInput
     notificationSettings?: NotificationSettingsCreateNestedManyWithoutUserInput
     pushSubscriptions?: PushSubscriptionCreateNestedManyWithoutUserInput
+    habitInsights?: HabitInsightCreateNestedManyWithoutUserInput
+    notes?: NoteCreateNestedManyWithoutUserInput
+    noteFolders?: NoteFolderCreateNestedManyWithoutUserInput
     calendarEvents?: CalendarEventCreateNestedManyWithoutUserInput
     focusSessions?: FocusSessionCreateNestedManyWithoutUserInput
   }
@@ -32991,6 +39051,9 @@ export namespace Prisma {
     habitLogs?: HabitLogUncheckedCreateNestedManyWithoutUserInput
     notificationSettings?: NotificationSettingsUncheckedCreateNestedManyWithoutUserInput
     pushSubscriptions?: PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+    habitInsights?: HabitInsightUncheckedCreateNestedManyWithoutUserInput
+    notes?: NoteUncheckedCreateNestedManyWithoutUserInput
+    noteFolders?: NoteFolderUncheckedCreateNestedManyWithoutUserInput
     calendarEvents?: CalendarEventUncheckedCreateNestedManyWithoutUserInput
     focusSessions?: FocusSessionUncheckedCreateNestedManyWithoutUserInput
   }
@@ -33018,6 +39081,9 @@ export namespace Prisma {
     habitLogs?: HabitLogCreateNestedManyWithoutUserInput
     notificationSettings?: NotificationSettingsCreateNestedManyWithoutUserInput
     pushSubscriptions?: PushSubscriptionCreateNestedManyWithoutUserInput
+    habitInsights?: HabitInsightCreateNestedManyWithoutUserInput
+    notes?: NoteCreateNestedManyWithoutUserInput
+    noteFolders?: NoteFolderCreateNestedManyWithoutUserInput
     calendarEvents?: CalendarEventCreateNestedManyWithoutUserInput
     focusSessions?: FocusSessionCreateNestedManyWithoutUserInput
   }
@@ -33040,6 +39106,9 @@ export namespace Prisma {
     habitLogs?: HabitLogUncheckedCreateNestedManyWithoutUserInput
     notificationSettings?: NotificationSettingsUncheckedCreateNestedManyWithoutUserInput
     pushSubscriptions?: PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+    habitInsights?: HabitInsightUncheckedCreateNestedManyWithoutUserInput
+    notes?: NoteUncheckedCreateNestedManyWithoutUserInput
+    noteFolders?: NoteFolderUncheckedCreateNestedManyWithoutUserInput
     calendarEvents?: CalendarEventUncheckedCreateNestedManyWithoutUserInput
     focusSessions?: FocusSessionUncheckedCreateNestedManyWithoutUserInput
   }
@@ -33107,6 +39176,9 @@ export namespace Prisma {
     habitLogs?: HabitLogUpdateManyWithoutUserNestedInput
     notificationSettings?: NotificationSettingsUpdateManyWithoutUserNestedInput
     pushSubscriptions?: PushSubscriptionUpdateManyWithoutUserNestedInput
+    habitInsights?: HabitInsightUpdateManyWithoutUserNestedInput
+    notes?: NoteUpdateManyWithoutUserNestedInput
+    noteFolders?: NoteFolderUpdateManyWithoutUserNestedInput
     calendarEvents?: CalendarEventUpdateManyWithoutUserNestedInput
     focusSessions?: FocusSessionUpdateManyWithoutUserNestedInput
   }
@@ -33129,6 +39201,9 @@ export namespace Prisma {
     habitLogs?: HabitLogUncheckedUpdateManyWithoutUserNestedInput
     notificationSettings?: NotificationSettingsUncheckedUpdateManyWithoutUserNestedInput
     pushSubscriptions?: PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+    habitInsights?: HabitInsightUncheckedUpdateManyWithoutUserNestedInput
+    notes?: NoteUncheckedUpdateManyWithoutUserNestedInput
+    noteFolders?: NoteFolderUncheckedUpdateManyWithoutUserNestedInput
     calendarEvents?: CalendarEventUncheckedUpdateManyWithoutUserNestedInput
     focusSessions?: FocusSessionUncheckedUpdateManyWithoutUserNestedInput
   }
@@ -33162,6 +39237,9 @@ export namespace Prisma {
     habitLogs?: HabitLogUpdateManyWithoutUserNestedInput
     notificationSettings?: NotificationSettingsUpdateManyWithoutUserNestedInput
     pushSubscriptions?: PushSubscriptionUpdateManyWithoutUserNestedInput
+    habitInsights?: HabitInsightUpdateManyWithoutUserNestedInput
+    notes?: NoteUpdateManyWithoutUserNestedInput
+    noteFolders?: NoteFolderUpdateManyWithoutUserNestedInput
     calendarEvents?: CalendarEventUpdateManyWithoutUserNestedInput
     focusSessions?: FocusSessionUpdateManyWithoutUserNestedInput
   }
@@ -33184,8 +39262,420 @@ export namespace Prisma {
     habitLogs?: HabitLogUncheckedUpdateManyWithoutUserNestedInput
     notificationSettings?: NotificationSettingsUncheckedUpdateManyWithoutUserNestedInput
     pushSubscriptions?: PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+    habitInsights?: HabitInsightUncheckedUpdateManyWithoutUserNestedInput
+    notes?: NoteUncheckedUpdateManyWithoutUserNestedInput
+    noteFolders?: NoteFolderUncheckedUpdateManyWithoutUserNestedInput
     calendarEvents?: CalendarEventUncheckedUpdateManyWithoutUserNestedInput
     focusSessions?: FocusSessionUncheckedUpdateManyWithoutUserNestedInput
+  }
+
+  export type UserCreateWithoutNoteFoldersInput = {
+    id: string
+    name: string
+    email: string
+    emailVerified?: boolean
+    image?: string | null
+    username?: string | null
+    timezone?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    accounts?: AccountCreateNestedManyWithoutUserInput
+    sessions?: SessionCreateNestedManyWithoutUserInput
+    watchlists?: WatchlistCreateNestedManyWithoutUserInput
+    sentInvitations?: WatchlistInvitationCreateNestedManyWithoutSenderInput
+    receivedInvitations?: WatchlistInvitationCreateNestedManyWithoutReceiverInput
+    habits?: HabitCreateNestedManyWithoutUserInput
+    habitLogs?: HabitLogCreateNestedManyWithoutUserInput
+    notificationSettings?: NotificationSettingsCreateNestedManyWithoutUserInput
+    pushSubscriptions?: PushSubscriptionCreateNestedManyWithoutUserInput
+    habitInsights?: HabitInsightCreateNestedManyWithoutUserInput
+    notes?: NoteCreateNestedManyWithoutUserInput
+    calendarEvents?: CalendarEventCreateNestedManyWithoutUserInput
+    focusSessions?: FocusSessionCreateNestedManyWithoutUserInput
+  }
+
+  export type UserUncheckedCreateWithoutNoteFoldersInput = {
+    id: string
+    name: string
+    email: string
+    emailVerified?: boolean
+    image?: string | null
+    username?: string | null
+    timezone?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    accounts?: AccountUncheckedCreateNestedManyWithoutUserInput
+    sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
+    watchlists?: WatchlistUncheckedCreateNestedManyWithoutUserInput
+    sentInvitations?: WatchlistInvitationUncheckedCreateNestedManyWithoutSenderInput
+    receivedInvitations?: WatchlistInvitationUncheckedCreateNestedManyWithoutReceiverInput
+    habits?: HabitUncheckedCreateNestedManyWithoutUserInput
+    habitLogs?: HabitLogUncheckedCreateNestedManyWithoutUserInput
+    notificationSettings?: NotificationSettingsUncheckedCreateNestedManyWithoutUserInput
+    pushSubscriptions?: PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+    habitInsights?: HabitInsightUncheckedCreateNestedManyWithoutUserInput
+    notes?: NoteUncheckedCreateNestedManyWithoutUserInput
+    calendarEvents?: CalendarEventUncheckedCreateNestedManyWithoutUserInput
+    focusSessions?: FocusSessionUncheckedCreateNestedManyWithoutUserInput
+  }
+
+  export type UserCreateOrConnectWithoutNoteFoldersInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutNoteFoldersInput, UserUncheckedCreateWithoutNoteFoldersInput>
+  }
+
+  export type NoteFolderCreateWithoutChildrenInput = {
+    id?: string
+    name: string
+    position?: number
+    color?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    user: UserCreateNestedOneWithoutNoteFoldersInput
+    parent?: NoteFolderCreateNestedOneWithoutChildrenInput
+    notes?: NoteCreateNestedManyWithoutFolderInput
+  }
+
+  export type NoteFolderUncheckedCreateWithoutChildrenInput = {
+    id?: string
+    userId: string
+    name: string
+    parentId?: string | null
+    position?: number
+    color?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    notes?: NoteUncheckedCreateNestedManyWithoutFolderInput
+  }
+
+  export type NoteFolderCreateOrConnectWithoutChildrenInput = {
+    where: NoteFolderWhereUniqueInput
+    create: XOR<NoteFolderCreateWithoutChildrenInput, NoteFolderUncheckedCreateWithoutChildrenInput>
+  }
+
+  export type NoteFolderCreateWithoutParentInput = {
+    id?: string
+    name: string
+    position?: number
+    color?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    user: UserCreateNestedOneWithoutNoteFoldersInput
+    children?: NoteFolderCreateNestedManyWithoutParentInput
+    notes?: NoteCreateNestedManyWithoutFolderInput
+  }
+
+  export type NoteFolderUncheckedCreateWithoutParentInput = {
+    id?: string
+    userId: string
+    name: string
+    position?: number
+    color?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    children?: NoteFolderUncheckedCreateNestedManyWithoutParentInput
+    notes?: NoteUncheckedCreateNestedManyWithoutFolderInput
+  }
+
+  export type NoteFolderCreateOrConnectWithoutParentInput = {
+    where: NoteFolderWhereUniqueInput
+    create: XOR<NoteFolderCreateWithoutParentInput, NoteFolderUncheckedCreateWithoutParentInput>
+  }
+
+  export type NoteFolderCreateManyParentInputEnvelope = {
+    data: NoteFolderCreateManyParentInput | NoteFolderCreateManyParentInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type NoteCreateWithoutFolderInput = {
+    title: string
+    content: JsonNullValueInput | InputJsonValue
+    plainText?: string
+    excerpt?: string
+    wordCount?: number
+    tags?: NoteCreatetagsInput | string[]
+    isPinned?: boolean
+    archivedAt?: Date | string | null
+    deletedAt?: Date | string | null
+    dailyDate?: string | null
+    templateKey?: string | null
+    version?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    user: UserCreateNestedOneWithoutNotesInput
+    versions?: NoteVersionCreateNestedManyWithoutNoteInput
+    sourceLinks?: NoteLinkCreateNestedManyWithoutSourceNoteInput
+    targetLinks?: NoteLinkCreateNestedManyWithoutTargetNoteInput
+  }
+
+  export type NoteUncheckedCreateWithoutFolderInput = {
+    id?: number
+    userId: string
+    title: string
+    content: JsonNullValueInput | InputJsonValue
+    plainText?: string
+    excerpt?: string
+    wordCount?: number
+    tags?: NoteCreatetagsInput | string[]
+    isPinned?: boolean
+    archivedAt?: Date | string | null
+    deletedAt?: Date | string | null
+    dailyDate?: string | null
+    templateKey?: string | null
+    version?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    versions?: NoteVersionUncheckedCreateNestedManyWithoutNoteInput
+    sourceLinks?: NoteLinkUncheckedCreateNestedManyWithoutSourceNoteInput
+    targetLinks?: NoteLinkUncheckedCreateNestedManyWithoutTargetNoteInput
+  }
+
+  export type NoteCreateOrConnectWithoutFolderInput = {
+    where: NoteWhereUniqueInput
+    create: XOR<NoteCreateWithoutFolderInput, NoteUncheckedCreateWithoutFolderInput>
+  }
+
+  export type NoteCreateManyFolderInputEnvelope = {
+    data: NoteCreateManyFolderInput | NoteCreateManyFolderInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type UserUpsertWithoutNoteFoldersInput = {
+    update: XOR<UserUpdateWithoutNoteFoldersInput, UserUncheckedUpdateWithoutNoteFoldersInput>
+    create: XOR<UserCreateWithoutNoteFoldersInput, UserUncheckedCreateWithoutNoteFoldersInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutNoteFoldersInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutNoteFoldersInput, UserUncheckedUpdateWithoutNoteFoldersInput>
+  }
+
+  export type UserUpdateWithoutNoteFoldersInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    emailVerified?: BoolFieldUpdateOperationsInput | boolean
+    image?: NullableStringFieldUpdateOperationsInput | string | null
+    username?: NullableStringFieldUpdateOperationsInput | string | null
+    timezone?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    accounts?: AccountUpdateManyWithoutUserNestedInput
+    sessions?: SessionUpdateManyWithoutUserNestedInput
+    watchlists?: WatchlistUpdateManyWithoutUserNestedInput
+    sentInvitations?: WatchlistInvitationUpdateManyWithoutSenderNestedInput
+    receivedInvitations?: WatchlistInvitationUpdateManyWithoutReceiverNestedInput
+    habits?: HabitUpdateManyWithoutUserNestedInput
+    habitLogs?: HabitLogUpdateManyWithoutUserNestedInput
+    notificationSettings?: NotificationSettingsUpdateManyWithoutUserNestedInput
+    pushSubscriptions?: PushSubscriptionUpdateManyWithoutUserNestedInput
+    habitInsights?: HabitInsightUpdateManyWithoutUserNestedInput
+    notes?: NoteUpdateManyWithoutUserNestedInput
+    calendarEvents?: CalendarEventUpdateManyWithoutUserNestedInput
+    focusSessions?: FocusSessionUpdateManyWithoutUserNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutNoteFoldersInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    emailVerified?: BoolFieldUpdateOperationsInput | boolean
+    image?: NullableStringFieldUpdateOperationsInput | string | null
+    username?: NullableStringFieldUpdateOperationsInput | string | null
+    timezone?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    accounts?: AccountUncheckedUpdateManyWithoutUserNestedInput
+    sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
+    watchlists?: WatchlistUncheckedUpdateManyWithoutUserNestedInput
+    sentInvitations?: WatchlistInvitationUncheckedUpdateManyWithoutSenderNestedInput
+    receivedInvitations?: WatchlistInvitationUncheckedUpdateManyWithoutReceiverNestedInput
+    habits?: HabitUncheckedUpdateManyWithoutUserNestedInput
+    habitLogs?: HabitLogUncheckedUpdateManyWithoutUserNestedInput
+    notificationSettings?: NotificationSettingsUncheckedUpdateManyWithoutUserNestedInput
+    pushSubscriptions?: PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+    habitInsights?: HabitInsightUncheckedUpdateManyWithoutUserNestedInput
+    notes?: NoteUncheckedUpdateManyWithoutUserNestedInput
+    calendarEvents?: CalendarEventUncheckedUpdateManyWithoutUserNestedInput
+    focusSessions?: FocusSessionUncheckedUpdateManyWithoutUserNestedInput
+  }
+
+  export type NoteFolderUpsertWithoutChildrenInput = {
+    update: XOR<NoteFolderUpdateWithoutChildrenInput, NoteFolderUncheckedUpdateWithoutChildrenInput>
+    create: XOR<NoteFolderCreateWithoutChildrenInput, NoteFolderUncheckedCreateWithoutChildrenInput>
+    where?: NoteFolderWhereInput
+  }
+
+  export type NoteFolderUpdateToOneWithWhereWithoutChildrenInput = {
+    where?: NoteFolderWhereInput
+    data: XOR<NoteFolderUpdateWithoutChildrenInput, NoteFolderUncheckedUpdateWithoutChildrenInput>
+  }
+
+  export type NoteFolderUpdateWithoutChildrenInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    color?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    user?: UserUpdateOneRequiredWithoutNoteFoldersNestedInput
+    parent?: NoteFolderUpdateOneWithoutChildrenNestedInput
+    notes?: NoteUpdateManyWithoutFolderNestedInput
+  }
+
+  export type NoteFolderUncheckedUpdateWithoutChildrenInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    parentId?: NullableStringFieldUpdateOperationsInput | string | null
+    position?: IntFieldUpdateOperationsInput | number
+    color?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    notes?: NoteUncheckedUpdateManyWithoutFolderNestedInput
+  }
+
+  export type NoteFolderUpsertWithWhereUniqueWithoutParentInput = {
+    where: NoteFolderWhereUniqueInput
+    update: XOR<NoteFolderUpdateWithoutParentInput, NoteFolderUncheckedUpdateWithoutParentInput>
+    create: XOR<NoteFolderCreateWithoutParentInput, NoteFolderUncheckedCreateWithoutParentInput>
+  }
+
+  export type NoteFolderUpdateWithWhereUniqueWithoutParentInput = {
+    where: NoteFolderWhereUniqueInput
+    data: XOR<NoteFolderUpdateWithoutParentInput, NoteFolderUncheckedUpdateWithoutParentInput>
+  }
+
+  export type NoteFolderUpdateManyWithWhereWithoutParentInput = {
+    where: NoteFolderScalarWhereInput
+    data: XOR<NoteFolderUpdateManyMutationInput, NoteFolderUncheckedUpdateManyWithoutParentInput>
+  }
+
+  export type NoteUpsertWithWhereUniqueWithoutFolderInput = {
+    where: NoteWhereUniqueInput
+    update: XOR<NoteUpdateWithoutFolderInput, NoteUncheckedUpdateWithoutFolderInput>
+    create: XOR<NoteCreateWithoutFolderInput, NoteUncheckedCreateWithoutFolderInput>
+  }
+
+  export type NoteUpdateWithWhereUniqueWithoutFolderInput = {
+    where: NoteWhereUniqueInput
+    data: XOR<NoteUpdateWithoutFolderInput, NoteUncheckedUpdateWithoutFolderInput>
+  }
+
+  export type NoteUpdateManyWithWhereWithoutFolderInput = {
+    where: NoteScalarWhereInput
+    data: XOR<NoteUpdateManyMutationInput, NoteUncheckedUpdateManyWithoutFolderInput>
+  }
+
+  export type UserCreateWithoutNotesInput = {
+    id: string
+    name: string
+    email: string
+    emailVerified?: boolean
+    image?: string | null
+    username?: string | null
+    timezone?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    accounts?: AccountCreateNestedManyWithoutUserInput
+    sessions?: SessionCreateNestedManyWithoutUserInput
+    watchlists?: WatchlistCreateNestedManyWithoutUserInput
+    sentInvitations?: WatchlistInvitationCreateNestedManyWithoutSenderInput
+    receivedInvitations?: WatchlistInvitationCreateNestedManyWithoutReceiverInput
+    habits?: HabitCreateNestedManyWithoutUserInput
+    habitLogs?: HabitLogCreateNestedManyWithoutUserInput
+    notificationSettings?: NotificationSettingsCreateNestedManyWithoutUserInput
+    pushSubscriptions?: PushSubscriptionCreateNestedManyWithoutUserInput
+    habitInsights?: HabitInsightCreateNestedManyWithoutUserInput
+    noteFolders?: NoteFolderCreateNestedManyWithoutUserInput
+    calendarEvents?: CalendarEventCreateNestedManyWithoutUserInput
+    focusSessions?: FocusSessionCreateNestedManyWithoutUserInput
+  }
+
+  export type UserUncheckedCreateWithoutNotesInput = {
+    id: string
+    name: string
+    email: string
+    emailVerified?: boolean
+    image?: string | null
+    username?: string | null
+    timezone?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    accounts?: AccountUncheckedCreateNestedManyWithoutUserInput
+    sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
+    watchlists?: WatchlistUncheckedCreateNestedManyWithoutUserInput
+    sentInvitations?: WatchlistInvitationUncheckedCreateNestedManyWithoutSenderInput
+    receivedInvitations?: WatchlistInvitationUncheckedCreateNestedManyWithoutReceiverInput
+    habits?: HabitUncheckedCreateNestedManyWithoutUserInput
+    habitLogs?: HabitLogUncheckedCreateNestedManyWithoutUserInput
+    notificationSettings?: NotificationSettingsUncheckedCreateNestedManyWithoutUserInput
+    pushSubscriptions?: PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+    habitInsights?: HabitInsightUncheckedCreateNestedManyWithoutUserInput
+    noteFolders?: NoteFolderUncheckedCreateNestedManyWithoutUserInput
+    calendarEvents?: CalendarEventUncheckedCreateNestedManyWithoutUserInput
+    focusSessions?: FocusSessionUncheckedCreateNestedManyWithoutUserInput
+  }
+
+  export type UserCreateOrConnectWithoutNotesInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutNotesInput, UserUncheckedCreateWithoutNotesInput>
+  }
+
+  export type NoteFolderCreateWithoutNotesInput = {
+    id?: string
+    name: string
+    position?: number
+    color?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    user: UserCreateNestedOneWithoutNoteFoldersInput
+    parent?: NoteFolderCreateNestedOneWithoutChildrenInput
+    children?: NoteFolderCreateNestedManyWithoutParentInput
+  }
+
+  export type NoteFolderUncheckedCreateWithoutNotesInput = {
+    id?: string
+    userId: string
+    name: string
+    parentId?: string | null
+    position?: number
+    color?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    children?: NoteFolderUncheckedCreateNestedManyWithoutParentInput
+  }
+
+  export type NoteFolderCreateOrConnectWithoutNotesInput = {
+    where: NoteFolderWhereUniqueInput
+    create: XOR<NoteFolderCreateWithoutNotesInput, NoteFolderUncheckedCreateWithoutNotesInput>
+  }
+
+  export type NoteVersionCreateWithoutNoteInput = {
+    id?: string
+    version: number
+    title: string
+    content: JsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+  }
+
+  export type NoteVersionUncheckedCreateWithoutNoteInput = {
+    id?: string
+    version: number
+    title: string
+    content: JsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+  }
+
+  export type NoteVersionCreateOrConnectWithoutNoteInput = {
+    where: NoteVersionWhereUniqueInput
+    create: XOR<NoteVersionCreateWithoutNoteInput, NoteVersionUncheckedCreateWithoutNoteInput>
+  }
+
+  export type NoteVersionCreateManyNoteInputEnvelope = {
+    data: NoteVersionCreateManyNoteInput | NoteVersionCreateManyNoteInput[]
+    skipDuplicates?: boolean
   }
 
   export type NoteLinkCreateWithoutSourceNoteInput = {
@@ -33230,6 +39720,130 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type UserUpsertWithoutNotesInput = {
+    update: XOR<UserUpdateWithoutNotesInput, UserUncheckedUpdateWithoutNotesInput>
+    create: XOR<UserCreateWithoutNotesInput, UserUncheckedCreateWithoutNotesInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutNotesInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutNotesInput, UserUncheckedUpdateWithoutNotesInput>
+  }
+
+  export type UserUpdateWithoutNotesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    emailVerified?: BoolFieldUpdateOperationsInput | boolean
+    image?: NullableStringFieldUpdateOperationsInput | string | null
+    username?: NullableStringFieldUpdateOperationsInput | string | null
+    timezone?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    accounts?: AccountUpdateManyWithoutUserNestedInput
+    sessions?: SessionUpdateManyWithoutUserNestedInput
+    watchlists?: WatchlistUpdateManyWithoutUserNestedInput
+    sentInvitations?: WatchlistInvitationUpdateManyWithoutSenderNestedInput
+    receivedInvitations?: WatchlistInvitationUpdateManyWithoutReceiverNestedInput
+    habits?: HabitUpdateManyWithoutUserNestedInput
+    habitLogs?: HabitLogUpdateManyWithoutUserNestedInput
+    notificationSettings?: NotificationSettingsUpdateManyWithoutUserNestedInput
+    pushSubscriptions?: PushSubscriptionUpdateManyWithoutUserNestedInput
+    habitInsights?: HabitInsightUpdateManyWithoutUserNestedInput
+    noteFolders?: NoteFolderUpdateManyWithoutUserNestedInput
+    calendarEvents?: CalendarEventUpdateManyWithoutUserNestedInput
+    focusSessions?: FocusSessionUpdateManyWithoutUserNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutNotesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    emailVerified?: BoolFieldUpdateOperationsInput | boolean
+    image?: NullableStringFieldUpdateOperationsInput | string | null
+    username?: NullableStringFieldUpdateOperationsInput | string | null
+    timezone?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    accounts?: AccountUncheckedUpdateManyWithoutUserNestedInput
+    sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
+    watchlists?: WatchlistUncheckedUpdateManyWithoutUserNestedInput
+    sentInvitations?: WatchlistInvitationUncheckedUpdateManyWithoutSenderNestedInput
+    receivedInvitations?: WatchlistInvitationUncheckedUpdateManyWithoutReceiverNestedInput
+    habits?: HabitUncheckedUpdateManyWithoutUserNestedInput
+    habitLogs?: HabitLogUncheckedUpdateManyWithoutUserNestedInput
+    notificationSettings?: NotificationSettingsUncheckedUpdateManyWithoutUserNestedInput
+    pushSubscriptions?: PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+    habitInsights?: HabitInsightUncheckedUpdateManyWithoutUserNestedInput
+    noteFolders?: NoteFolderUncheckedUpdateManyWithoutUserNestedInput
+    calendarEvents?: CalendarEventUncheckedUpdateManyWithoutUserNestedInput
+    focusSessions?: FocusSessionUncheckedUpdateManyWithoutUserNestedInput
+  }
+
+  export type NoteFolderUpsertWithoutNotesInput = {
+    update: XOR<NoteFolderUpdateWithoutNotesInput, NoteFolderUncheckedUpdateWithoutNotesInput>
+    create: XOR<NoteFolderCreateWithoutNotesInput, NoteFolderUncheckedCreateWithoutNotesInput>
+    where?: NoteFolderWhereInput
+  }
+
+  export type NoteFolderUpdateToOneWithWhereWithoutNotesInput = {
+    where?: NoteFolderWhereInput
+    data: XOR<NoteFolderUpdateWithoutNotesInput, NoteFolderUncheckedUpdateWithoutNotesInput>
+  }
+
+  export type NoteFolderUpdateWithoutNotesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    color?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    user?: UserUpdateOneRequiredWithoutNoteFoldersNestedInput
+    parent?: NoteFolderUpdateOneWithoutChildrenNestedInput
+    children?: NoteFolderUpdateManyWithoutParentNestedInput
+  }
+
+  export type NoteFolderUncheckedUpdateWithoutNotesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    parentId?: NullableStringFieldUpdateOperationsInput | string | null
+    position?: IntFieldUpdateOperationsInput | number
+    color?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    children?: NoteFolderUncheckedUpdateManyWithoutParentNestedInput
+  }
+
+  export type NoteVersionUpsertWithWhereUniqueWithoutNoteInput = {
+    where: NoteVersionWhereUniqueInput
+    update: XOR<NoteVersionUpdateWithoutNoteInput, NoteVersionUncheckedUpdateWithoutNoteInput>
+    create: XOR<NoteVersionCreateWithoutNoteInput, NoteVersionUncheckedCreateWithoutNoteInput>
+  }
+
+  export type NoteVersionUpdateWithWhereUniqueWithoutNoteInput = {
+    where: NoteVersionWhereUniqueInput
+    data: XOR<NoteVersionUpdateWithoutNoteInput, NoteVersionUncheckedUpdateWithoutNoteInput>
+  }
+
+  export type NoteVersionUpdateManyWithWhereWithoutNoteInput = {
+    where: NoteVersionScalarWhereInput
+    data: XOR<NoteVersionUpdateManyMutationInput, NoteVersionUncheckedUpdateManyWithoutNoteInput>
+  }
+
+  export type NoteVersionScalarWhereInput = {
+    AND?: NoteVersionScalarWhereInput | NoteVersionScalarWhereInput[]
+    OR?: NoteVersionScalarWhereInput[]
+    NOT?: NoteVersionScalarWhereInput | NoteVersionScalarWhereInput[]
+    id?: StringFilter<"NoteVersion"> | string
+    noteId?: IntFilter<"NoteVersion"> | number
+    version?: IntFilter<"NoteVersion"> | number
+    title?: StringFilter<"NoteVersion"> | string
+    content?: JsonFilter<"NoteVersion">
+    createdAt?: DateTimeFilter<"NoteVersion"> | Date | string
+  }
+
   export type NoteLinkUpsertWithWhereUniqueWithoutSourceNoteInput = {
     where: NoteLinkWhereUniqueInput
     update: XOR<NoteLinkUpdateWithoutSourceNoteInput, NoteLinkUncheckedUpdateWithoutSourceNoteInput>
@@ -33270,6 +39884,108 @@ export namespace Prisma {
   export type NoteLinkUpdateManyWithWhereWithoutTargetNoteInput = {
     where: NoteLinkScalarWhereInput
     data: XOR<NoteLinkUpdateManyMutationInput, NoteLinkUncheckedUpdateManyWithoutTargetNoteInput>
+  }
+
+  export type NoteCreateWithoutVersionsInput = {
+    title: string
+    content: JsonNullValueInput | InputJsonValue
+    plainText?: string
+    excerpt?: string
+    wordCount?: number
+    tags?: NoteCreatetagsInput | string[]
+    isPinned?: boolean
+    archivedAt?: Date | string | null
+    deletedAt?: Date | string | null
+    dailyDate?: string | null
+    templateKey?: string | null
+    version?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    user: UserCreateNestedOneWithoutNotesInput
+    folder?: NoteFolderCreateNestedOneWithoutNotesInput
+    sourceLinks?: NoteLinkCreateNestedManyWithoutSourceNoteInput
+    targetLinks?: NoteLinkCreateNestedManyWithoutTargetNoteInput
+  }
+
+  export type NoteUncheckedCreateWithoutVersionsInput = {
+    id?: number
+    userId: string
+    folderId?: string | null
+    title: string
+    content: JsonNullValueInput | InputJsonValue
+    plainText?: string
+    excerpt?: string
+    wordCount?: number
+    tags?: NoteCreatetagsInput | string[]
+    isPinned?: boolean
+    archivedAt?: Date | string | null
+    deletedAt?: Date | string | null
+    dailyDate?: string | null
+    templateKey?: string | null
+    version?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    sourceLinks?: NoteLinkUncheckedCreateNestedManyWithoutSourceNoteInput
+    targetLinks?: NoteLinkUncheckedCreateNestedManyWithoutTargetNoteInput
+  }
+
+  export type NoteCreateOrConnectWithoutVersionsInput = {
+    where: NoteWhereUniqueInput
+    create: XOR<NoteCreateWithoutVersionsInput, NoteUncheckedCreateWithoutVersionsInput>
+  }
+
+  export type NoteUpsertWithoutVersionsInput = {
+    update: XOR<NoteUpdateWithoutVersionsInput, NoteUncheckedUpdateWithoutVersionsInput>
+    create: XOR<NoteCreateWithoutVersionsInput, NoteUncheckedCreateWithoutVersionsInput>
+    where?: NoteWhereInput
+  }
+
+  export type NoteUpdateToOneWithWhereWithoutVersionsInput = {
+    where?: NoteWhereInput
+    data: XOR<NoteUpdateWithoutVersionsInput, NoteUncheckedUpdateWithoutVersionsInput>
+  }
+
+  export type NoteUpdateWithoutVersionsInput = {
+    title?: StringFieldUpdateOperationsInput | string
+    content?: JsonNullValueInput | InputJsonValue
+    plainText?: StringFieldUpdateOperationsInput | string
+    excerpt?: StringFieldUpdateOperationsInput | string
+    wordCount?: IntFieldUpdateOperationsInput | number
+    tags?: NoteUpdatetagsInput | string[]
+    isPinned?: BoolFieldUpdateOperationsInput | boolean
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dailyDate?: NullableStringFieldUpdateOperationsInput | string | null
+    templateKey?: NullableStringFieldUpdateOperationsInput | string | null
+    version?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    user?: UserUpdateOneRequiredWithoutNotesNestedInput
+    folder?: NoteFolderUpdateOneWithoutNotesNestedInput
+    sourceLinks?: NoteLinkUpdateManyWithoutSourceNoteNestedInput
+    targetLinks?: NoteLinkUpdateManyWithoutTargetNoteNestedInput
+  }
+
+  export type NoteUncheckedUpdateWithoutVersionsInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    userId?: StringFieldUpdateOperationsInput | string
+    folderId?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: StringFieldUpdateOperationsInput | string
+    content?: JsonNullValueInput | InputJsonValue
+    plainText?: StringFieldUpdateOperationsInput | string
+    excerpt?: StringFieldUpdateOperationsInput | string
+    wordCount?: IntFieldUpdateOperationsInput | number
+    tags?: NoteUpdatetagsInput | string[]
+    isPinned?: BoolFieldUpdateOperationsInput | boolean
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dailyDate?: NullableStringFieldUpdateOperationsInput | string | null
+    templateKey?: NullableStringFieldUpdateOperationsInput | string | null
+    version?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    sourceLinks?: NoteLinkUncheckedUpdateManyWithoutSourceNoteNestedInput
+    targetLinks?: NoteLinkUncheckedUpdateManyWithoutTargetNoteNestedInput
   }
 
   export type ColumnCreateWithoutProjectInput = {
@@ -33875,6 +40591,9 @@ export namespace Prisma {
     habitLogs?: HabitLogCreateNestedManyWithoutUserInput
     notificationSettings?: NotificationSettingsCreateNestedManyWithoutUserInput
     pushSubscriptions?: PushSubscriptionCreateNestedManyWithoutUserInput
+    habitInsights?: HabitInsightCreateNestedManyWithoutUserInput
+    notes?: NoteCreateNestedManyWithoutUserInput
+    noteFolders?: NoteFolderCreateNestedManyWithoutUserInput
     calendarEvents?: CalendarEventCreateNestedManyWithoutUserInput
     focusSessions?: FocusSessionCreateNestedManyWithoutUserInput
   }
@@ -33897,6 +40616,9 @@ export namespace Prisma {
     habitLogs?: HabitLogUncheckedCreateNestedManyWithoutUserInput
     notificationSettings?: NotificationSettingsUncheckedCreateNestedManyWithoutUserInput
     pushSubscriptions?: PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+    habitInsights?: HabitInsightUncheckedCreateNestedManyWithoutUserInput
+    notes?: NoteUncheckedCreateNestedManyWithoutUserInput
+    noteFolders?: NoteFolderUncheckedCreateNestedManyWithoutUserInput
     calendarEvents?: CalendarEventUncheckedCreateNestedManyWithoutUserInput
     focusSessions?: FocusSessionUncheckedCreateNestedManyWithoutUserInput
   }
@@ -33909,7 +40631,7 @@ export namespace Prisma {
   export type HabitLogCreateWithoutHabitInput = {
     id?: string
     date: string
-    status: string
+    status: $Enums.HabitLogStatus
     value?: number | null
     note?: string | null
     createdAt?: Date | string
@@ -33921,7 +40643,7 @@ export namespace Prisma {
     id?: string
     userId: string
     date: string
-    status: string
+    status: $Enums.HabitLogStatus
     value?: number | null
     note?: string | null
     createdAt?: Date | string
@@ -33942,6 +40664,7 @@ export namespace Prisma {
     id?: string
     reminderTime: string
     isEnabled?: boolean
+    lastSentOn?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     user: UserCreateNestedOneWithoutNotificationSettingsInput
@@ -33952,6 +40675,7 @@ export namespace Prisma {
     userId: string
     reminderTime: string
     isEnabled?: boolean
+    lastSentOn?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -33995,6 +40719,9 @@ export namespace Prisma {
     habitLogs?: HabitLogUpdateManyWithoutUserNestedInput
     notificationSettings?: NotificationSettingsUpdateManyWithoutUserNestedInput
     pushSubscriptions?: PushSubscriptionUpdateManyWithoutUserNestedInput
+    habitInsights?: HabitInsightUpdateManyWithoutUserNestedInput
+    notes?: NoteUpdateManyWithoutUserNestedInput
+    noteFolders?: NoteFolderUpdateManyWithoutUserNestedInput
     calendarEvents?: CalendarEventUpdateManyWithoutUserNestedInput
     focusSessions?: FocusSessionUpdateManyWithoutUserNestedInput
   }
@@ -34017,6 +40744,9 @@ export namespace Prisma {
     habitLogs?: HabitLogUncheckedUpdateManyWithoutUserNestedInput
     notificationSettings?: NotificationSettingsUncheckedUpdateManyWithoutUserNestedInput
     pushSubscriptions?: PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+    habitInsights?: HabitInsightUncheckedUpdateManyWithoutUserNestedInput
+    notes?: NoteUncheckedUpdateManyWithoutUserNestedInput
+    noteFolders?: NoteFolderUncheckedUpdateManyWithoutUserNestedInput
     calendarEvents?: CalendarEventUncheckedUpdateManyWithoutUserNestedInput
     focusSessions?: FocusSessionUncheckedUpdateManyWithoutUserNestedInput
   }
@@ -34056,11 +40786,20 @@ export namespace Prisma {
   export type HabitCreateWithoutLogsInput = {
     id?: string
     name: string
-    type: string
+    description?: string | null
+    icon?: string | null
+    color?: string | null
+    type: $Enums.HabitType
     targetValue?: number | null
-    frequencyType: string
-    frequencyValues: JsonNullValueInput | InputJsonValue
-    timeOfDay: string
+    unit?: string | null
+    stepValue?: number | null
+    frequencyType: $Enums.HabitFrequency
+    frequencyValues?: NullableJsonNullValueInput | InputJsonValue
+    timeOfDay?: $Enums.HabitTimeOfDay
+    startDate: string
+    position?: number
+    archivedAt?: Date | string | null
+    presetKey?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     user: UserCreateNestedOneWithoutHabitsInput
@@ -34071,11 +40810,20 @@ export namespace Prisma {
     id?: string
     userId: string
     name: string
-    type: string
+    description?: string | null
+    icon?: string | null
+    color?: string | null
+    type: $Enums.HabitType
     targetValue?: number | null
-    frequencyType: string
-    frequencyValues: JsonNullValueInput | InputJsonValue
-    timeOfDay: string
+    unit?: string | null
+    stepValue?: number | null
+    frequencyType: $Enums.HabitFrequency
+    frequencyValues?: NullableJsonNullValueInput | InputJsonValue
+    timeOfDay?: $Enums.HabitTimeOfDay
+    startDate: string
+    position?: number
+    archivedAt?: Date | string | null
+    presetKey?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     notificationSettings?: NotificationSettingsUncheckedCreateNestedManyWithoutHabitInput
@@ -34104,6 +40852,9 @@ export namespace Prisma {
     habits?: HabitCreateNestedManyWithoutUserInput
     notificationSettings?: NotificationSettingsCreateNestedManyWithoutUserInput
     pushSubscriptions?: PushSubscriptionCreateNestedManyWithoutUserInput
+    habitInsights?: HabitInsightCreateNestedManyWithoutUserInput
+    notes?: NoteCreateNestedManyWithoutUserInput
+    noteFolders?: NoteFolderCreateNestedManyWithoutUserInput
     calendarEvents?: CalendarEventCreateNestedManyWithoutUserInput
     focusSessions?: FocusSessionCreateNestedManyWithoutUserInput
   }
@@ -34126,6 +40877,9 @@ export namespace Prisma {
     habits?: HabitUncheckedCreateNestedManyWithoutUserInput
     notificationSettings?: NotificationSettingsUncheckedCreateNestedManyWithoutUserInput
     pushSubscriptions?: PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+    habitInsights?: HabitInsightUncheckedCreateNestedManyWithoutUserInput
+    notes?: NoteUncheckedCreateNestedManyWithoutUserInput
+    noteFolders?: NoteFolderUncheckedCreateNestedManyWithoutUserInput
     calendarEvents?: CalendarEventUncheckedCreateNestedManyWithoutUserInput
     focusSessions?: FocusSessionUncheckedCreateNestedManyWithoutUserInput
   }
@@ -34149,11 +40903,20 @@ export namespace Prisma {
   export type HabitUpdateWithoutLogsInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
-    type?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    icon?: NullableStringFieldUpdateOperationsInput | string | null
+    color?: NullableStringFieldUpdateOperationsInput | string | null
+    type?: EnumHabitTypeFieldUpdateOperationsInput | $Enums.HabitType
     targetValue?: NullableFloatFieldUpdateOperationsInput | number | null
-    frequencyType?: StringFieldUpdateOperationsInput | string
-    frequencyValues?: JsonNullValueInput | InputJsonValue
-    timeOfDay?: StringFieldUpdateOperationsInput | string
+    unit?: NullableStringFieldUpdateOperationsInput | string | null
+    stepValue?: NullableFloatFieldUpdateOperationsInput | number | null
+    frequencyType?: EnumHabitFrequencyFieldUpdateOperationsInput | $Enums.HabitFrequency
+    frequencyValues?: NullableJsonNullValueInput | InputJsonValue
+    timeOfDay?: EnumHabitTimeOfDayFieldUpdateOperationsInput | $Enums.HabitTimeOfDay
+    startDate?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    presetKey?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     user?: UserUpdateOneRequiredWithoutHabitsNestedInput
@@ -34164,11 +40927,20 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
-    type?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    icon?: NullableStringFieldUpdateOperationsInput | string | null
+    color?: NullableStringFieldUpdateOperationsInput | string | null
+    type?: EnumHabitTypeFieldUpdateOperationsInput | $Enums.HabitType
     targetValue?: NullableFloatFieldUpdateOperationsInput | number | null
-    frequencyType?: StringFieldUpdateOperationsInput | string
-    frequencyValues?: JsonNullValueInput | InputJsonValue
-    timeOfDay?: StringFieldUpdateOperationsInput | string
+    unit?: NullableStringFieldUpdateOperationsInput | string | null
+    stepValue?: NullableFloatFieldUpdateOperationsInput | number | null
+    frequencyType?: EnumHabitFrequencyFieldUpdateOperationsInput | $Enums.HabitFrequency
+    frequencyValues?: NullableJsonNullValueInput | InputJsonValue
+    timeOfDay?: EnumHabitTimeOfDayFieldUpdateOperationsInput | $Enums.HabitTimeOfDay
+    startDate?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    presetKey?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     notificationSettings?: NotificationSettingsUncheckedUpdateManyWithoutHabitNestedInput
@@ -34203,6 +40975,9 @@ export namespace Prisma {
     habits?: HabitUpdateManyWithoutUserNestedInput
     notificationSettings?: NotificationSettingsUpdateManyWithoutUserNestedInput
     pushSubscriptions?: PushSubscriptionUpdateManyWithoutUserNestedInput
+    habitInsights?: HabitInsightUpdateManyWithoutUserNestedInput
+    notes?: NoteUpdateManyWithoutUserNestedInput
+    noteFolders?: NoteFolderUpdateManyWithoutUserNestedInput
     calendarEvents?: CalendarEventUpdateManyWithoutUserNestedInput
     focusSessions?: FocusSessionUpdateManyWithoutUserNestedInput
   }
@@ -34225,6 +41000,9 @@ export namespace Prisma {
     habits?: HabitUncheckedUpdateManyWithoutUserNestedInput
     notificationSettings?: NotificationSettingsUncheckedUpdateManyWithoutUserNestedInput
     pushSubscriptions?: PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+    habitInsights?: HabitInsightUncheckedUpdateManyWithoutUserNestedInput
+    notes?: NoteUncheckedUpdateManyWithoutUserNestedInput
+    noteFolders?: NoteFolderUncheckedUpdateManyWithoutUserNestedInput
     calendarEvents?: CalendarEventUncheckedUpdateManyWithoutUserNestedInput
     focusSessions?: FocusSessionUncheckedUpdateManyWithoutUserNestedInput
   }
@@ -34247,6 +41025,9 @@ export namespace Prisma {
     habits?: HabitCreateNestedManyWithoutUserInput
     habitLogs?: HabitLogCreateNestedManyWithoutUserInput
     pushSubscriptions?: PushSubscriptionCreateNestedManyWithoutUserInput
+    habitInsights?: HabitInsightCreateNestedManyWithoutUserInput
+    notes?: NoteCreateNestedManyWithoutUserInput
+    noteFolders?: NoteFolderCreateNestedManyWithoutUserInput
     calendarEvents?: CalendarEventCreateNestedManyWithoutUserInput
     focusSessions?: FocusSessionCreateNestedManyWithoutUserInput
   }
@@ -34269,6 +41050,9 @@ export namespace Prisma {
     habits?: HabitUncheckedCreateNestedManyWithoutUserInput
     habitLogs?: HabitLogUncheckedCreateNestedManyWithoutUserInput
     pushSubscriptions?: PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+    habitInsights?: HabitInsightUncheckedCreateNestedManyWithoutUserInput
+    notes?: NoteUncheckedCreateNestedManyWithoutUserInput
+    noteFolders?: NoteFolderUncheckedCreateNestedManyWithoutUserInput
     calendarEvents?: CalendarEventUncheckedCreateNestedManyWithoutUserInput
     focusSessions?: FocusSessionUncheckedCreateNestedManyWithoutUserInput
   }
@@ -34281,11 +41065,20 @@ export namespace Prisma {
   export type HabitCreateWithoutNotificationSettingsInput = {
     id?: string
     name: string
-    type: string
+    description?: string | null
+    icon?: string | null
+    color?: string | null
+    type: $Enums.HabitType
     targetValue?: number | null
-    frequencyType: string
-    frequencyValues: JsonNullValueInput | InputJsonValue
-    timeOfDay: string
+    unit?: string | null
+    stepValue?: number | null
+    frequencyType: $Enums.HabitFrequency
+    frequencyValues?: NullableJsonNullValueInput | InputJsonValue
+    timeOfDay?: $Enums.HabitTimeOfDay
+    startDate: string
+    position?: number
+    archivedAt?: Date | string | null
+    presetKey?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     user: UserCreateNestedOneWithoutHabitsInput
@@ -34296,11 +41089,20 @@ export namespace Prisma {
     id?: string
     userId: string
     name: string
-    type: string
+    description?: string | null
+    icon?: string | null
+    color?: string | null
+    type: $Enums.HabitType
     targetValue?: number | null
-    frequencyType: string
-    frequencyValues: JsonNullValueInput | InputJsonValue
-    timeOfDay: string
+    unit?: string | null
+    stepValue?: number | null
+    frequencyType: $Enums.HabitFrequency
+    frequencyValues?: NullableJsonNullValueInput | InputJsonValue
+    timeOfDay?: $Enums.HabitTimeOfDay
+    startDate: string
+    position?: number
+    archivedAt?: Date | string | null
+    presetKey?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     logs?: HabitLogUncheckedCreateNestedManyWithoutHabitInput
@@ -34340,6 +41142,9 @@ export namespace Prisma {
     habits?: HabitUpdateManyWithoutUserNestedInput
     habitLogs?: HabitLogUpdateManyWithoutUserNestedInput
     pushSubscriptions?: PushSubscriptionUpdateManyWithoutUserNestedInput
+    habitInsights?: HabitInsightUpdateManyWithoutUserNestedInput
+    notes?: NoteUpdateManyWithoutUserNestedInput
+    noteFolders?: NoteFolderUpdateManyWithoutUserNestedInput
     calendarEvents?: CalendarEventUpdateManyWithoutUserNestedInput
     focusSessions?: FocusSessionUpdateManyWithoutUserNestedInput
   }
@@ -34362,6 +41167,9 @@ export namespace Prisma {
     habits?: HabitUncheckedUpdateManyWithoutUserNestedInput
     habitLogs?: HabitLogUncheckedUpdateManyWithoutUserNestedInput
     pushSubscriptions?: PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+    habitInsights?: HabitInsightUncheckedUpdateManyWithoutUserNestedInput
+    notes?: NoteUncheckedUpdateManyWithoutUserNestedInput
+    noteFolders?: NoteFolderUncheckedUpdateManyWithoutUserNestedInput
     calendarEvents?: CalendarEventUncheckedUpdateManyWithoutUserNestedInput
     focusSessions?: FocusSessionUncheckedUpdateManyWithoutUserNestedInput
   }
@@ -34380,11 +41188,20 @@ export namespace Prisma {
   export type HabitUpdateWithoutNotificationSettingsInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
-    type?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    icon?: NullableStringFieldUpdateOperationsInput | string | null
+    color?: NullableStringFieldUpdateOperationsInput | string | null
+    type?: EnumHabitTypeFieldUpdateOperationsInput | $Enums.HabitType
     targetValue?: NullableFloatFieldUpdateOperationsInput | number | null
-    frequencyType?: StringFieldUpdateOperationsInput | string
-    frequencyValues?: JsonNullValueInput | InputJsonValue
-    timeOfDay?: StringFieldUpdateOperationsInput | string
+    unit?: NullableStringFieldUpdateOperationsInput | string | null
+    stepValue?: NullableFloatFieldUpdateOperationsInput | number | null
+    frequencyType?: EnumHabitFrequencyFieldUpdateOperationsInput | $Enums.HabitFrequency
+    frequencyValues?: NullableJsonNullValueInput | InputJsonValue
+    timeOfDay?: EnumHabitTimeOfDayFieldUpdateOperationsInput | $Enums.HabitTimeOfDay
+    startDate?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    presetKey?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     user?: UserUpdateOneRequiredWithoutHabitsNestedInput
@@ -34395,11 +41212,20 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
-    type?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    icon?: NullableStringFieldUpdateOperationsInput | string | null
+    color?: NullableStringFieldUpdateOperationsInput | string | null
+    type?: EnumHabitTypeFieldUpdateOperationsInput | $Enums.HabitType
     targetValue?: NullableFloatFieldUpdateOperationsInput | number | null
-    frequencyType?: StringFieldUpdateOperationsInput | string
-    frequencyValues?: JsonNullValueInput | InputJsonValue
-    timeOfDay?: StringFieldUpdateOperationsInput | string
+    unit?: NullableStringFieldUpdateOperationsInput | string | null
+    stepValue?: NullableFloatFieldUpdateOperationsInput | number | null
+    frequencyType?: EnumHabitFrequencyFieldUpdateOperationsInput | $Enums.HabitFrequency
+    frequencyValues?: NullableJsonNullValueInput | InputJsonValue
+    timeOfDay?: EnumHabitTimeOfDayFieldUpdateOperationsInput | $Enums.HabitTimeOfDay
+    startDate?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    presetKey?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     logs?: HabitLogUncheckedUpdateManyWithoutHabitNestedInput
@@ -34423,6 +41249,9 @@ export namespace Prisma {
     habits?: HabitCreateNestedManyWithoutUserInput
     habitLogs?: HabitLogCreateNestedManyWithoutUserInput
     notificationSettings?: NotificationSettingsCreateNestedManyWithoutUserInput
+    habitInsights?: HabitInsightCreateNestedManyWithoutUserInput
+    notes?: NoteCreateNestedManyWithoutUserInput
+    noteFolders?: NoteFolderCreateNestedManyWithoutUserInput
     calendarEvents?: CalendarEventCreateNestedManyWithoutUserInput
     focusSessions?: FocusSessionCreateNestedManyWithoutUserInput
   }
@@ -34445,6 +41274,9 @@ export namespace Prisma {
     habits?: HabitUncheckedCreateNestedManyWithoutUserInput
     habitLogs?: HabitLogUncheckedCreateNestedManyWithoutUserInput
     notificationSettings?: NotificationSettingsUncheckedCreateNestedManyWithoutUserInput
+    habitInsights?: HabitInsightUncheckedCreateNestedManyWithoutUserInput
+    notes?: NoteUncheckedCreateNestedManyWithoutUserInput
+    noteFolders?: NoteFolderUncheckedCreateNestedManyWithoutUserInput
     calendarEvents?: CalendarEventUncheckedCreateNestedManyWithoutUserInput
     focusSessions?: FocusSessionUncheckedCreateNestedManyWithoutUserInput
   }
@@ -34483,6 +41315,9 @@ export namespace Prisma {
     habits?: HabitUpdateManyWithoutUserNestedInput
     habitLogs?: HabitLogUpdateManyWithoutUserNestedInput
     notificationSettings?: NotificationSettingsUpdateManyWithoutUserNestedInput
+    habitInsights?: HabitInsightUpdateManyWithoutUserNestedInput
+    notes?: NoteUpdateManyWithoutUserNestedInput
+    noteFolders?: NoteFolderUpdateManyWithoutUserNestedInput
     calendarEvents?: CalendarEventUpdateManyWithoutUserNestedInput
     focusSessions?: FocusSessionUpdateManyWithoutUserNestedInput
   }
@@ -34505,6 +41340,125 @@ export namespace Prisma {
     habits?: HabitUncheckedUpdateManyWithoutUserNestedInput
     habitLogs?: HabitLogUncheckedUpdateManyWithoutUserNestedInput
     notificationSettings?: NotificationSettingsUncheckedUpdateManyWithoutUserNestedInput
+    habitInsights?: HabitInsightUncheckedUpdateManyWithoutUserNestedInput
+    notes?: NoteUncheckedUpdateManyWithoutUserNestedInput
+    noteFolders?: NoteFolderUncheckedUpdateManyWithoutUserNestedInput
+    calendarEvents?: CalendarEventUncheckedUpdateManyWithoutUserNestedInput
+    focusSessions?: FocusSessionUncheckedUpdateManyWithoutUserNestedInput
+  }
+
+  export type UserCreateWithoutHabitInsightsInput = {
+    id: string
+    name: string
+    email: string
+    emailVerified?: boolean
+    image?: string | null
+    username?: string | null
+    timezone?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    accounts?: AccountCreateNestedManyWithoutUserInput
+    sessions?: SessionCreateNestedManyWithoutUserInput
+    watchlists?: WatchlistCreateNestedManyWithoutUserInput
+    sentInvitations?: WatchlistInvitationCreateNestedManyWithoutSenderInput
+    receivedInvitations?: WatchlistInvitationCreateNestedManyWithoutReceiverInput
+    habits?: HabitCreateNestedManyWithoutUserInput
+    habitLogs?: HabitLogCreateNestedManyWithoutUserInput
+    notificationSettings?: NotificationSettingsCreateNestedManyWithoutUserInput
+    pushSubscriptions?: PushSubscriptionCreateNestedManyWithoutUserInput
+    notes?: NoteCreateNestedManyWithoutUserInput
+    noteFolders?: NoteFolderCreateNestedManyWithoutUserInput
+    calendarEvents?: CalendarEventCreateNestedManyWithoutUserInput
+    focusSessions?: FocusSessionCreateNestedManyWithoutUserInput
+  }
+
+  export type UserUncheckedCreateWithoutHabitInsightsInput = {
+    id: string
+    name: string
+    email: string
+    emailVerified?: boolean
+    image?: string | null
+    username?: string | null
+    timezone?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    accounts?: AccountUncheckedCreateNestedManyWithoutUserInput
+    sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
+    watchlists?: WatchlistUncheckedCreateNestedManyWithoutUserInput
+    sentInvitations?: WatchlistInvitationUncheckedCreateNestedManyWithoutSenderInput
+    receivedInvitations?: WatchlistInvitationUncheckedCreateNestedManyWithoutReceiverInput
+    habits?: HabitUncheckedCreateNestedManyWithoutUserInput
+    habitLogs?: HabitLogUncheckedCreateNestedManyWithoutUserInput
+    notificationSettings?: NotificationSettingsUncheckedCreateNestedManyWithoutUserInput
+    pushSubscriptions?: PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+    notes?: NoteUncheckedCreateNestedManyWithoutUserInput
+    noteFolders?: NoteFolderUncheckedCreateNestedManyWithoutUserInput
+    calendarEvents?: CalendarEventUncheckedCreateNestedManyWithoutUserInput
+    focusSessions?: FocusSessionUncheckedCreateNestedManyWithoutUserInput
+  }
+
+  export type UserCreateOrConnectWithoutHabitInsightsInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutHabitInsightsInput, UserUncheckedCreateWithoutHabitInsightsInput>
+  }
+
+  export type UserUpsertWithoutHabitInsightsInput = {
+    update: XOR<UserUpdateWithoutHabitInsightsInput, UserUncheckedUpdateWithoutHabitInsightsInput>
+    create: XOR<UserCreateWithoutHabitInsightsInput, UserUncheckedCreateWithoutHabitInsightsInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutHabitInsightsInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutHabitInsightsInput, UserUncheckedUpdateWithoutHabitInsightsInput>
+  }
+
+  export type UserUpdateWithoutHabitInsightsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    emailVerified?: BoolFieldUpdateOperationsInput | boolean
+    image?: NullableStringFieldUpdateOperationsInput | string | null
+    username?: NullableStringFieldUpdateOperationsInput | string | null
+    timezone?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    accounts?: AccountUpdateManyWithoutUserNestedInput
+    sessions?: SessionUpdateManyWithoutUserNestedInput
+    watchlists?: WatchlistUpdateManyWithoutUserNestedInput
+    sentInvitations?: WatchlistInvitationUpdateManyWithoutSenderNestedInput
+    receivedInvitations?: WatchlistInvitationUpdateManyWithoutReceiverNestedInput
+    habits?: HabitUpdateManyWithoutUserNestedInput
+    habitLogs?: HabitLogUpdateManyWithoutUserNestedInput
+    notificationSettings?: NotificationSettingsUpdateManyWithoutUserNestedInput
+    pushSubscriptions?: PushSubscriptionUpdateManyWithoutUserNestedInput
+    notes?: NoteUpdateManyWithoutUserNestedInput
+    noteFolders?: NoteFolderUpdateManyWithoutUserNestedInput
+    calendarEvents?: CalendarEventUpdateManyWithoutUserNestedInput
+    focusSessions?: FocusSessionUpdateManyWithoutUserNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutHabitInsightsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    emailVerified?: BoolFieldUpdateOperationsInput | boolean
+    image?: NullableStringFieldUpdateOperationsInput | string | null
+    username?: NullableStringFieldUpdateOperationsInput | string | null
+    timezone?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    accounts?: AccountUncheckedUpdateManyWithoutUserNestedInput
+    sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
+    watchlists?: WatchlistUncheckedUpdateManyWithoutUserNestedInput
+    sentInvitations?: WatchlistInvitationUncheckedUpdateManyWithoutSenderNestedInput
+    receivedInvitations?: WatchlistInvitationUncheckedUpdateManyWithoutReceiverNestedInput
+    habits?: HabitUncheckedUpdateManyWithoutUserNestedInput
+    habitLogs?: HabitLogUncheckedUpdateManyWithoutUserNestedInput
+    notificationSettings?: NotificationSettingsUncheckedUpdateManyWithoutUserNestedInput
+    pushSubscriptions?: PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+    notes?: NoteUncheckedUpdateManyWithoutUserNestedInput
+    noteFolders?: NoteFolderUncheckedUpdateManyWithoutUserNestedInput
     calendarEvents?: CalendarEventUncheckedUpdateManyWithoutUserNestedInput
     focusSessions?: FocusSessionUncheckedUpdateManyWithoutUserNestedInput
   }
@@ -34528,6 +41482,9 @@ export namespace Prisma {
     habitLogs?: HabitLogCreateNestedManyWithoutUserInput
     notificationSettings?: NotificationSettingsCreateNestedManyWithoutUserInput
     pushSubscriptions?: PushSubscriptionCreateNestedManyWithoutUserInput
+    habitInsights?: HabitInsightCreateNestedManyWithoutUserInput
+    notes?: NoteCreateNestedManyWithoutUserInput
+    noteFolders?: NoteFolderCreateNestedManyWithoutUserInput
     focusSessions?: FocusSessionCreateNestedManyWithoutUserInput
   }
 
@@ -34550,6 +41507,9 @@ export namespace Prisma {
     habitLogs?: HabitLogUncheckedCreateNestedManyWithoutUserInput
     notificationSettings?: NotificationSettingsUncheckedCreateNestedManyWithoutUserInput
     pushSubscriptions?: PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+    habitInsights?: HabitInsightUncheckedCreateNestedManyWithoutUserInput
+    notes?: NoteUncheckedCreateNestedManyWithoutUserInput
+    noteFolders?: NoteFolderUncheckedCreateNestedManyWithoutUserInput
     focusSessions?: FocusSessionUncheckedCreateNestedManyWithoutUserInput
   }
 
@@ -34588,6 +41548,9 @@ export namespace Prisma {
     habitLogs?: HabitLogUpdateManyWithoutUserNestedInput
     notificationSettings?: NotificationSettingsUpdateManyWithoutUserNestedInput
     pushSubscriptions?: PushSubscriptionUpdateManyWithoutUserNestedInput
+    habitInsights?: HabitInsightUpdateManyWithoutUserNestedInput
+    notes?: NoteUpdateManyWithoutUserNestedInput
+    noteFolders?: NoteFolderUpdateManyWithoutUserNestedInput
     focusSessions?: FocusSessionUpdateManyWithoutUserNestedInput
   }
 
@@ -34610,6 +41573,9 @@ export namespace Prisma {
     habitLogs?: HabitLogUncheckedUpdateManyWithoutUserNestedInput
     notificationSettings?: NotificationSettingsUncheckedUpdateManyWithoutUserNestedInput
     pushSubscriptions?: PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+    habitInsights?: HabitInsightUncheckedUpdateManyWithoutUserNestedInput
+    notes?: NoteUncheckedUpdateManyWithoutUserNestedInput
+    noteFolders?: NoteFolderUncheckedUpdateManyWithoutUserNestedInput
     focusSessions?: FocusSessionUncheckedUpdateManyWithoutUserNestedInput
   }
 
@@ -34632,6 +41598,9 @@ export namespace Prisma {
     habitLogs?: HabitLogCreateNestedManyWithoutUserInput
     notificationSettings?: NotificationSettingsCreateNestedManyWithoutUserInput
     pushSubscriptions?: PushSubscriptionCreateNestedManyWithoutUserInput
+    habitInsights?: HabitInsightCreateNestedManyWithoutUserInput
+    notes?: NoteCreateNestedManyWithoutUserInput
+    noteFolders?: NoteFolderCreateNestedManyWithoutUserInput
     calendarEvents?: CalendarEventCreateNestedManyWithoutUserInput
   }
 
@@ -34654,6 +41623,9 @@ export namespace Prisma {
     habitLogs?: HabitLogUncheckedCreateNestedManyWithoutUserInput
     notificationSettings?: NotificationSettingsUncheckedCreateNestedManyWithoutUserInput
     pushSubscriptions?: PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+    habitInsights?: HabitInsightUncheckedCreateNestedManyWithoutUserInput
+    notes?: NoteUncheckedCreateNestedManyWithoutUserInput
+    noteFolders?: NoteFolderUncheckedCreateNestedManyWithoutUserInput
     calendarEvents?: CalendarEventUncheckedCreateNestedManyWithoutUserInput
   }
 
@@ -34692,6 +41664,9 @@ export namespace Prisma {
     habitLogs?: HabitLogUpdateManyWithoutUserNestedInput
     notificationSettings?: NotificationSettingsUpdateManyWithoutUserNestedInput
     pushSubscriptions?: PushSubscriptionUpdateManyWithoutUserNestedInput
+    habitInsights?: HabitInsightUpdateManyWithoutUserNestedInput
+    notes?: NoteUpdateManyWithoutUserNestedInput
+    noteFolders?: NoteFolderUpdateManyWithoutUserNestedInput
     calendarEvents?: CalendarEventUpdateManyWithoutUserNestedInput
   }
 
@@ -34714,27 +41689,52 @@ export namespace Prisma {
     habitLogs?: HabitLogUncheckedUpdateManyWithoutUserNestedInput
     notificationSettings?: NotificationSettingsUncheckedUpdateManyWithoutUserNestedInput
     pushSubscriptions?: PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+    habitInsights?: HabitInsightUncheckedUpdateManyWithoutUserNestedInput
+    notes?: NoteUncheckedUpdateManyWithoutUserNestedInput
+    noteFolders?: NoteFolderUncheckedUpdateManyWithoutUserNestedInput
     calendarEvents?: CalendarEventUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type NoteCreateWithoutSourceLinksInput = {
     title: string
-    userId: string
     content: JsonNullValueInput | InputJsonValue
+    plainText?: string
+    excerpt?: string
+    wordCount?: number
+    tags?: NoteCreatetagsInput | string[]
+    isPinned?: boolean
+    archivedAt?: Date | string | null
+    deletedAt?: Date | string | null
+    dailyDate?: string | null
+    templateKey?: string | null
+    version?: number
     createdAt?: Date | string
     updatedAt?: Date | string
-    tags?: NoteCreatetagsInput | string[]
+    user: UserCreateNestedOneWithoutNotesInput
+    folder?: NoteFolderCreateNestedOneWithoutNotesInput
+    versions?: NoteVersionCreateNestedManyWithoutNoteInput
     targetLinks?: NoteLinkCreateNestedManyWithoutTargetNoteInput
   }
 
   export type NoteUncheckedCreateWithoutSourceLinksInput = {
     id?: number
-    title: string
     userId: string
+    folderId?: string | null
+    title: string
     content: JsonNullValueInput | InputJsonValue
+    plainText?: string
+    excerpt?: string
+    wordCount?: number
+    tags?: NoteCreatetagsInput | string[]
+    isPinned?: boolean
+    archivedAt?: Date | string | null
+    deletedAt?: Date | string | null
+    dailyDate?: string | null
+    templateKey?: string | null
+    version?: number
     createdAt?: Date | string
     updatedAt?: Date | string
-    tags?: NoteCreatetagsInput | string[]
+    versions?: NoteVersionUncheckedCreateNestedManyWithoutNoteInput
     targetLinks?: NoteLinkUncheckedCreateNestedManyWithoutTargetNoteInput
   }
 
@@ -34745,22 +41745,44 @@ export namespace Prisma {
 
   export type NoteCreateWithoutTargetLinksInput = {
     title: string
-    userId: string
     content: JsonNullValueInput | InputJsonValue
+    plainText?: string
+    excerpt?: string
+    wordCount?: number
+    tags?: NoteCreatetagsInput | string[]
+    isPinned?: boolean
+    archivedAt?: Date | string | null
+    deletedAt?: Date | string | null
+    dailyDate?: string | null
+    templateKey?: string | null
+    version?: number
     createdAt?: Date | string
     updatedAt?: Date | string
-    tags?: NoteCreatetagsInput | string[]
+    user: UserCreateNestedOneWithoutNotesInput
+    folder?: NoteFolderCreateNestedOneWithoutNotesInput
+    versions?: NoteVersionCreateNestedManyWithoutNoteInput
     sourceLinks?: NoteLinkCreateNestedManyWithoutSourceNoteInput
   }
 
   export type NoteUncheckedCreateWithoutTargetLinksInput = {
     id?: number
-    title: string
     userId: string
+    folderId?: string | null
+    title: string
     content: JsonNullValueInput | InputJsonValue
+    plainText?: string
+    excerpt?: string
+    wordCount?: number
+    tags?: NoteCreatetagsInput | string[]
+    isPinned?: boolean
+    archivedAt?: Date | string | null
+    deletedAt?: Date | string | null
+    dailyDate?: string | null
+    templateKey?: string | null
+    version?: number
     createdAt?: Date | string
     updatedAt?: Date | string
-    tags?: NoteCreatetagsInput | string[]
+    versions?: NoteVersionUncheckedCreateNestedManyWithoutNoteInput
     sourceLinks?: NoteLinkUncheckedCreateNestedManyWithoutSourceNoteInput
   }
 
@@ -34782,22 +41804,44 @@ export namespace Prisma {
 
   export type NoteUpdateWithoutSourceLinksInput = {
     title?: StringFieldUpdateOperationsInput | string
-    userId?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
+    plainText?: StringFieldUpdateOperationsInput | string
+    excerpt?: StringFieldUpdateOperationsInput | string
+    wordCount?: IntFieldUpdateOperationsInput | number
+    tags?: NoteUpdatetagsInput | string[]
+    isPinned?: BoolFieldUpdateOperationsInput | boolean
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dailyDate?: NullableStringFieldUpdateOperationsInput | string | null
+    templateKey?: NullableStringFieldUpdateOperationsInput | string | null
+    version?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    tags?: NoteUpdatetagsInput | string[]
+    user?: UserUpdateOneRequiredWithoutNotesNestedInput
+    folder?: NoteFolderUpdateOneWithoutNotesNestedInput
+    versions?: NoteVersionUpdateManyWithoutNoteNestedInput
     targetLinks?: NoteLinkUpdateManyWithoutTargetNoteNestedInput
   }
 
   export type NoteUncheckedUpdateWithoutSourceLinksInput = {
     id?: IntFieldUpdateOperationsInput | number
-    title?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
+    folderId?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
+    plainText?: StringFieldUpdateOperationsInput | string
+    excerpt?: StringFieldUpdateOperationsInput | string
+    wordCount?: IntFieldUpdateOperationsInput | number
+    tags?: NoteUpdatetagsInput | string[]
+    isPinned?: BoolFieldUpdateOperationsInput | boolean
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dailyDate?: NullableStringFieldUpdateOperationsInput | string | null
+    templateKey?: NullableStringFieldUpdateOperationsInput | string | null
+    version?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    tags?: NoteUpdatetagsInput | string[]
+    versions?: NoteVersionUncheckedUpdateManyWithoutNoteNestedInput
     targetLinks?: NoteLinkUncheckedUpdateManyWithoutTargetNoteNestedInput
   }
 
@@ -34814,22 +41858,44 @@ export namespace Prisma {
 
   export type NoteUpdateWithoutTargetLinksInput = {
     title?: StringFieldUpdateOperationsInput | string
-    userId?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
+    plainText?: StringFieldUpdateOperationsInput | string
+    excerpt?: StringFieldUpdateOperationsInput | string
+    wordCount?: IntFieldUpdateOperationsInput | number
+    tags?: NoteUpdatetagsInput | string[]
+    isPinned?: BoolFieldUpdateOperationsInput | boolean
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dailyDate?: NullableStringFieldUpdateOperationsInput | string | null
+    templateKey?: NullableStringFieldUpdateOperationsInput | string | null
+    version?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    tags?: NoteUpdatetagsInput | string[]
+    user?: UserUpdateOneRequiredWithoutNotesNestedInput
+    folder?: NoteFolderUpdateOneWithoutNotesNestedInput
+    versions?: NoteVersionUpdateManyWithoutNoteNestedInput
     sourceLinks?: NoteLinkUpdateManyWithoutSourceNoteNestedInput
   }
 
   export type NoteUncheckedUpdateWithoutTargetLinksInput = {
     id?: IntFieldUpdateOperationsInput | number
-    title?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
+    folderId?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
+    plainText?: StringFieldUpdateOperationsInput | string
+    excerpt?: StringFieldUpdateOperationsInput | string
+    wordCount?: IntFieldUpdateOperationsInput | number
+    tags?: NoteUpdatetagsInput | string[]
+    isPinned?: BoolFieldUpdateOperationsInput | boolean
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dailyDate?: NullableStringFieldUpdateOperationsInput | string | null
+    templateKey?: NullableStringFieldUpdateOperationsInput | string | null
+    version?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    tags?: NoteUpdatetagsInput | string[]
+    versions?: NoteVersionUncheckedUpdateManyWithoutNoteNestedInput
     sourceLinks?: NoteLinkUncheckedUpdateManyWithoutSourceNoteNestedInput
   }
 
@@ -34886,11 +41952,20 @@ export namespace Prisma {
   export type HabitCreateManyUserInput = {
     id?: string
     name: string
-    type: string
+    description?: string | null
+    icon?: string | null
+    color?: string | null
+    type: $Enums.HabitType
     targetValue?: number | null
-    frequencyType: string
-    frequencyValues: JsonNullValueInput | InputJsonValue
-    timeOfDay: string
+    unit?: string | null
+    stepValue?: number | null
+    frequencyType: $Enums.HabitFrequency
+    frequencyValues?: NullableJsonNullValueInput | InputJsonValue
+    timeOfDay?: $Enums.HabitTimeOfDay
+    startDate: string
+    position?: number
+    archivedAt?: Date | string | null
+    presetKey?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -34899,7 +41974,7 @@ export namespace Prisma {
     id?: string
     habitId: string
     date: string
-    status: string
+    status: $Enums.HabitLogStatus
     value?: number | null
     note?: string | null
     createdAt?: Date | string
@@ -34911,6 +41986,7 @@ export namespace Prisma {
     habitId?: string | null
     reminderTime: string
     isEnabled?: boolean
+    lastSentOn?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -34920,6 +41996,42 @@ export namespace Prisma {
     endpoint: string
     p256dh: string
     auth: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type HabitInsightCreateManyUserInput = {
+    id?: string
+    weekStart: string
+    text: string
+    createdAt?: Date | string
+  }
+
+  export type NoteCreateManyUserInput = {
+    id?: number
+    folderId?: string | null
+    title: string
+    content: JsonNullValueInput | InputJsonValue
+    plainText?: string
+    excerpt?: string
+    wordCount?: number
+    tags?: NoteCreatetagsInput | string[]
+    isPinned?: boolean
+    archivedAt?: Date | string | null
+    deletedAt?: Date | string | null
+    dailyDate?: string | null
+    templateKey?: string | null
+    version?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type NoteFolderCreateManyUserInput = {
+    id?: string
+    name: string
+    parentId?: string | null
+    position?: number
+    color?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -35107,11 +42219,20 @@ export namespace Prisma {
   export type HabitUpdateWithoutUserInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
-    type?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    icon?: NullableStringFieldUpdateOperationsInput | string | null
+    color?: NullableStringFieldUpdateOperationsInput | string | null
+    type?: EnumHabitTypeFieldUpdateOperationsInput | $Enums.HabitType
     targetValue?: NullableFloatFieldUpdateOperationsInput | number | null
-    frequencyType?: StringFieldUpdateOperationsInput | string
-    frequencyValues?: JsonNullValueInput | InputJsonValue
-    timeOfDay?: StringFieldUpdateOperationsInput | string
+    unit?: NullableStringFieldUpdateOperationsInput | string | null
+    stepValue?: NullableFloatFieldUpdateOperationsInput | number | null
+    frequencyType?: EnumHabitFrequencyFieldUpdateOperationsInput | $Enums.HabitFrequency
+    frequencyValues?: NullableJsonNullValueInput | InputJsonValue
+    timeOfDay?: EnumHabitTimeOfDayFieldUpdateOperationsInput | $Enums.HabitTimeOfDay
+    startDate?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    presetKey?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     logs?: HabitLogUpdateManyWithoutHabitNestedInput
@@ -35121,11 +42242,20 @@ export namespace Prisma {
   export type HabitUncheckedUpdateWithoutUserInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
-    type?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    icon?: NullableStringFieldUpdateOperationsInput | string | null
+    color?: NullableStringFieldUpdateOperationsInput | string | null
+    type?: EnumHabitTypeFieldUpdateOperationsInput | $Enums.HabitType
     targetValue?: NullableFloatFieldUpdateOperationsInput | number | null
-    frequencyType?: StringFieldUpdateOperationsInput | string
-    frequencyValues?: JsonNullValueInput | InputJsonValue
-    timeOfDay?: StringFieldUpdateOperationsInput | string
+    unit?: NullableStringFieldUpdateOperationsInput | string | null
+    stepValue?: NullableFloatFieldUpdateOperationsInput | number | null
+    frequencyType?: EnumHabitFrequencyFieldUpdateOperationsInput | $Enums.HabitFrequency
+    frequencyValues?: NullableJsonNullValueInput | InputJsonValue
+    timeOfDay?: EnumHabitTimeOfDayFieldUpdateOperationsInput | $Enums.HabitTimeOfDay
+    startDate?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    presetKey?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     logs?: HabitLogUncheckedUpdateManyWithoutHabitNestedInput
@@ -35135,11 +42265,20 @@ export namespace Prisma {
   export type HabitUncheckedUpdateManyWithoutUserInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
-    type?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    icon?: NullableStringFieldUpdateOperationsInput | string | null
+    color?: NullableStringFieldUpdateOperationsInput | string | null
+    type?: EnumHabitTypeFieldUpdateOperationsInput | $Enums.HabitType
     targetValue?: NullableFloatFieldUpdateOperationsInput | number | null
-    frequencyType?: StringFieldUpdateOperationsInput | string
-    frequencyValues?: JsonNullValueInput | InputJsonValue
-    timeOfDay?: StringFieldUpdateOperationsInput | string
+    unit?: NullableStringFieldUpdateOperationsInput | string | null
+    stepValue?: NullableFloatFieldUpdateOperationsInput | number | null
+    frequencyType?: EnumHabitFrequencyFieldUpdateOperationsInput | $Enums.HabitFrequency
+    frequencyValues?: NullableJsonNullValueInput | InputJsonValue
+    timeOfDay?: EnumHabitTimeOfDayFieldUpdateOperationsInput | $Enums.HabitTimeOfDay
+    startDate?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    presetKey?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -35147,7 +42286,7 @@ export namespace Prisma {
   export type HabitLogUpdateWithoutUserInput = {
     id?: StringFieldUpdateOperationsInput | string
     date?: StringFieldUpdateOperationsInput | string
-    status?: StringFieldUpdateOperationsInput | string
+    status?: EnumHabitLogStatusFieldUpdateOperationsInput | $Enums.HabitLogStatus
     value?: NullableFloatFieldUpdateOperationsInput | number | null
     note?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -35159,7 +42298,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     habitId?: StringFieldUpdateOperationsInput | string
     date?: StringFieldUpdateOperationsInput | string
-    status?: StringFieldUpdateOperationsInput | string
+    status?: EnumHabitLogStatusFieldUpdateOperationsInput | $Enums.HabitLogStatus
     value?: NullableFloatFieldUpdateOperationsInput | number | null
     note?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -35170,7 +42309,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     habitId?: StringFieldUpdateOperationsInput | string
     date?: StringFieldUpdateOperationsInput | string
-    status?: StringFieldUpdateOperationsInput | string
+    status?: EnumHabitLogStatusFieldUpdateOperationsInput | $Enums.HabitLogStatus
     value?: NullableFloatFieldUpdateOperationsInput | number | null
     note?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -35181,6 +42320,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     reminderTime?: StringFieldUpdateOperationsInput | string
     isEnabled?: BoolFieldUpdateOperationsInput | boolean
+    lastSentOn?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     habit?: HabitUpdateOneWithoutNotificationSettingsNestedInput
@@ -35191,6 +42331,7 @@ export namespace Prisma {
     habitId?: NullableStringFieldUpdateOperationsInput | string | null
     reminderTime?: StringFieldUpdateOperationsInput | string
     isEnabled?: BoolFieldUpdateOperationsInput | boolean
+    lastSentOn?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -35200,6 +42341,7 @@ export namespace Prisma {
     habitId?: NullableStringFieldUpdateOperationsInput | string | null
     reminderTime?: StringFieldUpdateOperationsInput | string
     isEnabled?: BoolFieldUpdateOperationsInput | boolean
+    lastSentOn?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -35227,6 +42369,123 @@ export namespace Prisma {
     endpoint?: StringFieldUpdateOperationsInput | string
     p256dh?: StringFieldUpdateOperationsInput | string
     auth?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type HabitInsightUpdateWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    weekStart?: StringFieldUpdateOperationsInput | string
+    text?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type HabitInsightUncheckedUpdateWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    weekStart?: StringFieldUpdateOperationsInput | string
+    text?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type HabitInsightUncheckedUpdateManyWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    weekStart?: StringFieldUpdateOperationsInput | string
+    text?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type NoteUpdateWithoutUserInput = {
+    title?: StringFieldUpdateOperationsInput | string
+    content?: JsonNullValueInput | InputJsonValue
+    plainText?: StringFieldUpdateOperationsInput | string
+    excerpt?: StringFieldUpdateOperationsInput | string
+    wordCount?: IntFieldUpdateOperationsInput | number
+    tags?: NoteUpdatetagsInput | string[]
+    isPinned?: BoolFieldUpdateOperationsInput | boolean
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dailyDate?: NullableStringFieldUpdateOperationsInput | string | null
+    templateKey?: NullableStringFieldUpdateOperationsInput | string | null
+    version?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    folder?: NoteFolderUpdateOneWithoutNotesNestedInput
+    versions?: NoteVersionUpdateManyWithoutNoteNestedInput
+    sourceLinks?: NoteLinkUpdateManyWithoutSourceNoteNestedInput
+    targetLinks?: NoteLinkUpdateManyWithoutTargetNoteNestedInput
+  }
+
+  export type NoteUncheckedUpdateWithoutUserInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    folderId?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: StringFieldUpdateOperationsInput | string
+    content?: JsonNullValueInput | InputJsonValue
+    plainText?: StringFieldUpdateOperationsInput | string
+    excerpt?: StringFieldUpdateOperationsInput | string
+    wordCount?: IntFieldUpdateOperationsInput | number
+    tags?: NoteUpdatetagsInput | string[]
+    isPinned?: BoolFieldUpdateOperationsInput | boolean
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dailyDate?: NullableStringFieldUpdateOperationsInput | string | null
+    templateKey?: NullableStringFieldUpdateOperationsInput | string | null
+    version?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    versions?: NoteVersionUncheckedUpdateManyWithoutNoteNestedInput
+    sourceLinks?: NoteLinkUncheckedUpdateManyWithoutSourceNoteNestedInput
+    targetLinks?: NoteLinkUncheckedUpdateManyWithoutTargetNoteNestedInput
+  }
+
+  export type NoteUncheckedUpdateManyWithoutUserInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    folderId?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: StringFieldUpdateOperationsInput | string
+    content?: JsonNullValueInput | InputJsonValue
+    plainText?: StringFieldUpdateOperationsInput | string
+    excerpt?: StringFieldUpdateOperationsInput | string
+    wordCount?: IntFieldUpdateOperationsInput | number
+    tags?: NoteUpdatetagsInput | string[]
+    isPinned?: BoolFieldUpdateOperationsInput | boolean
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dailyDate?: NullableStringFieldUpdateOperationsInput | string | null
+    templateKey?: NullableStringFieldUpdateOperationsInput | string | null
+    version?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type NoteFolderUpdateWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    color?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    parent?: NoteFolderUpdateOneWithoutChildrenNestedInput
+    children?: NoteFolderUpdateManyWithoutParentNestedInput
+    notes?: NoteUpdateManyWithoutFolderNestedInput
+  }
+
+  export type NoteFolderUncheckedUpdateWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    parentId?: NullableStringFieldUpdateOperationsInput | string | null
+    position?: IntFieldUpdateOperationsInput | number
+    color?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    children?: NoteFolderUncheckedUpdateManyWithoutParentNestedInput
+    notes?: NoteUncheckedUpdateManyWithoutFolderNestedInput
+  }
+
+  export type NoteFolderUncheckedUpdateManyWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    parentId?: NullableStringFieldUpdateOperationsInput | string | null
+    position?: IntFieldUpdateOperationsInput | number
+    color?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -35424,6 +42683,139 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type NoteFolderCreateManyParentInput = {
+    id?: string
+    userId: string
+    name: string
+    position?: number
+    color?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type NoteCreateManyFolderInput = {
+    id?: number
+    userId: string
+    title: string
+    content: JsonNullValueInput | InputJsonValue
+    plainText?: string
+    excerpt?: string
+    wordCount?: number
+    tags?: NoteCreatetagsInput | string[]
+    isPinned?: boolean
+    archivedAt?: Date | string | null
+    deletedAt?: Date | string | null
+    dailyDate?: string | null
+    templateKey?: string | null
+    version?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type NoteFolderUpdateWithoutParentInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    color?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    user?: UserUpdateOneRequiredWithoutNoteFoldersNestedInput
+    children?: NoteFolderUpdateManyWithoutParentNestedInput
+    notes?: NoteUpdateManyWithoutFolderNestedInput
+  }
+
+  export type NoteFolderUncheckedUpdateWithoutParentInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    color?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    children?: NoteFolderUncheckedUpdateManyWithoutParentNestedInput
+    notes?: NoteUncheckedUpdateManyWithoutFolderNestedInput
+  }
+
+  export type NoteFolderUncheckedUpdateManyWithoutParentInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    color?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type NoteUpdateWithoutFolderInput = {
+    title?: StringFieldUpdateOperationsInput | string
+    content?: JsonNullValueInput | InputJsonValue
+    plainText?: StringFieldUpdateOperationsInput | string
+    excerpt?: StringFieldUpdateOperationsInput | string
+    wordCount?: IntFieldUpdateOperationsInput | number
+    tags?: NoteUpdatetagsInput | string[]
+    isPinned?: BoolFieldUpdateOperationsInput | boolean
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dailyDate?: NullableStringFieldUpdateOperationsInput | string | null
+    templateKey?: NullableStringFieldUpdateOperationsInput | string | null
+    version?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    user?: UserUpdateOneRequiredWithoutNotesNestedInput
+    versions?: NoteVersionUpdateManyWithoutNoteNestedInput
+    sourceLinks?: NoteLinkUpdateManyWithoutSourceNoteNestedInput
+    targetLinks?: NoteLinkUpdateManyWithoutTargetNoteNestedInput
+  }
+
+  export type NoteUncheckedUpdateWithoutFolderInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    userId?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    content?: JsonNullValueInput | InputJsonValue
+    plainText?: StringFieldUpdateOperationsInput | string
+    excerpt?: StringFieldUpdateOperationsInput | string
+    wordCount?: IntFieldUpdateOperationsInput | number
+    tags?: NoteUpdatetagsInput | string[]
+    isPinned?: BoolFieldUpdateOperationsInput | boolean
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dailyDate?: NullableStringFieldUpdateOperationsInput | string | null
+    templateKey?: NullableStringFieldUpdateOperationsInput | string | null
+    version?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    versions?: NoteVersionUncheckedUpdateManyWithoutNoteNestedInput
+    sourceLinks?: NoteLinkUncheckedUpdateManyWithoutSourceNoteNestedInput
+    targetLinks?: NoteLinkUncheckedUpdateManyWithoutTargetNoteNestedInput
+  }
+
+  export type NoteUncheckedUpdateManyWithoutFolderInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    userId?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    content?: JsonNullValueInput | InputJsonValue
+    plainText?: StringFieldUpdateOperationsInput | string
+    excerpt?: StringFieldUpdateOperationsInput | string
+    wordCount?: IntFieldUpdateOperationsInput | number
+    tags?: NoteUpdatetagsInput | string[]
+    isPinned?: BoolFieldUpdateOperationsInput | boolean
+    archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dailyDate?: NullableStringFieldUpdateOperationsInput | string | null
+    templateKey?: NullableStringFieldUpdateOperationsInput | string | null
+    version?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type NoteVersionCreateManyNoteInput = {
+    id?: string
+    version: number
+    title: string
+    content: JsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+  }
+
   export type NoteLinkCreateManySourceNoteInput = {
     id?: number
     targetNoteId: number
@@ -35434,6 +42826,30 @@ export namespace Prisma {
     id?: number
     sourceNoteId: number
     createdAt?: Date | string
+  }
+
+  export type NoteVersionUpdateWithoutNoteInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    version?: IntFieldUpdateOperationsInput | number
+    title?: StringFieldUpdateOperationsInput | string
+    content?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type NoteVersionUncheckedUpdateWithoutNoteInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    version?: IntFieldUpdateOperationsInput | number
+    title?: StringFieldUpdateOperationsInput | string
+    content?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type NoteVersionUncheckedUpdateManyWithoutNoteInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    version?: IntFieldUpdateOperationsInput | number
+    title?: StringFieldUpdateOperationsInput | string
+    content?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type NoteLinkUpdateWithoutSourceNoteInput = {
@@ -35782,7 +43198,7 @@ export namespace Prisma {
     id?: string
     userId: string
     date: string
-    status: string
+    status: $Enums.HabitLogStatus
     value?: number | null
     note?: string | null
     createdAt?: Date | string
@@ -35794,6 +43210,7 @@ export namespace Prisma {
     userId: string
     reminderTime: string
     isEnabled?: boolean
+    lastSentOn?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -35801,7 +43218,7 @@ export namespace Prisma {
   export type HabitLogUpdateWithoutHabitInput = {
     id?: StringFieldUpdateOperationsInput | string
     date?: StringFieldUpdateOperationsInput | string
-    status?: StringFieldUpdateOperationsInput | string
+    status?: EnumHabitLogStatusFieldUpdateOperationsInput | $Enums.HabitLogStatus
     value?: NullableFloatFieldUpdateOperationsInput | number | null
     note?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -35813,7 +43230,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
     date?: StringFieldUpdateOperationsInput | string
-    status?: StringFieldUpdateOperationsInput | string
+    status?: EnumHabitLogStatusFieldUpdateOperationsInput | $Enums.HabitLogStatus
     value?: NullableFloatFieldUpdateOperationsInput | number | null
     note?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -35824,7 +43241,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
     date?: StringFieldUpdateOperationsInput | string
-    status?: StringFieldUpdateOperationsInput | string
+    status?: EnumHabitLogStatusFieldUpdateOperationsInput | $Enums.HabitLogStatus
     value?: NullableFloatFieldUpdateOperationsInput | number | null
     note?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -35835,6 +43252,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     reminderTime?: StringFieldUpdateOperationsInput | string
     isEnabled?: BoolFieldUpdateOperationsInput | boolean
+    lastSentOn?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     user?: UserUpdateOneRequiredWithoutNotificationSettingsNestedInput
@@ -35845,6 +43263,7 @@ export namespace Prisma {
     userId?: StringFieldUpdateOperationsInput | string
     reminderTime?: StringFieldUpdateOperationsInput | string
     isEnabled?: BoolFieldUpdateOperationsInput | boolean
+    lastSentOn?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -35854,6 +43273,7 @@ export namespace Prisma {
     userId?: StringFieldUpdateOperationsInput | string
     reminderTime?: StringFieldUpdateOperationsInput | string
     isEnabled?: BoolFieldUpdateOperationsInput | boolean
+    lastSentOn?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }

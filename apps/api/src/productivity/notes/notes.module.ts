@@ -1,10 +1,12 @@
 import { Module } from '@nestjs/common'
-import { NotesService } from './notes.service'
+import { NoteFoldersService } from './note-folders.service'
 import { NotesController } from './notes.controller'
-import { PrismaService } from '../../common/prisma/prisma.service'
+import { NotesService } from './notes.service'
+import { NotesSearchService } from './notes-search.service'
 
 @Module({
   controllers: [NotesController],
-  providers: [NotesService, PrismaService]
+  providers: [NotesService, NotesSearchService, NoteFoldersService],
+  exports: [NotesService, NotesSearchService]
 })
 export class NotesModule {}

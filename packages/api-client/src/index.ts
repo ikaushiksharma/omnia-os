@@ -9,7 +9,6 @@ export type {
   AgendaEntry,
   DailyBriefing,
   DashboardData,
-  DashboardHabit,
   DashboardProject,
   HeatmapDay,
   MetricTrend,
@@ -26,11 +25,46 @@ export type {
 export { emailApi } from './email'
 export type { DailyFocusStats, FocusSession, SessionType } from './focus'
 export { focusApi } from './focus'
-export type { Habit, HabitLog } from './habits'
-export { analyticsApi, habitsApi, notificationsApi } from './habits'
+export type {
+  CreateHabitInput,
+  Habit,
+  HabitAnalyticsOverview,
+  HabitDay,
+  HabitDayItem,
+  HabitInsight,
+  HabitLog,
+  HabitLogResult,
+  HabitReminder,
+  HabitStatsResponse,
+  RemindersResponse,
+  UpdateHabitInput,
+  UpsertLogInput
+} from './habits'
+export { habitAnalyticsApi, habitsApi, notificationsApi } from './habits'
 export { invitationsApi } from './invitations'
-export type { CreateNoteInput, Note, NoteGraphData, UpdateNoteInput } from './notes'
-export { notesApi } from './notes'
+export type {
+  BulkNoteAction,
+  CreateNoteInput,
+  Note,
+  NoteCounts,
+  NoteFolder,
+  NoteGraph,
+  NoteListParams,
+  NotePage,
+  NoteRef,
+  NoteSearchHit,
+  NoteSummary,
+  NoteVersion,
+  NoteVersionSummary,
+  UpdateNoteInput
+} from './notes'
+export {
+  isConflict,
+  isNetworkError,
+  NOTE_HIGHLIGHT_END,
+  NOTE_HIGHLIGHT_START,
+  notesApi
+} from './notes'
 export { idbPersister, queryClient } from './query-client'
 export type { SearchCategory, SearchReference, SearchResponse } from './search'
 export { searchApi } from './search'
@@ -52,6 +86,8 @@ export type {
   UpdateTaskInput
 } from './tasks'
 export { tasksApi } from './tasks'
+export type { UpdateProfileInput, UserProfile } from './user'
+export { userApi } from './user'
 export type {
   AddToWatchlistInput,
   InvitationResponse,

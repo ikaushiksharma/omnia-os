@@ -1,110 +1,209 @@
 import { Injectable, Logger } from '@nestjs/common'
 import { Cron, CronExpression } from '@nestjs/schedule'
-import { format } from 'date-fns'
+import {
+  type DayKey,
+  indexLogs,
+  isListedOn,
+  needsAttention,
+  startOfWeekKey,
+  weekdayOf
+} from '@repo/core'
 import { PrismaService } from '../../common/prisma/prisma.service'
+import { localHourFor, resolveTimeZone, todayFor } from '../../common/utils/dates'
 import { BriefingService } from '../../dashboard/briefing.service'
+import { toLogLike, toSchedule } from '../../lifestyle/habits/habits.mapper'
+import { NotesService } from '../../productivity/notes/notes.service'
 import { DigestService } from '../email/digest.service'
-import { NotificationsService } from './notifications.service'
+import { NotificationsService, type PushPayload } from './notifications.service'
 
+const BRIEFING_HOUR = '07:00'
+const DIGEST_HOUR = '20:00'
+const DIGEST_WEEKDAY = 0 // Sunday
+const HABIT_URL = '/lifestyle/habit-tracker'
+
+interface OpenHabit {
+  id: string
+  name: string
+  icon: string | null
+}
+
+/**
+ * Everything time-based runs hourly and is matched against each user's *local* hour, so a
+ * 20:00 reminder fires at 20:00 wherever the user is. On serverless (Vercel) the @Cron
+ * decorators never run; `/communications/notifications/cron/hourly` drives the same code.
+ */
 @Injectable()
 export class CronService {
   private readonly logger = new Logger(CronService.name)
 
   constructor(
-    private prisma: PrismaService,
-    private notificationsService: NotificationsService,
-    private briefingService: BriefingService,
-    private digestService: DigestService
+    private readonly prisma: PrismaService,
+    private readonly notifications: NotificationsService,
+    private readonly briefingService: BriefingService,
+    private readonly digestService: DigestService,
+    private readonly notes: NotesService
   ) {}
 
   @Cron(CronExpression.EVERY_HOUR)
-  async handleReminders() {
-    this.logger.debug('Running habit reminder cron job')
-    const now = new Date()
-    const currentHour = format(now, 'HH:00') // Matches HH:00 normalized times stored in DB
-    const today = format(now, 'yyyy-MM-dd')
-
-    // Find settings that match the current time
-    const settings = await this.prisma.notificationSettings.findMany({
-      where: {
-        isEnabled: true,
-        reminderTime: currentHour
-      },
-      include: { user: true }
-    })
-
-    for (const setting of settings) {
-      // Check if user has incomplete habits for today
-      const habits = await this.prisma.habit.findMany({
-        where: { userId: setting.userId },
-        include: {
-          logs: {
-            where: { date: today }
-          }
-        }
-      })
-
-      const incompleteHabits = habits.filter(
-        (h) => h.logs.length === 0 || h.logs.every((l) => l.status !== 'completed')
-      )
-
-      if (incompleteHabits.length > 0) {
-        // They have incomplete habits, send nudge
-        const subscriptions = await this.prisma.pushSubscription.findMany({
-          where: { userId: setting.userId }
-        })
-
-        // Contextual nudge logic: check streaks (simplified: just say you have pending habits)
-        const title = 'Habit Reminder'
-        const body = `You have ${incompleteHabits.length} habits left to complete today. Don't let your streak slip!`
-
-        for (const sub of subscriptions) {
-          await this.notificationsService.sendNotification(
-            setting.userId,
-            {
-              endpoint: sub.endpoint,
-              keys: { p256dh: sub.p256dh, auth: sub.auth }
-            },
-            { title, body }
-          )
-        }
-      }
+  async handleHourly(now = new Date()) {
+    const results = await Promise.allSettled([
+      this.handleReminders(now),
+      this.handleDailyBriefing(now),
+      this.handleWeeklyDigest(now),
+      // Notes in the trash for 30 days are deleted for good.
+      this.notes.purgeExpiredTrash(now)
+    ])
+    for (const r of results) {
+      if (r.status === 'rejected') this.logger.error('Hourly job failed', r.reason)
     }
   }
 
-  @Cron('0 7 * * *')
-  async handleDailyBriefing() {
-    this.logger.debug('Running daily briefing cron')
-    const users = await this.prisma.user.findMany({ select: { id: true } })
+  async handleReminders(now = new Date()): Promise<{ users: number; sent: number }> {
+    const settings = await this.prisma.notificationSettings.findMany({
+      where: {
+        isEnabled: true,
+        user: { pushSubscriptions: { some: {} } },
+        OR: [{ habitId: null }, { habit: { archivedAt: null } }]
+      },
+      select: {
+        id: true,
+        userId: true,
+        habitId: true,
+        reminderTime: true,
+        lastSentOn: true,
+        user: { select: { timezone: true } }
+      }
+    })
+
+    const dueByUser = new Map<string, typeof settings>()
+    for (const s of settings) {
+      if (localHourFor(s.user.timezone, now) !== s.reminderTime) continue
+      if (s.lastSentOn === todayFor(s.user.timezone, now)) continue
+      const list = dueByUser.get(s.userId)
+      if (list) list.push(s)
+      else dueByUser.set(s.userId, [s])
+    }
+
+    let sent = 0
+    for (const [userId, userSettings] of dueByUser) {
+      try {
+        const today = todayFor(userSettings[0]!.user.timezone, now)
+        const open = await this.openHabits(userId, today)
+        for (const setting of userSettings) {
+          const payload = setting.habitId
+            ? this.habitReminder(
+                open.find((h) => h.id === setting.habitId),
+                today
+              )
+            : this.summaryReminder(open, today)
+          if (payload) sent += await this.notifications.sendToUser(userId, payload)
+        }
+        await this.prisma.notificationSettings.updateMany({
+          where: { id: { in: userSettings.map((s) => s.id) } },
+          data: { lastSentOn: today }
+        })
+      } catch (err) {
+        this.logger.error(`Reminders failed for user ${userId}`, err)
+      }
+    }
+    return { users: dueByUser.size, sent }
+  }
+
+  async handleDailyBriefing(now = new Date()) {
+    const users = await this.prisma.user.findMany({
+      where: { pushSubscriptions: { some: {} } },
+      select: { id: true, timezone: true }
+    })
     for (const user of users) {
+      if (localHourFor(user.timezone, now) !== BRIEFING_HOUR) continue
       try {
         const briefing = await this.briefingService.getBriefing(user.id)
-        const subscriptions = await this.prisma.pushSubscription.findMany({
-          where: { userId: user.id }
+        await this.notifications.sendToUser(user.id, {
+          title: briefing.greeting,
+          body: briefing.summary,
+          tag: 'briefing',
+          data: { url: '/' }
         })
-        for (const sub of subscriptions) {
-          await this.notificationsService.sendNotification(
-            user.id,
-            { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
-            { title: briefing.greeting, body: briefing.summary }
-          )
-        }
       } catch (err) {
         this.logger.error(`Briefing failed for user ${user.id}`, err)
       }
     }
   }
 
-  @Cron('0 20 * * 0')
-  async handleWeeklyDigest() {
-    this.logger.debug('Running weekly digest cron')
-    const users = await this.prisma.user.findMany({ select: { id: true } })
+  async handleWeeklyDigest(now = new Date()) {
+    const users = await this.prisma.user.findMany({ select: { id: true, timezone: true } })
     for (const user of users) {
+      const today = todayFor(user.timezone, now)
+      if (weekdayOf(today) !== DIGEST_WEEKDAY || localHourFor(user.timezone, now) !== DIGEST_HOUR) {
+        continue
+      }
       try {
-        await this.digestService.sendDigest(user.id)
+        await this.digestService.sendDigest(user.id, resolveTimeZone(user.timezone))
       } catch (err) {
         this.logger.error(`Digest failed for user ${user.id}`, err)
       }
+    }
+  }
+
+  /** Active habits that still want doing today: scheduled, not done/skipped, week not yet met. */
+  private async openHabits(userId: string, today: DayKey): Promise<OpenHabit[]> {
+    const habits = await this.prisma.habit.findMany({
+      where: { userId, archivedAt: null, startDate: { lte: today } },
+      orderBy: [{ position: 'asc' }, { createdAt: 'asc' }],
+      include: {
+        // The current week is all `needsAttention` looks at (times-per-week targets).
+        logs: {
+          where: { date: { gte: startOfWeekKey(today), lte: today } },
+          select: { date: true, status: true, value: true }
+        }
+      }
+    })
+    return habits
+      .filter((h) => {
+        const schedule = toSchedule(h)
+        const idx = indexLogs(h.logs.map(toLogLike))
+        return isListedOn(schedule, idx, today) && needsAttention(schedule, idx, today)
+      })
+      .map((h) => ({ id: h.id, name: h.name, icon: h.icon }))
+  }
+
+  private summaryReminder(open: OpenHabit[], today: DayKey): PushPayload | null {
+    if (open.length === 0) return null
+    const label = (h: OpenHabit) => (h.icon ? `${h.icon} ${h.name}` : h.name)
+    if (open.length === 1) {
+      const habit = open[0]!
+      return {
+        title: 'One habit left today',
+        body: label(habit),
+        tag: `habits-${today}`,
+        actions: [
+          { action: 'done', title: 'Mark done' },
+          { action: 'open', title: 'Open' }
+        ],
+        data: { url: HABIT_URL, habitId: habit.id, date: today }
+      }
+    }
+    const names = open.slice(0, 3).map(label).join(', ')
+    return {
+      title: `${open.length} habits left today`,
+      body: open.length > 3 ? `${names} and ${open.length - 3} more` : names,
+      tag: `habits-${today}`,
+      data: { url: HABIT_URL, date: today }
+    }
+  }
+
+  private habitReminder(habit: OpenHabit | undefined, today: DayKey): PushPayload | null {
+    // Already done, skipped or not scheduled today — stay quiet.
+    if (!habit) return null
+    return {
+      title: habit.icon ? `${habit.icon} ${habit.name}` : habit.name,
+      body: 'Time for this habit — keep your streak going.',
+      tag: `habit-${habit.id}-${today}`,
+      actions: [
+        { action: 'done', title: 'Mark done' },
+        { action: 'open', title: 'Open' }
+      ],
+      data: { url: `${HABIT_URL}/${habit.id}`, habitId: habit.id, date: today }
     }
   }
 }

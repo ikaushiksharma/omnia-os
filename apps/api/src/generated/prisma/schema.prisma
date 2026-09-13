@@ -18,6 +18,33 @@ enum WatchItemStatus {
   WATCHED
 }
 
+enum HabitType {
+  boolean
+  numeric
+}
+
+enum HabitFrequency {
+  daily
+  specific_days
+  times_per_week
+}
+
+enum HabitTimeOfDay {
+  morning
+  afternoon
+  evening
+  anytime
+}
+
+/// completed | partial (numeric, below target; server-derived) | skipped (pauses streaks) | missed (breaks them).
+/// "Not logged" is the absence of a row.
+enum HabitLogStatus {
+  completed
+  partial
+  skipped
+  missed
+}
+
 model User {
   id                   String                 @id
   name                 String
@@ -37,6 +64,9 @@ model User {
   habitLogs            HabitLog[]
   notificationSettings NotificationSettings[]
   pushSubscriptions    PushSubscription[]
+  habitInsights        HabitInsight[]
+  notes                Note[]
+  noteFolders          NoteFolder[]
   calendarEvents       CalendarEvent[]
   focusSessions        FocusSession[]
 
@@ -148,16 +178,78 @@ model WatchlistInvitation {
   @@map("watchlist_invitation")
 }
 
+/// A folder in the notes sidebar. Deleting one moves its notes to "no folder" and removes subfolders.
+model NoteFolder {
+  id        String       @id @default(cuid())
+  userId    String
+  name      String
+  parentId  String?
+  position  Int          @default(0)
+  color     String?
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  parent    NoteFolder?  @relation("FolderTree", fields: [parentId], references: [id], onDelete: Cascade)
+  children  NoteFolder[] @relation("FolderTree")
+  notes     Note[]
+
+  @@index([userId, parentId, position])
+  @@map("note_folder")
+}
+
 model Note {
-  id          Int        @id @unique @default(autoincrement())
-  title       String
-  userId      String
-  content     Json
-  createdAt   DateTime   @default(now())
-  updatedAt   DateTime   @updatedAt
-  tags        String[]   @default([])
-  sourceLinks NoteLink[] @relation("SourceLinks")
-  targetLinks NoteLink[] @relation("TargetLinks")
+  /// Int because note URLs and wikilink nodes reference it.
+  id           Int                      @id @default(autoincrement())
+  userId       String
+  folderId     String?
+  title        String
+  /// TipTap/ProseMirror JSON.
+  content      Json
+  /// Derived from `content` on every write: search, excerpts, word counts.
+  plainText    String                   @default("")
+  excerpt      String                   @default("")
+  wordCount    Int                      @default(0)
+  tags         String[]                 @default([])
+  isPinned     Boolean                  @default(false)
+  archivedAt   DateTime?
+  /// Soft delete: in the trash until purged (30 days).
+  deletedAt    DateTime?
+  /// YYYY-MM-DD for a daily note; unique per user.
+  dailyDate    String?
+  templateKey  String?
+  /// Bumped on every title/content/tags write; a stale version gets 409 Conflict.
+  version      Int                      @default(1)
+  /// GENERATED ALWAYS from title + plainText (see migration SQL); never written by the app.
+  searchVector Unsupported("tsvector")? @default(dbgenerated("(setweight(to_tsvector('english'::regconfig, COALESCE(title, ''::text)), 'A'::\"char\") || setweight(to_tsvector('english'::regconfig, COALESCE(\"plainText\", ''::text)), 'B'::\"char\"))"))
+  createdAt    DateTime                 @default(now())
+  updatedAt    DateTime                 @updatedAt
+  user         User                     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  folder       NoteFolder?              @relation(fields: [folderId], references: [id], onDelete: SetNull)
+  versions     NoteVersion[]
+  sourceLinks  NoteLink[]               @relation("SourceLinks")
+  targetLinks  NoteLink[]               @relation("TargetLinks")
+
+  @@unique([userId, dailyDate])
+  @@index([userId, deletedAt, archivedAt, updatedAt(sort: Desc)])
+  @@index([userId, folderId])
+  @@index([tags], type: Gin)
+  @@index([searchVector], type: Gin)
+  @@map("note")
+}
+
+/// Point-in-time snapshots for version history (newest 50 kept per note).
+model NoteVersion {
+  id        String   @id @default(cuid())
+  noteId    Int
+  version   Int
+  title     String
+  content   Json
+  createdAt DateTime @default(now())
+  note      Note     @relation(fields: [noteId], references: [id], onDelete: Cascade)
+
+  @@unique([noteId, version])
+  @@index([noteId, createdAt(sort: Desc)])
+  @@map("note_version")
 }
 
 model EmailCache {
@@ -252,59 +344,78 @@ model Habit {
   id                   String                 @id @default(uuid())
   userId               String
   name                 String
-  type                 String // 'boolean' | 'numeric'
+  description          String?
+  icon                 String?
+  color                String?
+  type                 HabitType
+  /// Numeric habits: the daily goal. Null means any positive value counts.
   targetValue          Float?
-  frequencyType        String // 'daily' | 'specific_days' | 'times_per_week'
-  frequencyValues      Json // to store arrays like [0,1,2] or integer
-  timeOfDay            String // 'morning' | 'afternoon' | 'evening' | 'anytime'
+  unit                 String?
+  /// Numeric habits: the increment of the +/- stepper.
+  stepValue            Float?
+  frequencyType        HabitFrequency
+  /// Weekdays 0-6 for specific_days, a count 1-7 for times_per_week, null for daily.
+  frequencyValues      Json?
+  timeOfDay            HabitTimeOfDay         @default(anytime)
+  /// YYYY-MM-DD in the user's zone. Days before it are neither due nor missed.
+  startDate            String
+  position             Int                    @default(0)
+  archivedAt           DateTime?
+  presetKey            String?
   createdAt            DateTime               @default(now())
   updatedAt            DateTime               @updatedAt
   user                 User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
   logs                 HabitLog[]
   notificationSettings NotificationSettings[]
 
-  @@index([userId])
+  @@index([userId, archivedAt, position])
   @@map("habit")
 }
 
 model HabitLog {
-  id        String   @id @default(uuid())
+  id        String         @id @default(uuid())
   habitId   String
   userId    String
-  date      String // YYYY-MM-DD
-  status    String // 'completed' | 'skipped' | 'failed'
+  /// YYYY-MM-DD wall-clock date in the user's zone (a CHECK constraint enforces the format).
+  /// Deliberately not @db.Date: the pg adapter would surface it as a UTC-midnight Date.
+  date      String
+  status    HabitLogStatus
   value     Float?
   note      String?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  habit     Habit    @relation(fields: [habitId], references: [id], onDelete: Cascade)
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+  habit     Habit          @relation(fields: [habitId], references: [id], onDelete: Cascade)
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([habitId, date])
-  @@index([userId])
-  @@index([habitId])
+  @@index([userId, date])
   @@map("habit_log")
 }
 
 model NotificationSettings {
   id           String   @id @default(uuid())
   userId       String
-  habitId      String? // Optional, if null it's a default setting
-  reminderTime String // e.g., '08:00'
+  /// Null for the user's daily summary reminder; set for a per-habit reminder.
+  habitId      String?
+  /// HH:00 in the user's zone — the cron runs hourly.
+  reminderTime String
   isEnabled    Boolean  @default(true)
+  /// YYYY-MM-DD of the last send, so a re-fired cron never double-notifies.
+  lastSentOn   String?
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
   user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   habit        Habit?   @relation(fields: [habitId], references: [id], onDelete: Cascade)
 
-  @@index([userId])
+  @@unique([userId, habitId])
+  @@index([isEnabled, reminderTime])
   @@map("notification_settings")
 }
 
 model PushSubscription {
   id        String   @id @default(uuid())
   userId    String
-  endpoint  String
+  endpoint  String   @unique
   p256dh    String
   auth      String
   createdAt DateTime @default(now())
@@ -313,6 +424,19 @@ model PushSubscription {
 
   @@index([userId])
   @@map("push_subscription")
+}
+
+/// Cached Gemini summary of a user's week of habits, one per week.
+model HabitInsight {
+  id        String   @id @default(uuid())
+  userId    String
+  weekStart String
+  text      String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, weekStart])
+  @@map("habit_insight")
 }
 
 model CalendarEvent {

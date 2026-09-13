@@ -1,29 +1,19 @@
 import { Controller, Get, Query } from '@nestjs/common'
 import { Session, type UserSession } from '@thallesp/nestjs-better-auth'
+import { DayQueryDto, RangeQueryDto } from '../habits/dto/habit-queries.dto'
 import { AnalyticsService } from './analytics.service'
 
 @Controller('lifestyle/analytics')
 export class AnalyticsController {
-  constructor(private readonly analyticsService: AnalyticsService) {}
+  constructor(private readonly analytics: AnalyticsService) {}
 
-  @Get('heatmap')
-  getHeatmap(@Session() session: UserSession, @Query('year') year?: string) {
-    const targetYear = year ? parseInt(year, 10) : new Date().getFullYear()
-    return this.analyticsService.getHeatmapData(session.user.id, targetYear)
+  @Get('overview')
+  overview(@Session() session: UserSession, @Query() q: RangeQueryDto) {
+    return this.analytics.overview(session.user.id, q)
   }
 
-  @Get('trends')
-  getTrends(@Session() session: UserSession) {
-    return this.analyticsService.getTrendsData(session.user.id)
-  }
-
-  @Get('summary')
-  getSummary(@Session() session: UserSession) {
-    return this.analyticsService.getWeeklySummary(session.user.id)
-  }
-
-  @Get('streaks')
-  getStreaks(@Session() session: UserSession) {
-    return this.analyticsService.getStreaks(session.user.id)
+  @Get('insight')
+  insight(@Session() session: UserSession, @Query() q: DayQueryDto) {
+    return this.analytics.weeklyInsight(session.user.id, q.today)
   }
 }

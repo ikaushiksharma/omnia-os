@@ -1,6 +1,6 @@
-import { NoteDetailView } from '@/components/productivity/notes/note-detail-view'
+import { NoteEditorPage } from '@/components/productivity/notes/note-editor-page'
 
-export default async function NoteDetailPage({ params }: { params: Promise<{ noteId: string }> }) {
+export default async function NotePage({ params }: { params: Promise<{ noteId: string }> }) {
   const { noteId } = await params
-  return <NoteDetailView noteId={Number(noteId)} />
+  return <NoteEditorPage noteId={Number(noteId)} />
 }

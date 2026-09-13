@@ -72,7 +72,7 @@ export const METRICS: Record<ActivityMetric, MetricConfig> = {
     unit: 'habits',
     icon: Repeat2,
     color: 'var(--viz-3)',
-    href: '/lifestyle/habit-tracker/dashboard',
+    href: '/lifestyle/habit-tracker',
     format: formatCompact,
     upIsGood: true
   },

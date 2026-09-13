@@ -1,8 +1,17 @@
-import { Body, Controller, Delete, Get, Headers, Post, UnauthorizedException } from '@nestjs/common'
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Headers,
+  Post,
+  Query,
+  UnauthorizedException
+} from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
-import { Session, type UserSession } from '@thallesp/nestjs-better-auth'
+import { AllowAnonymous, Session, type UserSession } from '@thallesp/nestjs-better-auth'
 import { CronService } from './cron.service'
-import { SubscribeDto } from './dto/subscribe.dto'
+import { EndpointDto, SubscribeDto } from './dto/subscribe.dto'
 import { NotificationsService } from './notifications.service'
 
 @Controller('communications/notifications')
@@ -19,48 +28,65 @@ export class NotificationsController {
   }
 
   @Post('subscribe')
-  subscribe(@Session() session: UserSession, @Body() subscribeDto: SubscribeDto) {
-    return this.notificationsService.subscribe(session.user.id, subscribeDto)
+  subscribe(@Session() session: UserSession, @Body() dto: SubscribeDto) {
+    return this.notificationsService.subscribe(session.user.id, dto)
   }
 
   @Delete('unsubscribe')
-  unsubscribe(@Session() session: UserSession, @Body('endpoint') endpoint: string) {
-    return this.notificationsService.unsubscribe(session.user.id, endpoint)
+  unsubscribe(@Session() session: UserSession, @Body() dto: EndpointDto) {
+    return this.notificationsService.unsubscribe(session.user.id, dto.endpoint)
+  }
+
+  @Get('subscription')
+  status(@Session() session: UserSession, @Query() q: EndpointDto) {
+    return this.notificationsService.status(session.user.id, q.endpoint)
+  }
+
+  @Post('test')
+  test(@Session() session: UserSession) {
+    return this.notificationsService.sendTest(session.user.id)
   }
 
   /**
-   * Vercel Cron fallback — called by Vercel Cron on schedule (every hour).
-   * @nestjs/schedule does not run on serverless — this endpoint is the alternative.
-   * Vercel automatically sets Authorization: Bearer <CRON_SECRET> on cron requests.
+   * Serverless entry point for every time-based job (reminders, briefing, digest). Vercel Cron
+   * calls it hourly with `Authorization: Bearer <CRON_SECRET>`; @nestjs/schedule does not run
+   * there.
    */
-  @Get('cron/reminders')
-  async triggerReminders(@Headers('authorization') auth: string) {
-    const secret = this.configService.get<string>('CRON_SECRET')
-    const expected = secret ? `Bearer ${secret}` : null
-
-    if (!expected || auth !== expected) {
-      throw new UnauthorizedException('Invalid cron secret')
-    }
-
-    await this.cronService.handleReminders()
+  @AllowAnonymous()
+  @Get('cron/hourly')
+  async triggerHourly(@Headers('authorization') auth: string) {
+    this.assertCron(auth)
+    await this.cronService.handleHourly()
     return { ok: true }
   }
 
+  @AllowAnonymous()
+  @Get('cron/reminders')
+  async triggerReminders(@Headers('authorization') auth: string) {
+    this.assertCron(auth)
+    return this.cronService.handleReminders()
+  }
+
+  @AllowAnonymous()
   @Get('cron/briefing')
   async triggerBriefing(@Headers('authorization') auth: string) {
-    const secret = this.configService.get<string>('CRON_SECRET')
-    const expected = secret ? `Bearer ${secret}` : null
-    if (!expected || auth !== expected) throw new UnauthorizedException('Invalid cron secret')
+    this.assertCron(auth)
     await this.cronService.handleDailyBriefing()
     return { ok: true }
   }
 
+  @AllowAnonymous()
   @Get('cron/digest')
   async triggerDigest(@Headers('authorization') auth: string) {
-    const secret = this.configService.get<string>('CRON_SECRET')
-    const expected = secret ? `Bearer ${secret}` : null
-    if (!expected || auth !== expected) throw new UnauthorizedException('Invalid cron secret')
+    this.assertCron(auth)
     await this.cronService.handleWeeklyDigest()
     return { ok: true }
+  }
+
+  /** Exact bearer match; fails closed when CRON_SECRET is unset. */
+  private assertCron(auth: string | undefined) {
+    const secret = this.configService.get<string>('CRON_SECRET')
+    if (!secret || auth !== `Bearer ${secret}`)
+      throw new UnauthorizedException('Invalid cron secret')
   }
 }

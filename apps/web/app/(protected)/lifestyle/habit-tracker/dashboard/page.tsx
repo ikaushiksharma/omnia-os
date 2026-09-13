@@ -1,11 +1,6 @@
-import { Metadata } from 'next'
-import HabitDashboard from '@/components/lifestyle/habit-tracker/habit-dashboard'
+import { redirect } from 'next/navigation'
 
-export const metadata: Metadata = {
-  title: 'Habit Tracker | Omnia OS',
-  description: 'Track your daily habits and routines'
-}
-
-export default function HabitsPage() {
-  return <HabitDashboard />
+/** Old URL — the tracker is now a single page with tabs. */
+export default function LegacyHabitDashboard() {
+  redirect('/lifestyle/habit-tracker')
 }

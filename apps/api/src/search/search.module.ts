@@ -1,10 +1,9 @@
 import { Module } from '@nestjs/common'
-import { PrismaService } from '../common/prisma/prisma.service'
 import { SearchController } from './search.controller'
 import { SearchService } from './search.service'
 
 @Module({
   controllers: [SearchController],
-  providers: [SearchService, PrismaService]
+  providers: [SearchService]
 })
 export class SearchModule {}

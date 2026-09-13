@@ -14,7 +14,8 @@
     "bootstrap": "bun install && bun run setup:db",
     "lint:web": "turbo run lint --filter=web",
     "lint:api": "turbo run lint --filter=api",
-    "prepare": "if [ -z \"$CI\" ]; then husky; fi"
+    "prepare": "if [ -z \"$CI\" ]; then husky; fi",
+    "test": "turbo run test"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.4.13",

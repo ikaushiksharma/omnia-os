@@ -10,7 +10,7 @@ import {
   UnauthorizedException
 } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
-import { Session, type UserSession } from '@thallesp/nestjs-better-auth'
+import { AllowAnonymous, Session, type UserSession } from '@thallesp/nestjs-better-auth'
 import { MarkReadDto, SendEmailDto, ToggleStarDto } from './dto/email.dto'
 import { EmailService } from './email.service'
 
@@ -36,6 +36,8 @@ export class EmailController {
     return this.emailService.syncInbox(session.user.id)
   }
 
+  // Cron calls carry no session cookie; the bearer secret below is the auth.
+  @AllowAnonymous()
   @Get('cron/sync')
   async triggerSync(@Headers('authorization') auth: string) {
     const secret = this.configService.get<string>('CRON_SECRET')
