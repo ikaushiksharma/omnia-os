@@ -4,7 +4,7 @@ import type { DocNode } from './types'
 const INLINE_TYPES = new Set(['text', 'hardBreak', 'wikilink', 'emoji', 'mention'])
 
 /**
- * Flattens a TipTap doc to text for search, excerpts and word counts. Blocks are separated by
+ * Flattens a note document to text for search, excerpts and word counts. Blocks are separated by
  * newlines, so words in adjacent paragraphs never fuse; wikilinks contribute their label.
  */
 export function docToPlainText(doc: DocNode | null | undefined): string {

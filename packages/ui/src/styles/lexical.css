@@ -1,0 +1,392 @@
+/* ─── Note editor (Lexical) ──────────────────────────────────────────────────
+   Scoped to .lexical-editor. Tailwind's preflight strips list styles and margins
+   globally, so they are restored here. Vertical rhythm comes from one rule
+   (`> * + *`); elements don't add their own bottom margins on top of it.
+
+   Class names come from the editor theme in
+   apps/web/components/productivity/notes/editor/editor-config.ts.
+────────────────────────────────────────────────────────────────────────────── */
+.lexical-editor {
+  position: relative;
+}
+
+.lexical-editor .editor-input {
+  position: relative;
+  z-index: 1;
+  outline: none;
+  min-height: 60vh;
+  color: var(--foreground);
+  font-size: 1rem;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+  caret-color: var(--primary);
+  padding-bottom: 30vh; /* room to type near the bottom of the screen */
+}
+
+.lexical-editor .editor-input > * + * {
+  margin-top: 0.75em;
+}
+
+.lexical-editor .editor-input :is(h1, h2, h3, h4) {
+  line-height: 1.25;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+.lexical-editor .editor-input h1 {
+  font-size: 1.875rem;
+  margin-top: 1.4em;
+}
+.lexical-editor .editor-input h2 {
+  font-size: 1.45rem;
+  margin-top: 1.3em;
+}
+.lexical-editor .editor-input h3 {
+  font-size: 1.2rem;
+  margin-top: 1.1em;
+}
+.lexical-editor .editor-input h4 {
+  font-size: 1.05rem;
+  margin-top: 1em;
+}
+.lexical-editor .editor-input > :first-child {
+  margin-top: 0;
+}
+
+/* Text formats Lexical styles by class rather than by tag */
+.lexical-editor .editor-underline {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+.lexical-editor .editor-strikethrough {
+  text-decoration: line-through;
+}
+.lexical-editor .editor-underline-strikethrough {
+  text-decoration: underline line-through;
+  text-underline-offset: 0.18em;
+}
+
+/* Lists */
+.lexical-editor .editor-ul {
+  list-style-type: disc;
+  padding-left: 1.5em;
+}
+.lexical-editor .editor-ol {
+  list-style-type: decimal;
+  padding-left: 1.5em;
+}
+.lexical-editor .editor-listitem > * + * {
+  margin-top: 0.25em;
+}
+.lexical-editor .editor-listitem + .editor-listitem {
+  margin-top: 0.2em;
+}
+.lexical-editor .editor-listitem::marker {
+  color: var(--muted-foreground);
+}
+.lexical-editor .editor-ul .editor-ul {
+  list-style-type: circle;
+}
+.lexical-editor .editor-ul .editor-ul .editor-ul {
+  list-style-type: square;
+}
+.lexical-editor .editor-ol .editor-ol {
+  list-style-type: lower-alpha;
+}
+/* A nested list lives in an item of its own, which must not draw a marker. */
+.lexical-editor .editor-nested-listitem {
+  list-style-type: none;
+}
+.lexical-editor .editor-nested-listitem::before,
+.lexical-editor .editor-nested-listitem::after {
+  display: none;
+}
+
+/* To-do lists: Lexical draws the box itself, so it can't be toggled by accident */
+.lexical-editor .editor-checklist {
+  list-style: none;
+  padding-left: 0.1em;
+}
+.lexical-editor :is(.editor-listitem-checked, .editor-listitem-unchecked) {
+  position: relative;
+  padding-left: 1.65em;
+  list-style: none;
+  outline: none;
+}
+.lexical-editor :is(.editor-listitem-checked, .editor-listitem-unchecked)::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.32em;
+  width: 1.05em;
+  height: 1.05em;
+  border: 1.5px solid var(--border);
+  border-radius: 0.25em;
+  background: transparent;
+  cursor: pointer;
+}
+.lexical-editor .editor-listitem-checked {
+  text-decoration: line-through;
+  color: var(--muted-foreground);
+}
+.lexical-editor .editor-listitem-checked::before {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+.lexical-editor .editor-listitem-checked::after {
+  content: "";
+  position: absolute;
+  left: 0.37em;
+  top: 0.45em;
+  width: 0.28em;
+  height: 0.58em;
+  border: solid var(--primary-foreground);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  cursor: pointer;
+}
+.lexical-editor :is(.editor-listitem-checked, .editor-listitem-unchecked):focus-visible::before {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+
+/* Blockquote */
+.lexical-editor .editor-quote {
+  border-left: 3px solid color-mix(in srgb, var(--primary) 55%, transparent);
+  padding-left: 1em;
+  color: var(--muted-foreground);
+}
+
+/* Inline code */
+.lexical-editor .editor-input :not(pre) > code {
+  background: color-mix(in srgb, var(--foreground) 8%, transparent);
+  border-radius: 0.3rem;
+  padding: 0.12em 0.35em;
+  font-size: 0.875em;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+/* Code and calc blocks */
+.lexical-editor .editor-input pre {
+  background: color-mix(in srgb, var(--foreground) 6%, transparent);
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  padding: 0.85em 1em;
+  overflow-x: auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.85em;
+  line-height: 1.6;
+  tab-size: 2;
+  white-space: pre-wrap;
+}
+
+/* Prism token colours */
+.lexical-editor .token-comment,
+.lexical-editor .token-prolog,
+.lexical-editor .token-cdata,
+.lexical-editor .token-doctype {
+  color: var(--muted-foreground);
+  font-style: italic;
+}
+.lexical-editor .token-keyword,
+.lexical-editor .token-selector,
+.lexical-editor .token-builtin,
+.lexical-editor .token-important {
+  color: var(--viz-1);
+}
+.lexical-editor .token-string,
+.lexical-editor .token-attr,
+.lexical-editor .token-char,
+.lexical-editor .token-inserted {
+  color: var(--viz-3);
+}
+.lexical-editor .token-number,
+.lexical-editor .token-boolean,
+.lexical-editor .token-constant,
+.lexical-editor .token-symbol,
+.lexical-editor .token-regex {
+  color: var(--viz-2);
+}
+.lexical-editor .token-function,
+.lexical-editor .token-class,
+.lexical-editor .token-class-name {
+  color: var(--viz-4);
+}
+.lexical-editor .token-tag,
+.lexical-editor .token-property,
+.lexical-editor .token-namespace,
+.lexical-editor .token-atrule,
+.lexical-editor .token-entity,
+.lexical-editor .token-url {
+  color: var(--primary);
+}
+.lexical-editor .token-punctuation,
+.lexical-editor .token-operator,
+.lexical-editor .token-variable {
+  color: color-mix(in srgb, var(--foreground) 75%, transparent);
+}
+.lexical-editor .token-deleted {
+  color: var(--viz-critical);
+}
+
+/* Calc blocks: results are CSS generated content, never part of the document */
+.lexical-editor .editor-input pre.calc-block {
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--viz-3) 45%, var(--border));
+}
+.lexical-editor .editor-input pre.calc-block::before {
+  content: "calc";
+  display: block;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+  margin-bottom: 0.2em;
+}
+.lexical-editor .calc-line {
+  min-height: 1.6em;
+}
+.lexical-editor .calc-line[data-result]::after {
+  content: attr(data-result);
+  color: var(--viz-3);
+  font-weight: 600;
+  user-select: none;
+  pointer-events: none;
+  margin-left: 0.75em;
+}
+.lexical-editor .calc-line[data-error]::after {
+  color: var(--muted-foreground);
+  font-weight: 400;
+}
+
+/* Highlight — tinted so text stays readable in dark themes */
+.lexical-editor .editor-input mark {
+  background-color: color-mix(in srgb, var(--viz-warning) 35%, transparent);
+  color: inherit;
+  border-radius: 0.2em;
+  padding: 0 0.1em;
+}
+
+.lexical-editor .editor-hr {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 1.75em 0;
+}
+.lexical-editor .editor-hr-selected {
+  border-top-color: var(--primary);
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* Tables */
+.lexical-editor .editor-input table {
+  border-collapse: collapse;
+  width: 100%;
+  table-layout: fixed;
+  overflow-x: auto;
+  display: block;
+}
+.lexical-editor .editor-input :is(td, th) {
+  border: 1px solid var(--border);
+  padding: 0.4em 0.6em;
+  min-width: 4em;
+  vertical-align: top;
+  position: relative;
+}
+.lexical-editor .editor-input th,
+.lexical-editor .editor-table-cell-header {
+  background: color-mix(in srgb, var(--foreground) 5%, transparent);
+  font-weight: 600;
+  text-align: left;
+}
+.lexical-editor .editor-table-cell-selected::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--primary) 15%, transparent);
+  pointer-events: none;
+}
+
+/* Placeholder on the block holding the caret */
+.lexical-editor .editor-input [data-placeholder]::before {
+  content: attr(data-placeholder);
+  color: color-mix(in srgb, var(--muted-foreground) 70%, transparent);
+  pointer-events: none;
+  float: left;
+  height: 0;
+}
+
+/* Links */
+.lexical-editor .editor-link {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  cursor: pointer;
+}
+
+/* Wikilinks */
+.lexical-editor .wikilink {
+  display: inline;
+  border-radius: 0.35em;
+  padding: 0.05em 0.3em;
+  color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 12%, transparent);
+  text-decoration: none;
+  cursor: pointer;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.lexical-editor .wikilink:hover {
+  background: color-mix(in srgb, var(--primary) 20%, transparent);
+}
+.lexical-editor .wikilink.is-missing {
+  color: var(--muted-foreground);
+  background: transparent;
+  text-decoration: line-through;
+}
+.lexical-editor .wikilink.is-selected {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+
+/* Find & replace: an overlay behind the text, so highlights are never in the document */
+.lexical-editor .search-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.lexical-editor .search-match {
+  position: absolute;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--viz-warning) 30%, transparent);
+}
+.lexical-editor .search-match.is-current {
+  background: color-mix(in srgb, var(--viz-2) 55%, transparent);
+}
+
+/* Typeahead pop-ups (slash, [[, emoji) */
+.note-typeahead {
+  position: absolute;
+  z-index: 60;
+}
+
+.lexical-editor .editor-input[contenteditable="false"] {
+  caret-color: transparent;
+}
+
+@media (max-width: 640px) {
+  .lexical-editor .editor-input {
+    font-size: 1.0625rem;
+  } /* ≥16px avoids iOS zoom on focus */
+}
+
+@media print {
+  .lexical-editor .editor-input {
+    min-height: 0;
+    padding-bottom: 0;
+    color: #000;
+  }
+  .lexical-editor .search-overlay {
+    display: none;
+  }
+}

@@ -1,36 +1,204 @@
-import { Editor } from '@tiptap/core'
-import { TextSelection } from '@tiptap/pm/state'
-import { StarterKit } from '@tiptap/starter-kit'
+import type { DocNode } from '@repo/core'
+import {
+  $createRangeSelection,
+  $getRoot,
+  $getSelection,
+  $isElementNode,
+  $isRangeSelection,
+  $setSelection,
+  createEditor,
+  type LexicalEditor,
+  type TextNode
+} from 'lexical'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { evaluateBlock, loadMath } from '../editor/calc/evaluate'
-import { CalcBlock } from '../editor/extensions/calc-block'
-import { findMatches, SearchReplace } from '../editor/extensions/search-replace'
-import { SelectionGuard } from '../editor/extensions/selection-guard'
-import { filterSlashItems } from '../editor/extensions/slash-command'
-import { Wikilink } from '../editor/extensions/wikilink'
+import { $lexicalToPm, $pmToLexical } from '../editor/doc'
+import { NOTE_NODES } from '../editor/editor-config'
+import { $findMatches, $replaceAllMatches } from '../editor/plugins/find-replace'
+import { $trimBoundarySelection } from '../editor/plugins/selection-guard'
+import { filterSlashItems } from '../editor/plugins/slash-items'
 
-// The React node view needs a React-rendered editor; plain DOM is enough for these tests.
-const HeadlessWikilink = Wikilink.extend({
-  addNodeView: () => () => ({ dom: document.createElement('span') })
-})
+let editor: LexicalEditor | null = null
 
-let editor: Editor | null = null
-function make(content: object) {
-  editor = new Editor({
-    element: document.createElement('div'),
-    extensions: [StarterKit, CalcBlock, SearchReplace, HeadlessWikilink, SelectionGuard],
-    content
+function make(content: DocNode): LexicalEditor {
+  const next = createEditor({
+    nodes: NOTE_NODES,
+    onError: (error) => {
+      throw error
+    }
   })
-  return editor
+  next.update(
+    () => {
+      const root = $getRoot()
+      root.clear()
+      root.append(...$pmToLexical(content))
+    },
+    { discrete: true }
+  )
+  editor = next
+  return next
 }
+
+const read = <T>(fn: () => T): T => (editor as LexicalEditor).getEditorState().read(fn)
+const write = (fn: () => void) => (editor as LexicalEditor).update(fn, { discrete: true })
+const toPm = () => read($lexicalToPm)
+const plainText = () => read(() => $getRoot().getTextContent())
+
 afterEach(() => {
-  editor?.destroy()
   editor = null
 })
 
-const doc = (...content: object[]) => ({ type: 'doc', content })
-const p = (...content: object[]) => ({ type: 'paragraph', content })
-const text = (t: string, marks?: object[]) => ({ type: 'text', text: t, ...(marks && { marks }) })
+const doc = (...content: DocNode[]): DocNode => ({ type: 'doc', content })
+const p = (...content: DocNode[]): DocNode => ({ type: 'paragraph', content })
+const text = (t: string, marks?: { type: string; attrs?: Record<string, unknown> }[]): DocNode => ({
+  type: 'text',
+  text: t,
+  ...(marks && { marks })
+})
+
+describe('ProseMirror ↔ Lexical conversion', () => {
+  const everything = doc(
+    { type: 'heading', attrs: { level: 2 }, content: [text('Title')] },
+    p(
+      text('plain '),
+      text('bold', [{ type: 'bold' }]),
+      text(' and '),
+      text('hi', [{ type: 'highlight' }])
+    ),
+    { type: 'blockquote', content: [p(text('quoted'))] },
+    { type: 'bulletList', content: [{ type: 'listItem', content: [p(text('one'))] }] },
+    { type: 'orderedList', content: [{ type: 'listItem', content: [p(text('first'))] }] },
+    {
+      type: 'taskList',
+      content: [
+        { type: 'taskItem', attrs: { checked: true }, content: [p(text('done'))] },
+        { type: 'taskItem', attrs: { checked: false }, content: [p(text('todo'))] }
+      ]
+    },
+    { type: 'codeBlock', attrs: { language: 'ts' }, content: [text('const a = 1\nconst b = 2')] },
+    { type: 'calcBlock', content: [text('2 + 2\nx = 3')] },
+    { type: 'horizontalRule' },
+    p(text('see '), { type: 'wikilink', attrs: { noteId: 12, label: 'Roadmap' } })
+  )
+
+  it('keeps every block type the note schema has', () => {
+    make(everything)
+    expect(toPm().content?.map((n) => n.type)).toEqual([
+      'heading',
+      'paragraph',
+      'blockquote',
+      'bulletList',
+      'orderedList',
+      'taskList',
+      'codeBlock',
+      'calcBlock',
+      'horizontalRule',
+      'paragraph'
+    ])
+  })
+
+  it('is stable: a second pass through the converters changes nothing', () => {
+    make(everything)
+    const once = toPm()
+    make(once)
+    expect(toPm()).toEqual(once)
+  })
+
+  it('keeps code and calculation text, newlines included', () => {
+    make(everything)
+    const result = toPm()
+    const code = result.content?.find((n) => n.type === 'codeBlock')
+    expect(code?.attrs).toEqual({ language: 'ts' })
+    expect(code?.content?.[0]?.text).toBe('const a = 1\nconst b = 2')
+    const calc = result.content?.find((n) => n.type === 'calcBlock')
+    expect(calc?.content?.[0]?.text).toBe('2 + 2\nx = 3')
+  })
+
+  it('keeps marks, links, alignment and task state', () => {
+    make(
+      doc(
+        {
+          type: 'paragraph',
+          attrs: { textAlign: 'center' },
+          content: [
+            text('a', [{ type: 'italic' }, { type: 'strike' }]),
+            text('site', [{ type: 'link', attrs: { href: 'https://example.com' } }])
+          ]
+        },
+        {
+          type: 'taskList',
+          content: [{ type: 'taskItem', attrs: { checked: true }, content: [p(text('x'))] }]
+        }
+      )
+    )
+    const result = toPm()
+    const paragraph = result.content?.[0]
+    expect(paragraph?.attrs).toEqual({ textAlign: 'center' })
+    expect(paragraph?.content?.[0]?.marks?.map((m) => m.type).sort()).toEqual(['italic', 'strike'])
+    expect(paragraph?.content?.[1]?.marks?.[0]).toMatchObject({
+      type: 'link',
+      attrs: { href: 'https://example.com' }
+    })
+    expect(result.content?.[1]?.content?.[0]?.attrs).toMatchObject({ checked: true })
+  })
+
+  it('keeps a wikilink atomic, with its id and label', () => {
+    make(everything)
+    const last = toPm().content?.at(-1)
+    expect(last?.content?.[1]).toEqual({
+      type: 'wikilink',
+      attrs: { noteId: 12, label: 'Roadmap' }
+    })
+    expect(plainText()).toContain('[[Roadmap]]')
+  })
+
+  it('round-trips tables, including header cells', () => {
+    const cell = (type: string, t: string): DocNode => ({
+      type,
+      attrs: { colspan: 1, rowspan: 1, colwidth: null },
+      content: [p(text(t))]
+    })
+    make(
+      doc({
+        type: 'table',
+        content: [
+          { type: 'tableRow', content: [cell('tableHeader', 'H1'), cell('tableHeader', 'H2')] },
+          { type: 'tableRow', content: [cell('tableCell', 'a'), cell('tableCell', 'b')] }
+        ]
+      })
+    )
+    const table = toPm().content?.[0]
+    expect(table?.type).toBe('table')
+    expect(table?.content?.[0]?.content?.map((c) => c.type)).toEqual(['tableHeader', 'tableHeader'])
+    expect(table?.content?.[1]?.content?.map((c) => c.type)).toEqual(['tableCell', 'tableCell'])
+    expect(plainText()).toContain('H1')
+  })
+
+  it('keeps nested lists nested', () => {
+    make(
+      doc({
+        type: 'bulletList',
+        content: [
+          {
+            type: 'listItem',
+            content: [
+              p(text('outer')),
+              { type: 'bulletList', content: [{ type: 'listItem', content: [p(text('inner'))] }] }
+            ]
+          }
+        ]
+      })
+    )
+    const item = toPm().content?.[0]?.content?.[0]
+    expect(item?.content?.map((n) => n.type)).toEqual(['paragraph', 'bulletList'])
+    expect(item?.content?.[1]?.content?.[0]?.content?.[0]?.content?.[0]?.text).toBe('inner')
+  })
+
+  it('never produces an empty document', () => {
+    make({ type: 'doc', content: [] })
+    expect(toPm()).toEqual({ type: 'doc', content: [{ type: 'paragraph' }] })
+  })
+})
 
 describe('calc evaluation', () => {
   beforeAll(async () => {
@@ -56,65 +224,65 @@ describe('calc evaluation', () => {
     })
   })
 
-  it('shows results as decorations and never changes the document', async () => {
-    const block = { type: 'calcBlock', content: [text('2 + 2\nx = 3\nx * 5')] }
-    const e = make(doc(block, p(text('Total = ?'))))
-    const before = JSON.stringify(e.getJSON())
-    e.commands.insertContentAt(e.state.doc.content.size - 1, '!') // any edit rebuilds decorations
-    await new Promise((r) => setTimeout(r, 0))
-    const results = [...e.view.dom.querySelectorAll('.calc-result')].map((n) => n.textContent)
-    expect(results).toEqual(['= 4', '= 3', '= 15'])
-    const after = e.getJSON()
-    // Only the "!" we typed changed; "Total = ?" was not rewritten like the old plugin did.
-    expect(JSON.stringify(after)).toBe(before.replace('Total = ?', 'Total = ?!'))
+  it('leaves the document alone: results are never stored', () => {
+    make(doc({ type: 'calcBlock', content: [text('2 + 2\nx = 3\nx * 5')] }, p(text('Total = ?'))))
+    const before = toPm()
+    expect(evaluateBlock('2 + 2\nx = 3\nx * 5')?.map((r) => r?.text)).toEqual(['4', '3', '15'])
+    expect(toPm()).toEqual(before)
+    expect(JSON.stringify(before)).not.toContain('= 4')
   })
 })
 
 describe('find & replace', () => {
-  it('finds exact positions, including across formatting', () => {
-    const e = make(doc(p(text('say '), text('he', [{ type: 'bold' }]), text('llo hello'))))
-    const matches = findMatches(e.state.doc, 'hello', false)
+  it('finds matches across formatting', () => {
+    make(doc(p(text('say '), text('he', [{ type: 'bold' }]), text('llo hello'))))
+    const matches = read(() => $findMatches('hello', false))
     expect(matches).toHaveLength(2)
-    expect(e.state.doc.textBetween(matches[0]!.from, matches[0]!.to)).toBe('hello')
-    expect(e.state.doc.textBetween(matches[1]!.from, matches[1]!.to)).toBe('hello')
+    expect(matches[0]?.start).toBe(4)
+    expect(matches[1]?.start).toBe(10)
+    // The first one starts in the bold run and ends in the plain one.
+    expect(matches[0]?.anchorKey).not.toBe(matches[0]?.focusKey)
   })
 
-  it('keeps positions aligned after inline atoms', () => {
-    const e = make(
-      doc(p(text('a '), { type: 'wikilink', attrs: { noteId: 2, label: 'X' } }, text(' cat')))
+  it('does not match through an inline atom or across a block boundary', () => {
+    make(
+      doc(
+        p(text('a '), { type: 'wikilink', attrs: { noteId: 2, label: 'X' } }, text(' cat')),
+        p(text('dog'))
+      )
     )
-    const [m] = findMatches(e.state.doc, 'cat', false)
-    expect(e.state.doc.textBetween(m!.from, m!.to)).toBe('cat')
+    expect(read(() => $findMatches('cat', false))).toHaveLength(1)
+    expect(read(() => $findMatches('catdog', false))).toHaveLength(0)
+    expect(read(() => $findMatches('Roadmap', false))).toHaveLength(0)
   })
 
-  it('replaces all matches in one undoable step', () => {
-    const e = make(doc(p(text('red, Red and red'))))
-    e.commands.setSearch('red')
-    e.commands.replaceAllMatches('blue')
-    expect(e.getText()).toBe('blue, blue and blue')
-    e.commands.undo()
-    expect(e.getText()).toBe('red, Red and red')
-    e.commands.setSearch('red', true)
-    e.commands.replaceAllMatches('x')
-    expect(e.getText()).toBe('x, Red and x')
+  it('is case sensitive only when asked', () => {
+    make(doc(p(text('red, Red and red'))))
+    expect(read(() => $findMatches('red', false))).toHaveLength(3)
+    expect(read(() => $findMatches('red', true))).toHaveLength(2)
+  })
+
+  it('replaces every match in one step', () => {
+    make(doc(p(text('red, Red and red'))))
+    write(() => $replaceAllMatches('red', false, 'blue'))
+    expect(plainText()).toBe('blue, blue and blue')
+  })
+
+  it('terminates when the replacement contains the query', () => {
+    make(doc(p(text('red and red'))))
+    write(() => $replaceAllMatches('red', true, 'reddish'))
+    expect(plainText()).toBe('reddish and reddish')
+  })
+
+  it('leaves differently-cased matches alone when case sensitive', () => {
+    make(doc(p(text('red, Red and red'))))
+    write(() => $replaceAllMatches('red', true, 'x'))
+    expect(plainText()).toBe('x, Red and x')
   })
 })
 
-describe('wikilinks and slash menu', () => {
-  it('serialises as [[label]] in text and as a link in HTML', () => {
-    const e = make(
-      doc(p(text('see '), { type: 'wikilink', attrs: { noteId: 12, label: 'Roadmap' } }))
-    )
-    expect(e.getText()).toBe('see [[Roadmap]]')
-    expect(e.getHTML()).toContain('data-wikilink')
-    expect(e.getHTML()).toContain('href="/productivity/notes/12"')
-    expect(e.getJSON().content?.[0]?.content?.[1]).toEqual({
-      type: 'wikilink',
-      attrs: { noteId: 12, label: 'Roadmap' }
-    })
-  })
-
-  it('ranks slash items by fuzzy match', () => {
+describe('slash menu', () => {
+  it('ranks items by fuzzy match', () => {
     expect(filterSlashItems('calc')[0]?.id).toBe('calc')
     expect(filterSlashItems('todo')[0]?.id).toBe('todo')
     expect(filterSlashItems('h2')[0]?.id).toBe('h2')
@@ -128,43 +296,54 @@ describe('selection guard', () => {
     p(text('after'))
   )
 
-  it('keeps a mouse selection from reaching into the next block, so typing cannot merge blocks', () => {
-    const e = make(content)
-    // What Chrome produces when double-clicking "Budget:" — through into the calc block.
-    e.view.dispatch(
-      e.state.tr.setSelection(TextSelection.create(e.state.doc, 1, 10)).setMeta('pointer', true)
-    )
-    expect([e.state.selection.from, e.state.selection.to]).toEqual([1, 8])
-    e.commands.insertContent('Cost:')
-    expect(e.getJSON().content?.map((n) => n.type)).toEqual(['paragraph', 'calcBlock', 'paragraph'])
-    expect(e.getText()).toContain('a = 2')
+  /** Reproduces what a Chrome double-click leaves behind: a selection across two blocks with
+   *  nothing actually selected on one side of the boundary. */
+  function chromeSelection(fromBlockEnd: boolean) {
+    write(() => {
+      const [first, calc] = $getRoot().getChildren()
+      const head = $isElementNode(first) ? (first.getFirstDescendant() as TextNode | null) : null
+      const tail = $isElementNode(calc) ? (calc.getFirstDescendant() as TextNode | null) : null
+      if (!head || !tail) throw new Error('fixture')
+      const selection = $createRangeSelection()
+      selection.anchor.set(head.getKey(), fromBlockEnd ? head.getTextContentSize() : 0, 'text')
+      selection.focus.set(tail.getKey(), fromBlockEnd ? 1 : 0, 'text')
+      $setSelection(selection)
+      $trimBoundarySelection()
+    })
+  }
+
+  const typeOver = (typed: string) =>
+    write(() => {
+      const selection = $getSelection()
+      if ($isRangeSelection(selection)) selection.insertText(typed)
+    })
+
+  it('keeps a selection from reaching into the next block, so typing cannot merge blocks', () => {
+    make(content)
+    chromeSelection(false)
+    typeOver('Cost:')
+    expect(toPm().content?.map((n) => n.type)).toEqual(['paragraph', 'calcBlock', 'paragraph'])
+    expect(plainText()).toContain('Cost:')
+    expect(plainText()).toContain('a = 2')
   })
 
-  it('drops the empty tail of a selection that starts at the end of a block', () => {
-    const e = make(content)
-    // Double-click in the blank space right of "Budget:" selects the next word, "a", in the calc block.
-    e.view.dispatch(
-      e.state.tr.setSelection(TextSelection.create(e.state.doc, 8, 11)).setMeta('pointer', true)
-    )
-    expect([e.state.selection.from, e.state.selection.to]).toEqual([10, 11])
-    e.commands.insertContent('b')
-    expect(e.getJSON().content?.map((n) => n.type)).toEqual(['paragraph', 'calcBlock', 'paragraph'])
-    expect(e.getText()).toContain('Budget:')
+  it('drops the empty head of a selection that starts at the end of a block', () => {
+    make(content)
+    chromeSelection(true)
+    typeOver('b')
+    expect(toPm().content?.map((n) => n.type)).toEqual(['paragraph', 'calcBlock', 'paragraph'])
+    expect(plainText()).toContain('Budget:')
+    expect(plainText()).toContain('b = 2')
   })
 
-  it('collapses a boundary-only selection to the clicked side', () => {
-    const e = make(content)
-    // Double-click in the blank space right of "Budget:" that only spans the line break.
-    e.view.dispatch(
-      e.state.tr.setSelection(TextSelection.create(e.state.doc, 8, 10)).setMeta('pointer', true)
-    )
-    expect(e.state.selection.empty).toBe(true)
-    expect(e.state.selection.from).toBe(8)
-  })
-
-  it('leaves keyboard selections alone', () => {
-    const e = make(content)
-    e.view.dispatch(e.state.tr.setSelection(TextSelection.create(e.state.doc, 1, 10)))
-    expect([e.state.selection.from, e.state.selection.to]).toEqual([1, 10])
+  it('leaves a selection inside one block alone', () => {
+    make(content)
+    write(() => {
+      const head = $getRoot().getFirstDescendant() as TextNode
+      head.select(0, 6)
+      $trimBoundarySelection()
+    })
+    typeOver('Spend')
+    expect(plainText()).toContain('Spend:')
   })
 })

@@ -1,7 +1,21 @@
+import { $createCodeNode } from '@lexical/code'
+import {
+  INSERT_CHECK_LIST_COMMAND,
+  INSERT_ORDERED_LIST_COMMAND,
+  INSERT_UNORDERED_LIST_COMMAND
+} from '@lexical/list'
+import { INSERT_HORIZONTAL_RULE_COMMAND } from '@lexical/react/LexicalHorizontalRuleNode'
+import { $createHeadingNode, $createQuoteNode, type HeadingTagType } from '@lexical/rich-text'
+import { $setBlocksType } from '@lexical/selection'
+import { INSERT_TABLE_COMMAND } from '@lexical/table'
 import { fuzzyFilter } from '@repo/core'
-import { type Editor, Extension, type Range } from '@tiptap/core'
-import { PluginKey } from '@tiptap/pm/state'
-import Suggestion, { type SuggestionOptions } from '@tiptap/suggestion'
+import {
+  $createParagraphNode,
+  $getSelection,
+  $isRangeSelection,
+  type ElementNode,
+  type LexicalEditor
+} from 'lexical'
 import {
   Calculator,
   CalendarDays,
@@ -20,6 +34,7 @@ import {
   Table,
   Text
 } from 'lucide-react'
+import { $createCalcBlockNode } from '../nodes/calc-node'
 
 export interface SlashItem {
   id: string
@@ -27,10 +42,32 @@ export interface SlashItem {
   hint: string
   icon: LucideIcon
   keywords: string[]
-  run: (editor: Editor, range: Range) => void
+  run: (editor: LexicalEditor) => void
 }
 
-const chainAt = (editor: Editor, range: Range) => editor.chain().focus().deleteRange(range)
+/** Turns the blocks under the caret into `create()`'s node type. */
+const setBlock = (editor: LexicalEditor, create: () => ElementNode) =>
+  editor.update(() => {
+    const selection = $getSelection()
+    if ($isRangeSelection(selection)) $setBlocksType(selection, create)
+  })
+
+const heading = (tag: HeadingTagType) => (editor: LexicalEditor) =>
+  setBlock(editor, () => $createHeadingNode(tag))
+
+const insertText = (editor: LexicalEditor, text: string) =>
+  editor.update(() => {
+    const selection = $getSelection()
+    if ($isRangeSelection(selection)) selection.insertText(text)
+  })
+
+export const todayLabel = (): string =>
+  new Date().toLocaleDateString(undefined, {
+    weekday: 'long',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric'
+  })
 
 export const SLASH_ITEMS: SlashItem[] = [
   {
@@ -39,7 +76,7 @@ export const SLASH_ITEMS: SlashItem[] = [
     hint: 'Plain paragraph',
     icon: Text,
     keywords: ['paragraph', 'p'],
-    run: (e, r) => chainAt(e, r).setParagraph().run()
+    run: (e) => setBlock(e, $createParagraphNode)
   },
   {
     id: 'h1',
@@ -47,7 +84,7 @@ export const SLASH_ITEMS: SlashItem[] = [
     hint: 'Large section title',
     icon: Heading1,
     keywords: ['title', 'h1', '#'],
-    run: (e, r) => chainAt(e, r).setHeading({ level: 1 }).run()
+    run: heading('h1')
   },
   {
     id: 'h2',
@@ -55,7 +92,7 @@ export const SLASH_ITEMS: SlashItem[] = [
     hint: 'Medium section title',
     icon: Heading2,
     keywords: ['subtitle', 'h2', '##'],
-    run: (e, r) => chainAt(e, r).setHeading({ level: 2 }).run()
+    run: heading('h2')
   },
   {
     id: 'h3',
@@ -63,7 +100,7 @@ export const SLASH_ITEMS: SlashItem[] = [
     hint: 'Small section title',
     icon: Heading3,
     keywords: ['h3', '###'],
-    run: (e, r) => chainAt(e, r).setHeading({ level: 3 }).run()
+    run: heading('h3')
   },
   {
     id: 'bullets',
@@ -71,7 +108,7 @@ export const SLASH_ITEMS: SlashItem[] = [
     hint: 'Simple list',
     icon: List,
     keywords: ['ul', 'unordered', '-'],
-    run: (e, r) => chainAt(e, r).toggleBulletList().run()
+    run: (e) => e.dispatchCommand(INSERT_UNORDERED_LIST_COMMAND, undefined)
   },
   {
     id: 'numbers',
@@ -79,7 +116,7 @@ export const SLASH_ITEMS: SlashItem[] = [
     hint: 'Ordered steps',
     icon: ListOrdered,
     keywords: ['ol', 'ordered', '1.'],
-    run: (e, r) => chainAt(e, r).toggleOrderedList().run()
+    run: (e) => e.dispatchCommand(INSERT_ORDERED_LIST_COMMAND, undefined)
   },
   {
     id: 'todo',
@@ -87,7 +124,7 @@ export const SLASH_ITEMS: SlashItem[] = [
     hint: 'Checkboxes',
     icon: CheckSquare,
     keywords: ['task', 'checkbox', '[]'],
-    run: (e, r) => chainAt(e, r).toggleTaskList().run()
+    run: (e) => e.dispatchCommand(INSERT_CHECK_LIST_COMMAND, undefined)
   },
   {
     id: 'quote',
@@ -95,7 +132,7 @@ export const SLASH_ITEMS: SlashItem[] = [
     hint: 'Call out a passage',
     icon: Quote,
     keywords: ['blockquote', '>'],
-    run: (e, r) => chainAt(e, r).toggleBlockquote().run()
+    run: (e) => setBlock(e, $createQuoteNode)
   },
   {
     id: 'code',
@@ -103,7 +140,7 @@ export const SLASH_ITEMS: SlashItem[] = [
     hint: 'Syntax-highlighted code',
     icon: Code2,
     keywords: ['snippet', '```'],
-    run: (e, r) => chainAt(e, r).toggleCodeBlock().run()
+    run: (e) => setBlock(e, () => $createCodeNode())
   },
   {
     id: 'calc',
@@ -111,7 +148,7 @@ export const SLASH_ITEMS: SlashItem[] = [
     hint: 'Live maths, units and variables',
     icon: Calculator,
     keywords: ['math', 'calc', 'sum', 'numbers'],
-    run: (e, r) => chainAt(e, r).setNode('calcBlock').run()
+    run: (e) => setBlock(e, () => $createCalcBlockNode())
   },
   {
     id: 'table',
@@ -119,7 +156,12 @@ export const SLASH_ITEMS: SlashItem[] = [
     hint: '3 × 3 grid',
     icon: Table,
     keywords: ['grid', 'rows'],
-    run: (e, r) => chainAt(e, r).insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()
+    run: (e) =>
+      e.dispatchCommand(INSERT_TABLE_COMMAND, {
+        columns: '3',
+        rows: '3',
+        includeHeaders: { rows: true, columns: false }
+      })
   },
   {
     id: 'divider',
@@ -127,7 +169,7 @@ export const SLASH_ITEMS: SlashItem[] = [
     hint: 'Horizontal rule',
     icon: Minus,
     keywords: ['hr', 'separator', '---'],
-    run: (e, r) => chainAt(e, r).setHorizontalRule().run()
+    run: (e) => e.dispatchCommand(INSERT_HORIZONTAL_RULE_COMMAND, undefined)
   },
   {
     id: 'date',
@@ -135,17 +177,7 @@ export const SLASH_ITEMS: SlashItem[] = [
     hint: 'Insert the date',
     icon: CalendarDays,
     keywords: ['today', 'now', 'date'],
-    run: (e, r) =>
-      chainAt(e, r)
-        .insertContent(
-          new Date().toLocaleDateString(undefined, {
-            weekday: 'long',
-            year: 'numeric',
-            month: 'long',
-            day: 'numeric'
-          })
-        )
-        .run()
+    run: (e) => insertText(e, todayLabel())
   },
   {
     id: 'link',
@@ -153,7 +185,7 @@ export const SLASH_ITEMS: SlashItem[] = [
     hint: 'Type [[ anywhere',
     icon: Link2,
     keywords: ['wikilink', 'reference', '[['],
-    run: (e, r) => chainAt(e, r).insertContent('[[').run()
+    run: (e) => insertText(e, '[[')
   },
   {
     id: 'emoji',
@@ -161,42 +193,10 @@ export const SLASH_ITEMS: SlashItem[] = [
     hint: 'Type : anywhere',
     icon: Smile,
     keywords: ['emoji', 'smile', ':'],
-    run: (e, r) => chainAt(e, r).insertContent(':').run()
+    run: (e) => insertText(e, ':')
   }
 ]
 
 export function filterSlashItems(query: string): SlashItem[] {
   return fuzzyFilter(SLASH_ITEMS, query, (i) => `${i.title} ${i.keywords.join(' ')}`, 20)
 }
-
-export const SlashPluginKey = new PluginKey('slashCommand')
-
-export interface SlashCommandOptions {
-  suggestion: Omit<SuggestionOptions<SlashItem>, 'editor'>
-}
-
-/** "/" opens the block menu anywhere except inside code, where a slash is just a slash. */
-export const SlashCommand = Extension.create<SlashCommandOptions>({
-  name: 'slashCommand',
-
-  addOptions() {
-    return { suggestion: { char: '/' } }
-  },
-
-  addProseMirrorPlugins() {
-    return [
-      Suggestion<SlashItem>({
-        editor: this.editor,
-        pluginKey: SlashPluginKey,
-        char: '/',
-        startOfLine: false,
-        allowSpaces: false,
-        decorationClass: 'suggestion-query',
-        allow: ({ state, range }) => !state.doc.resolve(range.from).parent.type.spec.code,
-        items: ({ query }) => filterSlashItems(query),
-        command: ({ editor, range, props }) => props.run(editor, range),
-        ...this.options.suggestion
-      })
-    ]
-  }
-})

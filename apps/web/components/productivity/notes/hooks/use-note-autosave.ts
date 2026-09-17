@@ -9,9 +9,9 @@ import {
 } from '@repo/api-client'
 import type { DocNode } from '@repo/core'
 import { useQueryClient } from '@tanstack/react-query'
-import type { Editor } from '@tiptap/core'
 import { del, get, set } from 'idb-keyval'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import type { NoteEditorHandle } from '../editor/handle'
 import { noteKeys } from '../notes-keys'
 import { noteError, patchSummaries, toSummary } from '../use-note-actions'
 
@@ -63,7 +63,7 @@ export interface NoteAutosave {
   setTags(tags: string[]): void
   /** Call from the editor's onUpdate; the JSON is read lazily at save time. */
   markContentDirty(): void
-  bindEditor(editor: Editor | null): void
+  bindEditor(editor: NoteEditorHandle | null): void
   flush(): Promise<void>
   resolveConflict(choice: 'reload' | 'overwrite'): void
   resolveStaleDraft(choice: 'restore' | 'discard'): void
@@ -83,7 +83,7 @@ export function useNoteAutosave(note: Note, options: { debounceMs?: number } = {
   const [staleDraft, setStaleDraft] = useState<NoteDraft | null>(null)
 
   // Refs hold the truth the async pipeline works with; state mirrors it for rendering.
-  const editor = useRef<Editor | null>(null)
+  const editor = useRef<NoteEditorHandle | null>(null)
   const titleRef = useRef(note.title)
   const tagsRef = useRef(note.tags)
   const pendingContent = useRef<DocNode | null>(null)
@@ -103,8 +103,7 @@ export function useNoteAutosave(note: Note, options: { debounceMs?: number } = {
   }, [])
 
   const currentContent = useCallback(
-    (): DocNode =>
-      (editor.current?.getJSON() as DocNode | undefined) ?? pendingContent.current ?? note.content,
+    (): DocNode => editor.current?.getDoc() ?? pendingContent.current ?? note.content,
     [note.content]
   )
 
@@ -145,14 +144,10 @@ export function useNoteAutosave(note: Note, options: { debounceMs?: number } = {
       setTagsState(server.tags)
     }
     const ed = editor.current
-    if (ed && !sameDoc(ed.getJSON(), server.content)) {
-      const { from, to } = ed.state.selection
-      ed.commands.setContent(server.content, { emitUpdate: false })
-      const max = ed.state.doc.content.size
-      ed.commands.setTextSelection({ from: Math.min(from, max), to: Math.min(to, max) })
-    } else if (!ed) {
-      pendingContent.current = server.content
-    }
+    // Only reached when nothing local is dirty, so replacing the body loses no edits. The caret
+    // is not restored: the document is rebuilt, and there is no position to map it onto.
+    if (ed && !sameDoc(ed.getDoc(), server.content)) ed.setDoc(server.content)
+    else if (!ed) pendingContent.current = server.content
   }, [])
 
   const save = useCallback(async (): Promise<void> => {
@@ -252,10 +247,10 @@ export function useNoteAutosave(note: Note, options: { debounceMs?: number } = {
 
   const markContentDirty = useCallback(() => markDirty('content'), [markDirty])
 
-  const bindEditor = useCallback((ed: Editor | null) => {
+  const bindEditor = useCallback((ed: NoteEditorHandle | null) => {
     editor.current = ed
     if (ed && pendingContent.current) {
-      ed.commands.setContent(pendingContent.current, { emitUpdate: false })
+      ed.setDoc(pendingContent.current)
       pendingContent.current = null
     }
   }, [])
@@ -297,8 +292,7 @@ export function useNoteAutosave(note: Note, options: { debounceMs?: number } = {
           tagsRef.current = draft.tags
           setTitleState(draft.title)
           setTagsState(draft.tags)
-          if (editor.current)
-            editor.current.commands.setContent(draft.content, { emitUpdate: false })
+          if (editor.current) editor.current.setDoc(draft.content)
           else pendingContent.current = draft.content
           for (const f of draft.dirty) dirty.current.add(f)
           editSeq.current++
@@ -389,7 +383,7 @@ export function useNoteAutosave(note: Note, options: { debounceMs?: number } = {
       tagsRef.current = draft.tags
       setTitleState(draft.title)
       setTagsState(draft.tags)
-      editor.current?.commands.setContent(draft.content, { emitUpdate: false })
+      editor.current?.setDoc(draft.content)
       baseVersion.current = note.version
       dirty.current = new Set<Field>(['title', 'tags', 'content'])
       editSeq.current++

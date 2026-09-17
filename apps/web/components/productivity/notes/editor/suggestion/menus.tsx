@@ -1,26 +1,28 @@
 'use client'
 
-import type { EmojiItem } from '@tiptap/extension-emoji'
 import { FilePlus2, FileText } from 'lucide-react'
-import type { SlashItem } from '../extensions/slash-command'
-import type { WikilinkItem } from '../extensions/wikilink'
-import { SuggestionList, type SuggestionListHandle } from './suggestion-list'
+import type { WikilinkItem } from '../bridge'
+import type { EmojiEntry } from '../doc'
+import type { SlashItem } from '../plugins/slash-items'
+import { SuggestionList } from './suggestion-list'
 
 interface MenuProps<I> {
   items: I[]
-  command: (item: I) => void
-  query: string
-  /** React 19 passes refs as props; TipTap's ReactRenderer supplies one. */
-  ref?: React.Ref<SuggestionListHandle>
+  active: number
+  onActivate: (index: number) => void
+  onSelect: (index: number) => void
 }
 
-export function WikilinkMenu({ items, command, query, ref }: MenuProps<WikilinkItem>) {
+export function WikilinkMenu({
+  query,
+  loading,
+  ...props
+}: MenuProps<WikilinkItem> & { query: string; loading?: boolean }) {
   return (
     <SuggestionList<WikilinkItem>
-      ref={ref}
+      {...props}
       label="Link to a note"
-      items={items}
-      command={command}
+      loading={loading}
       getKey={(i) => (i.kind === 'note' ? `n${i.noteId}` : `c${i.label}`)}
       empty={query ? 'No notes match' : 'Type to search your notes'}
       renderItem={(item) =>
@@ -47,13 +49,11 @@ export function WikilinkMenu({ items, command, query, ref }: MenuProps<WikilinkI
   )
 }
 
-export function SlashMenu({ items, command, ref }: MenuProps<SlashItem>) {
+export function SlashMenu(props: MenuProps<SlashItem>) {
   return (
     <SuggestionList<SlashItem>
-      ref={ref}
+      {...props}
       label="Insert block"
-      items={items}
-      command={command}
       getKey={(i) => i.id}
       empty="No blocks match"
       renderItem={(item) => (
@@ -71,23 +71,19 @@ export function SlashMenu({ items, command, ref }: MenuProps<SlashItem>) {
   )
 }
 
-export function EmojiMenu({ items, command, ref }: MenuProps<EmojiItem>) {
+export function EmojiMenu(props: MenuProps<EmojiEntry>) {
   return (
-    <SuggestionList<EmojiItem>
-      ref={ref}
+    <SuggestionList<EmojiEntry>
+      {...props}
       label="Insert emoji"
-      items={items}
-      command={command}
-      getKey={(i) => i.name}
+      getKey={(i) => i.emoji}
       empty="No emoji match"
       renderItem={(item) => (
         <>
           <span className="w-6 text-center text-lg" aria-hidden>
             {item.emoji}
           </span>
-          <span className="truncate text-muted-foreground">
-            :{item.shortcodes[0] ?? item.name}:
-          </span>
+          <span className="truncate text-muted-foreground">:{item.name}:</span>
         </>
       )}
     />

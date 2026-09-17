@@ -1,67 +1,42 @@
 'use client'
 
 import { cn } from '@repo/ui/lib/utils'
-import { type ReactNode, useEffect, useId, useImperativeHandle, useRef, useState } from 'react'
-
-export interface SuggestionListHandle {
-  onKeyDown(event: KeyboardEvent): boolean
-}
+import { type ReactNode, useEffect, useId, useRef } from 'react'
 
 export interface SuggestionListProps<I> {
   items: I[]
-  command: (item: I) => void
+  /** Index of the highlighted option; owned by the typeahead plugin, which handles ↑/↓/Enter. */
+  active: number
+  onActivate: (index: number) => void
+  onSelect: (index: number) => void
   renderItem: (item: I, active: boolean) => ReactNode
   getKey: (item: I) => string
   label: string
   empty?: ReactNode
   loading?: boolean
-  ref?: React.Ref<SuggestionListHandle>
 }
 
 /**
- * A keyboard-driven listbox for editor pop-ups. Focus stays in the editor; ↑/↓ move the
- * active option (announced via aria-activedescendant), Enter/Tab picks it.
+ * A keyboard-driven listbox for editor pop-ups. Focus stays in the editor; the active option is
+ * announced via aria-activedescendant.
  */
 export function SuggestionList<I>({
   items,
-  command,
+  active,
+  onActivate,
+  onSelect,
   renderItem,
   getKey,
   label,
   empty,
-  loading,
-  ref
+  loading
 }: SuggestionListProps<I>) {
-  const [active, setActive] = useState(0)
   const listId = useId()
   const listRef = useRef<HTMLDivElement>(null)
 
-  // A new result set starts at the top.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: reset when the items change
-  useEffect(() => setActive(0), [items])
   useEffect(() => {
     listRef.current?.querySelector(`[data-index="${active}"]`)?.scrollIntoView({ block: 'nearest' })
   }, [active])
-
-  useImperativeHandle(ref, () => ({
-    onKeyDown(event) {
-      if (items.length === 0) return false
-      if (event.key === 'ArrowDown') {
-        setActive((i) => (i + 1) % items.length)
-        return true
-      }
-      if (event.key === 'ArrowUp') {
-        setActive((i) => (i - 1 + items.length) % items.length)
-        return true
-      }
-      if (event.key === 'Enter' || event.key === 'Tab') {
-        const item = items[active]
-        if (item) command(item)
-        return true
-      }
-      return false
-    }
-  }))
 
   return (
     <div
@@ -86,11 +61,11 @@ export function SuggestionList<I>({
             role="option"
             aria-selected={i === active}
             tabIndex={-1}
-            onMouseEnter={() => setActive(i)}
+            onMouseEnter={() => onActivate(i)}
             onMouseDown={(e) => {
               // Keep focus (and the selection) in the editor.
               e.preventDefault()
-              command(item)
+              onSelect(i)
             }}
             className={cn(
               'flex cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm',

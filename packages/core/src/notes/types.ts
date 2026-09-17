@@ -1,4 +1,9 @@
-/** The TipTap/ProseMirror JSON shape, without depending on TipTap. */
+/**
+ * The stored note format: ProseMirror JSON, described without depending on an editor.
+ *
+ * The web app edits notes in Lexical and converts at the editor boundary, so this shape stays
+ * the one thing the API, search, the note graph, version history and exports all agree on.
+ */
 export interface DocNode {
   type?: string
   text?: string

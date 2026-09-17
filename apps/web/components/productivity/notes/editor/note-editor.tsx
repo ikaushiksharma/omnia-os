@@ -1,14 +1,41 @@
 'use client'
 
+import { registerCodeHighlighting } from '@lexical/code'
+import { AutoFocusPlugin } from '@lexical/react/LexicalAutoFocusPlugin'
+import { AutoLinkPlugin, createLinkMatcherWithRegExp } from '@lexical/react/LexicalAutoLinkPlugin'
+import { CheckListPlugin } from '@lexical/react/LexicalCheckListPlugin'
+import { ClickableLinkPlugin } from '@lexical/react/LexicalClickableLinkPlugin'
+import { LexicalComposer } from '@lexical/react/LexicalComposer'
+import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
+import { ContentEditable } from '@lexical/react/LexicalContentEditable'
+import { LexicalErrorBoundary } from '@lexical/react/LexicalErrorBoundary'
+import { HistoryPlugin } from '@lexical/react/LexicalHistoryPlugin'
+import { HorizontalRulePlugin } from '@lexical/react/LexicalHorizontalRulePlugin'
+import { LinkPlugin } from '@lexical/react/LexicalLinkPlugin'
+import { ListPlugin } from '@lexical/react/LexicalListPlugin'
+import { MarkdownShortcutPlugin } from '@lexical/react/LexicalMarkdownShortcutPlugin'
+import { RichTextPlugin } from '@lexical/react/LexicalRichTextPlugin'
+import { TablePlugin } from '@lexical/react/LexicalTablePlugin'
 import type { NoteRef } from '@repo/api-client'
 import type { DocNode } from '@repo/core'
-import type { Editor } from '@tiptap/core'
-import { EditorContent, useEditor } from '@tiptap/react'
+import { $getRoot } from 'lexical'
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
+import type { EditorBridge } from './bridge'
 import { SelectionMenu } from './bubble-menu'
-import { buildExtensions, type EditorBridge } from './extensions'
-import { WikilinkContext } from './extensions/wikilink-context'
+import { $pmToLexical, hasEmojiNodes, isEmojiLoaded, loadEmoji } from './doc'
+import { NOTE_NODES, NOTE_THEME } from './editor-config'
 import { FindBar } from './find-bar'
+import type { NoteEditorHandle } from './handle'
+import { WikilinkContext } from './nodes/wikilink-context'
+import { CalcPlugin } from './plugins/calc-plugin'
+import { EditorBridgePlugin } from './plugins/editor-bridge'
+import { EmojiPlugin } from './plugins/emoji-plugin'
+import { NOTE_TRANSFORMERS } from './plugins/markdown-transformers'
+import { PlaceholderPlugin } from './plugins/placeholder-plugin'
+import { SelectionGuardPlugin } from './plugins/selection-guard'
+import { ShortcutsPlugin } from './plugins/shortcuts-plugin'
+import { SlashPlugin } from './plugins/slash-plugin'
+import { WikilinkPlugin } from './plugins/wikilink-plugin'
 import { EditorToolbar } from './toolbar'
 
 export interface NoteEditorProps {
@@ -18,13 +45,31 @@ export interface NoteEditorProps {
   autofocus: boolean
   bridge: EditorBridge
   refs: Map<number, NoteRef>
-  onReady: (editor: Editor | null) => void
+  onReady: (handle: NoteEditorHandle | null) => void
   onChange: () => void
   /** ⌘S */
   onSave: () => void
   /** ↑ at the very start of the body moves to the title. */
   onExitTop?: () => void
   toolbarExtra?: ReactNode
+}
+
+// Typing a URL or an email address turns it into a link, as the old editor did.
+const AUTOLINK_MATCHERS = [
+  createLinkMatcherWithRegExp(
+    /((https?:\/\/(www\.)?)|(www\.))[-\w@:%.+~#=]{1,256}\.[a-z]{2,6}\b([-\w@:%+.~#?&/=]*)/i,
+    (text) => (text.startsWith('http') ? text : `https://${text}`)
+  ),
+  createLinkMatcherWithRegExp(
+    /(\.[a-z]{2,6}\/)?[-\w.+]+@[-\w]+(\.[-\w]{2,})+/i,
+    (text) => `mailto:${text}`
+  )
+]
+
+function CodeHighlightPlugin() {
+  const [editor] = useLexicalComposerContext()
+  useEffect(() => registerCodeHighlighting(editor), [editor])
+  return null
 }
 
 export function NoteEditor({
@@ -40,77 +85,41 @@ export function NoteEditor({
   toolbarExtra
 }: NoteEditorProps) {
   const bridgeRef = useRef(bridge)
-  const callbacks = useRef({ onChange, onSave, onExitTop })
   useEffect(() => {
     bridgeRef.current = bridge
-    callbacks.current = { onChange, onSave, onExitTop }
   })
   const [findOpen, setFindOpen] = useState(false)
   const [linkRequest, setLinkRequest] = useState(0)
 
-  // Built once: extensions reach the page through refs, so re-renders never rebuild the schema.
-  const extensions = useMemo(() => buildExtensions(bridgeRef), [])
+  // Notes written by the old editor store emoji by name; the character comes from a dataset that
+  // is fetched on demand. Waiting for it keeps the first paint from showing `:shortcodes:`.
+  const [emojiReady, setEmojiReady] = useState(
+    () => isEmojiLoaded() || !hasEmojiNodes(initialContent)
+  )
+  useEffect(() => {
+    if (!emojiReady) void loadEmoji().then(() => setEmojiReady(true))
+  }, [emojiReady])
 
-  const editor = useEditor({
-    extensions,
-    content: initialContent,
-    editable,
-    immediatelyRender: false,
-    // Existing notes open without stealing focus from the title or the list.
-    autofocus: autofocus ? 'start' : false,
-    shouldRerenderOnTransaction: false,
-    editorProps: {
-      attributes: {
-        'aria-label': 'Note body',
-        role: 'textbox',
-        'aria-multiline': 'true',
-        spellcheck: 'true'
+  // Built once: the component is keyed by note id, so a different note gets a fresh composer.
+  // Only `emojiReady` may rebuild it — the content is read once, when it can be read in full.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: mount-only by design
+  const initialConfig = useMemo(
+    () => ({
+      namespace: 'note-editor',
+      nodes: NOTE_NODES,
+      theme: NOTE_THEME,
+      editable,
+      onError: (error: Error) => {
+        console.error('[note editor]', error)
       },
-      handleKeyDown: (view, event) => {
-        const mod = event.metaKey || event.ctrlKey
-        const key = event.key.toLowerCase()
-        if (mod && key === 's') {
-          event.preventDefault()
-          callbacks.current.onSave()
-          return true
-        }
-        if (mod && key === 'f') {
-          event.preventDefault()
-          setFindOpen(true)
-          return true
-        }
-        if (mod && key === 'k') {
-          // Editor-scoped: the global search keeps ⌘K everywhere else.
-          event.preventDefault()
-          event.stopPropagation()
-          setLinkRequest((n) => n + 1)
-          return true
-        }
-        if (
-          event.key === 'ArrowUp' &&
-          view.state.selection.from <= 1 &&
-          callbacks.current.onExitTop
-        ) {
-          event.preventDefault()
-          callbacks.current.onExitTop()
-          return true
-        }
-        return false
+      editorState: () => {
+        const root = $getRoot()
+        root.clear()
+        root.append(...$pmToLexical(initialContent))
       }
-    },
-    onUpdate: () => callbacks.current.onChange()
-  })
-
-  useEffect(() => {
-    onReady(editor)
-    return () => onReady(null)
-  }, [editor, onReady])
-
-  useEffect(() => {
-    // setEditable emits an "update" by default, which would mark the note dirty and save it
-    // just for being opened.
-    if (editor && editor.isEditable !== editable) editor.setEditable(editable, false)
-  }, [editor, editable])
+    }),
+    [emojiReady]
+  )
 
   const wikilinks = useMemo(
     () => ({
@@ -120,16 +129,55 @@ export function NoteEditor({
     [refs]
   )
 
+  if (!emojiReady) return <div className="lexical-editor" role="status" aria-busy />
+
   return (
-    <div className="tiptap-editor">
-      {editor && editable && (
-        <EditorToolbar editor={editor} onFind={() => setFindOpen(true)} extra={toolbarExtra} />
-      )}
-      {editor && findOpen && <FindBar editor={editor} onClose={() => setFindOpen(false)} />}
-      {editor && editable && <SelectionMenu editor={editor} linkRequest={linkRequest} />}
-      <WikilinkContext.Provider value={wikilinks}>
-        <EditorContent editor={editor} />
-      </WikilinkContext.Provider>
-    </div>
+    <LexicalComposer initialConfig={initialConfig}>
+      <div className="lexical-editor">
+        {editable && <EditorToolbar onFind={() => setFindOpen(true)} extra={toolbarExtra} />}
+        {findOpen && <FindBar onClose={() => setFindOpen(false)} />}
+        {editable && <SelectionMenu linkRequest={linkRequest} />}
+
+        <WikilinkContext.Provider value={wikilinks}>
+          <RichTextPlugin
+            ErrorBoundary={LexicalErrorBoundary}
+            contentEditable={
+              <ContentEditable
+                className="editor-input"
+                ariaLabel="Note body"
+                ariaMultiline
+                role="textbox"
+                spellCheck
+              />
+            }
+          />
+        </WikilinkContext.Provider>
+
+        <HistoryPlugin />
+        <ListPlugin />
+        <CheckListPlugin />
+        <LinkPlugin />
+        <ClickableLinkPlugin newTab />
+        <AutoLinkPlugin matchers={AUTOLINK_MATCHERS} />
+        <TablePlugin />
+        <HorizontalRulePlugin />
+        <MarkdownShortcutPlugin transformers={NOTE_TRANSFORMERS} />
+        <CodeHighlightPlugin />
+        <PlaceholderPlugin />
+        <CalcPlugin />
+        <SelectionGuardPlugin />
+        <SlashPlugin />
+        <EmojiPlugin />
+        <WikilinkPlugin bridge={bridgeRef} />
+        <ShortcutsPlugin
+          onSave={onSave}
+          onFind={() => setFindOpen(true)}
+          onLink={() => setLinkRequest((n) => n + 1)}
+          onExitTop={onExitTop}
+        />
+        <EditorBridgePlugin editable={editable} onReady={onReady} onChange={onChange} />
+        {autofocus && <AutoFocusPlugin />}
+      </div>
+    </LexicalComposer>
   )
 }
