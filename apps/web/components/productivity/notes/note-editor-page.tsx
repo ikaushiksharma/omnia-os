@@ -16,7 +16,6 @@ import {
 import { Skeleton } from '@repo/ui/components/skeleton'
 import { cn } from '@repo/ui/lib/utils'
 import { type InfiniteData, useQueryClient } from '@tanstack/react-query'
-import type { Editor } from '@tiptap/core'
 import {
   AlertTriangle,
   Archive,
@@ -40,8 +39,8 @@ import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
-import type { EditorBridge } from './editor/extensions'
-import type { WikilinkItem } from './editor/extensions/wikilink'
+import type { EditorBridge, WikilinkItem } from './editor/bridge'
+import type { NoteEditorHandle } from './editor/handle'
 import { downloadText, importMarkdown, noteToMarkdown, safeFilename } from './editor/markdown'
 import { NoteEditor } from './editor/note-editor'
 import { useNoteAutosave } from './hooks/use-note-autosave'
@@ -137,7 +136,7 @@ function LoadedNote({ note, isNew }: { note: Note; isNew: boolean }) {
   const qc = useQueryClient()
   const { noteHref, search } = useNotesView()
   const autosave = useNoteAutosave(note)
-  const editorRef = useRef<Editor | null>(null)
+  const editorRef = useRef<NoteEditorHandle | null>(null)
   const titleRef = useRef<HTMLTextAreaElement>(null)
   const fileRef = useRef<HTMLInputElement>(null)
   const [historyOpen, setHistoryOpen] = useState(false)
@@ -157,7 +156,7 @@ function LoadedNote({ note, isNew }: { note: Note; isNew: boolean }) {
   const folderName = folders.data?.find((f) => f.id === note.folderId)?.name
 
   const bindEditor = useCallback(
-    (ed: Editor | null) => {
+    (ed: NoteEditorHandle | null) => {
       editorRef.current = ed
       autosave.bindEditor(ed)
     },
@@ -418,12 +417,7 @@ function LoadedNote({ note, isNew }: { note: Note; isNew: boolean }) {
         value={autosave.title}
         onChange={autosave.setTitle}
         onEnter={() => {
-          // Focus synchronously: TipTap's focus() waits a frame, so a fast typist's next key
-          // would still land in the title.
-          const ed = editorRef.current
-          if (!ed) return
-          ed.view.focus()
-          ed.commands.setTextSelection(1)
+          editorRef.current?.focusStart()
         }}
         disabled={trashed}
         autoFocus={isNew}

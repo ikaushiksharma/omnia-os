@@ -32,21 +32,21 @@ function makeNote(overrides: Partial<Note> = {}): Note {
   }
 }
 
-/** A stand-in for the TipTap editor: just enough for the hook. */
+/** A stand-in for the note editor handle: just enough for the hook. */
 function fakeEditor(initial: unknown) {
-  let json = initial
+  let content = initial
   return {
-    getJSON: () => json,
+    getDoc: () => content,
+    /** Test-only: pretend the user typed. */
     set: (next: unknown) => {
-      json = next
+      content = next
     },
-    commands: {
-      setContent: vi.fn((c: unknown) => {
-        json = c
-      }),
-      setTextSelection: vi.fn()
-    },
-    state: { selection: { from: 1, to: 1 }, doc: { content: { size: 10 } } }
+    setDoc: vi.fn((next: unknown) => {
+      content = next
+    }),
+    focusStart: vi.fn(),
+    getMarkdown: () => '',
+    appendMarkdown: vi.fn(() => false)
   }
 }
 
@@ -160,7 +160,7 @@ describe('useNoteAutosave', () => {
     await waitFor(() => expect(result.current.status).toBe('conflict'))
     act(() => result.current.resolveConflict('reload'))
     expect(result.current.title).toBe('Theirs')
-    expect(editor.getJSON()).toEqual(doc('theirs'))
+    expect(editor.getDoc()).toEqual(doc('theirs'))
   })
 
   it('flushes a pending save when the editor unmounts', async () => {

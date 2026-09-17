@@ -1,10 +1,19 @@
 'use client'
 
+import { autoUpdate, computePosition, flip, offset, shift } from '@floating-ui/dom'
+import { $isCodeNode } from '@lexical/code'
+import { $isLinkNode, TOGGLE_LINK_COMMAND } from '@lexical/link'
+import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
+import { $findMatchingParent, mergeRegister } from '@lexical/utils'
 import { Button } from '@repo/ui/components/button'
 import { Input } from '@repo/ui/components/input'
-import type { Editor } from '@tiptap/core'
-import { useEditorState } from '@tiptap/react'
-import { BubbleMenu } from '@tiptap/react/menus'
+import {
+  $getSelection,
+  $isRangeSelection,
+  COMMAND_PRIORITY_LOW,
+  FORMAT_TEXT_COMMAND,
+  SELECTION_CHANGE_COMMAND
+} from 'lexical'
 import {
   Bold,
   Code,
@@ -16,6 +25,8 @@ import {
   Unlink
 } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { $isCalcBlockNode } from './nodes/calc-node'
+import { useToolbarState } from './plugins/use-toolbar-state'
 import { ToolbarButton } from './toolbar-button'
 import { useRovingToolbar } from './use-roving-toolbar'
 
@@ -31,32 +42,85 @@ function normalizeUrl(raw: string): string {
  * page stays calm and phones don't get four rows of tiny buttons.
  */
 export function SelectionMenu({
-  editor,
   linkRequest
 }: {
-  editor: Editor
   /** Bumped by ⌘K to open the link field. */
   linkRequest: number
 }) {
+  const [editor] = useLexicalComposerContext()
+  const s = useToolbarState()
+  const [open, setOpen] = useState(false)
   const [linkMode, setLinkMode] = useState(false)
   const [url, setUrl] = useState('')
+  const menuRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const onToolbarKey = useRovingToolbar()
-  const s = useEditorState({
-    editor,
-    selector: ({ editor: e }) => ({
-      bold: e?.isActive('bold') ?? false,
-      italic: e?.isActive('italic') ?? false,
-      underline: e?.isActive('underline') ?? false,
-      strike: e?.isActive('strike') ?? false,
-      code: e?.isActive('code') ?? false,
-      highlight: e?.isActive('highlight') ?? false,
-      link: e?.isActive('link') ?? false
-    })
-  })
+
+  // ── Visibility ────────────────────────────────────────────────────────────
+  useEffect(() => {
+    const sync = () =>
+      setOpen(
+        editor.getEditorState().read(() => {
+          if (!editor.isEditable()) return false
+          const selection = $getSelection()
+          if (!$isRangeSelection(selection) || selection.isCollapsed()) return false
+          const block = $findMatchingParent(
+            selection.anchor.getNode(),
+            (node) => $isCodeNode(node) || $isCalcBlockNode(node)
+          )
+          return block === null
+        })
+      )
+    sync()
+    return mergeRegister(
+      editor.registerUpdateListener(sync),
+      editor.registerEditableListener(sync),
+      editor.registerCommand(
+        SELECTION_CHANGE_COMMAND,
+        () => {
+          sync()
+          return false
+        },
+        COMMAND_PRIORITY_LOW
+      )
+    )
+  }, [editor])
+
+  // ── Position ──────────────────────────────────────────────────────────────
+  const visible = open || linkMode
+  useEffect(() => {
+    const element = menuRef.current
+    if (!visible || !element) return
+    const reference = {
+      getBoundingClientRect: () => {
+        const selection = window.getSelection()
+        const range = selection && selection.rangeCount > 0 ? selection.getRangeAt(0) : null
+        return range?.getBoundingClientRect() ?? new DOMRect()
+      }
+    }
+    const place = () => {
+      void computePosition(reference, element, {
+        placement: 'top',
+        strategy: 'fixed',
+        middleware: [offset(8), flip({ padding: 8 }), shift({ padding: 8 })]
+      }).then(({ x, y }) => {
+        element.style.left = `${x}px`
+        element.style.top = `${y}px`
+      })
+    }
+    place()
+    return autoUpdate(reference as unknown as Element, element, place)
+  }, [visible])
 
   const openLink = useCallback(() => {
-    setUrl((editor.getAttributes('link').href as string | undefined) ?? '')
+    setUrl(
+      editor.getEditorState().read(() => {
+        const selection = $getSelection()
+        if (!$isRangeSelection(selection)) return ''
+        const link = $findMatchingParent(selection.anchor.getNode(), $isLinkNode)
+        return $isLinkNode(link) ? link.getURL() : ''
+      })
+    )
     setLinkMode(true)
     requestAnimationFrame(() => inputRef.current?.focus())
   }, [editor])
@@ -66,29 +130,25 @@ export function SelectionMenu({
   useEffect(() => {
     if (linkRequest <= handledRequest.current) return
     handledRequest.current = linkRequest
-    if (editor.state.selection.empty) editor.chain().extendMarkRange('link').run()
     openLink()
-  }, [linkRequest, editor, openLink])
+  }, [linkRequest, openLink])
 
   const applyLink = () => {
     const href = normalizeUrl(url)
-    const chain = editor.chain().focus().extendMarkRange('link')
-    if (href) chain.setLink({ href }).run()
-    else chain.unsetLink().run()
+    editor.dispatchCommand(TOGGLE_LINK_COMMAND, href || null)
     setLinkMode(false)
+    editor.focus()
   }
 
+  const format = (type: 'bold' | 'italic' | 'underline' | 'strikethrough' | 'code' | 'highlight') =>
+    editor.dispatchCommand(FORMAT_TEXT_COMMAND, type)
+
+  if (!visible) return null
+
   return (
-    <BubbleMenu
-      editor={editor}
-      options={{ placement: 'top', offset: 8 }}
-      shouldShow={({ editor: e, state, from, to }) => {
-        if (!e.isEditable || (from === to && !linkMode)) return false
-        const parent = state.selection.$from.parent
-        if (parent.type.spec.code) return false
-        return !e.isActive('wikilink') && !e.isActive('image')
-      }}
-      className="rounded-xl border border-glass-border bg-popover bg-[linear-gradient(rgba(0,0,0,0.06),rgba(0,0,0,0.06))] p-1 shadow-xl backdrop-blur-md dark:bg-[linear-gradient(rgba(0,0,0,0.5),rgba(0,0,0,0.5))]"
+    <div
+      ref={menuRef}
+      className="fixed z-50 rounded-xl border border-glass-border bg-popover bg-[linear-gradient(rgba(0,0,0,0.06),rgba(0,0,0,0.06))] p-1 shadow-xl backdrop-blur-md dark:bg-[linear-gradient(rgba(0,0,0,0.5),rgba(0,0,0,0.5))]"
     >
       {linkMode ? (
         <form
@@ -106,7 +166,7 @@ export function SelectionMenu({
               if (e.key === 'Escape') {
                 e.preventDefault()
                 setLinkMode(false)
-                editor.commands.focus()
+                editor.focus()
               }
             }}
             placeholder="Paste or type a link"
@@ -124,8 +184,9 @@ export function SelectionMenu({
               className="size-8"
               aria-label="Remove link"
               onClick={() => {
-                editor.chain().focus().extendMarkRange('link').unsetLink().run()
+                editor.dispatchCommand(TOGGLE_LINK_COMMAND, null)
                 setLinkMode(false)
+                editor.focus()
               }}
             >
               <Unlink />
@@ -144,7 +205,7 @@ export function SelectionMenu({
             label="Bold"
             shortcut="⌘B"
             active={s.bold}
-            onClick={() => editor.chain().focus().toggleBold().run()}
+            onClick={() => format('bold')}
           >
             <Bold />
           </ToolbarButton>
@@ -152,7 +213,7 @@ export function SelectionMenu({
             label="Italic"
             shortcut="⌘I"
             active={s.italic}
-            onClick={() => editor.chain().focus().toggleItalic().run()}
+            onClick={() => format('italic')}
           >
             <Italic />
           </ToolbarButton>
@@ -160,7 +221,7 @@ export function SelectionMenu({
             label="Underline"
             shortcut="⌘U"
             active={s.underline}
-            onClick={() => editor.chain().focus().toggleUnderline().run()}
+            onClick={() => format('underline')}
           >
             <Underline />
           </ToolbarButton>
@@ -168,7 +229,7 @@ export function SelectionMenu({
             label="Strikethrough"
             shortcut="⌘⇧S"
             active={s.strike}
-            onClick={() => editor.chain().focus().toggleStrike().run()}
+            onClick={() => format('strikethrough')}
           >
             <Strikethrough />
           </ToolbarButton>
@@ -176,7 +237,7 @@ export function SelectionMenu({
             label="Inline code"
             shortcut="⌘E"
             active={s.code}
-            onClick={() => editor.chain().focus().toggleCode().run()}
+            onClick={() => format('code')}
           >
             <Code />
           </ToolbarButton>
@@ -184,7 +245,7 @@ export function SelectionMenu({
             label="Highlight"
             shortcut="⌘⇧H"
             active={s.highlight}
-            onClick={() => editor.chain().focus().toggleHighlight().run()}
+            onClick={() => format('highlight')}
           >
             <Highlighter />
           </ToolbarButton>
@@ -193,6 +254,6 @@ export function SelectionMenu({
           </ToolbarButton>
         </div>
       )}
-    </BubbleMenu>
+    </div>
   )
 }
