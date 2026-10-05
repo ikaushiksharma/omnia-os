@@ -22,6 +22,7 @@ export {
 interface ThemeStore {
   config: ThemeConfig
   setPreset: (presetId: string) => void
+  setAmbient: (ambient: boolean) => void
   setRefractionIntensity: (value: number) => void
   reset: () => void
 }
@@ -40,8 +41,27 @@ function applyThemeToDOM(config: ThemeConfig) {
 
   // Apply preset as data attribute so predefined CSS variables from themes.css can kick in
   root.setAttribute('data-theme', config.presetId)
+  if (config.ambient) root.setAttribute('data-ambient', 'on')
+  else root.removeAttribute('data-ambient')
   // Apply refraction intensity
   root.style.setProperty('--refraction-intensity', config.refractionIntensity.toString())
+}
+
+function parseStored(raw: string): ThemeConfig | null {
+  try {
+    return normalize(JSON.parse(raw))
+  } catch {
+    return null
+  }
+}
+
+function readStored(): ThemeConfig | null {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY)
+    return raw ? parseStored(raw) : null
+  } catch {
+    return null
+  }
 }
 
 export function ThemeStoreProvider({ children }: { children: ReactNode }) {
@@ -50,28 +70,42 @@ export function ThemeStoreProvider({ children }: { children: ReactNode }) {
   const [config, setConfig] = useState<ThemeConfig>(defaultConfig)
   const [mounted, setMounted] = useState(false)
 
-  // Load from localStorage on mount
+  // Load from localStorage on mount, and follow changes made in other tabs.
   useEffect(() => {
-    const stored = localStorage.getItem(STORAGE_KEY)
-    if (stored) {
-      try {
-        setConfig(normalize(JSON.parse(stored)))
-      } catch {
-        // Invalid JSON, use defaults
-      }
-    }
+    const stored = readStored()
+    if (stored) setConfig(stored)
     setMounted(true)
+
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== STORAGE_KEY) return
+      const next = event.newValue ? parseStored(event.newValue) : defaultConfig
+      if (next) setConfig(next)
+    }
+    window.addEventListener('storage', onStorage)
+    return () => window.removeEventListener('storage', onStorage)
   }, [])
 
   // Apply theme to DOM and save to localStorage
   useEffect(() => {
     if (!mounted) return
     applyThemeToDOM(config)
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(config))
+    try {
+      const serialized = JSON.stringify(config)
+      // Skip identical writes so a cross-tab update does not echo back.
+      if (localStorage.getItem(STORAGE_KEY) !== serialized) {
+        localStorage.setItem(STORAGE_KEY, serialized)
+      }
+    } catch {
+      // Storage blocked or full: the theme still applies for this session.
+    }
   }, [config, mounted])
 
   const setPreset = useCallback((presetId: string) => {
     setConfig((prev) => ({ ...prev, presetId }))
+  }, [])
+
+  const setAmbient = useCallback((ambient: boolean) => {
+    setConfig((prev) => ({ ...prev, ambient }))
   }, [])
 
   const setRefractionIntensity = useCallback((value: number) => {
@@ -90,6 +124,7 @@ export function ThemeStoreProvider({ children }: { children: ReactNode }) {
       value={{
         config,
         setPreset,
+        setAmbient,
         setRefractionIntensity,
         reset
       }}

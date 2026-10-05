@@ -13,12 +13,12 @@ const META: Record<
   saving: { label: 'Saving…', icon: Loader2, className: 'text-muted-foreground' },
   saved: { label: 'Saved', icon: Check, className: 'text-muted-foreground' },
   offline: {
-    label: 'Offline — kept on this device',
+    label: 'Offline, kept on this device',
     icon: CloudOff,
-    className: 'text-[var(--viz-warning)]'
+    className: 'text-warning'
   },
-  conflict: { label: 'Conflict', icon: AlertTriangle, className: 'text-[var(--viz-critical)]' },
-  error: { label: 'Not saved', icon: AlertTriangle, className: 'text-[var(--viz-critical)]' }
+  conflict: { label: 'Conflict', icon: AlertTriangle, className: 'text-destructive' },
+  error: { label: 'Not saved', icon: AlertTriangle, className: 'text-destructive' }
 }
 
 /**
@@ -47,7 +47,13 @@ export function SaveStatusPill({
   const content = (
     <>
       {Icon && (
-        <Icon className={cn('size-3.5', status === 'saving' && 'animate-spin')} aria-hidden />
+        <Icon
+          className={cn(
+            'size-3.5',
+            status === 'saving' && 'animate-spin motion-reduce:animate-none'
+          )}
+          aria-hidden
+        />
       )}
       <span className="max-w-[16rem] truncate">{meta.label}</span>
     </>
@@ -63,7 +69,7 @@ export function SaveStatusPill({
         <button
           type="button"
           onClick={onRetry}
-          className="inline-flex items-center gap-1 underline-offset-2 hover:underline"
+          className="inline-flex items-center gap-1 rounded-sm underline-offset-2 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
         >
           {content} · Retry
         </button>

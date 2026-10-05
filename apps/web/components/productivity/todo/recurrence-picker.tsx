@@ -1,17 +1,17 @@
 'use client'
 
 import type { RecurrenceRule } from '@repo/api-client'
+import { Button } from '@repo/ui/components/button'
+import { Input } from '@repo/ui/components/input'
+import { Label } from '@repo/ui/components/label'
+import { Popover, PopoverContent, PopoverTrigger } from '@repo/ui/components/popover'
+import { ToggleGroup, ToggleGroupItem } from '@repo/ui/components/toggle-group'
 import { cn } from '@repo/ui/lib/utils'
 import { RotateCcw, X } from 'lucide-react'
-import { useState } from 'react'
+import { useId, useState } from 'react'
 
 const DAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa']
-const PRESET_LABELS: Record<string, string> = {
-  none: 'Does not repeat',
-  daily: 'Daily',
-  weekly: 'Weekly',
-  monthly: 'Monthly'
-}
+const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 
 interface RecurrencePickerProps {
   value: RecurrenceRule | null
@@ -19,6 +19,7 @@ interface RecurrencePickerProps {
 }
 
 export function RecurrencePicker({ value, onChange }: RecurrencePickerProps) {
+  const id = useId()
   const [open, setOpen] = useState(false)
   const [type, setType] = useState<RecurrenceRule['type']>(value?.type ?? 'daily')
   const [interval, setInterval] = useState(value?.interval ?? 1)
@@ -44,142 +45,137 @@ export function RecurrencePicker({ value, onChange }: RecurrencePickerProps) {
     setOpen(false)
   }
 
-  function toggleDay(day: number) {
-    setDaysOfWeek((prev) =>
-      prev.includes(day) ? prev.filter((d) => d !== day) : [...prev, day].sort()
-    )
-  }
-
-  const label = value ? describeRule(value) : PRESET_LABELS.none
+  const rule = value ? describeRule(value) : 'Does not repeat'
+  const label = rule.charAt(0).toUpperCase() + rule.slice(1)
+  const unit = type === 'daily' ? 'day(s)' : type === 'weekly' ? 'week(s)' : 'month(s)'
 
   return (
-    <div className="relative">
-      <button
-        type="button"
-        onClick={() => setOpen((o) => !o)}
-        className={cn(
-          'flex items-center gap-1.5 text-xs rounded-md border px-2 py-1 transition-colors',
-          value
-            ? 'border-primary/40 bg-primary/10 text-primary'
-            : 'border-border/40 bg-transparent text-muted-foreground hover:text-foreground hover:border-border/70'
-        )}
-      >
-        <RotateCcw className="h-3 w-3" />
-        {label}
-        {value && (
-          <X
-            className="h-2.5 w-2.5 ml-0.5 hover:text-destructive"
-            onClick={(e) => {
-              e.stopPropagation()
-              handleClear()
-            }}
-          />
-        )}
-      </button>
+    <div className="inline-flex items-center gap-1">
+      <Popover open={open} onOpenChange={setOpen}>
+        <PopoverTrigger asChild>
+          <Button
+            type="button"
+            variant="outline"
+            size="xs"
+            className={cn(value && 'border-primary/50 text-primary')}
+          >
+            <RotateCcw />
+            {label}
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent align="start" className="w-64 space-y-4">
+          <div className="space-y-1.5">
+            <p id={`${id}-type`} className="text-xs font-medium text-muted-foreground">
+              Repeat
+            </p>
+            <ToggleGroup
+              type="single"
+              variant="outline"
+              size="sm"
+              value={type}
+              onValueChange={(v) => {
+                if (v) setType(v as RecurrenceRule['type'])
+              }}
+              aria-labelledby={`${id}-type`}
+              className="grid w-full grid-cols-3"
+            >
+              {(['daily', 'weekly', 'monthly'] as const).map((t) => (
+                <ToggleGroupItem key={t} value={t} className="text-xs capitalize">
+                  {t}
+                </ToggleGroupItem>
+              ))}
+            </ToggleGroup>
+          </div>
 
-      {open && (
-        <>
-          <div role="none" className="fixed inset-0 z-30" onClick={() => setOpen(false)} />
-          <div className="absolute left-0 top-full mt-1 z-40 w-64 rounded-xl border border-border/50 bg-popover shadow-xl p-4 space-y-4">
-            {/* Type selector */}
-            <div className="space-y-1">
-              <p className="text-[11px] font-medium text-muted-foreground">Repeat</p>
-              <div className="grid grid-cols-3 gap-1">
-                {(['daily', 'weekly', 'monthly'] as const).map((t) => (
-                  <button
-                    key={t}
-                    type="button"
-                    onClick={() => setType(t)}
-                    className={cn(
-                      'rounded-md py-1 text-xs font-medium border transition-colors capitalize',
-                      type === t
-                        ? 'border-primary/50 bg-primary/10 text-primary'
-                        : 'border-border/40 text-muted-foreground hover:border-border/70'
-                    )}
+          <div className="flex items-center gap-2">
+            <Label htmlFor={`${id}-interval`} className="shrink-0 text-xs text-muted-foreground">
+              Every
+            </Label>
+            <Input
+              id={`${id}-interval`}
+              type="number"
+              min={1}
+              max={99}
+              value={interval}
+              onChange={(e) => setInterval(Math.max(1, parseInt(e.target.value, 10) || 1))}
+              className="h-8 w-16 text-center tabular-nums"
+            />
+            <span className="text-xs text-muted-foreground">{unit}</span>
+          </div>
+
+          {type === 'weekly' && (
+            <div className="space-y-1.5">
+              <p id={`${id}-days`} className="text-xs font-medium text-muted-foreground">
+                On days
+              </p>
+              <ToggleGroup
+                type="multiple"
+                value={daysOfWeek.map(String)}
+                onValueChange={(v) => setDaysOfWeek(v.map(Number).sort((a, b) => a - b))}
+                aria-labelledby={`${id}-days`}
+                className="flex-nowrap gap-1"
+              >
+                {DAYS.map((d, i) => (
+                  <ToggleGroupItem
+                    key={d}
+                    value={String(i)}
+                    aria-label={DAY_NAMES[i]}
+                    className="size-7 min-w-7 rounded-full p-0 text-xs data-[state=on]:bg-primary data-[state=on]:text-primary-foreground"
                   >
-                    {t}
-                  </button>
+                    {d}
+                  </ToggleGroupItem>
                 ))}
-              </div>
+              </ToggleGroup>
             </div>
+          )}
 
-            {/* Interval */}
+          {type === 'monthly' && (
             <div className="flex items-center gap-2">
-              <p className="text-[11px] font-medium text-muted-foreground shrink-0">Every</p>
-              <input
+              <Label htmlFor={`${id}-dom`} className="shrink-0 text-xs text-muted-foreground">
+                On the
+              </Label>
+              <Input
+                id={`${id}-dom`}
                 type="number"
                 min={1}
-                max={99}
-                value={interval}
-                onChange={(e) => setInterval(Math.max(1, parseInt(e.target.value) || 1))}
-                className="w-14 rounded-md border border-border/50 bg-muted/30 px-2 py-1 text-xs text-center focus:outline-none focus:ring-1 focus:ring-primary/50"
+                max={31}
+                value={dayOfMonth}
+                onChange={(e) =>
+                  setDayOfMonth(Math.max(1, Math.min(31, parseInt(e.target.value, 10) || 1)))
+                }
+                className="h-8 w-16 text-center tabular-nums"
               />
-              <p className="text-[11px] text-muted-foreground">
-                {type === 'daily' ? 'day(s)' : type === 'weekly' ? 'week(s)' : 'month(s)'}
-              </p>
+              <span className="text-xs text-muted-foreground">of each month</span>
             </div>
+          )}
 
-            {/* Weekly day picker */}
-            {type === 'weekly' && (
-              <div className="space-y-1">
-                <p className="text-[11px] font-medium text-muted-foreground">On days</p>
-                <div className="flex gap-1">
-                  {DAYS.map((d, i) => (
-                    <button
-                      key={d}
-                      type="button"
-                      onClick={() => toggleDay(i)}
-                      className={cn(
-                        'h-7 w-7 rounded-full text-[11px] font-medium border transition-colors',
-                        daysOfWeek.includes(i)
-                          ? 'border-primary bg-primary text-primary-foreground'
-                          : 'border-border/40 text-muted-foreground hover:border-border/70'
-                      )}
-                    >
-                      {d}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Monthly day picker */}
-            {type === 'monthly' && (
-              <div className="flex items-center gap-2">
-                <p className="text-[11px] font-medium text-muted-foreground shrink-0">On the</p>
-                <input
-                  type="number"
-                  min={1}
-                  max={31}
-                  value={dayOfMonth}
-                  onChange={(e) =>
-                    setDayOfMonth(Math.max(1, Math.min(31, parseInt(e.target.value) || 1)))
-                  }
-                  className="w-14 rounded-md border border-border/50 bg-muted/30 px-2 py-1 text-xs text-center focus:outline-none focus:ring-1 focus:ring-primary/50"
-                />
-                <p className="text-[11px] text-muted-foreground">of each month</p>
-              </div>
-            )}
-
-            {/* Actions */}
-            <div className="flex gap-2 pt-1 border-t border-border/30">
-              <button
-                type="button"
-                onClick={handleClear}
-                className="flex-1 rounded-md border border-border/40 py-1.5 text-xs text-muted-foreground hover:text-foreground hover:border-border/70 transition-colors"
-              >
-                Remove
-              </button>
-              <button
-                type="button"
-                onClick={handleSave}
-                className="flex-1 rounded-md bg-primary/10 border border-primary/30 text-primary py-1.5 text-xs font-medium hover:bg-primary/20 transition-colors"
-              >
-                Save
-              </button>
-            </div>
+          <div className="flex gap-2 border-t pt-3">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={handleClear}
+              className="flex-1"
+            >
+              Remove
+            </Button>
+            <Button type="button" size="sm" onClick={handleSave} className="flex-1">
+              Save
+            </Button>
           </div>
-        </>
+        </PopoverContent>
+      </Popover>
+      {value && (
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-xs"
+          aria-label="Stop repeating"
+          onClick={handleClear}
+          className="text-muted-foreground hover:text-destructive"
+        >
+          <X />
+        </Button>
       )}
     </div>
   )

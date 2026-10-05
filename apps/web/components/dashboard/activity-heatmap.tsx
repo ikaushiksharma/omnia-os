@@ -3,8 +3,8 @@
 import type { HeatmapDay } from '@repo/api-client'
 import { Skeleton } from '@repo/ui/components/skeleton'
 import { CalendarRange } from 'lucide-react'
-import { useMemo, useState } from 'react'
-import { CardHead, DashCard, formatDayLabel, formatMinutes } from './shared'
+import { type KeyboardEvent, useMemo, useRef, useState } from 'react'
+import { CardError, CardHead, DashCard, formatDayLabel, formatMinutes } from './shared'
 
 const LEVEL_COLORS = [
   'var(--viz-seq-0)',
@@ -26,8 +26,56 @@ function weekdayIndex(date: Date) {
   return (date.getDay() + 6) % 7
 }
 
-export function ActivityHeatmap({ days, loading }: { days: HeatmapDay[]; loading: boolean }) {
+function longDate(isoDate: string) {
+  return parseDate(isoDate).toLocaleDateString(undefined, {
+    weekday: 'long',
+    month: 'long',
+    day: 'numeric'
+  })
+}
+
+function plural(count: number, noun: string) {
+  return `${count} ${noun}${count === 1 ? '' : 's'}`
+}
+
+function dayLabel(day: HeatmapDay) {
+  const { tasks, habits, notes, focusMinutes } = day.breakdown
+  return `${longDate(day.date)}: ${plural(day.count, 'action')}. ${plural(tasks, 'task')}, ${plural(habits, 'habit')}, ${plural(notes, 'note')}, ${formatMinutes(focusMinutes)} focus`
+}
+
+/** Arrow keys move through the grid: up/down by a day, left/right by a week. */
+const KEY_STEP: Record<string, number> = { ArrowUp: -1, ArrowDown: 1, ArrowLeft: -7, ArrowRight: 7 }
+
+export function ActivityHeatmap({
+  days,
+  loading,
+  error,
+  onRetry
+}: {
+  days: HeatmapDay[]
+  loading: boolean
+  error: boolean
+  onRetry: () => void
+}) {
   const [hovered, setHovered] = useState<HeatmapDay | null>(null)
+  // One tab stop for the whole grid (roving tabindex), starting on the latest day.
+  const [activeDate, setActiveDate] = useState<string | null>(null)
+  const gridRef = useRef<HTMLFieldSetElement>(null)
+  const currentDate = activeDate ?? days[days.length - 1]?.date
+
+  const onGridKeyDown = (event: KeyboardEvent<HTMLFieldSetElement>) => {
+    const step =
+      KEY_STEP[event.key] ??
+      (event.key === 'Home' ? -Infinity : event.key === 'End' ? Infinity : undefined)
+    if (step === undefined) return
+    event.preventDefault()
+    const index = days.findIndex((day) => day.date === currentDate)
+    const nextIndex = Math.min(days.length - 1, Math.max(0, index + step))
+    const next = days[nextIndex]
+    if (!next) return
+    setActiveDate(next.date)
+    gridRef.current?.querySelector<HTMLButtonElement>(`[data-date="${next.date}"]`)?.focus()
+  }
 
   const { weeks, monthLabels, total, activeDays } = useMemo(() => {
     const first = days[0]
@@ -65,10 +113,16 @@ export function ActivityHeatmap({ days, loading }: { days: HeatmapDay[]; loading
     <DashCard>
       <CardHead
         title="Activity"
-        description={`${activeDays} active days · ${total} actions in the last ${days.length} days`}
+        description={
+          loading
+            ? 'Loading activity…'
+            : error
+              ? 'Activity unavailable'
+              : `${activeDays} active days · ${total} actions in the last ${days.length} days`
+        }
         icon={CalendarRange}
         action={
-          <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+          <div className="hidden items-center gap-1.5 text-xs text-muted-foreground sm:flex">
             <span>Less</span>
             {LEVEL_COLORS.map((color) => (
               <span
@@ -85,13 +139,15 @@ export function ActivityHeatmap({ days, loading }: { days: HeatmapDay[]; loading
 
       <div className="px-5 pb-5">
         {loading ? (
-          <Skeleton className="h-[132px] w-full rounded-xl" />
+          <Skeleton className="h-[132px] w-full rounded-lg" />
+        ) : error ? (
+          <CardError onRetry={onRetry} />
         ) : (
           <div className="relative">
-            {/* Hover readout sits in a fixed slot so cells never shift under the cursor. */}
-            <div className="mb-2 flex h-8 items-center">
+            {/* Readout sits in a fixed slot so cells never shift under the cursor. */}
+            <div className="mb-2 flex min-h-8 items-center" aria-hidden>
               {hovered ? (
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs tabular-nums">
                   <span className="font-medium">{formatDayLabel(hovered.date)}</span>
                   <span className="text-muted-foreground">
                     {hovered.breakdown.tasks} tasks · {hovered.breakdown.habits} habits ·{' '}
@@ -101,19 +157,19 @@ export function ActivityHeatmap({ days, loading }: { days: HeatmapDay[]; loading
                 </div>
               ) : (
                 <span className="text-muted-foreground text-xs">
-                  Hover a day to see what happened.
+                  Hover or focus a day to see what happened.
                 </span>
               )}
             </div>
 
             <div className="overflow-x-auto pb-1">
               <div className="flex min-w-max gap-1.5">
-                <div className="flex w-7 shrink-0 flex-col gap-[3px] pt-[18px]">
+                <div className="flex w-8 shrink-0 flex-col gap-[3px] pt-[22px]" aria-hidden>
                   {WEEKDAY_LABELS.map((label, index) => (
                     <span
                       // biome-ignore lint/suspicious/noArrayIndexKey: fixed weekday row order
                       key={index}
-                      className="h-3 text-[9px] text-muted-foreground leading-3"
+                      className="h-3 text-xs text-muted-foreground leading-3"
                     >
                       {label}
                     </span>
@@ -121,11 +177,11 @@ export function ActivityHeatmap({ days, loading }: { days: HeatmapDay[]; loading
                 </div>
 
                 <div className="flex flex-col gap-1">
-                  <div className="relative h-3.5">
+                  <div className="relative h-[18px]" aria-hidden>
                     {monthLabels.map(({ index, label }) => (
                       <span
                         key={`${label}-${index}`}
-                        className="absolute text-[10px] text-muted-foreground"
+                        className="absolute text-xs text-muted-foreground leading-4"
                         style={{ left: `${index * 15}px` }}
                       >
                         {label}
@@ -133,7 +189,14 @@ export function ActivityHeatmap({ days, loading }: { days: HeatmapDay[]; loading
                     ))}
                   </div>
 
-                  <div className="flex gap-[3px]">
+                  <fieldset
+                    ref={gridRef}
+                    className="m-0 flex min-w-0 gap-[3px] border-0 p-0"
+                    onKeyDown={onGridKeyDown}
+                  >
+                    <legend className="sr-only">
+                      Daily activity. Use arrow keys to move between days.
+                    </legend>
                     {weeks.map((week, weekIndex) => (
                       <div
                         // biome-ignore lint/suspicious/noArrayIndexKey: weeks are positional
@@ -155,20 +218,24 @@ export function ActivityHeatmap({ days, loading }: { days: HeatmapDay[]; loading
                             <button
                               key={day.date}
                               type="button"
+                              data-date={day.date}
+                              tabIndex={day.date === currentDate ? 0 : -1}
                               onMouseEnter={() => setHovered(day)}
-                              onFocus={() => setHovered(day)}
+                              onFocus={() => {
+                                setHovered(day)
+                                setActiveDate(day.date)
+                              }}
                               onMouseLeave={() => setHovered(null)}
                               onBlur={() => setHovered(null)}
-                              title={`${formatDayLabel(day.date)} — ${day.count} actions`}
-                              aria-label={`${day.date}: ${day.count} actions`}
-                              className="size-3 rounded-[3px] outline-none ring-offset-1 ring-offset-transparent transition-transform duration-150 hover:scale-125 focus-visible:ring-2 focus-visible:ring-primary"
+                              aria-label={dayLabel(day)}
+                              className="size-3 rounded-[3px] outline-none transition-transform duration-150 hover:scale-125 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-card motion-reduce:hover:scale-100"
                               style={{ backgroundColor: LEVEL_COLORS[day.level] }}
                             />
                           )
                         })}
                       </div>
                     ))}
-                  </div>
+                  </fieldset>
                 </div>
               </div>
             </div>

@@ -6,7 +6,7 @@ import { Check, SkipForward, X } from 'lucide-react'
 
 /**
  * The boolean habit control: a 44px target (thumb-sized), whose state is carried by an icon
- * as well as colour. Tapping toggles done ↔ not logged; skip/missed live in the row menu.
+ * as well as colour. Tapping toggles done or not logged; skip/missed live in the row menu.
  */
 export function HabitCheck({
   outcome,
@@ -39,15 +39,15 @@ export function HabitCheck({
       aria-label={label}
       title={label}
       className={cn(
-        'group/check flex shrink-0 items-center justify-center rounded-full border-2 transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-50 active:scale-90',
+        'group/check flex shrink-0 items-center justify-center rounded-full border-2 transition-[color,background-color,border-color,transform] duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-50 active:scale-90 motion-reduce:active:scale-100',
         size === 'md' ? 'size-11' : 'size-9',
-        done && 'border-transparent text-white shadow-[0_0_14px_-3px_var(--viz-good)]',
+        done && 'border-transparent text-white',
         outcome === 'skipped' && 'border-dashed border-[var(--viz-muted)] text-[var(--viz-muted)]',
         outcome === 'missed' && 'border-[var(--viz-critical)] text-[var(--viz-critical)]',
         !done &&
           outcome !== 'skipped' &&
           outcome !== 'missed' &&
-          'border-glass-border text-transparent hover:border-[var(--viz-good)] hover:text-[var(--viz-good)]/60'
+          'border-muted-foreground/50 bg-background text-transparent hover:border-[var(--viz-good)] hover:text-[var(--viz-good)]'
       )}
       style={done ? { backgroundColor: 'var(--viz-good)' } : undefined}
     >

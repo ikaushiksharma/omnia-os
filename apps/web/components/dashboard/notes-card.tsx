@@ -7,7 +7,7 @@ import { ArrowRight, FileText, NotebookPen, Plus, Sun } from 'lucide-react'
 import Link from 'next/link'
 import { useCreateNote, useOpenDailyNote } from '@/components/productivity/notes/use-note-actions'
 import { useToday } from '@/lib/hooks/use-today'
-import { CardHead, DashCard, EmptyState } from './shared'
+import { CardError, CardHead, DashCard, EmptyState } from './shared'
 
 function relativeDay(iso: string) {
   const date = new Date(iso)
@@ -20,10 +20,14 @@ function relativeDay(iso: string) {
 
 export function NotesCard({
   notes,
-  loading
+  loading,
+  error,
+  onRetry
 }: {
   notes?: DashboardData['notes']
   loading: boolean
+  error: boolean
+  onRetry: () => void
 }) {
   const recent = notes?.recent ?? []
   const today = useToday()
@@ -34,35 +38,35 @@ export function NotesCard({
     <DashCard className="min-h-[280px]">
       <CardHead
         title="Recent notes"
-        description={notes ? `${notes.total} in your library` : 'Loading notes…'}
+        description={
+          notes ? `${notes.total} in your library` : error ? 'Notes unavailable' : 'Loading notes…'
+        }
         icon={NotebookPen}
         action={
           <div className="flex items-center gap-1">
             <Button
               variant="ghost"
-              size="icon"
-              className="size-7"
+              size="icon-sm"
               aria-label="Open today’s note"
               title="Today’s note"
               disabled={!today || daily.isPending}
               onClick={() => today && daily.mutate({ today })}
             >
-              <Sun className="size-3.5" />
+              <Sun aria-hidden />
             </Button>
             <Button
               variant="ghost"
-              size="icon"
-              className="size-7"
+              size="icon-sm"
               aria-label="New note"
               title="New note"
               disabled={create.isPending}
               onClick={() => create.mutate({})}
             >
-              <Plus className="size-3.5" />
+              <Plus aria-hidden />
             </Button>
-            <Button variant="ghost" size="sm" asChild className="h-7 px-2 text-xs">
+            <Button variant="ghost" size="xs" asChild>
               <Link href="/productivity/notes">
-                All <ArrowRight className="size-3" />
+                All <ArrowRight aria-hidden />
               </Link>
             </Button>
           </div>
@@ -72,9 +76,11 @@ export function NotesCard({
       {loading ? (
         <div className="space-y-2 px-5 pb-5">
           {['a', 'b', 'c'].map((key) => (
-            <Skeleton key={key} className="h-12 w-full rounded-xl" />
+            <Skeleton key={key} className="h-12 w-full rounded-lg" />
           ))}
         </div>
+      ) : error ? (
+        <CardError onRetry={onRetry} />
       ) : recent.length === 0 ? (
         <EmptyState
           icon={FileText}
@@ -83,7 +89,7 @@ export function NotesCard({
             <Button
               variant="outline"
               size="sm"
-              className="mt-1 h-8 rounded-lg text-xs"
+              disabled={create.isPending}
               onClick={() => create.mutate({})}
             >
               Write your first note
@@ -96,19 +102,17 @@ export function NotesCard({
             <li key={note.id}>
               <Link
                 href={`/productivity/notes/${note.id}`}
-                className="group block rounded-xl px-3 py-2.5 transition-colors hover:bg-accent/50"
+                className="group block rounded-lg px-3 py-2.5 transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                <p className="truncate font-medium text-sm transition-colors group-hover:text-primary">
-                  {note.title || 'Untitled'}
-                </p>
+                <p className="truncate font-medium text-sm">{note.title || 'Untitled'}</p>
                 <div className="mt-0.5 flex items-center gap-2">
-                  <span className="shrink-0 text-[11px] text-muted-foreground">
+                  <span className="shrink-0 text-xs text-muted-foreground">
                     {relativeDay(note.updatedAt)}
                   </span>
                   {note.tags.slice(0, 2).map((tag) => (
                     <span
                       key={tag}
-                      className="truncate rounded bg-primary/10 px-1.5 py-0.5 text-[10px] text-primary"
+                      className="truncate rounded bg-muted px-1.5 py-0.5 text-xs text-muted-foreground"
                     >
                       {tag}
                     </span>

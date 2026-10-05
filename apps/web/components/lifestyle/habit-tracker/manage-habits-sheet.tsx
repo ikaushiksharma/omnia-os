@@ -27,6 +27,7 @@ import {
   SheetTitle
 } from '@repo/ui/components/sheet'
 import { Skeleton } from '@repo/ui/components/skeleton'
+import { ErrorState } from '@repo/ui/components/state'
 import { cn } from '@repo/ui/lib/utils'
 import { Archive, ArchiveRestore, GripVertical, Pencil, Trash2 } from 'lucide-react'
 import { useState } from 'react'
@@ -46,7 +47,7 @@ function SortableHabit({ habit, onEdit }: { habit: Habit; onEdit: (h: Habit) => 
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
       className={cn(
-        'flex items-center gap-2 rounded-xl border border-glass-border bg-card/80 p-2',
+        'flex items-center gap-2 rounded-xl border border-border bg-card p-2',
         isDragging && 'z-10 shadow-lg ring-2 ring-primary/40'
       )}
     >
@@ -117,8 +118,8 @@ export function ManageHabitsSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="w-full overflow-y-auto bg-background/90 sm:max-w-md">
-        <SheetHeader className="border-b border-glass-border">
+      <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-md">
+        <SheetHeader className="border-b border-border">
           <SheetTitle>Manage habits</SheetTitle>
           <SheetDescription>
             Drag to set the order they appear in. Archived habits keep their history.
@@ -131,6 +132,13 @@ export function ManageHabitsSheet({
             </h3>
             {active.isLoading ? (
               <Skeleton className="h-40 w-full rounded-xl" />
+            ) : active.isError ? (
+              <ErrorState
+                compact
+                title="Couldn't load your habits"
+                onRetry={() => active.refetch()}
+                className="rounded-xl border"
+              />
             ) : habits.length === 0 ? (
               <p className="text-sm text-muted-foreground">No active habits.</p>
             ) : (
@@ -153,6 +161,14 @@ export function ManageHabitsSheet({
             )}
           </section>
 
+          {all.isError && (
+            <ErrorState
+              compact
+              title="Couldn't load archived habits"
+              onRetry={() => all.refetch()}
+              className="rounded-xl border"
+            />
+          )}
           {archived.length > 0 && (
             <section className="grid gap-2" aria-labelledby="archived-habits">
               <h3 id="archived-habits" className="font-medium text-sm">
@@ -162,7 +178,7 @@ export function ManageHabitsSheet({
                 {archived.map((h) => (
                   <li
                     key={h.id}
-                    className="flex items-center gap-2 rounded-xl border border-dashed border-glass-border p-2"
+                    className="flex items-center gap-2 rounded-xl border border-dashed border-border p-2"
                   >
                     <HabitIcon habit={h} className="size-8 text-base opacity-60" />
                     <span className="min-w-0 flex-1 truncate text-sm text-muted-foreground">

@@ -14,11 +14,99 @@ import { Button } from '@repo/ui/components/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@repo/ui/components/popover'
 import { cn } from '@repo/ui/lib/utils'
 import { Check, Eraser, SkipForward, X } from 'lucide-react'
+import { type ReactNode, useState } from 'react'
 import { dayLabel, OUTCOME_META } from './habit-display'
 import { NumericStepper } from './numeric-stepper'
 import { type LogAction, useHabitLog } from './use-habit-actions'
 
 const WEEKDAY_HEADERS = [1, 2, 3, 4, 5, 6, 0]
+
+function DayEditor({
+  habit,
+  date,
+  today,
+  outcome,
+  log,
+  onWrite,
+  children
+}: {
+  habit: Habit
+  date: DayKey
+  today: DayKey
+  outcome: DayOutcome | undefined
+  log: HabitLog | null
+  onWrite: (action: LogAction) => void
+  children: ReactNode
+}) {
+  const [open, setOpen] = useState(false)
+  const meta = outcome ? OUTCOME_META[outcome] : null
+  const label = `${dayLabel(date, today)}: ${meta?.label ?? 'Not logged'}. Edit`
+  const act = (action: LogAction) => {
+    onWrite(action)
+    setOpen(false)
+  }
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          aria-label={label}
+          className="rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          {children}
+        </button>
+      </PopoverTrigger>
+      <PopoverContent className="w-64 p-3">
+        <p className="mb-2 font-medium text-sm">{dayLabel(date, today)}</p>
+        {habit.type === 'numeric' ? (
+          <NumericStepper
+            habit={habit}
+            log={log}
+            onSetValue={(value) =>
+              onWrite(value > 0 ? { kind: 'set', input: { value } } : { kind: 'clear' })
+            }
+          />
+        ) : (
+          <Button
+            size="sm"
+            className="w-full"
+            variant={outcome === 'completed' ? 'outline' : 'default'}
+            onClick={() => act({ kind: 'set', input: { status: 'completed' } })}
+          >
+            <Check /> Done
+          </Button>
+        )}
+        <div className="mt-2 grid grid-cols-3 gap-1">
+          <Button
+            size="sm"
+            variant="ghost"
+            className="px-2"
+            onClick={() => act({ kind: 'set', input: { status: 'skipped' } })}
+          >
+            <SkipForward /> Skip
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            className="px-2"
+            onClick={() => act({ kind: 'set', input: { status: 'missed' } })}
+          >
+            <X /> Missed
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            className="px-2"
+            onClick={() => act({ kind: 'clear' })}
+            disabled={!log}
+          >
+            <Eraser /> Clear
+          </Button>
+        </div>
+      </PopoverContent>
+    </Popover>
+  )
+}
 
 /**
  * One month, Monday first. Every past day from the start date is a button that opens a small
@@ -46,7 +134,7 @@ export function MonthCalendar({
 
   return (
     <div className="mx-auto w-full max-w-md">
-      <div className="mb-1 grid grid-cols-7 gap-1 text-center text-[11px] text-muted-foreground">
+      <div className="mb-1 grid grid-cols-7 gap-1 text-center text-xs text-muted-foreground">
         {WEEKDAY_HEADERS.map((d) => (
           <span key={d}>
             {new Date(2024, 0, d === 0 ? 7 : d).toLocaleDateString(undefined, {
@@ -66,9 +154,9 @@ export function MonthCalendar({
           const cell = (
             <span
               className={cn(
-                'flex aspect-square w-full items-center justify-center rounded-lg border text-xs tabular-nums transition-colors',
+                'relative flex aspect-square w-full items-center justify-center rounded-lg border text-xs tabular-nums transition-colors',
                 !inMonth && 'opacity-0',
-                filled ? 'border-transparent text-white' : 'border-glass-border/60',
+                filled ? 'border-transparent text-white' : 'border-border',
                 outcome === 'partial' && 'border-2 border-[var(--viz-warning)]',
                 outcome === 'skipped' &&
                   'border-dashed border-[var(--viz-muted)] text-muted-foreground',
@@ -79,6 +167,12 @@ export function MonthCalendar({
               style={filled ? { backgroundColor: meta?.color } : undefined}
             >
               {n}
+              {outcome === 'completed' && (
+                <Check className="absolute top-0.5 right-0.5 size-3" strokeWidth={3} aria-hidden />
+              )}
+              {outcome === 'missed' && (
+                <X className="absolute top-0.5 right-0.5 size-3" strokeWidth={3} aria-hidden />
+              )}
             </span>
           )
           if (!editable)
@@ -87,74 +181,23 @@ export function MonthCalendar({
                 {inMonth && cell}
               </div>
             )
-          const label = `${dayLabel(d, today)}: ${meta?.label ?? ''}. Edit`
-          const log = logs.get(d) ?? null
           return (
-            <Popover key={d}>
-              <PopoverTrigger asChild>
-                <button
-                  type="button"
-                  aria-label={label}
-                  title={label}
-                  className="rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  {cell}
-                </button>
-              </PopoverTrigger>
-              <PopoverContent className="w-56 p-3">
-                <p className="mb-2 font-medium text-sm">{dayLabel(d, today)}</p>
-                {habit.type === 'numeric' ? (
-                  <NumericStepper
-                    habit={habit}
-                    log={log}
-                    onSetValue={(value) =>
-                      write(d, value > 0 ? { kind: 'set', input: { value } } : { kind: 'clear' })
-                    }
-                  />
-                ) : (
-                  <Button
-                    size="sm"
-                    className="w-full"
-                    variant={outcome === 'completed' ? 'outline' : 'default'}
-                    onClick={() => write(d, { kind: 'set', input: { status: 'completed' } })}
-                  >
-                    <Check /> Done
-                  </Button>
-                )}
-                <div className="mt-2 grid grid-cols-3 gap-1">
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => write(d, { kind: 'set', input: { status: 'skipped' } })}
-                    aria-label="Skip"
-                  >
-                    <SkipForward />
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => write(d, { kind: 'set', input: { status: 'missed' } })}
-                    aria-label="Missed"
-                  >
-                    <X />
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => write(d, { kind: 'clear' })}
-                    disabled={!log}
-                    aria-label="Clear"
-                  >
-                    <Eraser />
-                  </Button>
-                </div>
-              </PopoverContent>
-            </Popover>
+            <DayEditor
+              key={d}
+              habit={habit}
+              date={d}
+              today={today}
+              outcome={outcome}
+              log={logs.get(d) ?? null}
+              onWrite={(action) => write(d, action)}
+            >
+              {cell}
+            </DayEditor>
           )
         })}
       </div>
       <ul
-        className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-muted-foreground"
+        className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground"
         aria-label="Legend"
       >
         {(['completed', 'partial', 'skipped', 'missed'] as const).map((o) => (
@@ -163,14 +206,20 @@ export function MonthCalendar({
               className={cn(
                 'size-2.5 rounded-sm',
                 o === 'partial' && 'border-2 border-[var(--viz-warning)]',
-                o === 'skipped' && 'border border-dashed border-[var(--viz-muted)]'
+                o === 'skipped' && 'border border-dashed border-[var(--viz-muted)]',
+                (o === 'completed' || o === 'missed') &&
+                  'flex size-3.5 items-center justify-center text-white'
               )}
               style={
                 o === 'completed' || o === 'missed'
                   ? { backgroundColor: OUTCOME_META[o].color }
                   : undefined
               }
-            />
+              aria-hidden
+            >
+              {o === 'completed' && <Check className="size-2.5" strokeWidth={3} />}
+              {o === 'missed' && <X className="size-2.5" strokeWidth={3} />}
+            </span>
             {OUTCOME_META[o].label}
           </li>
         ))}

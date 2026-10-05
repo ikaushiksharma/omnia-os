@@ -49,14 +49,14 @@ export function TagInput({
         {value.map((tag) => (
           <span
             key={tag}
-            className="inline-flex items-center gap-0.5 rounded-full bg-primary/10 py-0.5 pr-1 pl-2 text-xs text-primary"
+            className="inline-flex items-center gap-0.5 rounded-md bg-muted py-0.5 pr-1 pl-2 text-xs text-muted-foreground"
           >
             #{tag}
             {!disabled && (
               <button
                 type="button"
                 onClick={() => remove(tag)}
-                className="rounded-full p-0.5 hover:bg-primary/20"
+                className="rounded-sm p-0.5 outline-none hover:bg-background hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
                 aria-label={`Remove tag ${tag}`}
               >
                 <X className="size-3" />
@@ -112,7 +112,7 @@ export function TagInput({
           id={listId}
           role="listbox"
           tabIndex={-1}
-          className="absolute top-full left-0 z-20 mt-1 w-56 rounded-lg border border-glass-border bg-popover p-1 shadow-lg backdrop-blur-md"
+          className="absolute top-full left-0 z-20 mt-1 w-56 rounded-lg border bg-popover p-1 shadow-lg"
         >
           {suggestions.map((s, i) => (
             <div
@@ -127,7 +127,7 @@ export function TagInput({
               }}
               className={cn(
                 'cursor-pointer rounded-md px-2 py-1 text-xs',
-                i === active && 'bg-accent'
+                i === active && 'bg-muted'
               )}
             >
               #{s}

@@ -1,13 +1,15 @@
 'use client'
 
-import { Button } from '@repo/ui/components/button'
 import {
-  Sheet,
-  SheetContent,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle
-} from '@repo/ui/components/sheet'
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle
+} from '@repo/ui/components/alert-dialog'
 import { Loader2 } from 'lucide-react'
 
 interface Props {
@@ -22,8 +24,8 @@ interface Props {
 }
 
 /**
- * Deleting a list cascades to every item in it, which is too much to hang off a
- * single unguarded icon click.
+ * Destructive confirmations use the same AlertDialog as the rest of the app.
+ * The caller closes it, so a pending request keeps the dialog on screen.
  */
 export function ConfirmSheet({
   open,
@@ -36,32 +38,27 @@ export function ConfirmSheet({
   onConfirm
 }: Props) {
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="bottom" className="mx-auto max-w-md rounded-t-xl pb-6">
-        <SheetHeader>
-          <SheetTitle>{title}</SheetTitle>
-          <p className="text-sm text-muted-foreground">{description}</p>
-        </SheetHeader>
-        <SheetFooter className="flex-row gap-2 px-4">
-          <Button
-            variant="outline"
-            className="flex-1"
-            onClick={() => onOpenChange(false)}
-            disabled={isPending}
-          >
-            Cancel
-          </Button>
-          <Button
+    <AlertDialog open={open} onOpenChange={(next) => !isPending && onOpenChange(next)}>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>{title}</AlertDialogTitle>
+          <AlertDialogDescription>{description}</AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel disabled={isPending}>Cancel</AlertDialogCancel>
+          <AlertDialogAction
             variant={destructive ? 'destructive' : 'default'}
-            className="flex-1"
-            onClick={onConfirm}
             disabled={isPending}
+            onClick={(e) => {
+              e.preventDefault()
+              onConfirm()
+            }}
           >
-            {isPending && <Loader2 className="h-4 w-4 animate-spin" />}
+            {isPending && <Loader2 className="size-4 animate-spin" />}
             {confirmLabel}
-          </Button>
-        </SheetFooter>
-      </SheetContent>
-    </Sheet>
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   )
 }

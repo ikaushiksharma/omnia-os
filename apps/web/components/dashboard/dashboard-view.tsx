@@ -2,6 +2,7 @@
 
 import type { ActivityMetric } from '@repo/api-client'
 import { dashboardApi } from '@repo/api-client'
+import { PageHeader, pageGutter } from '@repo/ui/components/page-header'
 import { useQuery } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
 import { useSession } from '@/lib/auth-client'
@@ -10,7 +11,7 @@ import { ActivityHeatmap } from './activity-heatmap'
 import { AgendaCard } from './agenda-card'
 import { FocusCard } from './focus-card'
 import { HabitsCard } from './habits-card'
-import { DashboardHero } from './hero'
+import { DashboardHero, useGreeting } from './hero'
 import { LibraryCard } from './library-card'
 import { MetricTiles } from './metric-tiles'
 import { NotesCard } from './notes-card'
@@ -34,20 +35,31 @@ export function DashboardView() {
   // only refetches the series slice, so the rest of the page never flickers.
   // `today` keys the payload so a cached yesterday's habits never show as today's.
   const today = useToday()
-  const { data, isLoading } = useQuery({
+  const greeting = useGreeting()
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['dashboard', DEFAULT_RANGE, today],
     queryFn: () => dashboardApi.getDashboardData(DEFAULT_RANGE, today ?? undefined),
     enabled: Boolean(today)
   })
 
-  const { data: activity, isFetching: activityFetching } = useQuery({
+  const {
+    data: activity,
+    isFetching: activityFetching,
+    isError: activityIsError,
+    refetch: refetchActivity
+  } = useQuery({
     queryKey: ['dashboard-activity', range],
     queryFn: () => dashboardApi.getActivity(range),
     enabled: range !== DEFAULT_RANGE,
     staleTime: 60_000
   })
 
-  const { data: briefing, isLoading: briefingLoading } = useQuery({
+  const {
+    data: briefing,
+    isLoading: briefingLoading,
+    isError: briefingError,
+    refetch: refetchBriefing
+  } = useQuery({
     queryKey: ['briefing', new Date().toDateString()],
     queryFn: dashboardApi.getBriefing,
     staleTime: 5 * 60_000
@@ -57,52 +69,108 @@ export function DashboardView() {
   const trends = range === DEFAULT_RANGE ? data?.trends : activity?.trends
   const seriesLoading = range === DEFAULT_RANGE ? isLoading : activityFetching && !activity
 
+  // Only treat a failure as an error while there is nothing cached to show.
+  const error = isError && !data
+  const retry = () => void refetch()
+  const seriesError = range === DEFAULT_RANGE ? error : activityIsError && !activity
+  const retrySeries = range === DEFAULT_RANGE ? retry : () => void refetchActivity()
+
   const periodLabel = `previous ${range} days`
 
   return (
-    <div className="mx-auto flex max-w-[1600px] flex-col gap-5 p-4 sm:p-6 lg:p-8">
-      <DashboardHero
-        firstName={firstName}
-        data={data}
-        briefing={briefing}
-        briefingLoading={briefingLoading}
-        loading={isLoading}
+    <div className="mx-auto w-full max-w-[1600px] pb-10">
+      <PageHeader
+        title={
+          greeting ? (
+            `${greeting.greeting}, ${firstName}`
+          ) : (
+            <>
+              <span className="sr-only">Dashboard</span>
+              <span
+                aria-hidden
+                className="inline-block h-7 w-56 max-w-full animate-pulse rounded-md bg-muted align-middle"
+              />
+            </>
+          )
+        }
+        description={greeting?.dateLabel ?? '\u00a0'}
       />
 
-      <MetricTiles
-        series={series}
-        trends={trends}
-        selected={metric}
-        onSelect={setMetric}
-        periodLabel={periodLabel}
-        loading={seriesLoading}
-      />
+      <div className={`flex flex-col gap-4 ${pageGutter}`}>
+        <DashboardHero
+          data={data}
+          briefing={briefing}
+          briefingLoading={briefingLoading}
+          briefingError={briefingError && !briefing}
+          onRetryBriefing={() => void refetchBriefing()}
+          loading={isLoading || !today}
+          error={error}
+          onRetry={retry}
+        />
 
-      <div className="grid gap-5 xl:grid-cols-3">
-        <div className="flex flex-col gap-5 xl:col-span-2">
-          <TrendChart
-            series={series}
-            metric={metric}
-            range={range}
-            onRangeChange={setRange}
-            loading={seriesLoading}
+        <MetricTiles
+          series={series}
+          trends={trends}
+          selected={metric}
+          onSelect={setMetric}
+          periodLabel={periodLabel}
+          loading={seriesLoading}
+          error={seriesError}
+        />
+
+        <div className="grid gap-4 xl:grid-cols-3">
+          <div className="flex min-w-0 flex-col gap-4 xl:col-span-2">
+            <TrendChart
+              series={series}
+              metric={metric}
+              range={range}
+              onRangeChange={setRange}
+              loading={seriesLoading}
+              error={seriesError}
+              onRetry={retrySeries}
+            />
+            <ActivityHeatmap
+              days={data?.heatmap ?? []}
+              loading={isLoading || !today}
+              error={error}
+              onRetry={retry}
+            />
+          </div>
+
+          <AgendaCard
+            agenda={data?.agenda ?? []}
+            loading={isLoading || !today}
+            error={error}
+            onRetry={retry}
           />
-          <ActivityHeatmap days={data?.heatmap ?? []} loading={isLoading} />
         </div>
 
-        <AgendaCard agenda={data?.agenda ?? []} loading={isLoading} />
-      </div>
+        <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
+          <FocusCard data={data} loading={isLoading || !today} error={error} onRetry={retry} />
+          <HabitsCard
+            habits={data?.habits}
+            loading={isLoading || !today}
+            error={error}
+            onRetry={retry}
+          />
+          <TasksCard data={data} loading={isLoading || !today} error={error} onRetry={retry} />
+        </div>
 
-      <div className="grid gap-5 lg:grid-cols-2 xl:grid-cols-3">
-        <FocusCard data={data} loading={isLoading} />
-        <HabitsCard habits={data?.habits} loading={isLoading || !today} />
-        <TasksCard data={data} loading={isLoading} />
-      </div>
-
-      <div className="grid gap-5 lg:grid-cols-2 xl:grid-cols-3">
-        <ProjectsCard projects={data?.projects ?? []} loading={isLoading} />
-        <NotesCard notes={data?.notes} loading={isLoading} />
-        <LibraryCard data={data} loading={isLoading} />
+        <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
+          <ProjectsCard
+            projects={data?.projects ?? []}
+            loading={isLoading || !today}
+            error={error}
+            onRetry={retry}
+          />
+          <NotesCard
+            notes={data?.notes}
+            loading={isLoading || !today}
+            error={error}
+            onRetry={retry}
+          />
+          <LibraryCard data={data} loading={isLoading || !today} error={error} onRetry={retry} />
+        </div>
       </div>
     </div>
   )

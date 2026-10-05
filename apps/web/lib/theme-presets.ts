@@ -30,22 +30,24 @@ export interface ThemePreset {
 
 export const themePresets: ThemePreset[] = [
   {
+    // id kept as 'liquid-glass' so stored preferences from before the
+    // redesign still resolve to the default.
     id: 'liquid-glass',
-    name: 'Liquid Glass',
-    description: 'The default — soft violet on frosted glass',
+    name: 'Cobalt',
+    description: 'The default. Cobalt on graphite',
     light: {
-      primary: '#7856d0',
+      primary: '#2f54c7',
       secondary: '#0e7490',
-      gradientFrom: '#ffdcc6',
-      gradientVia: '#f0e6ff',
-      gradientTo: '#acedff'
+      gradientFrom: '#dfe6fb',
+      gradientVia: '#f1f3f9',
+      gradientTo: '#d8f1f6'
     },
     dark: {
-      primary: '#d2bbff',
+      primary: '#8aa8ff',
       secondary: '#4cd7f6',
-      gradientFrom: '#101415',
-      gradientVia: '#3f008e',
-      gradientTo: '#7c3aed'
+      gradientFrom: '#0e0f11',
+      gradientVia: '#172554',
+      gradientTo: '#1e3a8a'
     }
   },
   {
@@ -129,7 +131,7 @@ export const themePresets: ThemePreset[] = [
     name: 'Forest Mist',
     description: 'Pine and lime, morning canopy',
     light: {
-      primary: '#15803d',
+      primary: '#157236',
       secondary: '#4d7c0f',
       gradientFrom: '#f0fdf4',
       gradientVia: '#ecfccb',
@@ -167,7 +169,7 @@ export const themePresets: ThemePreset[] = [
     name: 'Golden Hour',
     description: 'Amber and gold, the last light',
     light: {
-      primary: '#a16207',
+      primary: '#8f5806',
       secondary: '#b45309',
       gradientFrom: '#fefce8',
       gradientVia: '#fef3c7',
@@ -263,14 +265,16 @@ const presetIds = new Set(themePresets.map((p) => p.id))
 
 export interface ThemeConfig {
   presetId: string
+  /** Opt-in gradient backdrop with frosted surfaces. Off = solid surfaces. */
+  ambient: boolean
   refractionIntensity: number
 }
 
-/** Multiplier on every .glass-tier-* blur radius. */
+/** Multiplier on the ambient frost blur radius. Only used when ambient is on. */
 export const refractionLevels = [
-  { value: 0.5, label: 'Subtle', hint: 'Sharper edges, less frost' },
-  { value: 1, label: 'Default', hint: 'The intended liquid glass look' },
-  { value: 1.6, label: 'Intense', hint: 'Heavier frost, softer background' }
+  { value: 0.5, label: 'Light frost', hint: 'Backdrop stays sharp' },
+  { value: 1, label: 'Balanced', hint: 'The default amount of blur' },
+  { value: 1.6, label: 'Heavy frost', hint: 'Backdrop melts into color' }
 ] as const
 
 export const MIN_REFRACTION = 0
@@ -278,6 +282,7 @@ export const MAX_REFRACTION = 2
 
 export const defaultConfig: ThemeConfig = {
   presetId: 'liquid-glass',
+  ambient: false,
   refractionIntensity: 1
 }
 
@@ -293,6 +298,7 @@ export function normalize(raw: unknown): ThemeConfig {
       typeof c.presetId === 'string' && presetIds.has(c.presetId)
         ? c.presetId
         : defaultConfig.presetId,
+    ambient: c.ambient === true,
     refractionIntensity: Number.isFinite(intensity)
       ? Math.min(MAX_REFRACTION, Math.max(MIN_REFRACTION, intensity))
       : defaultConfig.refractionIntensity
@@ -309,5 +315,6 @@ var id=ids.indexOf(c.presetId)>-1?c.presetId:'${defaultConfig.presetId}';
 var r=typeof c.refractionIntensity==='number'&&isFinite(c.refractionIntensity)?Math.min(${MAX_REFRACTION},Math.max(${MIN_REFRACTION},c.refractionIntensity)):1;
 var e=document.documentElement;
 e.setAttribute('data-theme',id);
+if(c.ambient===true)e.setAttribute('data-ambient','on');
 e.style.setProperty('--refraction-intensity',String(r));
 }catch(_){}})()`

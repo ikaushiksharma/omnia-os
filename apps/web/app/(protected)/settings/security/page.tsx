@@ -1,15 +1,23 @@
 'use client'
 
 import { Button } from '@repo/ui/components/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@repo/ui/components/card'
-import { Input } from '@repo/ui/components/input'
 import { Label } from '@repo/ui/components/label'
-import { useEffect, useState } from 'react'
+import { Skeleton } from '@repo/ui/components/skeleton'
+import { ErrorState } from '@repo/ui/components/state'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import Link from 'next/link'
+import { type FormEvent, useState } from 'react'
+import { toast } from 'sonner'
+import { PasswordInput } from '@/components/auth/password-input'
 import { useSession } from '@/lib/auth-client'
+import { SettingsSection } from '../settings-section'
+
+const HAS_PASSWORD_KEY = ['user', 'has-password'] as const
 
 async function fetchHasPassword(): Promise<boolean> {
   const res = await fetch('/api/user/has-password', { credentials: 'include' })
-  if (!res.ok) return false
+  // A failed check must not be read as "no password", or we'd offer the wrong form.
+  if (!res.ok) throw new Error(`has-password failed: ${res.status}`)
   const data = (await res.json()) as { data?: { hasPassword: boolean } }
   return data?.data?.hasPassword ?? false
 }
@@ -18,39 +26,49 @@ async function submitSetPassword(payload: {
   newPassword: string
   currentPassword?: string
 }): Promise<{ ok: boolean; message: string }> {
-  const res = await fetch('/api/user/password', {
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json' },
-    credentials: 'include',
-    body: JSON.stringify(payload)
-  })
-  const data = (await res.json()) as { message?: string; error?: string }
-  if (!res.ok) {
-    return { ok: false, message: data.message ?? data.error ?? 'Failed to update password.' }
+  try {
+    const res = await fetch('/api/user/password', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify(payload)
+    })
+    const data = (await res.json().catch(() => ({}))) as { message?: string; error?: string }
+    if (!res.ok) {
+      return { ok: false, message: data.message ?? data.error ?? 'Could not update your password.' }
+    }
+    return { ok: true, message: data.message ?? 'Password updated' }
+  } catch {
+    return {
+      ok: false,
+      message: 'Could not reach the server. Check your connection and try again.'
+    }
   }
-  return { ok: true, message: data.message ?? 'Password updated successfully.' }
 }
 
 export default function SecurityPage() {
+  const queryClient = useQueryClient()
   const { isPending } = useSession()
-  const [hasPassword, setHasPassword] = useState<boolean | null>(null)
+  const {
+    data: hasPassword,
+    isLoading,
+    isError,
+    refetch
+  } = useQuery({
+    queryKey: HAS_PASSWORD_KEY,
+    queryFn: fetchHasPassword,
+    enabled: !isPending
+  })
+
   const [currentPassword, setCurrentPassword] = useState('')
   const [newPassword, setNewPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [success, setSuccess] = useState<string | null>(null)
 
-  useEffect(() => {
-    if (!isPending) {
-      fetchHasPassword().then(setHasPassword)
-    }
-  }, [isPending])
-
-  async function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault()
     setError(null)
-    setSuccess(null)
 
     if (newPassword.length < 8) {
       setError('New password must be at least 8 characters.')
@@ -68,105 +86,102 @@ export default function SecurityPage() {
     })
     setSaving(false)
 
-    if (result.ok) {
-      setSuccess(result.message)
-      setCurrentPassword('')
-      setNewPassword('')
-      setConfirmPassword('')
-      // Now user has a password
-      setHasPassword(true)
-    } else {
+    if (!result.ok) {
       setError(result.message)
+      return
     }
+    toast.success(result.message)
+    setCurrentPassword('')
+    setNewPassword('')
+    setConfirmPassword('')
+    queryClient.setQueryData(HAS_PASSWORD_KEY, true)
   }
 
-  if (isPending || hasPassword === null) {
+  if (isPending || isLoading) {
     return (
-      <div className="mx-auto max-w-7xl px-2 py-6 sm:px-4 md:px-8">
-        <div className="h-8 w-40 rounded bg-muted animate-pulse" />
+      <div role="status" aria-label="Loading security settings">
+        <Skeleton className="h-80 w-full rounded-xl" />
+      </div>
+    )
+  }
+
+  if (isError || hasPassword === undefined) {
+    return (
+      <div className="rounded-xl border bg-card">
+        <ErrorState title="Couldn't load your sign-in settings" onRetry={() => void refetch()} />
       </div>
     )
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-2 py-6 space-y-4 sm:px-4 md:px-8">
-      <div>
-        <h3 className="text-lg font-medium">Security</h3>
-        <p className="text-sm text-muted-foreground">Manage your password for username login.</p>
-      </div>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>{hasPassword ? 'Change Password' : 'Set a Password'}</CardTitle>
-          <CardDescription>
-            {hasPassword
-              ? 'Update your password. You will need your current password.'
-              : 'Set a password so you can sign in with your username and password in addition to social login.'}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-4 max-w-sm">
-            {hasPassword && (
-              <div className="space-y-1.5">
-                <Label htmlFor="current-password">Current Password</Label>
-                <Input
-                  id="current-password"
-                  type="password"
-                  value={currentPassword}
-                  onChange={(e) => setCurrentPassword(e.target.value)}
-                  required
-                  autoComplete="current-password"
-                  disabled={saving}
-                />
-              </div>
-            )}
-            <div className="space-y-1.5">
-              <Label htmlFor="new-password">New Password</Label>
-              <Input
-                id="new-password"
-                type="password"
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-                required
-                minLength={8}
-                placeholder="Min. 8 characters"
-                autoComplete="new-password"
-                disabled={saving}
-              />
+    <SettingsSection
+      title={hasPassword ? 'Change password' : 'Set a password'}
+      description={
+        hasPassword
+          ? 'You will need your current password.'
+          : 'Add a password so you can sign in with your username as well as a social account.'
+      }
+    >
+      <form onSubmit={handleSubmit} className="max-w-sm space-y-4" noValidate>
+        {hasPassword && (
+          <div className="space-y-1.5">
+            <div className="flex items-baseline justify-between gap-2">
+              <Label htmlFor="current-password">Current password</Label>
+              <Link
+                href="/auth/forgot-password"
+                className="text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+              >
+                Forgot it?
+              </Link>
             </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="confirm-password">Confirm New Password</Label>
-              <Input
-                id="confirm-password"
-                type="password"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                required
-                placeholder="Re-enter new password"
-                autoComplete="new-password"
-                disabled={saving}
-              />
-            </div>
+            <PasswordInput
+              id="current-password"
+              value={currentPassword}
+              onChange={(e) => setCurrentPassword(e.target.value)}
+              required
+              autoComplete="current-password"
+              readOnly={saving}
+            />
+          </div>
+        )}
+        <div className="space-y-1.5">
+          <Label htmlFor="new-password">New password</Label>
+          <PasswordInput
+            id="new-password"
+            value={newPassword}
+            onChange={(e) => setNewPassword(e.target.value)}
+            required
+            minLength={8}
+            aria-describedby="new-password-hint"
+            autoComplete="new-password"
+            readOnly={saving}
+          />
+          <p id="new-password-hint" className="text-xs text-muted-foreground">
+            At least 8 characters.
+          </p>
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="confirm-password">Confirm new password</Label>
+          <PasswordInput
+            id="confirm-password"
+            value={confirmPassword}
+            onChange={(e) => setConfirmPassword(e.target.value)}
+            required
+            autoComplete="new-password"
+            readOnly={saving}
+          />
+        </div>
 
-            {error && <p className="text-sm text-destructive">{error}</p>}
-            {success && <p className="text-sm text-green-600 dark:text-green-400">{success}</p>}
+        {error && (
+          <p role="alert" className="text-sm text-destructive">
+            {error}
+          </p>
+        )}
 
-            <Button type="submit" disabled={saving}>
-              {saving ? 'Saving…' : hasPassword ? 'Update Password' : 'Set Password'}
-            </Button>
-          </form>
-        </CardContent>
-      </Card>
-
-      {!hasPassword && (
-        <p className="text-sm text-muted-foreground">
-          You can also reset your password via email using{' '}
-          <a href="/auth/forgot-password" className="text-primary hover:underline">
-            Forgot Password
-          </a>
-          .
-        </p>
-      )}
-    </div>
+        <Button type="submit" disabled={saving}>
+          {saving ? 'Saving…' : hasPassword ? 'Update password' : 'Set password'}
+        </Button>
+      </form>
+    </SettingsSection>
   )
 }

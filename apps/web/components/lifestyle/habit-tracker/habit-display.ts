@@ -132,7 +132,7 @@ export function streakLabel(streak: Streak): string {
 }
 
 export function formatRate(rate: number | null | undefined): string {
-  return rate == null ? '—' : `${Math.round(rate * 100)}%`
+  return rate == null ? '-' : `${Math.round(rate * 100)}%`
 }
 
 export function dayLabel(date: DayKey, today: DayKey, style: 'long' | 'short' = 'long'): string {

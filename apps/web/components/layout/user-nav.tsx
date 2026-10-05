@@ -1,80 +1,112 @@
 'use client'
 import { Avatar, AvatarFallback, AvatarImage } from '@repo/ui/components/avatar'
-import { Button } from '@repo/ui/components/button'
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger
 } from '@repo/ui/components/dropdown-menu'
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger
-} from '@repo/ui/components/tooltip'
-import { LayoutGrid, LogOut, User } from 'lucide-react'
+import { Skeleton } from '@repo/ui/components/skeleton'
+import { LogOut, Monitor, Moon, Palette, ShieldCheck, Sun, SunMoon, UserRound } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
+import { useTheme } from 'next-themes'
 import { signOut, useSession } from '@/lib/auth-client'
 
+function initials(name?: string | null) {
+  if (!name) return ''
+  const parts = name.trim().split(/\s+/)
+  return ((parts[0]?.[0] ?? '') + (parts[1]?.[0] ?? '')).toUpperCase()
+}
+
+/** The single home for account actions: settings, colour mode and sign-out. */
 export function UserNav() {
   const router = useRouter()
-  const { data } = useSession()
+  const { data, isPending } = useSession()
+  const { theme, setTheme } = useTheme()
+  const user = data?.user
+
   return (
     <DropdownMenu>
-      <TooltipProvider disableHoverableContent>
-        <Tooltip delayDuration={100}>
-          <TooltipTrigger asChild>
-            <DropdownMenuTrigger asChild>
-              <Button variant="outline" size={'icon'} className="rounded-full">
-                <Avatar className="h-8 w-8">
-                  <AvatarImage src={data?.user?.image || '#'} alt="Avatar" />
-                  <AvatarFallback className="bg-transparent">
-                    {data?.user.name?.[0]}
-                    {data?.user.name?.split(' ')[1]?.[0]}
-                  </AvatarFallback>
-                </Avatar>
-              </Button>
-            </DropdownMenuTrigger>
-          </TooltipTrigger>
-          <TooltipContent side="bottom">Profile</TooltipContent>
-        </Tooltip>
-      </TooltipProvider>
+      <DropdownMenuTrigger
+        aria-label="Account menu"
+        className="rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+      >
+        {isPending ? (
+          <Skeleton className="size-8 rounded-full" />
+        ) : (
+          <Avatar className="size-8 border">
+            {user?.image && <AvatarImage src={user.image} alt="" />}
+            <AvatarFallback className="bg-muted text-xs font-medium">
+              {initials(user?.name) || <UserRound className="size-4" />}
+            </AvatarFallback>
+          </Avatar>
+        )}
+      </DropdownMenuTrigger>
 
-      <DropdownMenuContent className="w-56" align="end" forceMount>
+      <DropdownMenuContent className="w-60" align="end">
         <DropdownMenuLabel className="font-normal">
-          <div className="flex flex-col space-y-1">
-            <p className="text-sm font-medium leading-none">{data?.user.name}</p>
-            <p className="text-xs leading-none text-muted-foreground">{data?.user.email}</p>
-          </div>
+          <p className="truncate text-sm font-medium">{user?.name}</p>
+          <p className="truncate text-xs text-muted-foreground">{user?.email}</p>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
-          <DropdownMenuItem className="hover:cursor-pointer" asChild>
-            <Link href="/settings/profile" className="flex items-center">
-              <LayoutGrid className="w-4 h-4 mr-3 text-muted-foreground" />
-              Settings
+          <DropdownMenuItem asChild>
+            <Link href="/settings/profile">
+              <UserRound />
+              Profile
             </Link>
           </DropdownMenuItem>
-          <DropdownMenuItem className="hover:cursor-pointer" asChild>
-            <Link href="/settings/appearance" className="flex items-center">
-              <User className="w-4 h-4 mr-3 text-muted-foreground" />
+          <DropdownMenuItem asChild>
+            <Link href="/settings/security">
+              <ShieldCheck />
+              Security
+            </Link>
+          </DropdownMenuItem>
+          <DropdownMenuItem asChild>
+            <Link href="/settings/appearance">
+              <Palette />
               Appearance
             </Link>
           </DropdownMenuItem>
+          <DropdownMenuSub>
+            <DropdownMenuSubTrigger>
+              <SunMoon />
+              Theme
+            </DropdownMenuSubTrigger>
+            <DropdownMenuSubContent>
+              <DropdownMenuRadioGroup value={theme} onValueChange={setTheme}>
+                <DropdownMenuRadioItem value="light">
+                  <Sun />
+                  Light
+                </DropdownMenuRadioItem>
+                <DropdownMenuRadioItem value="dark">
+                  <Moon />
+                  Dark
+                </DropdownMenuRadioItem>
+                <DropdownMenuRadioItem value="system">
+                  <Monitor />
+                  System
+                </DropdownMenuRadioItem>
+              </DropdownMenuRadioGroup>
+            </DropdownMenuSubContent>
+          </DropdownMenuSub>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuItem
-          className="hover:cursor-pointer"
-          onClick={() =>
+          onSelect={() =>
             signOut({ fetchOptions: { onSuccess: () => router.push('/auth/sign-in') } })
           }
         >
-          <LogOut className="w-4 h-4 mr-3 text-muted-foreground" />
+          <LogOut />
           Sign out
         </DropdownMenuItem>
       </DropdownMenuContent>

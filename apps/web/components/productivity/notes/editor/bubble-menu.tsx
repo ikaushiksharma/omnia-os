@@ -148,7 +148,7 @@ export function SelectionMenu({
   return (
     <div
       ref={menuRef}
-      className="fixed z-50 rounded-xl border border-glass-border bg-popover bg-[linear-gradient(rgba(0,0,0,0.06),rgba(0,0,0,0.06))] p-1 shadow-xl backdrop-blur-md dark:bg-[linear-gradient(rgba(0,0,0,0.5),rgba(0,0,0,0.5))]"
+      className="fixed z-50 rounded-xl border bg-popover p-1 text-popover-foreground shadow-lg"
     >
       {linkMode ? (
         <form

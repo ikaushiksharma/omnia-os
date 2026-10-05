@@ -107,13 +107,13 @@ export function HabitRow({
   return (
     <li
       className={cn(
-        'flex items-center gap-2 rounded-2xl border border-glass-border bg-card/70 py-2 pr-1.5 pl-2 shadow-sm backdrop-blur-sm transition-colors sm:gap-3 sm:pl-3',
+        'flex items-center gap-2 rounded-xl border bg-card py-2 pr-1.5 pl-2 transition-colors sm:gap-3 sm:pl-3',
         done && 'bg-[color-mix(in_srgb,var(--viz-good)_7%,var(--card))]'
       )}
     >
       <Link
         href={`/lifestyle/habit-tracker/${habit.id}`}
-        className="flex min-w-0 flex-1 items-center gap-3 rounded-xl py-1 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="flex min-w-0 flex-1 items-center gap-3 rounded-lg py-1 outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <HabitIcon habit={habit} />
         <span className="grid min-w-0 gap-0.5">
@@ -188,7 +188,7 @@ export function HabitRow({
             </DropdownMenuItem>
           )}
           <DropdownMenuItem onSelect={() => setNoteOpen(true)}>
-            <StickyNote /> {log?.note ? 'Edit note…' : 'Add note…'}
+            <StickyNote /> {log?.note ? 'Edit note' : 'Add note'}
           </DropdownMenuItem>
           {log && (
             <DropdownMenuItem onSelect={() => write({ kind: 'clear' })}>

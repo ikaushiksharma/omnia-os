@@ -1,47 +1,78 @@
 'use client'
 
-import { cn } from '@repo/ui/lib/utils'
-import { LayoutGrid, Sun } from 'lucide-react'
+import { Button } from '@repo/ui/components/button'
+import { PageHeader } from '@repo/ui/components/page-header'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@repo/ui/components/tabs'
+import { Inbox, LayoutGrid, Sun } from 'lucide-react'
+import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useState } from 'react'
+import { AddFromBacklogSheet } from '@/components/productivity/todo/add-from-backlog-sheet'
 import { EisenhowerMatrix } from '@/components/productivity/todo/eisenhower-matrix'
 import { MyDayView } from '@/components/productivity/todo/my-day-view'
 
-type Tab = 'my-day' | 'matrix'
+type View = 'my-day' | 'matrix'
 
-const TABS: { id: Tab; label: string; Icon: React.ElementType }[] = [
-  { id: 'my-day', label: 'My Day', Icon: Sun },
-  { id: 'matrix', label: 'Priority Matrix', Icon: LayoutGrid }
-]
+function parseView(value: string | null): View {
+  return value === 'matrix' ? 'matrix' : 'my-day'
+}
 
 export function TodoView() {
-  const [tab, setTab] = useState<Tab>('my-day')
+  const router = useRouter()
+  const pathname = usePathname()
+  const searchParams = useSearchParams()
+  const view = parseView(searchParams.get('view'))
+  const [backlogOpen, setBacklogOpen] = useState(false)
+
+  function setView(next: View) {
+    const params = new URLSearchParams(searchParams.toString())
+    if (next === 'my-day') params.delete('view')
+    else params.set('view', next)
+    const qs = params.toString()
+    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false })
+  }
+
+  const dateLabel = new Date().toLocaleDateString(undefined, {
+    weekday: 'long',
+    month: 'long',
+    day: 'numeric'
+  })
 
   return (
-    <div className="flex flex-col h-full">
-      {/* Tab bar */}
-      <div className="flex items-center gap-1 px-4 pt-4 pb-0 border-b border-border/40">
-        {TABS.map(({ id, label, Icon }) => (
-          <button
-            key={id}
-            type="button"
-            onClick={() => setTab(id)}
-            className={cn(
-              'flex items-center gap-1.5 px-3 py-2 text-sm font-medium border-b-2 -mb-px transition-colors',
-              tab === id
-                ? 'border-primary text-primary'
-                : 'border-transparent text-muted-foreground hover:text-foreground'
-            )}
-          >
-            <Icon className="h-4 w-4" />
-            {label}
-          </button>
-        ))}
-      </div>
+    <Tabs value={view} onValueChange={(v) => setView(parseView(v))} className="min-h-full gap-0">
+      <PageHeader
+        title="Tasks"
+        description={
+          view === 'my-day' ? dateLabel : 'Sort open tasks by how urgent and important they are.'
+        }
+        actions={
+          view === 'my-day' && (
+            <Button variant="outline" size="sm" onClick={() => setBacklogOpen(true)}>
+              <Inbox />
+              Add from backlog
+            </Button>
+          )
+        }
+      >
+        <TabsList aria-label="Task views">
+          <TabsTrigger value="my-day">
+            <Sun />
+            My Day
+          </TabsTrigger>
+          <TabsTrigger value="matrix">
+            <LayoutGrid />
+            Priority matrix
+          </TabsTrigger>
+        </TabsList>
+      </PageHeader>
 
-      {/* View */}
-      <div className="flex-1 overflow-y-auto">
-        {tab === 'my-day' ? <MyDayView /> : <EisenhowerMatrix />}
-      </div>
-    </div>
+      <TabsContent value="my-day">
+        <MyDayView onOpenBacklog={() => setBacklogOpen(true)} />
+      </TabsContent>
+      <TabsContent value="matrix">
+        <EisenhowerMatrix />
+      </TabsContent>
+
+      <AddFromBacklogSheet open={backlogOpen} onOpenChange={setBacklogOpen} />
+    </Tabs>
   )
 }

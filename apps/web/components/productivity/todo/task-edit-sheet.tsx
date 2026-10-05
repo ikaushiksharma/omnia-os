@@ -1,19 +1,28 @@
 'use client'
 
 import { type Task, tasksApi, type UpdateTaskInput } from '@repo/api-client'
-import { cn } from '@repo/ui/lib/utils'
+import { Input } from '@repo/ui/components/input'
+import { Label } from '@repo/ui/components/label'
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle
+} from '@repo/ui/components/sheet'
+import { Textarea } from '@repo/ui/components/textarea'
+import { ToggleGroup, ToggleGroupItem } from '@repo/ui/components/toggle-group'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { AlignLeft, CalendarDays, Check, FileText, Flag, Loader2, Tag, X } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { Check, Loader2, X } from 'lucide-react'
+import { useEffect, useId, useState } from 'react'
+import { toast } from 'sonner'
+import { PRIORITY_ORDER, priorityColor, priorityLabel } from './priority'
 
-// ── Constants ─────────────────────────────────────────────────────────────────
-
-const PRIORITY_OPTIONS = [
-  { value: 'urgent', label: 'Urgent', color: 'text-red-500' },
-  { value: 'high', label: 'High', color: 'text-orange-400' },
-  { value: 'medium', label: 'Medium', color: 'text-yellow-400' },
-  { value: 'low', label: 'Low', color: 'text-green-400' }
-] as const
+function SaveIndicator({ saving, saved }: { saving: boolean; saved: boolean }) {
+  if (saving) return <Loader2 className="ml-auto size-3 animate-spin text-muted-foreground" />
+  if (saved) return <Check className="ml-auto size-3 text-success" aria-label="Saved" />
+  return null
+}
 
 // ── Auto-save textarea ────────────────────────────────────────────────────────
 
@@ -22,16 +31,15 @@ function AutoSaveTextarea({
   value,
   placeholder,
   rows,
-  onSave,
-  icon: Icon
+  onSave
 }: {
   label: string
   value: string
   placeholder: string
   rows?: number
   onSave: (v: string) => Promise<unknown>
-  icon?: React.ElementType
 }) {
+  const id = useId()
   const [local, setLocal] = useState(value)
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
@@ -47,26 +55,29 @@ function AutoSaveTextarea({
       await onSave(local)
       setSaved(true)
       setTimeout(() => setSaved(false), 1500)
+    } catch {
+      // The mutation's onError already reported it.
     } finally {
       setSaving(false)
     }
   }
 
   return (
-    <div className="space-y-1.5">
-      <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-        {Icon && <Icon className="h-3.5 w-3.5" />}
-        <span>{label}</span>
-        {saving && <Loader2 className="h-3 w-3 animate-spin ml-auto" />}
-        {saved && !saving && <Check className="h-3 w-3 text-green-500 ml-auto" />}
+    <div className="space-y-2">
+      <div className="flex items-center gap-1.5">
+        <Label htmlFor={id} className="text-xs text-muted-foreground">
+          {label}
+        </Label>
+        <SaveIndicator saving={saving} saved={saved} />
       </div>
-      <textarea
+      <Textarea
+        id={id}
         value={local}
         onChange={(e) => setLocal(e.target.value)}
         onBlur={handleBlur}
         placeholder={placeholder}
         rows={rows ?? 3}
-        className="w-full resize-none rounded-lg border border-border/40 bg-muted/20 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50 placeholder:text-muted-foreground/50 transition-colors"
+        className="resize-none"
       />
     </div>
   )
@@ -81,6 +92,7 @@ function LabelInput({
   labels: string[]
   onUpdate: (labels: string[]) => void
 }) {
+  const id = useId()
   const [input, setInput] = useState('')
 
   function add() {
@@ -92,28 +104,29 @@ function LabelInput({
   }
 
   return (
-    <div className="space-y-1.5">
-      <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-        <Tag className="h-3.5 w-3.5" />
-        <span>Labels</span>
-      </div>
-      <div className="flex flex-wrap gap-1.5 min-h-7 rounded-lg border border-border/40 bg-muted/20 px-3 py-2">
+    <div className="space-y-2">
+      <Label htmlFor={id} className="text-xs text-muted-foreground">
+        Labels
+      </Label>
+      <div className="flex min-h-9 flex-wrap items-center gap-1.5 rounded-md border border-input bg-card px-2 py-1.5 focus-within:border-ring">
         {labels.map((l) => (
           <span
             key={l}
-            className="inline-flex items-center gap-1 rounded-full bg-primary/10 text-primary/80 border border-primary/20 px-2 py-0.5 text-[11px] font-medium"
+            className="inline-flex items-center gap-1 rounded-md bg-muted py-0.5 pr-0.5 pl-2 text-xs font-medium text-foreground"
           >
             {l}
             <button
               type="button"
+              aria-label={`Remove label ${l}`}
               onClick={() => onUpdate(labels.filter((x) => x !== l))}
-              className="hover:text-destructive transition-colors"
+              className="inline-flex size-5 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-card hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
             >
-              <X className="h-2.5 w-2.5" />
+              <X className="size-3" />
             </button>
           </span>
         ))}
         <input
+          id={id}
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => {
@@ -123,39 +136,30 @@ function LabelInput({
             }
           }}
           onBlur={add}
-          placeholder={labels.length ? '+ add label' : 'Type label, press Enter'}
-          className="flex-1 min-w-[120px] bg-transparent text-[11px] placeholder:text-muted-foreground/50 focus:outline-none"
+          placeholder={labels.length ? 'Add label' : 'Type a label, press Enter'}
+          className="min-w-[120px] flex-1 bg-transparent px-1 text-sm placeholder:text-muted-foreground focus:outline-none"
         />
       </div>
     </div>
   )
 }
 
-// ── TaskEditSheet ─────────────────────────────────────────────────────────────
+// ── Body (mounted only while the sheet is open, so state starts fresh) ──────
 
-export function TaskEditSheet({
+function TaskEditBody({
   task: initialTask,
-  onClose,
   onUpdated
 }: {
   task: Task
-  onClose: () => void
   onUpdated?: (task: Task) => void
 }) {
   const qc = useQueryClient()
+  const titleId = useId()
+  const dueId = useId()
   const [task, setTask] = useState(initialTask)
   const [titleValue, setTitleValue] = useState(initialTask.title)
   const [titleSaving, setTitleSaving] = useState(false)
   const [titleSaved, setTitleSaved] = useState(false)
-
-  // Close on Escape
-  useEffect(() => {
-    function onKey(e: KeyboardEvent) {
-      if (e.key === 'Escape') onClose()
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [onClose])
 
   const updateMutation = useMutation({
     mutationFn: (data: UpdateTaskInput) => tasksApi.updateTask(task.projectId, task.id, data),
@@ -165,152 +169,138 @@ export function TaskEditSheet({
       qc.invalidateQueries({ queryKey: ['my-day'] })
       qc.invalidateQueries({ queryKey: ['inbox-tasks'] })
       qc.invalidateQueries({ queryKey: ['eisenhower'] })
+      qc.invalidateQueries({ queryKey: ['calendar-tasks'] })
       qc.invalidateQueries({ queryKey: ['project', task.projectId] })
-    }
+    },
+    onError: () => toast.error("Couldn't save the task. Try again.")
   })
 
   async function saveTitle() {
     const v = titleValue.trim()
-    if (!v || v === task.title) return
+    if (!v) {
+      setTitleValue(task.title)
+      return
+    }
+    if (v === task.title) return
     setTitleSaving(true)
     try {
       await updateMutation.mutateAsync({ title: v })
       setTitleSaved(true)
       setTimeout(() => setTitleSaved(false), 1500)
+    } catch {
+      setTitleValue(task.title)
     } finally {
       setTitleSaving(false)
     }
   }
 
-  const update = (data: UpdateTaskInput) => updateMutation.mutateAsync(data)
+  const update = (data: UpdateTaskInput) => updateMutation.mutate(data)
 
   return (
-    <>
-      {/* Backdrop */}
-      <button
-        type="button"
-        aria-label="Close"
-        onClick={onClose}
-        className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm"
+    <div className="flex-1 space-y-5 overflow-y-auto px-4 pt-4 pb-6">
+      <div className="space-y-2">
+        <div className="flex items-center gap-1.5">
+          <Label htmlFor={titleId} className="text-xs text-muted-foreground">
+            Title
+          </Label>
+          <SaveIndicator saving={titleSaving} saved={titleSaved} />
+        </div>
+        <Input
+          id={titleId}
+          value={titleValue}
+          onChange={(e) => setTitleValue(e.target.value)}
+          onBlur={saveTitle}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') saveTitle()
+          }}
+          className="font-medium"
+        />
+      </div>
+
+      <div className="space-y-2">
+        <p id={`${titleId}-priority`} className="text-xs font-medium text-muted-foreground">
+          Priority
+        </p>
+        <ToggleGroup
+          type="single"
+          variant="outline"
+          size="sm"
+          value={task.priority}
+          onValueChange={(v) => {
+            if (v && v !== task.priority) update({ priority: v })
+          }}
+          aria-labelledby={`${titleId}-priority`}
+          className="grid w-full grid-cols-4"
+        >
+          {PRIORITY_ORDER.map((p) => (
+            <ToggleGroupItem key={p} value={p} className="gap-1.5 text-xs">
+              <span
+                className="size-2 shrink-0 rounded-full"
+                style={{ backgroundColor: priorityColor(p) }}
+                aria-hidden
+              />
+              {priorityLabel(p)}
+            </ToggleGroupItem>
+          ))}
+        </ToggleGroup>
+      </div>
+
+      <div className="space-y-2">
+        <Label htmlFor={dueId} className="text-xs text-muted-foreground">
+          Due date
+        </Label>
+        <Input
+          id={dueId}
+          type="date"
+          value={task.dueDate ? task.dueDate.slice(0, 10) : ''}
+          onChange={(e) => update({ dueDate: e.target.value || null })}
+          className="w-full sm:w-48"
+        />
+      </div>
+
+      <LabelInput labels={task.labels} onUpdate={(labels) => update({ labels })} />
+
+      <AutoSaveTextarea
+        label="Description"
+        value={task.description ?? ''}
+        placeholder="Add a description"
+        rows={3}
+        onSave={(v) => updateMutation.mutateAsync({ description: v })}
       />
 
-      {/* Sheet */}
-      <div className="fixed right-0 top-0 bottom-0 z-50 w-full max-w-md flex flex-col bg-background border-l border-border/50 shadow-2xl overflow-hidden">
-        {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-border/30 shrink-0">
-          <h2 className="text-sm font-semibold text-foreground">Edit Task</h2>
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-colors"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
+      <AutoSaveTextarea
+        label="Notes"
+        value={task.notes ?? ''}
+        placeholder="Add notes"
+        rows={4}
+        onSave={(v) => updateMutation.mutateAsync({ notes: v || null })}
+      />
+    </div>
+  )
+}
 
-        {/* Body */}
-        <div className="flex-1 overflow-y-auto px-5 py-5 space-y-5">
-          {/* Title */}
-          <div className="space-y-1.5">
-            <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-              <span>Title</span>
-              {titleSaving && <Loader2 className="h-3 w-3 animate-spin ml-auto" />}
-              {titleSaved && !titleSaving && <Check className="h-3 w-3 text-green-500 ml-auto" />}
-            </div>
-            <input
-              value={titleValue}
-              onChange={(e) => setTitleValue(e.target.value)}
-              onBlur={saveTitle}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') saveTitle()
-              }}
-              className="w-full rounded-lg border border-border/40 bg-muted/20 px-3 py-2 text-sm font-medium focus:outline-none focus:ring-1 focus:ring-primary/50 transition-colors"
-            />
-          </div>
+// ── TaskEditSheet ─────────────────────────────────────────────────────────────
 
-          {/* Priority & Due Date row */}
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-1.5">
-              <label
-                htmlFor="edit-priority"
-                className="text-xs font-medium text-muted-foreground flex items-center gap-1"
-              >
-                <Flag className="h-3 w-3" /> Priority
-              </label>
-              <select
-                id="edit-priority"
-                value={task.priority}
-                onChange={(e) => update({ priority: e.target.value })}
-                className="w-full rounded-lg border border-border/40 bg-muted/20 px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50"
-              >
-                {PRIORITY_OPTIONS.map((p) => (
-                  <option key={p.value} value={p.value}>
-                    {p.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="space-y-1.5">
-              <label
-                htmlFor="edit-due-date"
-                className="text-xs font-medium text-muted-foreground flex items-center gap-1"
-              >
-                <CalendarDays className="h-3 w-3" /> Due date
-              </label>
-              <input
-                id="edit-due-date"
-                type="date"
-                value={task.dueDate ? task.dueDate.slice(0, 10) : ''}
-                onChange={(e) => update({ dueDate: e.target.value || null })}
-                className="w-full rounded-lg border border-border/40 bg-muted/20 px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50"
-              />
-            </div>
-          </div>
-
-          {/* Labels */}
-          <LabelInput labels={task.labels} onUpdate={(labels) => update({ labels })} />
-
-          {/* Description */}
-          <AutoSaveTextarea
-            label="Description"
-            value={task.description ?? ''}
-            placeholder="Add a description…"
-            rows={3}
-            onSave={(v) => update({ description: v })}
-            icon={AlignLeft}
-          />
-
-          {/* Notes */}
-          <AutoSaveTextarea
-            label="Notes"
-            value={task.notes ?? ''}
-            placeholder="Add notes…"
-            rows={4}
-            onSave={(v) => update({ notes: v || null })}
-            icon={FileText}
-          />
-
-          {/* Priority indicator */}
-          <div className="flex items-center gap-2 pt-1">
-            {PRIORITY_OPTIONS.map((p) => (
-              <button
-                key={p.value}
-                type="button"
-                onClick={() => update({ priority: p.value })}
-                className={cn(
-                  'flex-1 py-1.5 rounded-lg text-xs font-medium border transition-all',
-                  task.priority === p.value
-                    ? cn(p.color, 'border-current bg-current/10')
-                    : 'border-border/40 text-muted-foreground hover:border-border/70'
-                )}
-              >
-                {p.label}
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
-    </>
+export function TaskEditSheet({
+  task,
+  open,
+  onOpenChange,
+  onUpdated
+}: {
+  task: Task
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  onUpdated?: (task: Task) => void
+}) {
+  return (
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetContent className="w-full gap-0 sm:max-w-md">
+        <SheetHeader className="border-b pr-12">
+          <SheetTitle>Edit task</SheetTitle>
+          <SheetDescription>Changes save automatically.</SheetDescription>
+        </SheetHeader>
+        <TaskEditBody task={task} onUpdated={onUpdated} />
+      </SheetContent>
+    </Sheet>
   )
 }

@@ -1,21 +1,26 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import './globals.css'
-import { Inter } from 'next/font/google'
-import { Toaster } from 'sonner'
+import { Geist, Geist_Mono } from 'next/font/google'
+import { AppToaster } from '@/components/app-toaster'
 import { LiquidBackground } from '@/components/liquid-background'
 import { Providers } from '@/components/providers'
 import { ThemeProvider } from '@/components/theme-provider'
 import { THEME_INIT_SCRIPT } from '@/lib/theme-presets'
+
 export const metadata: Metadata = {
-  title: 'Omnia OS',
-  description:
-    'Omnia OS: Your unified lifestyle dashboard. Track, search, and manage your digital life in one place.'
+  title: { default: 'Omnia OS', template: '%s · Omnia OS' },
+  description: 'Omnia OS: your tasks, notes, habits, calendar and inbox in one calm workspace.'
 }
 
-const font = Inter({
-  subsets: ['latin'],
-  weight: ['100', '200', '300', '400', '500', '600', '700', '800', '900']
-})
+export const viewport: Viewport = {
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#f5f5f6' },
+    { media: '(prefers-color-scheme: dark)', color: '#0e0f11' }
+  ]
+}
+
+const sans = Geist({ subsets: ['latin'], variable: '--font-geist-sans' })
+const mono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono' })
 
 export default function RootLayout({
   children
@@ -23,19 +28,24 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning className={font.className}>
+    <html lang="en" suppressHydrationWarning className={`${sans.variable} ${mono.variable}`}>
       <head>
         {/* Applies the stored preset before first paint. next-themes does the
-            same for the light/dark class; this covers data-theme. */}
+            same for the light/dark class; this covers data-theme and ambient. */}
         {/* biome-ignore lint/security/noDangerouslySetInnerHtml: static, build-time constant */}
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
       <body className="antialiased">
-        <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
+        >
           <Providers>
             <LiquidBackground />
             {children}
-            <Toaster richColors position="bottom-right" />
+            <AppToaster />
           </Providers>
         </ThemeProvider>
       </body>

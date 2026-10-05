@@ -87,7 +87,7 @@ export function usePushSubscription() {
         new Promise<never>((_, reject) =>
           setTimeout(
             () =>
-              reject(new Error('Timed out reaching the push service — check your network or VPN.')),
+              reject(new Error('Timed out reaching the push service. Check your network or VPN.')),
             15_000
           )
         )

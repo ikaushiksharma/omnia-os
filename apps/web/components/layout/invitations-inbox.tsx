@@ -3,121 +3,172 @@
 import type { InvitationResponse } from '@repo/api-client'
 import { ApiError, invitationsApi } from '@repo/api-client'
 import { Button } from '@repo/ui/components/button'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuTrigger
-} from '@repo/ui/components/dropdown-menu'
+import { Popover, PopoverContent, PopoverTrigger } from '@repo/ui/components/popover'
+import { EmptyState, ErrorState, LoadingRows } from '@repo/ui/components/state'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Bell, Check, X } from 'lucide-react'
+import { Bell, BellOff, Check, X } from 'lucide-react'
+import { useState } from 'react'
 import { toast } from 'sonner'
+
+const PENDING_KEY = ['invitations', 'pending'] as const
 
 export function InvitationsInbox() {
   const queryClient = useQueryClient()
+  // Rows being accepted or declined, so only that row is disabled.
+  const [busyIds, setBusyIds] = useState<ReadonlySet<string>>(new Set())
 
-  const { data: invitations = [] } = useQuery({
-    queryKey: ['invitations', 'pending'],
+  const markBusy = (id: string, busy: boolean) =>
+    setBusyIds((prev) => {
+      const next = new Set(prev)
+      if (busy) next.add(id)
+      else next.delete(id)
+      return next
+    })
+
+  const {
+    data: invitations = [],
+    isLoading,
+    isError,
+    refetch
+  } = useQuery({
+    queryKey: PENDING_KEY,
     queryFn: invitationsApi.getPending,
     staleTime: 30_000,
-    refetchInterval: 60_000,
-    initialData: []
+    refetchInterval: 60_000
   })
+
+  const removeFromList = (id: string) =>
+    queryClient.setQueryData<InvitationResponse[]>(PENDING_KEY, (prev = []) =>
+      prev.filter((inv) => inv.id !== id)
+    )
 
   const acceptMutation = useMutation({
     mutationFn: (id: string) => invitationsApi.accept(id),
+    onMutate: (id) => markBusy(id, true),
     onSuccess: (_, id) => {
-      queryClient.setQueryData<InvitationResponse[]>(['invitations', 'pending'], (prev = []) =>
-        prev.filter((inv) => inv.id !== id)
-      )
+      removeFromList(id)
       queryClient.invalidateQueries({ queryKey: ['watchlist', 'shared'] })
-      toast.success('Invitation accepted!')
+      toast.success('Invitation accepted')
     },
     onError: (err) => {
-      toast.error(err instanceof ApiError ? err.message : 'Failed to accept invitation')
-    }
+      toast.error(err instanceof ApiError ? err.message : 'Could not accept the invitation')
+    },
+    onSettled: (_data, _err, id) => markBusy(id, false)
   })
 
   const rejectMutation = useMutation({
     mutationFn: (id: string) => invitationsApi.reject(id),
+    onMutate: (id) => markBusy(id, true),
     onSuccess: (_, id) => {
-      queryClient.setQueryData<InvitationResponse[]>(['invitations', 'pending'], (prev = []) =>
-        prev.filter((inv) => inv.id !== id)
-      )
-      toast.success('Invitation declined.')
+      removeFromList(id)
+      toast.success('Invitation declined')
     },
     onError: (err) => {
-      toast.error(err instanceof ApiError ? err.message : 'Failed to decline invitation')
-    }
+      toast.error(err instanceof ApiError ? err.message : 'Could not decline the invitation')
+    },
+    onSettled: (_data, _err, id) => markBusy(id, false)
   })
 
   const pendingCount = invitations.length
-  const isBusy = acceptMutation.isPending || rejectMutation.isPending
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="outline" size="icon" className="relative">
-          <Bell className="h-4 w-4" />
+    <Popover>
+      <PopoverTrigger asChild>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          className="relative text-muted-foreground"
+          aria-label={
+            pendingCount > 0
+              ? `Notifications, ${pendingCount} pending invite${pendingCount === 1 ? '' : 's'}`
+              : 'Notifications'
+          }
+        >
+          <Bell aria-hidden />
           {pendingCount > 0 && (
-            <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-destructive text-[10px] font-bold text-destructive-foreground">
+            <span
+              aria-hidden
+              className="absolute top-0.5 right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-xs leading-none font-medium text-primary-foreground tabular-nums"
+            >
               {pendingCount > 9 ? '9+' : pendingCount}
             </span>
           )}
         </Button>
-      </DropdownMenuTrigger>
+      </PopoverTrigger>
 
-      <DropdownMenuContent
-        align="end"
-        className="w-80 p-0"
-        onCloseAutoFocus={(e) => e.preventDefault()}
-      >
-        <div className="flex items-center justify-between border-b px-3 py-2">
-          <span className="text-sm font-semibold">Watchlist Invitations</span>
+      <PopoverContent align="end" className="w-[min(20rem,calc(100vw-2rem))] p-0">
+        <div className="flex items-center justify-between border-b px-3 py-2.5">
+          <h2 className="text-sm font-semibold">Notifications</h2>
           {pendingCount > 0 && (
-            <span className="text-xs text-muted-foreground">{pendingCount} pending</span>
+            <span className="text-xs text-muted-foreground tabular-nums">
+              {pendingCount} pending
+            </span>
           )}
         </div>
 
-        {pendingCount === 0 ? (
-          <div className="px-3 py-6 text-center text-sm text-muted-foreground">
-            No pending invitations
-          </div>
-        ) : (
-          <div className="max-h-72 divide-y overflow-y-auto">
-            {invitations?.map((inv) => (
-              <div key={inv.id} className="flex flex-col gap-1.5 px-3 py-3">
-                <p className="text-sm leading-snug">
-                  <span className="font-medium">{inv.sender.name}</span>
-                  {' invited you to view '}
-                  <span className="font-medium">&ldquo;{inv.watchlist.name}&rdquo;</span>
-                </p>
-                <p className="text-xs text-muted-foreground">{inv.sender.email}</p>
-                <div className="mt-1 flex gap-2">
-                  <Button
-                    size="sm"
-                    className="h-7 flex-1 gap-1 text-xs"
-                    disabled={isBusy}
-                    onClick={() => acceptMutation.mutate(inv.id)}
-                  >
-                    <Check className="h-3 w-3" />
-                    Accept
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="h-7 flex-1 gap-1 text-xs"
-                    disabled={isBusy}
-                    onClick={() => rejectMutation.mutate(inv.id)}
-                  >
-                    <X className="h-3 w-3" />
-                    Decline
-                  </Button>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </DropdownMenuContent>
-    </DropdownMenu>
+        <section aria-labelledby="watchlist-invites-heading">
+          <h3
+            id="watchlist-invites-heading"
+            className="px-3 pt-2.5 pb-1 text-xs font-medium text-muted-foreground"
+          >
+            Watchlist invites
+          </h3>
+
+          {isLoading ? (
+            <LoadingRows rows={2} className="px-3 pb-3" rowClassName="h-16" />
+          ) : isError && pendingCount === 0 ? (
+            <ErrorState
+              compact
+              title="Couldn't load notifications"
+              onRetry={() => void refetch()}
+            />
+          ) : pendingCount === 0 ? (
+            <EmptyState
+              compact
+              icon={BellOff}
+              title="You're all caught up"
+              description="Invites to shared watchlists show up here."
+            />
+          ) : (
+            <ul className="max-h-80 divide-y overflow-y-auto">
+              {invitations.map((inv) => {
+                const busy = busyIds.has(inv.id)
+                return (
+                  <li key={inv.id} className="flex flex-col gap-1 px-3 py-3">
+                    <p className="text-sm leading-snug">
+                      <span className="font-medium">{inv.sender.name}</span>
+                      {' invited you to '}
+                      <span className="font-medium">&ldquo;{inv.watchlist.name}&rdquo;</span>
+                    </p>
+                    <p className="truncate text-xs text-muted-foreground">{inv.sender.email}</p>
+                    <div className="mt-1.5 flex gap-2">
+                      <Button
+                        size="sm"
+                        className="flex-1"
+                        disabled={busy}
+                        onClick={() => acceptMutation.mutate(inv.id)}
+                      >
+                        <Check aria-hidden />
+                        Accept
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="flex-1"
+                        disabled={busy}
+                        onClick={() => rejectMutation.mutate(inv.id)}
+                      >
+                        <X aria-hidden />
+                        Decline
+                      </Button>
+                    </div>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+        </section>
+      </PopoverContent>
+    </Popover>
   )
 }

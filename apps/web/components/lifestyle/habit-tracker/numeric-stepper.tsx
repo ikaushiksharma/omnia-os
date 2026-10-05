@@ -72,7 +72,7 @@ export function NumericStepper({
               ratio={value / target}
               color={done ? 'var(--viz-good)' : 'var(--viz-warning)'}
             >
-              <span className="font-semibold text-[11px] tabular-nums leading-none">
+              <span className="font-semibold text-xs tabular-nums leading-none">
                 {formatAmount(value)}
               </span>
             </ProgressRing>

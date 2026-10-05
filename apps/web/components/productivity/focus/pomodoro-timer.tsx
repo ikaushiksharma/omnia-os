@@ -2,10 +2,30 @@
 
 import type { SessionType } from '@repo/api-client'
 import { focusApi, tasksApi } from '@repo/api-client'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle
+} from '@repo/ui/components/alert-dialog'
 import { Button } from '@repo/ui/components/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@repo/ui/components/card'
+import { Label } from '@repo/ui/components/label'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue
+} from '@repo/ui/components/select'
+import { Skeleton } from '@repo/ui/components/skeleton'
+import { ErrorState } from '@repo/ui/components/state'
+import { Tabs, TabsList, TabsTrigger } from '@repo/ui/components/tabs'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Coffee, Pause, Play, Square, Timer } from 'lucide-react'
+import { Pause, Play, Square } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 
@@ -17,9 +37,14 @@ const DURATIONS: Record<SessionType, number> = {
 
 const SESSION_LABELS: Record<SessionType, string> = {
   work: 'Focus',
-  short_break: 'Short Break',
-  long_break: 'Long Break'
+  short_break: 'Short break',
+  long_break: 'Long break'
 }
+
+const SESSION_TYPES = Object.keys(DURATIONS) as SessionType[]
+const NO_TASK = 'none'
+const RADIUS = 54
+const CIRCUMFERENCE = 2 * Math.PI * RADIUS
 
 function formatTime(seconds: number) {
   const m = Math.floor(seconds / 60)
@@ -27,32 +52,60 @@ function formatTime(seconds: number) {
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
 }
 
+/** Remaining time is derived from a wall-clock deadline so background tabs don't drift. */
+function useCountdown(endsAt: number | null) {
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    if (endsAt === null) return
+    setNow(Date.now())
+    const id = setInterval(() => setNow(Date.now()), 250)
+    return () => clearInterval(id)
+  }, [endsAt])
+  return endsAt === null ? null : Math.max(0, Math.ceil((endsAt - now) / 1000))
+}
+
 export function PomodoroTimer() {
   const queryClient = useQueryClient()
   const [sessionType, setSessionType] = useState<SessionType>('work')
-  const [selectedTaskId, setSelectedTaskId] = useState<string>('')
+  const [selectedTaskId, setSelectedTaskId] = useState<string>(NO_TASK)
   const [activeSessionId, setActiveSessionId] = useState<string | null>(null)
-  const [secondsLeft, setSecondsLeft] = useState(DURATIONS.work)
-  const [running, setRunning] = useState(false)
-  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
+  const [endsAt, setEndsAt] = useState<number | null>(null)
+  const [pausedRemaining, setPausedRemaining] = useState(DURATIONS.work)
+  const [confirmStop, setConfirmStop] = useState(false)
+  const finishingRef = useRef(false)
 
+  const running = endsAt !== null
+  const countdown = useCountdown(endsAt)
+  // pausedRemaining holds the value at start/resume, so it caps a stale first tick.
+  const remaining = countdown === null ? pausedRemaining : Math.min(countdown, pausedRemaining)
+  const isActive = running || activeSessionId !== null
+
+  // Same call and key as My Day, so the two views share one cache entry.
   const { data: tasks = [] } = useQuery({
-    queryKey: ['todo-tasks'],
-    queryFn: () => tasksApi.getMyDay()
+    queryKey: ['my-day'],
+    queryFn: tasksApi.getMyDay
   })
 
-  const { data: stats } = useQuery({
+  const {
+    data: stats,
+    isLoading: statsLoading,
+    isError: statsError,
+    refetch: refetchStats
+  } = useQuery({
     queryKey: ['focus-daily-stats'],
     queryFn: focusApi.getDailyStats,
     refetchInterval: 60_000
   })
 
-  const { mutate: startSession } = useMutation({
-    mutationFn: () => focusApi.start(sessionType, selectedTaskId || undefined),
-    onSuccess: (data) => {
-      setActiveSessionId(data.id)
-    },
-    onError: () => toast.error('Failed to start session')
+  const { mutate: startSession, isPending: starting } = useMutation({
+    mutationFn: (type: SessionType) =>
+      focusApi.start(type, selectedTaskId === NO_TASK ? undefined : selectedTaskId),
+    onSuccess: (data) => setActiveSessionId(data.id),
+    onError: () => {
+      setEndsAt(null)
+      setPausedRemaining(DURATIONS[sessionType])
+      toast.error("Couldn't start the session. Try again.")
+    }
   })
 
   const { mutate: endSession } = useMutation({
@@ -60,207 +113,218 @@ export function PomodoroTimer() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['focus-daily-stats'] })
       queryClient.invalidateQueries({ queryKey: ['focus-history'] })
-    }
+    },
+    onError: () => toast.error("Couldn't save the session.")
   })
 
-  const stopTimer = useCallback(() => {
-    if (intervalRef.current) clearInterval(intervalRef.current)
-    intervalRef.current = null
-    setRunning(false)
-    if (activeSessionId) {
-      endSession(activeSessionId)
-      setActiveSessionId(null)
-    }
-    setSecondsLeft(DURATIONS[sessionType])
-  }, [activeSessionId, endSession, sessionType])
+  const reset = useCallback(
+    (type: SessionType) => {
+      setEndsAt(null)
+      setPausedRemaining(DURATIONS[type])
+      if (activeSessionId) {
+        endSession(activeSessionId)
+        setActiveSessionId(null)
+      }
+    },
+    [activeSessionId, endSession]
+  )
 
+  // Completion: runs once when the deadline passes, outside any state updater.
   useEffect(() => {
-    if (running) {
-      intervalRef.current = setInterval(() => {
-        setSecondsLeft((s) => {
-          if (s <= 1) {
-            stopTimer()
-            toast.success(`${SESSION_LABELS[sessionType]} session complete!`)
-            return DURATIONS[sessionType]
-          }
-          return s - 1
-        })
-      }, 1000)
-    } else {
-      if (intervalRef.current) clearInterval(intervalRef.current)
+    if (countdown !== 0) {
+      finishingRef.current = false
+      return
     }
+    if (finishingRef.current) return
+    finishingRef.current = true
+    reset(sessionType)
+    toast.success(`${SESSION_LABELS[sessionType]} session complete`)
+  }, [countdown, reset, sessionType])
+
+  // Show the countdown in the tab title while a session is active.
+  useEffect(() => {
+    if (!isActive) return
+    const original = document.title
     return () => {
-      if (intervalRef.current) clearInterval(intervalRef.current)
+      document.title = original
     }
-  }, [running, sessionType, stopTimer])
+  }, [isActive])
 
-  // Reset timer when session type changes
   useEffect(() => {
-    setSecondsLeft(DURATIONS[sessionType])
-    setRunning(false)
-    if (intervalRef.current) clearInterval(intervalRef.current)
-  }, [sessionType])
+    if (!isActive) return
+    document.title = `${formatTime(remaining)}${running ? '' : ' (paused)'} · ${SESSION_LABELS[sessionType]}`
+  }, [isActive, remaining, running, sessionType])
+
+  function changeType(type: SessionType) {
+    if (isActive) return
+    setSessionType(type)
+    setPausedRemaining(DURATIONS[type])
+  }
 
   function handleStart() {
-    startSession()
-    setRunning(true)
+    setEndsAt(Date.now() + pausedRemaining * 1000)
+    startSession(sessionType)
   }
 
   function handlePause() {
-    setRunning(false)
+    setPausedRemaining(remaining)
+    setEndsAt(null)
   }
 
   function handleResume() {
-    setRunning(true)
+    setEndsAt(Date.now() + pausedRemaining * 1000)
   }
 
-  function handleStop() {
-    stopTimer()
-  }
-
-  const progress = 1 - secondsLeft / DURATIONS[sessionType]
-  const circumference = 2 * Math.PI * 54
+  const progress = 1 - remaining / DURATIONS[sessionType]
 
   return (
-    <div className="max-w-sm mx-auto space-y-4">
-      <Card>
-        <CardHeader className="pb-2">
-          <CardTitle className="text-base flex items-center gap-2">
-            <Timer className="size-4 text-primary" />
-            Focus Timer
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {/* Session type tabs */}
-          <div className="flex gap-1 rounded-lg bg-muted/40 p-1">
-            {(Object.keys(DURATIONS) as SessionType[]).map((type) => (
-              <button
-                key={type}
-                type="button"
-                onClick={() => !running && setSessionType(type)}
-                disabled={running}
-                className={`flex-1 text-xs rounded-md py-1.5 font-medium transition-colors ${
-                  sessionType === type
-                    ? 'bg-background shadow text-foreground'
-                    : 'text-muted-foreground hover:text-foreground'
-                }`}
-              >
+    <div className="mx-auto flex w-full max-w-md flex-col gap-6">
+      <section
+        aria-label="Timer"
+        className="flex flex-col items-center gap-6 rounded-xl border bg-card px-4 py-6 sm:px-6"
+      >
+        <Tabs value={sessionType} onValueChange={(v) => changeType(v as SessionType)}>
+          <TabsList aria-label="Session type">
+            {SESSION_TYPES.map((type) => (
+              <TabsTrigger key={type} value={type} disabled={isActive}>
                 {SESSION_LABELS[type]}
-              </button>
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
+
+        <div className="relative size-56 sm:size-64">
+          <svg className="size-full -rotate-90" viewBox="0 0 120 120" aria-hidden="true">
+            <circle
+              cx="60"
+              cy="60"
+              r={RADIUS}
+              fill="none"
+              strokeWidth="5"
+              className="stroke-muted"
+            />
+            <circle
+              cx="60"
+              cy="60"
+              r={RADIUS}
+              fill="none"
+              strokeWidth="5"
+              strokeLinecap="round"
+              strokeDasharray={CIRCUMFERENCE}
+              strokeDashoffset={CIRCUMFERENCE * (1 - progress)}
+              className="stroke-primary transition-[stroke-dashoffset] duration-300 ease-linear motion-reduce:transition-none"
+            />
+          </svg>
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-1">
+            <span
+              className="text-5xl font-semibold tracking-tight tabular-nums sm:text-6xl"
+              role="timer"
+              aria-label={`${Math.floor(remaining / 60)} minutes ${remaining % 60} seconds left`}
+            >
+              {formatTime(remaining)}
+            </span>
+            <span className="text-xs text-muted-foreground">
+              {isActive && !running ? 'Paused' : SESSION_LABELS[sessionType]}
+            </span>
+          </div>
+        </div>
+
+        {sessionType === 'work' && (
+          <div className="w-full space-y-2">
+            <Label htmlFor="focus-task" className="text-xs text-muted-foreground">
+              Working on
+            </Label>
+            <Select value={selectedTaskId} onValueChange={setSelectedTaskId} disabled={isActive}>
+              <SelectTrigger id="focus-task" className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={NO_TASK}>No task</SelectItem>
+                {tasks.map((t) => (
+                  <SelectItem key={t.id} value={t.id}>
+                    {t.title}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        )}
+
+        <div className="flex w-full gap-2">
+          {!isActive && (
+            <Button size="lg" onClick={handleStart} disabled={starting} className="flex-1">
+              <Play />
+              Start
+            </Button>
+          )}
+          {running && (
+            <Button size="lg" variant="outline" onClick={handlePause} className="flex-1">
+              <Pause />
+              Pause
+            </Button>
+          )}
+          {isActive && !running && (
+            <Button size="lg" onClick={handleResume} className="flex-1">
+              <Play />
+              Resume
+            </Button>
+          )}
+          {isActive && (
+            <Button
+              size="icon-lg"
+              variant="outline"
+              onClick={() => setConfirmStop(true)}
+              disabled={starting}
+              aria-label="Stop session"
+            >
+              <Square />
+            </Button>
+          )}
+        </div>
+      </section>
+
+      <section aria-labelledby="focus-today" className="rounded-xl border bg-card p-4">
+        <h2 id="focus-today" className="mb-3 text-sm font-medium">
+          Today
+        </h2>
+        {statsLoading ? (
+          <div className="grid grid-cols-3 gap-3">
+            {[0, 1, 2].map((i) => (
+              <Skeleton key={i} className="h-12 rounded-lg" />
             ))}
           </div>
-
-          {/* Circular timer */}
-          <div className="flex justify-center">
-            <div className="relative h-36 w-36">
-              <svg
-                className="h-full w-full -rotate-90"
-                viewBox="0 0 120 120"
-                aria-label="Timer progress"
-              >
-                <circle
-                  cx="60"
-                  cy="60"
-                  r="54"
-                  fill="none"
-                  stroke="hsl(var(--muted))"
-                  strokeWidth="8"
-                />
-                <circle
-                  cx="60"
-                  cy="60"
-                  r="54"
-                  fill="none"
-                  stroke="hsl(var(--primary))"
-                  strokeWidth="8"
-                  strokeLinecap="round"
-                  strokeDasharray={circumference}
-                  strokeDashoffset={circumference * (1 - progress)}
-                  className="transition-all duration-1000"
-                />
-              </svg>
-              <div className="absolute inset-0 flex flex-col items-center justify-center">
-                <span className="text-2xl font-bold tabular-nums">{formatTime(secondsLeft)}</span>
-                <span className="text-[10px] text-muted-foreground">
-                  {sessionType === 'work' ? 'Focus' : 'Break'}
-                </span>
+        ) : statsError || !stats ? (
+          <ErrorState compact title="Couldn't load today's stats" onRetry={() => refetchStats()} />
+        ) : (
+          <dl className="grid grid-cols-3 gap-3">
+            {[
+              { label: 'Pomodoros', value: stats.completedPomodoros },
+              { label: 'Minutes', value: Math.floor(stats.totalFocusSeconds / 60) },
+              { label: 'Sessions', value: stats.sessionCount }
+            ].map((s) => (
+              <div key={s.label} className="rounded-lg bg-surface-sunken px-3 py-2.5">
+                <dd className="text-xl font-semibold tabular-nums">{s.value}</dd>
+                <dt className="text-xs text-muted-foreground">{s.label}</dt>
               </div>
-            </div>
-          </div>
+            ))}
+          </dl>
+        )}
+      </section>
 
-          {/* Task selector */}
-          {sessionType === 'work' && (
-            <select
-              value={selectedTaskId}
-              onChange={(e) => setSelectedTaskId(e.target.value)}
-              disabled={running}
-              className="w-full text-xs border border-border/40 rounded-lg px-3 py-2 bg-transparent focus:outline-none focus:border-primary/40"
-            >
-              <option value="">No task selected</option>
-              {tasks.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.title}
-                </option>
-              ))}
-            </select>
-          )}
-
-          {/* Controls */}
-          <div className="flex gap-2 justify-center">
-            {!running && !activeSessionId && (
-              <Button onClick={handleStart} className="flex-1 gap-2">
-                <Play className="size-4" /> Start
-              </Button>
-            )}
-            {running && (
-              <>
-                <Button variant="outline" onClick={handlePause} className="flex-1 gap-2">
-                  <Pause className="size-4" /> Pause
-                </Button>
-                <Button variant="outline" onClick={handleStop} size="icon">
-                  <Square className="size-4" />
-                </Button>
-              </>
-            )}
-            {!running && activeSessionId && (
-              <>
-                <Button onClick={handleResume} className="flex-1 gap-2">
-                  <Play className="size-4" /> Resume
-                </Button>
-                <Button variant="outline" onClick={handleStop} size="icon">
-                  <Square className="size-4" />
-                </Button>
-              </>
-            )}
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Daily stats */}
-      {stats && (
-        <Card>
-          <CardContent className="pt-4 pb-4">
-            <div className="flex items-center gap-2 mb-3">
-              <Coffee className="size-4 text-muted-foreground" />
-              <span className="text-sm font-medium">Today</span>
-            </div>
-            <div className="grid grid-cols-3 gap-3 text-center">
-              <div>
-                <p className="text-xl font-bold">{stats.completedPomodoros}</p>
-                <p className="text-[10px] text-muted-foreground">Pomodoros</p>
-              </div>
-              <div>
-                <p className="text-xl font-bold">{Math.floor(stats.totalFocusSeconds / 60)}</p>
-                <p className="text-[10px] text-muted-foreground">Minutes</p>
-              </div>
-              <div>
-                <p className="text-xl font-bold">{stats.sessionCount}</p>
-                <p className="text-[10px] text-muted-foreground">Sessions</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      )}
+      <AlertDialog open={confirmStop} onOpenChange={setConfirmStop}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>End this session early?</AlertDialogTitle>
+            <AlertDialogDescription>
+              The time so far is logged, but it won't count as a full pomodoro.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Keep going</AlertDialogCancel>
+            <AlertDialogAction onClick={() => reset(sessionType)}>End session</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   )
 }

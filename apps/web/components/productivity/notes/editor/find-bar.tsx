@@ -32,7 +32,7 @@ export function FindBar({ onClose }: { onClose: () => void }) {
     <>
       {find.overlay}
       <search
-        className="sticky top-[3.25rem] z-10 mb-3 grid gap-2 rounded-xl border border-glass-border bg-background/90 p-2 shadow-md backdrop-blur-md"
+        className="sticky top-[3.25rem] z-10 mb-3 grid gap-2 rounded-xl border bg-popover p-2 shadow-md"
         onKeyDown={(e) => {
           if (e.key === 'Escape') close()
         }}
@@ -82,7 +82,7 @@ export function FindBar({ onClose }: { onClose: () => void }) {
           <Button
             size="icon"
             variant="ghost"
-            className={cn('size-9', find.caseSensitive && 'bg-primary/15 text-primary')}
+            className={cn('size-9', find.caseSensitive && 'bg-muted text-foreground')}
             aria-label="Match case"
             aria-pressed={find.caseSensitive}
             onClick={() => find.setCaseSensitive(!find.caseSensitive)}
@@ -92,7 +92,7 @@ export function FindBar({ onClose }: { onClose: () => void }) {
           <Button
             size="icon"
             variant="ghost"
-            className={cn('size-9', showReplace && 'bg-primary/15 text-primary')}
+            className={cn('size-9', showReplace && 'bg-muted text-foreground')}
             aria-label="Replace"
             aria-pressed={showReplace}
             onClick={() => setShowReplace((v) => !v)}

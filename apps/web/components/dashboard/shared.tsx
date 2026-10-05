@@ -1,6 +1,7 @@
 'use client'
 
 import type { ActivityMetric } from '@repo/api-client'
+import { ErrorState, EmptyState as UIEmptyState } from '@repo/ui/components/state'
 import { cn } from '@repo/ui/lib/utils'
 import { CheckCircle2, NotebookPen, Repeat2, Timer } from 'lucide-react'
 import type React from 'react'
@@ -116,11 +117,7 @@ export const STATUS_COLOR = {
 export function DashCard({ className, children, ...props }: React.ComponentProps<'section'>) {
   return (
     <section
-      className={cn(
-        'relative flex flex-col rounded-2xl border border-glass-border bg-card',
-        'shadow-sm backdrop-blur-xl transition-shadow duration-300 hover:shadow-md',
-        className
-      )}
+      className={cn('relative flex min-w-0 flex-col rounded-xl border bg-card', className)}
       {...props}
     >
       {children}
@@ -145,8 +142,8 @@ export function CardHead({
     <header className={cn('flex items-start justify-between gap-3 px-5 pt-5 pb-3', className)}>
       <div className="flex min-w-0 items-start gap-2.5">
         {Icon && (
-          <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-            <Icon className="size-4" />
+          <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-lg border bg-surface-sunken text-muted-foreground">
+            <Icon className="size-4" aria-hidden />
           </span>
         )}
         <div className="min-w-0">
@@ -302,7 +299,7 @@ export function DeltaPill({
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[11px] font-medium tabular-nums',
+        'inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-xs font-medium tabular-nums',
         flat && 'bg-muted text-muted-foreground',
         !flat && good && 'bg-[color-mix(in_srgb,var(--viz-good)_14%,transparent)]',
         !flat && !good && 'bg-[color-mix(in_srgb,var(--viz-critical)_14%,transparent)]'
@@ -310,15 +307,15 @@ export function DeltaPill({
       style={flat ? undefined : { color: good ? 'var(--viz-good)' : 'var(--viz-critical)' }}
       title={`${sign}${percent}% vs ${periodLabel}`}
     >
-      {flat ? '—' : `${sign}${percent}%`}
+      {flat ? '0%' : `${sign}${percent}%`}
     </span>
   )
 }
 
-// ── Empty state ───────────────────────────────────────────────────────────────
+// ── Empty / error states ──────────────────────────────────────────────────────
 
 export function EmptyState({
-  icon: Icon,
+  icon,
   message,
   action
 }: {
@@ -326,11 +323,10 @@ export function EmptyState({
   message: string
   action?: React.ReactNode
 }) {
-  return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-2 px-5 py-8 text-center">
-      <Icon className="size-7 text-muted-foreground/40" />
-      <p className="text-xs text-muted-foreground">{message}</p>
-      {action}
-    </div>
-  )
+  return <UIEmptyState compact icon={icon} title={message} action={action} className="flex-1" />
+}
+
+/** Shown in place of a card body when the dashboard payload failed to load. */
+export function CardError({ onRetry }: { onRetry: () => void }) {
+  return <ErrorState compact onRetry={onRetry} className="flex-1" />
 }

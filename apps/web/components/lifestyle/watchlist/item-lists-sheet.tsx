@@ -7,17 +7,19 @@ import { Input } from '@repo/ui/components/input'
 import {
   Sheet,
   SheetContent,
+  SheetDescription,
   SheetFooter,
   SheetHeader,
   SheetTitle
 } from '@repo/ui/components/sheet'
+import { ErrorState, LoadingRows } from '@repo/ui/components/state'
 import { TooltipProvider } from '@repo/ui/components/tooltip'
-import { cn } from '@repo/ui/lib/utils'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Check, Loader2, Plus } from 'lucide-react'
+import { Clapperboard, Loader2, Plus } from 'lucide-react'
 import Image from 'next/image'
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
+import { ListCheckboxRow } from './list-checkbox-row'
 import { StatusToggle } from './media-card'
 import { titleKey, watchlistQueryKeys } from './watchlist-keys'
 
@@ -69,7 +71,12 @@ export function ItemListsSheet({
     setLoadedFor(sessionKey)
   }, [sessionKey, loadedFor, currentListIds, currentStatus])
 
-  const { data: lists = [], isLoading } = useQuery({
+  const {
+    data: lists = [],
+    isLoading,
+    isError,
+    refetch
+  } = useQuery({
     queryKey: watchlistQueryKeys.lists,
     queryFn: watchlistApi.getLists,
     enabled: open
@@ -135,19 +142,21 @@ export function ItemListsSheet({
           <SheetTitle>{currentListIds.length ? 'Edit lists' : 'Save to your lists'}</SheetTitle>
           {item && (
             <div className="mt-1 flex items-center gap-3">
-              <div className="relative h-16 w-11 shrink-0 overflow-hidden rounded bg-muted">
+              <div className="relative h-16 w-11 shrink-0 overflow-hidden rounded-md bg-muted">
                 {item.posterUrl ? (
                   <Image src={item.posterUrl} alt="" fill className="object-cover" sizes="44px" />
                 ) : (
-                  <span className="flex h-full w-full items-center justify-center text-lg">🎬</span>
+                  <span className="flex h-full w-full items-center justify-center text-muted-foreground">
+                    <Clapperboard className="size-4" aria-hidden />
+                  </span>
                 )}
               </div>
               <div className="min-w-0">
                 <p className="truncate text-sm font-semibold">{item.title}</p>
-                <p className="text-xs text-muted-foreground">
+                <SheetDescription className="text-xs">
                   {item.releaseDate ? item.releaseDate.slice(0, 4) : 'N/A'} ·{' '}
                   {item.mediaType === 'movie' ? 'Movie' : 'TV'}
-                </p>
+                </SheetDescription>
               </div>
             </div>
           )}
@@ -160,66 +169,56 @@ export function ItemListsSheet({
               <StatusToggle status={status} size="md" onChange={setStatus} />
             </TooltipProvider>
             <p className="text-xs text-muted-foreground">
-              A title has one status everywhere — changing it here updates every list it is in.
+              A title has one status everywhere. Changing it here updates every list it is in.
             </p>
           </div>
 
           <div className="flex flex-col gap-2">
-            <span className="text-xs font-medium text-muted-foreground">Lists</span>
+            <span id="item-lists-label" className="text-xs font-medium text-muted-foreground">
+              Lists
+            </span>
             {isLoading ? (
-              <p className="py-4 text-sm text-muted-foreground">Loading lists…</p>
+              <LoadingRows rows={3} label="Loading lists" />
+            ) : isError ? (
+              <ErrorState compact title="Couldn't load your lists" onRetry={() => refetch()} />
             ) : lists.length === 0 ? (
               <p className="py-2 text-sm text-muted-foreground">
-                You have no lists yet — create one below.
+                You have no lists yet. Create one below.
               </p>
             ) : (
-              lists.map((list) => {
-                const checked = selectedIds.has(list.id)
-                const wasIn = currentListIds.includes(list.id)
-                return (
-                  <button
-                    key={list.id}
-                    type="button"
-                    onClick={() => toggleId(list.id)}
-                    className={cn(
-                      'flex items-center gap-3 rounded-md border px-3 py-2.5 text-left transition-colors',
-                      checked ? 'border-foreground/40 bg-muted/60' : 'hover:bg-muted/40'
-                    )}
-                  >
-                    <span
-                      aria-hidden
-                      className={cn(
-                        'flex h-4 w-4 shrink-0 items-center justify-center rounded border',
-                        checked
-                          ? 'border-foreground bg-foreground text-background'
-                          : 'border-muted-foreground/40'
-                      )}
+              <fieldset aria-labelledby="item-lists-label" className="flex flex-col gap-2">
+                {lists.map((list) => {
+                  const checked = selectedIds.has(list.id)
+                  const wasIn = currentListIds.includes(list.id)
+                  return (
+                    <ListCheckboxRow
+                      key={list.id}
+                      name={list.name}
+                      checked={checked}
+                      onCheckedChange={() => toggleId(list.id)}
                     >
-                      {checked && <Check className="h-3 w-3" />}
-                    </span>
-                    <span className="flex-1 truncate text-sm font-medium">{list.name}</span>
-                    {wasIn && !checked && (
-                      <span className="shrink-0 text-[10px] font-semibold uppercase tracking-wide text-destructive">
-                        Removing
+                      {wasIn && !checked && (
+                        <span className="shrink-0 text-xs font-medium text-destructive">
+                          Removing
+                        </span>
+                      )}
+                      {!wasIn && checked && (
+                        <span className="shrink-0 text-xs font-medium text-success">Adding</span>
+                      )}
+                      <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
+                        {list.totalItems}
                       </span>
-                    )}
-                    {!wasIn && checked && (
-                      <span className="shrink-0 text-[10px] font-semibold uppercase tracking-wide text-emerald-600">
-                        Adding
-                      </span>
-                    )}
-                    <span className="shrink-0 text-xs text-muted-foreground">
-                      {list.totalItems}
-                    </span>
-                  </button>
-                )
-              })
+                    </ListCheckboxRow>
+                  )
+                })}
+              </fieldset>
             )}
 
             {showNewList ? (
               <div className="mt-1 flex gap-2">
                 <Input
                   autoFocus
+                  aria-label="New list name"
                   placeholder="List name"
                   value={newListName}
                   onChange={(e) => setNewListName(e.target.value)}
@@ -241,14 +240,15 @@ export function ItemListsSheet({
                 </Button>
               </div>
             ) : (
-              <button
-                type="button"
-                className="mt-1 flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
+              <Button
+                variant="ghost"
+                size="sm"
+                className="mt-1 self-start text-muted-foreground"
                 onClick={() => setShowNewList(true)}
               >
                 <Plus className="h-4 w-4" />
                 New list
-              </button>
+              </Button>
             )}
           </div>
         </div>

@@ -28,16 +28,17 @@ import {
   SelectValue
 } from '@repo/ui/components/select'
 import { Skeleton } from '@repo/ui/components/skeleton'
+import { EmptyState, ErrorState } from '@repo/ui/components/state'
 import { cn } from '@repo/ui/lib/utils'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import {
   Archive,
   ArchiveRestore,
   CheckSquare,
+  FileText,
   FolderInput,
   Menu,
   Pin,
-  RefreshCw,
   Search,
   Trash2,
   X
@@ -95,7 +96,7 @@ function NoteRow({
     <div
       className={cn(
         'group relative flex items-start gap-2 rounded-xl border px-3 py-2.5 transition-colors',
-        active ? 'border-primary/40 bg-primary/10' : 'border-transparent hover:bg-white/5'
+        active ? 'border-border bg-muted' : 'border-transparent hover:bg-muted/60'
       )}
     >
       {selecting && (
@@ -124,7 +125,7 @@ function NoteRow({
             <Pin className="size-3 shrink-0 fill-current text-primary" aria-label="Pinned" />
           )}
           <span className="truncate font-medium text-sm">{note.title}</span>
-          <span className="ml-auto shrink-0 pl-2 text-[11px] text-muted-foreground tabular-nums">
+          <span className="ml-auto shrink-0 pl-2 text-xs text-muted-foreground tabular-nums">
             {formatNoteDate(note.updatedAt)}
           </span>
         </span>
@@ -140,13 +141,13 @@ function NoteRow({
             {note.tags.slice(0, 3).map((t) => (
               <span
                 key={t}
-                className="rounded-full bg-primary/10 px-1.5 py-px text-[10px] text-primary"
+                className="rounded-md bg-muted px-1.5 py-px text-xs text-muted-foreground"
               >
                 #{t}
               </span>
             ))}
             {note.tags.length > 3 && (
-              <span className="text-[10px] text-muted-foreground">+{note.tags.length - 3}</span>
+              <span className="text-xs text-muted-foreground">+{note.tags.length - 3}</span>
             )}
           </span>
         )}
@@ -158,7 +159,7 @@ function NoteRow({
 function ListSkeleton() {
   return (
     <div className="grid gap-2 p-2" role="status" aria-busy>
-      <span className="sr-only">Loading notes…</span>
+      <span className="sr-only">Loading notes</span>
       {Array.from({ length: 6 }, (_, i) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: static placeholders
         <Skeleton key={i} className="h-[72px] rounded-xl" />
@@ -252,7 +253,7 @@ export function NotesList({ onOpenSidebar }: { onOpenSidebar: () => void }) {
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <header className="grid gap-2 border-b border-glass-border p-3">
+      <header className="grid gap-2 border-b p-3">
         <div className="flex items-center gap-2">
           <Button
             variant="ghost"
@@ -290,14 +291,15 @@ export function NotesList({ onOpenSidebar }: { onOpenSidebar: () => void }) {
               className="h-9 pr-8 pl-9"
             />
             {query && (
-              <button
-                type="button"
+              <Button
+                variant="ghost"
+                size="icon-xs"
                 onClick={() => setQuery('')}
-                className="absolute top-1/2 right-2 -translate-y-1/2 rounded p-1 text-muted-foreground hover:text-foreground"
+                className="absolute top-1/2 right-1.5 -translate-y-1/2 text-muted-foreground"
                 aria-label="Clear search"
               >
-                <X className="size-3.5" />
-              </button>
+                <X />
+              </Button>
             )}
           </div>
         )}
@@ -330,7 +332,7 @@ export function NotesList({ onOpenSidebar }: { onOpenSidebar: () => void }) {
             <Button
               variant="ghost"
               size="sm"
-              className={cn('h-7 px-2 text-xs', selecting && 'bg-primary/15 text-primary')}
+              className={cn('h-7 px-2 text-xs', selecting && 'bg-muted text-foreground')}
               onClick={() => {
                 setSelecting((s) => !s)
                 setSelected(new Set())
@@ -342,7 +344,7 @@ export function NotesList({ onOpenSidebar }: { onOpenSidebar: () => void }) {
           </div>
         </div>
         {view.kind === 'trash' && (counts.data?.trashed ?? 0) > 0 && (
-          <div className="flex items-center justify-between gap-2 rounded-lg bg-white/5 px-3 py-2 text-xs text-muted-foreground">
+          <div className="flex items-center justify-between gap-2 rounded-lg bg-surface-sunken px-3 py-2 text-xs text-muted-foreground">
             <span>Notes here are deleted for good after 30 days.</span>
             <AlertDialog>
               <AlertDialogTrigger asChild>
@@ -354,7 +356,7 @@ export function NotesList({ onOpenSidebar }: { onOpenSidebar: () => void }) {
                 <AlertDialogHeader>
                   <AlertDialogTitle>Empty the trash?</AlertDialogTitle>
                   <AlertDialogDescription>
-                    {counts.data?.trashed} note(s) will be deleted forever. This can’t be undone.
+                    {counts.data?.trashed} note(s) will be deleted forever. This can't be undone.
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
@@ -376,35 +378,49 @@ export function NotesList({ onOpenSidebar }: { onOpenSidebar: () => void }) {
       <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto p-2" onKeyDown={onListKeyDown}>
         {(searching ? search.isPending : list.isPending) ? (
           <ListSkeleton />
+        ) : searching && search.isError ? (
+          <ErrorState
+            compact
+            title="Search failed"
+            description="Couldn't search your notes. Try again."
+            onRetry={() => search.refetch()}
+          />
         ) : list.isError && !searching ? (
-          <div
-            role="alert"
-            className="grid justify-items-center gap-2 p-8 text-center text-sm text-muted-foreground"
-          >
-            Couldn’t load notes.
-            <Button variant="outline" size="sm" onClick={() => list.refetch()}>
-              <RefreshCw /> Try again
-            </Button>
-          </div>
+          <ErrorState compact title="Couldn't load notes" onRetry={() => list.refetch()} />
         ) : rows.length === 0 ? (
-          <div className="grid justify-items-center gap-3 p-8 text-center text-sm text-muted-foreground">
-            {searching ? (
-              <>No notes match “{debounced}”.</>
-            ) : view.kind === 'trash' ? (
-              'The trash is empty.'
-            ) : view.kind === 'archived' ? (
-              'Nothing archived. Archive notes you want to keep but not see.'
-            ) : view.kind === 'pinned' ? (
-              'Pin notes you open often — they’ll stay at the top.'
-            ) : view.kind === 'daily' ? (
-              'Open “Today’s note” to start a daily journal.'
-            ) : (
-              <>
-                No notes here yet.
-                <NewNoteButton folderId={view.folderId} />
-              </>
-            )}
-          </div>
+          searching ? (
+            <EmptyState compact icon={Search} title={`No notes match "${debounced}"`} />
+          ) : view.kind === 'trash' ? (
+            <EmptyState compact icon={Trash2} title="The trash is empty" />
+          ) : view.kind === 'archived' ? (
+            <EmptyState
+              compact
+              icon={Archive}
+              title="Nothing archived"
+              description="Archive notes you want to keep but not see."
+            />
+          ) : view.kind === 'pinned' ? (
+            <EmptyState
+              compact
+              icon={Pin}
+              title="No pinned notes"
+              description="Pin notes you open often. They stay at the top."
+            />
+          ) : view.kind === 'daily' ? (
+            <EmptyState
+              compact
+              icon={FileText}
+              title="No daily notes"
+              description="Open today's note to start a daily journal."
+            />
+          ) : (
+            <EmptyState
+              compact
+              icon={FileText}
+              title="No notes here yet"
+              action={<NewNoteButton folderId={view.folderId} />}
+            />
+          )
         ) : (
           <ul className="relative" style={{ height: virtualizer.getTotalSize() }}>
             {virtualItems.map((v) => {
@@ -433,21 +449,39 @@ export function NotesList({ onOpenSidebar }: { onOpenSidebar: () => void }) {
           </ul>
         )}
         {list.isFetchingNextPage && (
-          <p className="p-3 text-center text-xs text-muted-foreground">Loading more…</p>
+          <p className="p-3 text-center text-xs text-muted-foreground">Loading more</p>
         )}
       </div>
 
       {selecting && selected.size > 0 && (
-        <div className="flex flex-wrap items-center gap-2 border-t border-glass-border p-2">
+        <div className="flex flex-wrap items-center gap-2 border-t bg-card p-2">
           <span className="px-1 text-xs text-muted-foreground">{selected.size} selected</span>
           {view.kind === 'trash' ? (
             <>
               <Button size="sm" variant="outline" onClick={() => runBulk('restore')}>
                 <ArchiveRestore /> Restore
               </Button>
-              <Button size="sm" variant="destructive" onClick={() => runBulk('purge')}>
-                <Trash2 /> Delete forever
-              </Button>
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <Button size="sm" variant="destructive">
+                    <Trash2 /> Delete forever
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>
+                      Delete {selected.size} note{selected.size === 1 ? '' : 's'} forever?
+                    </AlertDialogTitle>
+                    <AlertDialogDescription>This can't be undone.</AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                    <AlertDialogAction variant="destructive" onClick={() => runBulk('purge')}>
+                      Delete forever
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
             </>
           ) : (
             <>

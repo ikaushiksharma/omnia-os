@@ -234,7 +234,7 @@ export function useWatchlistActions(): WatchlistActions {
       }
       toast.success(
         items.length === 1
-          ? `"${items[0]?.title}" — ${label}`
+          ? `"${items[0]?.title}" marked as ${label}`
           : `${plural(updated, 'title')} marked as ${label}`
       )
     },

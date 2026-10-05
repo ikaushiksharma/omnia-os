@@ -3,9 +3,18 @@
 import { type HabitAnalyticsOverview, habitAnalyticsApi } from '@repo/api-client'
 import { addDaysKey, type DayKey, HABIT_TIME_OF_DAY_LABELS, WEEKDAY_SHORT } from '@repo/core'
 import { Skeleton } from '@repo/ui/components/skeleton'
+import { EmptyState } from '@repo/ui/components/state'
 import { cn } from '@repo/ui/lib/utils'
 import { useQuery } from '@tanstack/react-query'
-import { Award, CalendarCheck, Flame, Sparkles, Target, TrendingDown } from 'lucide-react'
+import {
+  Award,
+  BarChart3,
+  CalendarCheck,
+  Flame,
+  Sparkles,
+  Target,
+  TrendingDown
+} from 'lucide-react'
 import Link from 'next/link'
 import { useState } from 'react'
 import {
@@ -29,7 +38,7 @@ type Range = (typeof RANGES)[number]
 
 function RangePicker({ value, onChange }: { value: Range; onChange: (r: Range) => void }) {
   return (
-    <fieldset className="flex items-center gap-0.5 rounded-lg border border-glass-border bg-white/5 p-0.5">
+    <fieldset className="flex items-center gap-0.5 rounded-lg border border-border bg-muted p-0.5">
       <legend className="sr-only">Time range</legend>
       {RANGES.map((r) => (
         <button
@@ -40,7 +49,7 @@ function RangePicker({ value, onChange }: { value: Range; onChange: (r: Range) =
           className={cn(
             'rounded-md px-2.5 py-1 font-medium text-xs transition-colors',
             value === r
-              ? 'bg-primary/15 text-primary'
+              ? 'bg-card text-foreground shadow-sm'
               : 'text-muted-foreground hover:text-foreground'
           )}
         >
@@ -88,7 +97,7 @@ function InsightCard({ today }: { today: DayKey }) {
         title="Last week"
         description={
           insight.data
-            ? `${formatDayLabel(insight.data.weekStart)} – ${formatDayLabel(insight.data.weekEnd)}`
+            ? `${formatDayLabel(insight.data.weekStart)} - ${formatDayLabel(insight.data.weekEnd)}`
             : 'Weekly reflection'
         }
         icon={Sparkles}
@@ -159,7 +168,7 @@ function TrendCard({ data, range }: { data: HabitAnalyticsOverview; range: Range
                   const p = payload?.[0]?.payload as (typeof series)[number] | undefined
                   if (!active || !p) return null
                   return (
-                    <div className="rounded-xl border border-glass-border bg-popover px-3 py-2 text-xs shadow-lg backdrop-blur-xl">
+                    <div className="rounded-xl border border-border bg-popover px-3 py-2 text-xs shadow-lg">
                       <p className="mb-1 font-medium">{formatDayLabel(p.date)}</p>
                       <p>
                         {p.due
@@ -227,10 +236,10 @@ export function AnalyticsTab({ today }: { today: DayKey }) {
       <div className="grid gap-4">
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {[0, 1, 2, 3].map((i) => (
-            <Skeleton key={i} className="h-24 rounded-2xl" />
+            <Skeleton key={i} className="h-24 rounded-xl" />
           ))}
         </div>
-        <Skeleton className="h-64 rounded-2xl" />
+        <Skeleton className="h-64 rounded-xl" />
       </div>
     )
   }
@@ -238,9 +247,12 @@ export function AnalyticsTab({ today }: { today: DayKey }) {
   const d = q.data
   if (d.summary.activeHabits === 0) {
     return (
-      <p className="rounded-2xl border border-dashed border-glass-border px-6 py-12 text-center text-sm text-muted-foreground">
-        Insights appear once you’ve tracked a habit for a few days.
-      </p>
+      <EmptyState
+        icon={BarChart3}
+        title="No insights yet"
+        description="Insights appear once you've tracked a habit for a few days."
+        className="rounded-xl border border-dashed"
+      />
     )
   }
   const delta =
@@ -258,7 +270,7 @@ export function AnalyticsTab({ today }: { today: DayKey }) {
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-muted-foreground">
-          {formatDayLabel(d.from)} – {formatDayLabel(d.to)}
+          {formatDayLabel(d.from)} - {formatDayLabel(d.to)}
         </p>
         <RangePicker value={range} onChange={setRange} />
       </div>
@@ -279,7 +291,7 @@ export function AnalyticsTab({ today }: { today: DayKey }) {
         <Tile
           icon={Flame}
           label="Best current streak"
-          value={d.summary.bestCurrentStreak ? d.summary.bestCurrentStreak.streak.length : '—'}
+          value={d.summary.bestCurrentStreak ? d.summary.bestCurrentStreak.streak.length : '-'}
           sub={
             d.summary.bestCurrentStreak
               ? `${d.summary.bestCurrentStreak.streak.unit} · ${d.summary.bestCurrentStreak.name}`
@@ -289,7 +301,7 @@ export function AnalyticsTab({ today }: { today: DayKey }) {
         <Tile
           icon={Award}
           label="Most consistent"
-          value={d.summary.mostConsistent ? formatRate(d.summary.mostConsistent.rate) : '—'}
+          value={d.summary.mostConsistent ? formatRate(d.summary.mostConsistent.rate) : '-'}
           sub={d.summary.mostConsistent?.name ?? 'Not enough data yet'}
         />
         <Tile
@@ -310,7 +322,7 @@ export function AnalyticsTab({ today }: { today: DayKey }) {
             <li key={h.habitId}>
               <Link
                 href={`/lifestyle/habit-tracker/${h.habitId}`}
-                className="flex items-center gap-3 rounded-xl px-2 py-2 outline-none hover:bg-white/5 focus-visible:ring-2 focus-visible:ring-ring"
+                className="flex items-center gap-3 rounded-xl px-2 py-2 outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <HabitIcon habit={h} className="size-8 text-base" />
                 <span className="grid min-w-0 flex-1 gap-1">
@@ -324,7 +336,7 @@ export function AnalyticsTab({ today }: { today: DayKey }) {
                       style={{ width: `${Math.round((h.rate ?? 0) * 100)}%` }}
                     />
                   </span>
-                  <span className="text-[11px] text-muted-foreground">
+                  <span className="text-xs text-muted-foreground">
                     {h.completed}/{h.due} · {streakLabel(h.currentStreak)} · best{' '}
                     {h.longestStreak.length}
                   </span>
@@ -374,7 +386,7 @@ export function AnalyticsTab({ today }: { today: DayKey }) {
       <DashCard>
         <CardHead
           title="The last year"
-          description="Each square is a day; darker means more of that day’s habits were done"
+          description="Each square is a day. Darker means more habits were done. Tap a day for details"
         />
         <div className="px-5 pb-5">
           <Heatmap cells={d.heatmap} />

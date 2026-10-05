@@ -5,17 +5,18 @@ import { HABIT_TIME_OF_DAY_LABELS, HABIT_TIMES_OF_DAY } from '@repo/core'
 import { Button } from '@repo/ui/components/button'
 import { Progress } from '@repo/ui/components/progress'
 import { Skeleton } from '@repo/ui/components/skeleton'
-import { CalendarOff, PartyPopper, RefreshCw, Sprout } from 'lucide-react'
+import { EmptyState, ErrorState } from '@repo/ui/components/state'
+import { CalendarOff, PartyPopper, Sprout } from 'lucide-react'
 import { dayLabel } from './habit-display'
 import { HabitRow } from './habit-row'
 
 export function TodayListSkeleton() {
   return (
     <div className="grid gap-2" role="status" aria-busy>
-      <span className="sr-only">Loading habits…</span>
-      <Skeleton className="mb-2 h-12 w-full rounded-2xl" />
+      <span className="sr-only">Loading habits</span>
+      <Skeleton className="mb-2 h-12 w-full rounded-xl" />
       {[0, 1, 2, 3].map((i) => (
-        <Skeleton key={i} className="h-[62px] w-full rounded-2xl" />
+        <Skeleton key={i} className="h-[62px] w-full rounded-xl" />
       ))}
     </div>
   )
@@ -37,27 +38,23 @@ export function TodayList({
 
   if (!hasHabits) {
     return (
-      <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-glass-border px-6 py-14 text-center">
-        <Sprout className="size-9 text-muted-foreground/50" />
-        <div>
-          <p className="font-medium">Build your first habit</p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Start small — one habit you can do even on a bad day.
-          </p>
-        </div>
-        <Button onClick={onCreate}>Create a habit</Button>
-      </div>
+      <EmptyState
+        icon={Sprout}
+        title="Build your first habit"
+        description="Start small. Pick one habit you can do even on a bad day."
+        action={<Button onClick={onCreate}>Create a habit</Button>}
+        className="rounded-xl border border-dashed"
+      />
     )
   }
 
   if (items.length === 0) {
     return (
-      <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-glass-border px-6 py-12 text-center">
-        <CalendarOff className="size-8 text-muted-foreground/50" />
-        <p className="text-sm text-muted-foreground">
-          Nothing is scheduled for {dayLabel(date, today).toLowerCase()}.
-        </p>
-      </div>
+      <EmptyState
+        icon={CalendarOff}
+        title={`Nothing scheduled for ${dayLabel(date, today).toLowerCase()}`}
+        className="rounded-xl border border-dashed"
+      />
     )
   }
 
@@ -66,10 +63,7 @@ export function TodayList({
 
   return (
     <div className="grid gap-5">
-      <div
-        className="rounded-2xl border border-glass-border bg-card/70 p-4 backdrop-blur-sm"
-        aria-live="polite"
-      >
+      <div className="rounded-xl border bg-card p-4" aria-live="polite">
         <div className="mb-2 flex items-baseline justify-between gap-3">
           <p className="font-medium text-sm">
             {allDone ? (
@@ -123,14 +117,10 @@ export function TodayList({
 
 export function LoadError({ onRetry, what }: { onRetry: () => void; what: string }) {
   return (
-    <div
-      role="alert"
-      className="flex flex-col items-center gap-3 rounded-2xl border border-glass-border px-6 py-12 text-center"
-    >
-      <p className="text-sm text-muted-foreground">Couldn’t load {what}.</p>
-      <Button variant="outline" size="sm" onClick={onRetry}>
-        <RefreshCw /> Try again
-      </Button>
-    </div>
+    <ErrorState
+      title={`Couldn't load ${what}`}
+      onRetry={onRetry}
+      className="rounded-xl border bg-card"
+    />
   )
 }

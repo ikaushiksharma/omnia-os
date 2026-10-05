@@ -10,6 +10,7 @@ import {
   SheetTitle
 } from '@repo/ui/components/sheet'
 import { Skeleton } from '@repo/ui/components/skeleton'
+import { ErrorState } from '@repo/ui/components/state'
 import { cn } from '@repo/ui/lib/utils'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { History, RotateCcw } from 'lucide-react'
@@ -60,7 +61,7 @@ export function VersionHistorySheet({
       qc.setQueryData(noteKeys.detail(note.id), restored)
       patchSummaries(qc, note.id, toSummary(restored))
       void qc.invalidateQueries({ queryKey: noteKeys.versions(note.id) })
-      toast.success('Version restored — the previous text was kept in history')
+      toast.success('Version restored. The previous text was kept in history')
       onOpenChange(false)
     },
     onError: (err) => toast.error(noteError(err, 'Could not restore that version'))
@@ -68,8 +69,8 @@ export function VersionHistorySheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="w-full gap-0 bg-background/95 sm:max-w-2xl">
-        <SheetHeader className="border-b border-glass-border">
+      <SheetContent side="right" className="w-full gap-0 bg-background sm:max-w-2xl">
+        <SheetHeader className="border-b">
           <SheetTitle className="flex items-center gap-2">
             <History className="size-4" /> Version history
           </SheetTitle>
@@ -78,8 +79,18 @@ export function VersionHistorySheet({
           </SheetDescription>
         </SheetHeader>
         <div className="grid min-h-0 flex-1 sm:grid-cols-[13rem_1fr]">
-          <ul className="max-h-48 overflow-y-auto border-b border-glass-border p-2 sm:max-h-none sm:border-r sm:border-b-0">
+          <ul className="max-h-48 overflow-y-auto border-b bg-surface-sunken p-2 sm:max-h-none sm:border-r sm:border-b-0">
             {versions.isPending && <Skeleton className="h-24 rounded-lg" />}
+            {versions.isError && (
+              <li>
+                <ErrorState
+                  compact
+                  title="Couldn't load versions"
+                  description={null}
+                  onRetry={() => versions.refetch()}
+                />
+              </li>
+            )}
             {versions.data?.length === 0 && (
               <li className="p-3 text-sm text-muted-foreground">No earlier versions yet.</li>
             )}
@@ -90,8 +101,8 @@ export function VersionHistorySheet({
                   onClick={() => setSelected(v.version)}
                   aria-pressed={selected === v.version}
                   className={cn(
-                    'grid w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-white/10',
-                    selected === v.version && 'bg-primary/15'
+                    'grid w-full rounded-lg px-3 py-2 text-left text-sm outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring',
+                    selected === v.version && 'bg-card shadow-xs ring-1 ring-border'
                   )}
                 >
                   <span className="truncate font-medium">{v.title}</span>
@@ -107,6 +118,12 @@ export function VersionHistorySheet({
               <p className="text-sm text-muted-foreground">Pick a version to preview it.</p>
             ) : preview.isPending ? (
               <Skeleton className="h-64 rounded-lg" />
+            ) : preview.isError ? (
+              <ErrorState
+                compact
+                title="Couldn't load this version"
+                onRetry={() => preview.refetch()}
+              />
             ) : preview.data ? (
               <div className="grid gap-3">
                 <div className="flex items-center justify-between gap-2">
@@ -119,7 +136,7 @@ export function VersionHistorySheet({
                     <RotateCcw /> Restore this version
                   </Button>
                 </div>
-                <div className="rounded-xl border border-glass-border p-3 opacity-90">
+                <div className="rounded-xl border bg-card p-4">
                   <NoteEditor
                     key={preview.data.version}
                     initialContent={preview.data.content}

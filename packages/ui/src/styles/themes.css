@@ -1,21 +1,21 @@
 /* ── Theme presets ──────────────────────────────────────────────────────────
-   Each preset overrides only the accent layer; the base surfaces live in
-   globals.css. `liquid-glass` is the default and has no block here — it *is*
-   the :root/.dark base.
+   Each preset overrides only the accent layer (primary, secondary, accent
+   tint, ring) plus the ambient gradient. Surfaces live in globals.css and are
+   shared by every preset. `liquid-glass` (shown as "Cobalt") is the default
+   and has no block here: it *is* the :root/.dark base.
 
-   Every pair below is validated as a set against the composited glass surface
-   (card over gradient), not against pure white/black:
+   Every pair below is validated against the solid card surface and against
+   the ambient (frosted) surface:
 
      white or ink on --primary        >= 4.5   button label
-     --accent-foreground on --accent  >= 4.5   text on the 15%/20% tint
+     --accent-foreground on --accent  >= 4.5   text on the accent tint
      --primary on the surface         >= 4.5   `text-primary` links + icons
      --secondary on the surface       >= 3.0   non-text marks
      --sidebar-foreground on sidebar  >= 4.5
 
-   That last primary-on-surface rule is why light-mode primaries are 600/700
-   shades rather than pastels: --primary is a text colour in 111 places. The
-   pastel identity lives in --gradient-* instead. Re-run the audit if you
-   touch a value; don't eyeball it. */
+   Light-mode primaries are 600/700 shades rather than pastels because
+   --primary is used as a text colour all over the app. Run
+   `bun run check:themes` after touching a value; don't eyeball it. */
 
 :root[data-theme="midnight-aurora"] {
   --primary: #6d28d9;
@@ -24,12 +24,7 @@
   --secondary-foreground: #ffffff;
   --accent: rgba(109, 40, 217, 0.15);
   --accent-foreground: #5b21b6;
-  --sidebar: rgba(255, 255, 255, 0.6);
-  --sidebar-foreground: #0f172a;
   --sidebar-primary: #6d28d9;
-  --sidebar-accent: rgba(109, 40, 217, 0.15);
-  --sidebar-accent-foreground: #5b21b6;
-  --sidebar-border: rgba(0, 0, 0, 0.1);
   --sidebar-ring: #6d28d9;
   --gradient-from: #e0e7ff;
   --gradient-via: #ede9fe;
@@ -44,12 +39,7 @@
   --secondary-foreground: #083344;
   --accent: rgba(167, 139, 250, 0.2);
   --accent-foreground: #c4b5fd;
-  --sidebar: rgba(0, 0, 0, 0.2);
-  --sidebar-foreground: #ede9fe;
   --sidebar-primary: #a78bfa;
-  --sidebar-accent: rgba(167, 139, 250, 0.2);
-  --sidebar-accent-foreground: #c4b5fd;
-  --sidebar-border: rgba(255, 255, 255, 0.1);
   --sidebar-ring: #a78bfa;
   --gradient-from: #020617;
   --gradient-via: #4c1d95;
@@ -64,12 +54,7 @@
   --secondary-foreground: #ffffff;
   --accent: rgba(194, 65, 12, 0.15);
   --accent-foreground: #9a3412;
-  --sidebar: rgba(255, 255, 255, 0.6);
-  --sidebar-foreground: #431407;
   --sidebar-primary: #c2410c;
-  --sidebar-accent: rgba(194, 65, 12, 0.15);
-  --sidebar-accent-foreground: #9a3412;
-  --sidebar-border: rgba(0, 0, 0, 0.1);
   --sidebar-ring: #c2410c;
   --gradient-from: #fef3c7;
   --gradient-via: #fecdd3;
@@ -84,12 +69,7 @@
   --secondary-foreground: #500724;
   --accent: rgba(251, 146, 60, 0.2);
   --accent-foreground: #fdba74;
-  --sidebar: rgba(0, 0, 0, 0.2);
-  --sidebar-foreground: #fff1e3;
   --sidebar-primary: #fb923c;
-  --sidebar-accent: rgba(251, 146, 60, 0.2);
-  --sidebar-accent-foreground: #fdba74;
-  --sidebar-border: rgba(255, 255, 255, 0.1);
   --sidebar-ring: #fb923c;
   --gradient-from: #1c1917;
   --gradient-via: #831843;
@@ -104,12 +84,7 @@
   --secondary-foreground: #ffffff;
   --accent: rgba(3, 105, 161, 0.15);
   --accent-foreground: #075985;
-  --sidebar: rgba(255, 255, 255, 0.6);
-  --sidebar-foreground: #082f49;
   --sidebar-primary: #0369a1;
-  --sidebar-accent: rgba(3, 105, 161, 0.15);
-  --sidebar-accent-foreground: #075985;
-  --sidebar-border: rgba(0, 0, 0, 0.1);
   --sidebar-ring: #0369a1;
   --gradient-from: #ecfeff;
   --gradient-via: #cffafe;
@@ -124,12 +99,7 @@
   --secondary-foreground: #022c22;
   --accent: rgba(56, 189, 248, 0.2);
   --accent-foreground: #7dd3fc;
-  --sidebar: rgba(0, 0, 0, 0.2);
-  --sidebar-foreground: #f1faff;
   --sidebar-primary: #38bdf8;
-  --sidebar-accent: rgba(56, 189, 248, 0.2);
-  --sidebar-accent-foreground: #7dd3fc;
-  --sidebar-border: rgba(255, 255, 255, 0.1);
   --sidebar-ring: #38bdf8;
   --gradient-from: #042f2e;
   --gradient-via: #164e63;
@@ -144,12 +114,7 @@
   --secondary-foreground: #ffffff;
   --accent: rgba(190, 18, 60, 0.15);
   --accent-foreground: #9f1239;
-  --sidebar: rgba(255, 255, 255, 0.6);
-  --sidebar-foreground: #4c0519;
   --sidebar-primary: #be123c;
-  --sidebar-accent: rgba(190, 18, 60, 0.15);
-  --sidebar-accent-foreground: #9f1239;
-  --sidebar-border: rgba(0, 0, 0, 0.1);
   --sidebar-ring: #be123c;
   --gradient-from: #fff1f2;
   --gradient-via: #fce7f3;
@@ -164,12 +129,7 @@
   --secondary-foreground: #3b0764;
   --accent: rgba(251, 113, 133, 0.2);
   --accent-foreground: #fda4af;
-  --sidebar: rgba(0, 0, 0, 0.2);
-  --sidebar-foreground: #fff5f6;
   --sidebar-primary: #fb7185;
-  --sidebar-accent: rgba(251, 113, 133, 0.2);
-  --sidebar-accent-foreground: #fda4af;
-  --sidebar-border: rgba(255, 255, 255, 0.1);
   --sidebar-ring: #fb7185;
   --gradient-from: #1c1917;
   --gradient-via: #831843;
@@ -178,23 +138,18 @@
 }
 
 :root[data-theme="forest-mist"] {
-  --primary: #15803d;
+  --primary: #157236;
   --primary-foreground: #ffffff;
   --secondary: #4d7c0f;
   --secondary-foreground: #ffffff;
   --accent: rgba(21, 128, 61, 0.15);
   --accent-foreground: #166534;
-  --sidebar: rgba(255, 255, 255, 0.6);
-  --sidebar-foreground: #052e16;
-  --sidebar-primary: #15803d;
-  --sidebar-accent: rgba(21, 128, 61, 0.15);
-  --sidebar-accent-foreground: #166534;
-  --sidebar-border: rgba(0, 0, 0, 0.1);
-  --sidebar-ring: #15803d;
+  --sidebar-primary: #157236;
+  --sidebar-ring: #157236;
   --gradient-from: #f0fdf4;
   --gradient-via: #ecfccb;
   --gradient-to: #fef9c3;
-  --ring: #15803d;
+  --ring: #157236;
 }
 
 .dark[data-theme="forest-mist"] {
@@ -204,12 +159,7 @@
   --secondary-foreground: #1a2e05;
   --accent: rgba(74, 222, 128, 0.2);
   --accent-foreground: #86efac;
-  --sidebar: rgba(0, 0, 0, 0.2);
-  --sidebar-foreground: #f1fdf6;
   --sidebar-primary: #4ade80;
-  --sidebar-accent: rgba(74, 222, 128, 0.2);
-  --sidebar-accent-foreground: #86efac;
-  --sidebar-border: rgba(255, 255, 255, 0.1);
   --sidebar-ring: #4ade80;
   --gradient-from: #052e16;
   --gradient-via: #365314;
@@ -224,12 +174,7 @@
   --secondary-foreground: #ffffff;
   --accent: rgba(162, 28, 175, 0.15);
   --accent-foreground: #86198f;
-  --sidebar: rgba(255, 255, 255, 0.6);
-  --sidebar-foreground: #4a044e;
   --sidebar-primary: #a21caf;
-  --sidebar-accent: rgba(162, 28, 175, 0.15);
-  --sidebar-accent-foreground: #86198f;
-  --sidebar-border: rgba(0, 0, 0, 0.1);
   --sidebar-ring: #a21caf;
   --gradient-from: #fae8ff;
   --gradient-via: #fdf4ff;
@@ -244,12 +189,7 @@
   --secondary-foreground: #083344;
   --accent: rgba(240, 171, 252, 0.2);
   --accent-foreground: #f5d0fe;
-  --sidebar: rgba(0, 0, 0, 0.2);
-  --sidebar-foreground: #fdf6ff;
   --sidebar-primary: #f0abfc;
-  --sidebar-accent: rgba(240, 171, 252, 0.2);
-  --sidebar-accent-foreground: #f5d0fe;
-  --sidebar-border: rgba(255, 255, 255, 0.1);
   --sidebar-ring: #f0abfc;
   --gradient-from: #09090b;
   --gradient-via: #4a044e;
@@ -258,23 +198,18 @@
 }
 
 :root[data-theme="golden-hour"] {
-  --primary: #a16207;
+  --primary: #8f5806;
   --primary-foreground: #ffffff;
   --secondary: #b45309;
   --secondary-foreground: #ffffff;
   --accent: rgba(161, 98, 7, 0.15);
   --accent-foreground: #854d0e;
-  --sidebar: rgba(255, 255, 255, 0.6);
-  --sidebar-foreground: #422006;
-  --sidebar-primary: #a16207;
-  --sidebar-accent: rgba(161, 98, 7, 0.15);
-  --sidebar-accent-foreground: #854d0e;
-  --sidebar-border: rgba(0, 0, 0, 0.1);
-  --sidebar-ring: #a16207;
+  --sidebar-primary: #8f5806;
+  --sidebar-ring: #8f5806;
   --gradient-from: #fefce8;
   --gradient-via: #fef3c7;
   --gradient-to: #ffedd5;
-  --ring: #a16207;
+  --ring: #8f5806;
 }
 
 .dark[data-theme="golden-hour"] {
@@ -284,12 +219,7 @@
   --secondary-foreground: #451a03;
   --accent: rgba(253, 224, 71, 0.2);
   --accent-foreground: #fef08a;
-  --sidebar: rgba(0, 0, 0, 0.2);
-  --sidebar-foreground: #fffce8;
   --sidebar-primary: #fde047;
-  --sidebar-accent: rgba(253, 224, 71, 0.2);
-  --sidebar-accent-foreground: #fef08a;
-  --sidebar-border: rgba(255, 255, 255, 0.1);
   --sidebar-ring: #fde047;
   --gradient-from: #1c1917;
   --gradient-via: #713f12;
@@ -304,12 +234,7 @@
   --secondary-foreground: #ffffff;
   --accent: rgba(79, 70, 229, 0.15);
   --accent-foreground: #3730a3;
-  --sidebar: rgba(255, 255, 255, 0.6);
-  --sidebar-foreground: #1e1b4b;
   --sidebar-primary: #4f46e5;
-  --sidebar-accent: rgba(79, 70, 229, 0.15);
-  --sidebar-accent-foreground: #3730a3;
-  --sidebar-border: rgba(0, 0, 0, 0.1);
   --sidebar-ring: #4f46e5;
   --gradient-from: #eef2ff;
   --gradient-via: #e0e7ff;
@@ -324,12 +249,7 @@
   --secondary-foreground: #083344;
   --accent: rgba(129, 140, 248, 0.2);
   --accent-foreground: #a5b4fc;
-  --sidebar: rgba(0, 0, 0, 0.2);
-  --sidebar-foreground: #eef2ff;
   --sidebar-primary: #818cf8;
-  --sidebar-accent: rgba(129, 140, 248, 0.2);
-  --sidebar-accent-foreground: #a5b4fc;
-  --sidebar-border: rgba(255, 255, 255, 0.1);
   --sidebar-ring: #818cf8;
   --gradient-from: #0b1120;
   --gradient-via: #1e293b;
@@ -344,12 +264,7 @@
   --secondary-foreground: #ffffff;
   --accent: rgba(185, 28, 28, 0.15);
   --accent-foreground: #991b1b;
-  --sidebar: rgba(255, 255, 255, 0.6);
-  --sidebar-foreground: #450a0a;
   --sidebar-primary: #b91c1c;
-  --sidebar-accent: rgba(185, 28, 28, 0.15);
-  --sidebar-accent-foreground: #991b1b;
-  --sidebar-border: rgba(0, 0, 0, 0.1);
   --sidebar-ring: #b91c1c;
   --gradient-from: #fff1f2;
   --gradient-via: #ffe4e6;
@@ -364,12 +279,7 @@
   --secondary-foreground: #451a03;
   --accent: rgba(248, 113, 113, 0.2);
   --accent-foreground: #fca5a5;
-  --sidebar: rgba(0, 0, 0, 0.2);
-  --sidebar-foreground: #fff1f2;
   --sidebar-primary: #f87171;
-  --sidebar-accent: rgba(248, 113, 113, 0.2);
-  --sidebar-accent-foreground: #fca5a5;
-  --sidebar-border: rgba(255, 255, 255, 0.1);
   --sidebar-ring: #f87171;
   --gradient-from: #180a0a;
   --gradient-via: #7f1d1d;
@@ -384,12 +294,7 @@
   --secondary-foreground: #ffffff;
   --accent: rgba(82, 82, 91, 0.15);
   --accent-foreground: #3f3f46;
-  --sidebar: rgba(255, 255, 255, 0.6);
-  --sidebar-foreground: #18181b;
   --sidebar-primary: #52525b;
-  --sidebar-accent: rgba(82, 82, 91, 0.15);
-  --sidebar-accent-foreground: #3f3f46;
-  --sidebar-border: rgba(0, 0, 0, 0.1);
   --sidebar-ring: #52525b;
   --gradient-from: #fafafa;
   --gradient-via: #f4f4f5;
@@ -404,12 +309,7 @@
   --secondary-foreground: #09090b;
   --accent: rgba(212, 212, 216, 0.2);
   --accent-foreground: #e4e4e7;
-  --sidebar: rgba(0, 0, 0, 0.2);
-  --sidebar-foreground: #f4f4f5;
   --sidebar-primary: #d4d4d8;
-  --sidebar-accent: rgba(212, 212, 216, 0.2);
-  --sidebar-accent-foreground: #e4e4e7;
-  --sidebar-border: rgba(255, 255, 255, 0.1);
   --sidebar-ring: #d4d4d8;
   --gradient-from: #09090b;
   --gradient-via: #18181b;
@@ -424,12 +324,7 @@
   --secondary-foreground: #ffffff;
   --accent: rgba(154, 52, 18, 0.15);
   --accent-foreground: #7c2d12;
-  --sidebar: rgba(255, 255, 255, 0.6);
-  --sidebar-foreground: #431407;
   --sidebar-primary: #9a3412;
-  --sidebar-accent: rgba(154, 52, 18, 0.15);
-  --sidebar-accent-foreground: #7c2d12;
-  --sidebar-border: rgba(0, 0, 0, 0.1);
   --sidebar-ring: #9a3412;
   --gradient-from: #fdf6ec;
   --gradient-via: #f7e7d3;
@@ -444,12 +339,7 @@
   --secondary-foreground: #1a2e05;
   --accent: rgba(253, 186, 116, 0.2);
   --accent-foreground: #fed7aa;
-  --sidebar: rgba(0, 0, 0, 0.2);
-  --sidebar-foreground: #fdf6ec;
   --sidebar-primary: #fdba74;
-  --sidebar-accent: rgba(253, 186, 116, 0.2);
-  --sidebar-accent-foreground: #fed7aa;
-  --sidebar-border: rgba(255, 255, 255, 0.1);
   --sidebar-ring: #fdba74;
   --gradient-from: #1c1917;
   --gradient-via: #44403c;

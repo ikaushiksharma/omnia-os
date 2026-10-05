@@ -3,8 +3,9 @@
  * Validates every theme preset in packages/ui/src/styles/{globals,themes}.css.
  *
  * Two things are checked:
- *   1. Contrast — each preset's colour pairs against the *composited* glass
- *      surface (card over gradient), not against pure white/black.
+ *   1. Contrast - each preset's colour pairs against every surface text can
+ *      land on: the solid card, the page background, and the composited
+ *      ambient surface (frosted card over gradient). The worst case wins.
  *   2. Sync — the preview swatches in apps/web/lib/theme-presets.ts equal the
  *      CSS values they claim to preview.
  *
@@ -19,10 +20,14 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const STYLES = join(root, 'packages/ui/src/styles')
 const PRESETS = join(root, 'apps/web/lib/theme-presets.ts')
 
-/* Representative composited surfaces. --card is translucent, so text never
-   lands on a flat colour — these are card-over-gradient blends. */
-const SURFACE = { light: '#f7f5f4', dark: '#202426' }
-const SIDEBAR = { light: '#f4f2f1', dark: '#15181a' }
+/* Solid card, page background, and a representative ambient composite
+   (82% card over the gradient). */
+const SURFACES = {
+  light: ['#fdfdfd', '#f5f5f6', '#f2f2f5'],
+  dark: ['#16171a', '#0e0f11', '#1c1f27']
+}
+/* Sidebar sits on the page background (solid) or a 50% frost (ambient). */
+const SIDEBARS = { light: ['#f5f5f6', '#eef0f6'], dark: ['#0e0f11', '#121620'] }
 
 /* label -> [minimum ratio, why] */
 const RULES = {
@@ -95,20 +100,25 @@ for (const [sel, v] of Object.entries(themes)) {
   if (!sel.includes('data-theme')) continue
   const mode = sel.startsWith('.dark') ? 'dark' : 'light'
   const id = sel.match(/"([^"]+)"/)[1]
-  const surface = hex(SURFACE[mode])
-  const sidebar = hex(SIDEBAR[mode])
+  const base = mode === 'dark' ? globals['.dark'] : globals[':root']
+  const get = (k) => v[k] ?? base[k]
+  const surfaces = SURFACES[mode].map(hex)
+  const sidebars = SIDEBARS[mode].map(hex)
+  const worst = (fn, list) => Math.min(...list.map(fn))
 
-  const primary = parse(v['--primary'])
-  const secondary = parse(v['--secondary'])
-  const accentBg = over(parse(v['--accent']), surface)
+  const primary = parse(get('--primary'))
+  const secondary = parse(get('--secondary'))
 
   const results = {
-    'button primary': ratio(parse(v['--primary-foreground']), primary),
-    'button secondary': ratio(parse(v['--secondary-foreground']), secondary),
-    'accent text': ratio(over(parse(v['--accent-foreground']), accentBg), accentBg),
-    'primary as text': ratio(primary, surface),
-    'secondary as mark': ratio(secondary, surface),
-    'sidebar text': ratio(parse(v['--sidebar-foreground']), sidebar)
+    'button primary': ratio(parse(get('--primary-foreground')), primary),
+    'button secondary': ratio(parse(get('--secondary-foreground')), secondary),
+    'accent text': worst((s) => {
+      const bg = over(parse(get('--accent')), s)
+      return ratio(over(parse(get('--accent-foreground')), bg), bg)
+    }, surfaces),
+    'primary as text': worst((s) => ratio(primary, s), surfaces),
+    'secondary as mark': worst((s) => ratio(secondary, s), surfaces),
+    'sidebar text': worst((s) => ratio(parse(get('--sidebar-foreground')), s), sidebars)
   }
 
   for (const [label, value] of Object.entries(results)) {

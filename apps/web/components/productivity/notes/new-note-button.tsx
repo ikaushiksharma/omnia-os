@@ -67,7 +67,7 @@ export function NewNoteButton({
           ))}
           <DropdownMenuSeparator />
           <DropdownMenuItem disabled={!today} onSelect={() => today && daily.mutate({ today })}>
-            <Sun /> Today’s note
+            <Sun /> Today's note
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

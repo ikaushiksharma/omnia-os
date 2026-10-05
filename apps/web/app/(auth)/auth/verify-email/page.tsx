@@ -1,109 +1,160 @@
 'use client'
 
+import { Button } from '@repo/ui/components/button'
+import { Input } from '@repo/ui/components/input'
+import { Label } from '@repo/ui/components/label'
+import { CheckCircle2, Loader2 } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { Suspense, useEffect, useState } from 'react'
+import { type FormEvent, Suspense, useEffect, useState } from 'react'
 import { authClient } from '@/lib/auth-client'
+import { AuthCard } from '../auth-card'
 
-function VerifyEmailContent() {
-  const router = useRouter()
-  const searchParams = useSearchParams()
-  const [error, setError] = useState('')
-  const [info, setInfo] = useState('')
-  const [loading, setLoading] = useState(false)
+type VerifyState = 'verifying' | 'verified' | 'failed'
+
+function ResendForm({ intro }: { intro: string }) {
   const [email, setEmail] = useState('')
+  const [error, setError] = useState('')
+  const [sent, setSent] = useState(false)
+  const [loading, setLoading] = useState(false)
 
-  useEffect(() => {
-    const token = searchParams.get('token')
-    if (token) {
-      setLoading(true)
-      authClient
-        .verifyEmail({ query: { token } })
-        .then(({ error }) => {
-          if (error) setError(error.message ?? 'Verification failed')
-          else {
-            setInfo('Email verified! You can now sign in.')
-            setTimeout(() => router.push('/auth/sign-in'), 2000)
-          }
-        })
-        .finally(() => setLoading(false))
-    }
-  }, [searchParams, router])
-
-  async function handleResend(e: React.FormEvent) {
+  async function handleResend(e: FormEvent) {
     e.preventDefault()
     setLoading(true)
     setError('')
-    setInfo('')
-    const { error } = await authClient.sendVerificationEmail({ email, callbackURL: '/' })
-    if (error) setError(error.message ?? 'Failed to resend verification email')
-    else setInfo('Verification email sent! Check your inbox.')
+    setSent(false)
+    try {
+      const { error } = await authClient.sendVerificationEmail({ email, callbackURL: '/' })
+      if (error) setError(error.message ?? 'Could not send the email. Please try again.')
+      else setSent(true)
+    } catch {
+      setError('Could not reach the server. Check your connection and try again.')
+    }
     setLoading(false)
   }
 
-  const token = searchParams.get('token')
+  return (
+    <form onSubmit={handleResend} className="space-y-4">
+      <p className="text-sm text-muted-foreground">{intro}</p>
+      <div className="space-y-1.5">
+        <Label htmlFor="email">Email</Label>
+        <Input
+          id="email"
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+          autoComplete="email"
+          aria-invalid={error ? true : undefined}
+        />
+      </div>
+      {error && (
+        <p role="alert" className="text-sm text-destructive">
+          {error}
+        </p>
+      )}
+      {sent && (
+        <p role="status" className="text-sm text-success">
+          Sent. Check your inbox for a new link.
+        </p>
+      )}
+      <Button type="submit" disabled={loading} className="w-full">
+        {loading ? 'Sending…' : 'Send a new link'}
+      </Button>
+    </form>
+  )
+}
 
-  if (token) {
+function TokenVerification({ token }: { token: string }) {
+  const router = useRouter()
+  const [state, setState] = useState<VerifyState>('verifying')
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    let cancelled = false
+    let timer: ReturnType<typeof setTimeout> | undefined
+    authClient
+      .verifyEmail({ query: { token } })
+      .then(({ error }) => {
+        if (cancelled) return
+        if (error) {
+          setError(error.message ?? 'This link is invalid or has expired.')
+          setState('failed')
+          return
+        }
+        setState('verified')
+        timer = setTimeout(() => router.push('/auth/sign-in'), 2000)
+      })
+      .catch(() => {
+        if (cancelled) return
+        setError('Could not reach the server. Check your connection and try again.')
+        setState('failed')
+      })
+    return () => {
+      cancelled = true
+      if (timer) clearTimeout(timer)
+    }
+  }, [token, router])
+
+  if (state === 'verifying') {
     return (
-      <div className="text-center space-y-3">
-        {loading && <p className="text-sm text-muted-foreground">Verifying your email…</p>}
-        {error && <p className="text-sm text-destructive">{error}</p>}
-        {info && <p className="text-sm text-green-500">{info}</p>}
+      <p
+        role="status"
+        className="flex items-center justify-center gap-2 text-sm text-muted-foreground"
+      >
+        <Loader2 className="size-4 animate-spin" aria-hidden />
+        Verifying your email…
+      </p>
+    )
+  }
+
+  if (state === 'verified') {
+    return (
+      <div role="status" className="space-y-4 text-center">
+        <p className="flex items-center justify-center gap-2 text-sm text-success">
+          <CheckCircle2 className="size-4" aria-hidden />
+          Email verified. Taking you to sign in…
+        </p>
+        <Button asChild className="w-full">
+          <Link href="/auth/sign-in">Continue to sign in</Link>
+        </Button>
       </div>
     )
   }
 
   return (
-    <>
-      <p className="text-sm text-muted-foreground text-center">
-        Didn&apos;t receive the email? Enter your address to resend.
+    <div className="space-y-5">
+      <p role="alert" className="text-sm text-destructive">
+        {error}
       </p>
-      <form onSubmit={handleResend} className="space-y-4">
-        <div className="space-y-2">
-          <label className="text-sm font-medium" htmlFor="email">
-            Email
-          </label>
-          <input
-            id="email"
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-            placeholder="you@example.com"
-            className="w-full rounded-lg border border-border/60 bg-background/50 px-3 py-2 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
-          />
-        </div>
-        {error && <p className="text-sm text-destructive">{error}</p>}
-        {info && <p className="text-sm text-green-500">{info}</p>}
-        <button
-          type="submit"
-          disabled={loading}
-          className="w-full rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50 transition-colors"
-        >
-          {loading ? 'Sending…' : 'Resend verification email'}
-        </button>
-      </form>
-    </>
+      <ResendForm intro="Links expire after a while. Enter your email and we'll send a fresh one." />
+    </div>
   )
+}
+
+function VerifyEmailContent() {
+  const token = useSearchParams().get('token')
+  if (token) return <TokenVerification token={token} />
+  return <ResendForm intro="Didn't get the email? Enter your address and we'll send it again." />
 }
 
 export default function VerifyEmailPage() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-linear-to-br from-background via-background to-muted/30 p-4">
-      <div className="w-full max-w-md rounded-2xl border border-border/50 bg-background/60 backdrop-blur-xl shadow-2xl p-8 space-y-6">
-        <div className="text-center space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight">Verify your email</h1>
-          <p className="text-sm text-muted-foreground">Check your inbox for a verification link</p>
-        </div>
-        <Suspense fallback={<p className="text-sm text-muted-foreground text-center">Loading…</p>}>
-          <VerifyEmailContent />
-        </Suspense>
-        <p className="text-center text-sm text-muted-foreground">
-          <Link href="/auth/sign-in" className="text-primary hover:underline font-medium">
-            Back to sign in
-          </Link>
-        </p>
-      </div>
-    </div>
+    <AuthCard title="Verify your email" description="Open the link we sent to your inbox.">
+      <Suspense
+        fallback={
+          <p role="status" className="text-center text-sm text-muted-foreground">
+            Loading…
+          </p>
+        }
+      >
+        <VerifyEmailContent />
+      </Suspense>
+      <p className="text-center text-sm text-muted-foreground">
+        <Link href="/auth/sign-in" className="font-medium text-primary hover:underline">
+          Back to sign in
+        </Link>
+      </p>
+    </AuthCard>
   )
 }

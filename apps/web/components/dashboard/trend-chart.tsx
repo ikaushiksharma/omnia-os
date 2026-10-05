@@ -5,7 +5,7 @@ import { ChartContainer } from '@repo/ui/components/chart'
 import { Skeleton } from '@repo/ui/components/skeleton'
 import { cn } from '@repo/ui/lib/utils'
 import { Area, AreaChart, CartesianGrid, ReferenceLine, Tooltip, XAxis, YAxis } from 'recharts'
-import { CardHead, DashCard, formatDayLabel, METRICS } from './shared'
+import { CardError, CardHead, DashCard, formatDayLabel, METRICS } from './shared'
 
 export const RANGE_OPTIONS = [7, 30, 90] as const
 export type RangeDays = (typeof RANGE_OPTIONS)[number]
@@ -18,7 +18,7 @@ function RangeToggle({
   onChange: (days: RangeDays) => void
 }) {
   return (
-    <fieldset className="flex min-w-0 items-center gap-0.5 rounded-lg border border-glass-border bg-white/5 p-0.5">
+    <fieldset className="flex min-w-0 items-center gap-0.5 rounded-lg border bg-surface-sunken p-0.5">
       <legend className="sr-only">Time range</legend>
       {RANGE_OPTIONS.map((days) => (
         <button
@@ -27,9 +27,9 @@ function RangeToggle({
           onClick={() => onChange(days)}
           aria-pressed={value === days}
           className={cn(
-            'rounded-md px-2.5 py-1 font-medium text-xs transition-colors',
+            'rounded-md px-2.5 py-1 font-medium text-xs tabular-nums outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring',
             value === days
-              ? 'bg-primary/15 text-primary'
+              ? 'bg-card text-foreground shadow-xs'
               : 'text-muted-foreground hover:text-foreground'
           )}
         >
@@ -58,7 +58,7 @@ function TrendTooltip({
   const config = METRICS[metric]
 
   return (
-    <div className="rounded-xl border border-glass-border bg-popover px-3 py-2 shadow-lg backdrop-blur-xl">
+    <div className="rounded-lg border bg-popover px-3 py-2 shadow-md">
       <p className="mb-1 font-medium text-xs">{formatDayLabel(point.date)}</p>
       <p className="flex items-center gap-2 text-xs">
         <span
@@ -78,13 +78,17 @@ export function TrendChart({
   metric,
   range,
   onRangeChange,
-  loading
+  loading,
+  error = false,
+  onRetry
 }: {
   series: ActivityPoint[]
   metric: ActivityMetric
   range: RangeDays
   onRangeChange: (days: RangeDays) => void
   loading: boolean
+  error?: boolean
+  onRetry?: () => void
 }) {
   const config = METRICS[metric]
   const values = series.map((point) => point[metric])
@@ -100,7 +104,11 @@ export function TrendChart({
     <DashCard className="min-h-[360px]">
       <CardHead
         title={config.label}
-        description={`Daily total over the last ${range} days · avg ${config.format(Math.round(average))} · best ${config.format(best)}`}
+        description={
+          error
+            ? `Daily total over the last ${range} days`
+            : `Daily total over the last ${range} days · avg ${config.format(Math.round(average))} · best ${config.format(best)}`
+        }
         icon={config.icon}
         action={<RangeToggle value={range} onChange={onRangeChange} />}
       />
@@ -108,8 +116,10 @@ export function TrendChart({
       <div className="flex-1 px-2 pb-4">
         {loading ? (
           <div className="px-3">
-            <Skeleton className="h-[260px] w-full rounded-xl" />
+            <Skeleton className="h-[260px] w-full rounded-lg" />
           </div>
+        ) : error ? (
+          <CardError onRetry={() => onRetry?.()} />
         ) : (
           <ChartContainer config={{}} className="aspect-auto h-[260px] w-full">
             {/* Right margin leaves room for the average line's label. */}
@@ -134,7 +144,7 @@ export function TrendChart({
                 tickMargin={10}
                 interval={tickInterval}
                 tickFormatter={formatDayLabel}
-                className="text-[11px]"
+                className="text-xs"
               />
               <YAxis
                 width={40}
@@ -142,7 +152,7 @@ export function TrendChart({
                 axisLine={false}
                 allowDecimals={false}
                 tickMargin={6}
-                className="text-[11px] tabular-nums"
+                className="text-xs tabular-nums"
               />
               <Tooltip
                 cursor={{ stroke: 'var(--border)', strokeWidth: 1 }}
@@ -157,7 +167,7 @@ export function TrendChart({
                     value: 'avg',
                     position: 'right',
                     fill: 'var(--muted-foreground)',
-                    fontSize: 10
+                    fontSize: 12
                   }}
                 />
               )}

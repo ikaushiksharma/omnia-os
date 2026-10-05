@@ -49,7 +49,7 @@ function CellGlyph({
   if (outcome === 'partial') {
     return (
       <span
-        className={cn(base, 'font-semibold text-[10px] tabular-nums')}
+        className={cn(base, 'font-semibold text-xs tracking-tight tabular-nums')}
         style={{ borderColor: OUTCOME_META.partial.color }}
       >
         {formatAmount(log?.value ?? 0)}
@@ -78,7 +78,11 @@ function CellGlyph({
     return <span className={cn(base, 'border-transparent')} />
   return (
     <span
-      className={cn(base, 'border-glass-border', habit.type === 'numeric' && 'border-dashed')}
+      className={cn(
+        base,
+        'border-muted-foreground/40',
+        habit.type === 'numeric' && 'border-dashed'
+      )}
     />
   )
 }
@@ -131,11 +135,8 @@ function WeekRow({
   }
 
   return (
-    <tr className="border-t border-glass-border/60">
-      <th
-        scope="row"
-        className="sticky left-0 z-10 bg-card/95 py-2 pr-2 pl-3 text-left font-normal backdrop-blur-sm"
-      >
+    <tr className="border-t">
+      <th scope="row" className="sticky left-0 z-10 bg-card py-2 pr-2 pl-3 text-left font-normal">
         <Link
           href={`/lifestyle/habit-tracker/${habit.id}`}
           className="flex min-w-0 items-center gap-2 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -243,7 +244,7 @@ export function WeekGrid({
   }
 
   return (
-    <div className="overflow-x-auto rounded-2xl border border-glass-border bg-card/70 backdrop-blur-sm">
+    <div className="overflow-x-auto rounded-xl border bg-card">
       <table ref={tableRef} className="w-full min-w-[34rem] border-collapse">
         <caption className="sr-only">
           Habit check-ins for the week of {weekStart}. Use arrow keys to move between days and
@@ -253,7 +254,7 @@ export function WeekGrid({
           <tr>
             <th
               scope="col"
-              className="sticky left-0 z-10 bg-card/95 py-2 pl-3 text-left font-medium text-xs text-muted-foreground backdrop-blur-sm"
+              className="sticky left-0 z-10 bg-card py-2 pl-3 text-left font-medium text-xs text-muted-foreground"
             >
               Habit
             </th>

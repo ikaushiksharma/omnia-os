@@ -40,7 +40,7 @@ export function WikilinkMenu({
           <>
             <FilePlus2 className="size-4 shrink-0 text-primary" aria-hidden />
             <span className="truncate">
-              Create note <span className="font-medium">“{item.label}”</span>
+              Create note <span className="font-medium">"{item.label}"</span>
             </span>
           </>
         )
@@ -58,7 +58,7 @@ export function SlashMenu(props: MenuProps<SlashItem>) {
       empty="No blocks match"
       renderItem={(item) => (
         <>
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-md border border-glass-border bg-white/5">
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-md border bg-surface-sunken text-muted-foreground">
             <item.icon className="size-4" aria-hidden />
           </span>
           <span className="grid min-w-0">

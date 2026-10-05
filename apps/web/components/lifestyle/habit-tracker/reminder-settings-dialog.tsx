@@ -66,7 +66,7 @@ function DeviceSection() {
     setTesting(true)
     try {
       const { sent } = await notificationsApi.test()
-      if (sent) toast.success('Test sent — it should appear in a moment')
+      if (sent) toast.success('Test sent. It should appear in a moment')
       else toast.error('Nothing was delivered. Try turning notifications off and on again.')
     } catch (err) {
       toast.error(errorMessage(err, 'Could not send a test'))
@@ -77,7 +77,7 @@ function DeviceSection() {
 
   return (
     <section
-      className="grid gap-3 rounded-xl border border-glass-border p-3"
+      className="grid gap-3 rounded-xl border border-border p-3"
       aria-labelledby="device-push"
     >
       <div className="flex items-start justify-between gap-3">
@@ -112,7 +112,7 @@ function DeviceSection() {
         )}
       </div>
       {push.state === 'on' && confirmOff && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-white/5 p-2 text-sm">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-muted p-2 text-sm">
           <span>Stop all reminders on this device?</span>
           <span className="flex gap-2">
             <Button size="sm" variant="ghost" onClick={() => setConfirmOff(false)}>

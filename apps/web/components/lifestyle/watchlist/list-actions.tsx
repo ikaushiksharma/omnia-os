@@ -1,6 +1,6 @@
 'use client'
 
-import type { WatchItemStatus, WatchlistListItem } from '@repo/api-client'
+import type { WatchItemStatus, WatchlistKey, WatchlistListItem } from '@repo/api-client'
 import { ApiError, watchlistApi } from '@repo/api-client'
 import { Button } from '@repo/ui/components/button'
 import {
@@ -12,16 +12,18 @@ import {
   DropdownMenuTrigger
 } from '@repo/ui/components/dropdown-menu'
 import { Input } from '@repo/ui/components/input'
+import { Label } from '@repo/ui/components/label'
 import {
   Sheet,
   SheetContent,
+  SheetDescription,
   SheetFooter,
   SheetHeader,
   SheetTitle
 } from '@repo/ui/components/sheet'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Bookmark, Eye, ListChecks, Pencil, Share2, Trash2 } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { toast } from 'sonner'
 import { ConfirmSheet } from './confirm-sheet'
 import { ShareWatchlistSheet } from './share-watchlist-sheet'
@@ -36,6 +38,9 @@ function apiMessage(err: unknown, fallback: string): string {
   return err instanceof ApiError ? err.message : fallback
 }
 
+/** Titles in the list grouped by the status they had before a bulk change. */
+type StatusSnapshot = Map<WatchItemStatus, { tmdbId: number; mediaType: string }[]>
+
 /**
  * Every per-list action hangs off the list the user is looking at. Sharing used
  * to sit in the page header and always targeted the oldest list regardless of
@@ -47,6 +52,7 @@ export function ListActionsMenu({ list, onDeleted }: Props) {
   const [deleteOpen, setDeleteOpen] = useState(false)
   const [shareOpen, setShareOpen] = useState(false)
   const [name, setName] = useState(list.name)
+  const renameInputId = useId()
 
   useEffect(() => {
     if (renameOpen) setName(list.name)
@@ -86,16 +92,51 @@ export function ListActionsMenu({ list, onDeleted }: Props) {
     onError: (err) => toast.error(apiMessage(err, 'Failed to delete list'))
   })
 
+  const restoreStatuses = async (previous: StatusSnapshot) => {
+    try {
+      await Promise.all(
+        [...previous].map(([status, refs]) => watchlistApi.bulkUpdateStatus(refs, status))
+      )
+      toast.success('Restored')
+    } catch (err) {
+      toast.error(apiMessage(err, 'Could not restore'))
+    } finally {
+      invalidate()
+    }
+  }
+
   const markAllMutation = useMutation({
-    mutationFn: (status: WatchItemStatus) => watchlistApi.setListStatus(list.id, status),
-    onSuccess: ({ updated }, status) => {
+    mutationFn: async (status: WatchItemStatus) => {
+      // Snapshot every title's status in this list first, so the toast can undo
+      // exactly what changed rather than flipping everything back.
+      const keys = await queryClient.fetchQuery({
+        queryKey: watchlistQueryKeys.keys,
+        queryFn: watchlistApi.getWatchlistKeys,
+        staleTime: 0
+      })
+      const previous: StatusSnapshot = new Map()
+      for (const k of keys as WatchlistKey[]) {
+        if (!k.listIds.includes(list.id) || k.status === status) continue
+        const group = previous.get(k.status) ?? []
+        group.push({ tmdbId: k.tmdbId, mediaType: k.mediaType })
+        previous.set(k.status, group)
+      }
+      const result = await watchlistApi.setListStatus(list.id, status)
+      return { ...result, previous }
+    },
+    onSuccess: ({ updated, previous }, status) => {
       invalidate()
       const label = status === 'WATCHED' ? 'watched' : 'want to watch'
-      toast.success(
-        updated === 0
-          ? `Everything in "${list.name}" was already ${label}`
-          : `Marked ${updated} title${updated === 1 ? '' : 's'} as ${label}`
-      )
+      if (updated === 0) {
+        toast.info(`Everything in "${list.name}" was already ${label}`)
+        return
+      }
+      toast.success(`Marked ${updated} title${updated === 1 ? '' : 's'} as ${label}`, {
+        action:
+          previous.size > 0
+            ? { label: 'Undo', onClick: () => restoreStatuses(previous) }
+            : undefined
+      })
     },
     onError: (err) => toast.error(apiMessage(err, 'Failed to update list'))
   })
@@ -147,9 +188,12 @@ export function ListActionsMenu({ list, onDeleted }: Props) {
         <SheetContent side="bottom" className="mx-auto max-w-md rounded-t-xl pb-6">
           <SheetHeader>
             <SheetTitle>Rename list</SheetTitle>
+            <SheetDescription>The new name shows everywhere this list appears.</SheetDescription>
           </SheetHeader>
-          <div className="px-4">
+          <div className="flex flex-col gap-2 px-4">
+            <Label htmlFor={renameInputId}>List name</Label>
             <Input
+              id={renameInputId}
               autoFocus
               value={name}
               onChange={(e) => setName(e.target.value)}

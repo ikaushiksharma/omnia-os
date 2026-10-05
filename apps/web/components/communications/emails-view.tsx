@@ -1,28 +1,37 @@
 'use client'
 
-import { type EmailMessage, type EmailSummary, type EmailThread, emailApi } from '@repo/api-client'
+import { type EmailListResponse, type EmailSummary, emailApi } from '@repo/api-client'
+import { Button } from '@repo/ui/components/button'
+import { PageHeader, pageGutter } from '@repo/ui/components/page-header'
+import { EmptyState, ErrorState, LoadingRows } from '@repo/ui/components/state'
 import { cn } from '@repo/ui/lib/utils'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Mail, MailOpen, PenSquare, RefreshCw, Sparkles, Star, X } from 'lucide-react'
+import { type QueryKey, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Inbox, Mail, PenSquare, RefreshCw, Sparkles, Star } from 'lucide-react'
+import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import React, { useCallback, useState } from 'react'
+import { toast } from 'sonner'
+import { type ComposeDraft, EmailComposeDialog } from './email-compose-dialog'
+import { ThreadPanel } from './email-thread'
 
-// ─── Urgency Badge ────────────────────────────────────────────────────────────
+type Urgency = NonNullable<EmailSummary['urgency']>
+
+const URGENCY_TEXT: Record<Urgency, string> = {
+  urgent: 'text-destructive',
+  normal: 'text-muted-foreground',
+  low: 'text-success'
+}
+
 const UrgencyBadge = React.memo(function UrgencyBadge({
   urgency
 }: {
   urgency: EmailSummary['urgency']
 }) {
-  if (!urgency) return null
-  const styles = {
-    urgent: 'bg-red-500/15 text-red-600 dark:text-red-400 border-red-500/30',
-    normal: 'bg-muted/60 text-muted-foreground border-transparent',
-    low: 'bg-green-500/15 text-green-600 dark:text-green-400 border-green-500/30'
-  }
+  if (!urgency || urgency === 'normal') return null
   return (
     <span
       className={cn(
-        'inline-flex items-center rounded-full border px-1.5 py-0.5 text-[10px] font-medium capitalize',
-        styles[urgency]
+        'inline-flex shrink-0 items-center rounded-md border bg-background px-1.5 py-0.5 text-xs font-medium capitalize',
+        URGENCY_TEXT[urgency]
       )}
     >
       {urgency}
@@ -30,7 +39,6 @@ const UrgencyBadge = React.memo(function UrgencyBadge({
   )
 })
 
-// ─── Email Row ────────────────────────────────────────────────────────────────
 const EmailRow = React.memo(function EmailRow({
   email,
   isSelected,
@@ -39,291 +47,96 @@ const EmailRow = React.memo(function EmailRow({
 }: {
   email: EmailSummary
   isSelected: boolean
-  onSelect: () => void
-  onStar: (starred: boolean) => void
+  onSelect: (email: EmailSummary) => void
+  onStar: (email: EmailSummary) => void
 }) {
+  const sender = email.fromName ?? email.fromEmail
   return (
-    <button
-      type="button"
-      onClick={onSelect}
+    <li
       className={cn(
-        'w-full text-left px-4 py-3 border-b border-border/40 hover:bg-muted/40 transition-colors group',
-        isSelected && 'bg-muted/60',
-        !email.isRead && 'bg-primary/5'
+        'relative flex items-start gap-1 border-b px-2 py-2 transition-colors hover:bg-muted',
+        isSelected && 'bg-muted'
       )}
     >
-      <div className="flex items-start gap-2">
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation()
-            onStar(!email.isStarred)
-          }}
-          className="mt-0.5 shrink-0 text-muted-foreground hover:text-yellow-500 transition-colors"
-        >
-          <Star
-            className={cn('h-3.5 w-3.5', email.isStarred && 'fill-yellow-500 text-yellow-500')}
-          />
-        </button>
+      {!email.isRead && (
+        <span aria-hidden className="absolute top-5 left-1 size-1.5 rounded-full bg-primary" />
+      )}
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        aria-label={email.isStarred ? `Unstar email from ${sender}` : `Star email from ${sender}`}
+        aria-pressed={email.isStarred}
+        onClick={() => onStar(email)}
+        className="mt-0.5 ml-1 text-muted-foreground hover:text-warning"
+      >
+        <Star className={cn(email.isStarred && 'fill-warning text-warning')} />
+      </Button>
 
-        <div className="min-w-0 flex-1 space-y-0.5">
-          <div className="flex items-center justify-between gap-2">
-            <span
-              className={cn(
-                'truncate text-sm',
-                !email.isRead ? 'font-semibold' : 'font-medium text-muted-foreground'
-              )}
-            >
-              {email.fromName ?? email.fromEmail}
-            </span>
-            <span className="shrink-0 text-[11px] text-muted-foreground">
-              {new Date(email.date).toLocaleDateString(undefined, {
-                month: 'short',
-                day: 'numeric'
-              })}
-            </span>
-          </div>
-
-          <div
+      <button
+        type="button"
+        onClick={() => onSelect(email)}
+        aria-current={isSelected ? 'true' : undefined}
+        className="min-w-0 flex-1 space-y-0.5 rounded-md px-2 py-1 text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+      >
+        <span className="flex items-center justify-between gap-2">
+          <span
             className={cn(
-              'truncate text-xs',
-              !email.isRead ? 'font-medium text-foreground' : 'text-muted-foreground'
+              'truncate text-sm',
+              email.isRead ? 'font-medium text-muted-foreground' : 'font-semibold text-foreground'
             )}
           >
-            {email.subject}
-          </div>
-
-          <div className="flex items-center gap-1.5">
-            <span className="truncate text-[11px] text-muted-foreground flex-1">
-              {email.snippet}
-            </span>
-            <UrgencyBadge urgency={email.urgency} />
-          </div>
-        </div>
-      </div>
-    </button>
+            {sender}
+            {!email.isRead && <span className="sr-only"> (unread)</span>}
+          </span>
+          <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
+            {new Date(email.date).toLocaleDateString(undefined, {
+              month: 'short',
+              day: 'numeric'
+            })}
+          </span>
+        </span>
+        <span
+          className={cn(
+            'block truncate text-sm',
+            email.isRead ? 'text-muted-foreground' : 'font-medium text-foreground'
+          )}
+        >
+          {email.subject || '(no subject)'}
+        </span>
+        <span className="flex items-center gap-2">
+          <span className="flex-1 truncate text-xs text-muted-foreground">{email.snippet}</span>
+          <UrgencyBadge urgency={email.urgency} />
+        </span>
+      </button>
+    </li>
   )
 })
 
-// ─── Compose Modal ────────────────────────────────────────────────────────────
-function ComposeModal({
-  onClose,
-  defaultTo = '',
-  defaultSubject = '',
-  threadId,
-  inReplyTo
-}: {
-  onClose: () => void
-  defaultTo?: string
-  defaultSubject?: string
-  threadId?: string
-  inReplyTo?: string
-}) {
-  const [to, setTo] = useState(defaultTo)
-  const [subject, setSubject] = useState(defaultSubject)
-  const [body, setBody] = useState('')
-  const [sending, setSending] = useState(false)
-  const [error, setError] = useState('')
-
-  async function handleSend(e: React.FormEvent) {
-    e.preventDefault()
-    setSending(true)
-    setError('')
-    try {
-      await emailApi.send({ to, subject, body, threadId, inReplyTo })
-      onClose()
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to send')
-    } finally {
-      setSending(false)
-    }
-  }
-
-  return (
-    <div className="fixed inset-0 z-50 flex items-end justify-end p-6 pointer-events-none">
-      <div className="pointer-events-auto w-full max-w-lg rounded-2xl border border-border/50 bg-background/95 backdrop-blur-xl shadow-2xl flex flex-col">
-        <div className="flex items-center justify-between px-4 py-3 border-b border-border/40">
-          <h3 className="text-sm font-semibold">{threadId ? 'Reply' : 'New message'}</h3>
-          <button
-            type="button"
-            onClick={onClose}
-            className="text-muted-foreground hover:text-foreground"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-        <form onSubmit={handleSend} className="flex flex-col gap-0">
-          <input
-            type="email"
-            placeholder="To"
-            value={to}
-            onChange={(e) => setTo(e.target.value)}
-            required
-            className="px-4 py-2 text-sm border-b border-border/40 bg-transparent focus:outline-none placeholder:text-muted-foreground"
-          />
-          <input
-            type="text"
-            placeholder="Subject"
-            value={subject}
-            onChange={(e) => setSubject(e.target.value)}
-            required
-            className="px-4 py-2 text-sm border-b border-border/40 bg-transparent focus:outline-none placeholder:text-muted-foreground"
-          />
-          <textarea
-            placeholder="Write your message…"
-            value={body}
-            onChange={(e) => setBody(e.target.value)}
-            required
-            rows={10}
-            className="px-4 py-3 text-sm bg-transparent focus:outline-none resize-none placeholder:text-muted-foreground"
-          />
-          {error && <p className="px-4 pb-2 text-xs text-destructive">{error}</p>}
-          <div className="px-4 py-3 border-t border-border/40 flex justify-end">
-            <button
-              type="submit"
-              disabled={sending}
-              className="rounded-lg bg-primary px-4 py-1.5 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50 transition-colors"
-            >
-              {sending ? 'Sending…' : 'Send'}
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
-  )
+function errorMessage(err: unknown, fallback: string) {
+  return err instanceof Error && err.message ? err.message : fallback
 }
 
-// ─── Message Card ─────────────────────────────────────────────────────────────
-const MessageCard = React.memo(function MessageCard({
-  msg,
-  defaultOpen
-}: {
-  msg: EmailMessage
-  defaultOpen?: boolean
-}) {
-  const [open, setOpen] = useState(defaultOpen ?? false)
-  const isUnread = msg.labelIds.includes('UNREAD')
-
-  return (
-    <div className="px-6 py-4">
-      <button type="button" onClick={() => setOpen((v) => !v)} className="w-full text-left">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 min-w-0">
-            <div className="h-7 w-7 rounded-full bg-primary/20 flex items-center justify-center text-xs font-semibold shrink-0">
-              {(msg.from?.[0] ?? '?').toUpperCase()}
-            </div>
-            <div className="min-w-0">
-              <p className={cn('text-sm truncate', isUnread && 'font-semibold')}>{msg.from}</p>
-              {!open && <p className="text-xs text-muted-foreground truncate">{msg.snippet}</p>}
-            </div>
-          </div>
-          <span className="shrink-0 text-[11px] text-muted-foreground ml-2">
-            {msg.date
-              ? new Date(msg.date).toLocaleString(undefined, {
-                  month: 'short',
-                  day: 'numeric',
-                  hour: '2-digit',
-                  minute: '2-digit'
-                })
-              : ''}
-          </span>
-        </div>
-      </button>
-
-      {open && (
-        <div className="mt-3">
-          <div className="text-xs text-muted-foreground mb-3">
-            <span className="font-medium">To:</span> {msg.to}
-          </div>
-          <iframe
-            title="Email body"
-            srcDoc={msg.body}
-            sandbox="allow-same-origin"
-            className="w-full min-h-[300px] border-0 bg-transparent"
-            onLoad={(e) => {
-              const iframe = e.currentTarget
-              iframe.style.height = `${iframe.contentDocument?.body.scrollHeight ?? 300}px`
-            }}
-          />
-        </div>
-      )}
-    </div>
-  )
-})
-
-// ─── Thread Panel ─────────────────────────────────────────────────────────────
-const ThreadPanel = React.memo(function ThreadPanel({
-  threadId,
-  onReply
-}: {
-  threadId: string
-  userId: string
-  onReply: (to: string, subject: string, inReplyTo: string) => void
-}) {
-  const { data, isLoading, error } = useQuery({
-    queryKey: ['email-thread', threadId],
-    queryFn: () => emailApi.getThread(threadId),
-    staleTime: 60_000
-  })
-
-  if (isLoading)
-    return (
-      <div className="flex-1 flex items-center justify-center text-muted-foreground text-sm">
-        Loading thread…
-      </div>
-    )
-
-  if (error || !data)
-    return (
-      <div className="flex-1 flex items-center justify-center text-destructive text-sm">
-        Failed to load thread
-      </div>
-    )
-
-  const messages = data.messages ?? []
-  const last = messages[messages.length - 1]
-
-  return (
-    <div className="flex-1 flex flex-col overflow-hidden">
-      {/* Thread subject header */}
-      <div className="px-6 py-4 border-b border-border/40 flex items-center justify-between">
-        <h2 className="text-sm font-semibold truncate">{messages[0]?.subject ?? '(no subject)'}</h2>
-        {last && (
-          <button
-            type="button"
-            onClick={() =>
-              onReply(last.from ?? '', `Re: ${last.subject ?? ''}`, last.messageId ?? '')
-            }
-            className="shrink-0 rounded-lg border border-border/60 px-3 py-1 text-xs font-medium hover:bg-muted/50 transition-colors ml-4"
-          >
-            Reply
-          </button>
-        )}
-      </div>
-
-      {/* Messages */}
-      <div className="flex-1 overflow-y-auto divide-y divide-border/30">
-        {messages.map((msg, i) => (
-          <MessageCard key={msg.messageId ?? i} msg={msg} defaultOpen={i === messages.length - 1} />
-        ))}
-      </div>
-    </div>
-  )
-})
-
-// ─── Emails View ──────────────────────────────────────────────────────────────
 export function EmailsView() {
   const qc = useQueryClient()
-  const [urgencyFilter, setUrgencyFilter] = useState<string | undefined>()
-  const [selectedThreadId, setSelectedThreadId] = useState<string | null>(null)
-  const [compose, setCompose] = useState<{
-    to?: string
-    subject?: string
-    threadId?: string
-    inReplyTo?: string
-  } | null>(null)
+  const router = useRouter()
+  const pathname = usePathname()
+  const params = useSearchParams()
+  const selectedThreadId = params.get('thread')
+  const [urgencyFilter, setUrgencyFilter] = useState<Urgency | undefined>()
+  const [compose, setCompose] = useState<ComposeDraft | null>(null)
 
-  const { data, isLoading } = useQuery({
+  const setThread = useCallback(
+    (threadId: string | null) => {
+      const next = new URLSearchParams(params.toString())
+      if (threadId) next.set('thread', threadId)
+      else next.delete('thread')
+      const qs = next.toString()
+      router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false })
+    },
+    [params, pathname, router]
+  )
+
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['emails', urgencyFilter],
     queryFn: () => emailApi.list({ urgency: urgencyFilter, pageSize: 50 }),
     staleTime: 30_000
@@ -331,163 +144,226 @@ export function EmailsView() {
 
   const syncMutation = useMutation({
     mutationFn: emailApi.sync,
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['emails'] })
+    onSuccess: (res) => {
+      toast.success(
+        res?.synced
+          ? `Synced ${res.synced} email${res.synced === 1 ? '' : 's'}`
+          : 'Inbox is up to date'
+      )
+      return qc.invalidateQueries({ queryKey: ['emails'] })
+    },
+    onError: (err) => toast.error(errorMessage(err, "Couldn't sync your inbox"))
   })
 
   const triageMutation = useMutation({
     mutationFn: () => emailApi.triage(),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['emails'] })
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['emails'] }),
+    onError: (err) => toast.error(errorMessage(err, "Couldn't triage your inbox"))
   })
 
   const starMutation = useMutation({
     mutationFn: ({ messageId, starred }: { messageId: string; starred: boolean }) =>
       emailApi.toggleStar(messageId, starred),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['emails'] })
+    onMutate: async ({ messageId, starred }) => {
+      await qc.cancelQueries({ queryKey: ['emails'] })
+      const snapshot = qc.getQueriesData<EmailListResponse>({ queryKey: ['emails'] })
+      qc.setQueriesData<EmailListResponse>({ queryKey: ['emails'] }, (old) =>
+        old
+          ? {
+              ...old,
+              items: old.items.map((e) =>
+                e.messageId === messageId ? { ...e, isStarred: starred } : e
+              )
+            }
+          : old
+      )
+      return { snapshot }
+    },
+    onError: (err, _vars, ctx) => {
+      for (const [key, value] of ctx?.snapshot ?? ([] as [QueryKey, unknown][])) {
+        qc.setQueryData(key, value)
+      }
+      toast.error(errorMessage(err, "Couldn't update the star"))
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: ['emails'] })
   })
+
+  const handleStar = useCallback(
+    (email: EmailSummary) =>
+      starMutation.mutate({ messageId: email.messageId, starred: !email.isStarred }),
+    [starMutation.mutate]
+  )
 
   const handleSelect = useCallback(
     async (email: EmailSummary) => {
-      setSelectedThreadId(email.threadId)
-      if (!email.isRead) {
+      setThread(email.threadId)
+      if (email.isRead) return
+      try {
         await emailApi.markRead(email.messageId, true)
         qc.invalidateQueries({ queryKey: ['emails'] })
+      } catch {
+        // Reading still works; the unread marker just stays until the next sync.
       }
     },
-    [qc]
+    [qc, setThread]
   )
 
   const emails = data?.items ?? []
   const unreadCount = emails.filter((e) => !e.isRead).length
+  const hasThread = Boolean(selectedThreadId)
 
   return (
-    <div className="flex h-full flex-col">
-      {/* ── Toolbar ── */}
-      <div className="flex items-center gap-2 border-b border-border/40 px-4 py-2.5 shrink-0">
-        <div className="flex items-center gap-1">
-          <Mail className="h-4 w-4 text-muted-foreground" />
-          <span className="text-sm font-semibold">Inbox</span>
-          {unreadCount > 0 && (
-            <span className="ml-1 rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-bold text-primary-foreground">
-              {unreadCount}
-            </span>
-          )}
-        </div>
-
-        <div className="ml-auto flex items-center gap-1.5">
-          {(['urgent', 'normal', 'low'] as const).map((u) => (
-            <button
-              key={u}
-              type="button"
-              onClick={() => setUrgencyFilter(urgencyFilter === u ? undefined : u)}
-              className={cn(
-                'rounded-full px-2.5 py-1 text-[11px] font-medium border capitalize transition-colors',
-                urgencyFilter === u
-                  ? u === 'urgent'
-                    ? 'bg-red-500/20 border-red-500/40 text-red-600 dark:text-red-400'
-                    : u === 'low'
-                      ? 'bg-green-500/20 border-green-500/40 text-green-600 dark:text-green-400'
-                      : 'bg-muted border-border text-foreground'
-                  : 'border-transparent text-muted-foreground hover:text-foreground hover:border-border'
-              )}
+    <div className="flex h-full min-h-0 flex-col">
+      <PageHeader
+        title="Email"
+        description={
+          unreadCount > 0 ? `${unreadCount} unread in your inbox` : 'Your inbox, triaged.'
+        }
+        className={cn(hasThread && 'max-md:hidden')}
+        actions={
+          <>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => triageMutation.mutate()}
+              disabled={triageMutation.isPending}
             >
-              {u}
-            </button>
-          ))}
-
-          <div className="w-px h-4 bg-border/60 mx-1" />
-
-          <button
-            type="button"
-            onClick={() => triageMutation.mutate()}
-            disabled={triageMutation.isPending}
-            title="AI triage"
-            className="flex items-center gap-1.5 rounded-lg border border-border/60 px-2.5 py-1.5 text-xs font-medium hover:bg-muted/50 disabled:opacity-50 transition-colors"
-          >
-            <Sparkles className="h-3.5 w-3.5" />
-            {triageMutation.isPending ? 'Triaging…' : 'Triage'}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => syncMutation.mutate()}
-            disabled={syncMutation.isPending}
-            title="Sync inbox"
-            className="flex items-center gap-1.5 rounded-lg border border-border/60 px-2.5 py-1.5 text-xs font-medium hover:bg-muted/50 disabled:opacity-50 transition-colors"
-          >
-            <RefreshCw className={cn('h-3.5 w-3.5', syncMutation.isPending && 'animate-spin')} />
-            {syncMutation.isPending ? 'Syncing…' : 'Sync'}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setCompose({})}
-            className="flex items-center gap-1.5 rounded-lg bg-primary px-2.5 py-1.5 text-xs font-medium text-primary-foreground hover:bg-primary/90 transition-colors"
-          >
-            <PenSquare className="h-3.5 w-3.5" />
-            Compose
-          </button>
-        </div>
-      </div>
-
-      {/* ── Two-panel layout ── */}
-      <div className="flex flex-1 overflow-hidden">
-        {/* Email list */}
-        <div className="w-80 shrink-0 border-r border-border/40 overflow-y-auto">
-          {isLoading ? (
-            <div className="flex items-center justify-center py-12 text-sm text-muted-foreground">
-              Loading…
-            </div>
-          ) : emails.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-16 gap-3 text-muted-foreground">
-              <MailOpen className="h-8 w-8 opacity-40" />
-              <p className="text-sm">
-                {urgencyFilter
-                  ? 'No emails in this category'
-                  : 'No emails — click Sync to fetch your inbox'}
-              </p>
-            </div>
-          ) : (
-            emails.map((email) => (
-              <EmailRow
-                key={email.messageId}
-                email={email}
-                isSelected={selectedThreadId === email.threadId}
-                onSelect={() => handleSelect(email)}
-                onStar={(starred) => starMutation.mutate({ messageId: email.messageId, starred })}
+              <Sparkles />
+              {triageMutation.isPending ? 'Triaging...' : 'Triage'}
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => syncMutation.mutate()}
+              disabled={syncMutation.isPending}
+            >
+              <RefreshCw
+                className={cn(syncMutation.isPending && 'animate-spin motion-reduce:animate-none')}
               />
-            ))
-          )}
-        </div>
+              {syncMutation.isPending ? 'Syncing...' : 'Sync'}
+            </Button>
+            <Button size="sm" onClick={() => setCompose({})}>
+              <PenSquare />
+              Compose
+            </Button>
+          </>
+        }
+      />
 
-        {/* Detail panel */}
-        <div className="flex-1 flex flex-col overflow-hidden bg-background/30">
-          {selectedThreadId ? (
-            <ThreadPanel
-              threadId={selectedThreadId}
-              userId=""
-              onReply={(to, subject, inReplyTo) =>
-                setCompose({ to, subject, threadId: selectedThreadId, inReplyTo })
-              }
-            />
-          ) : (
-            <div className="flex-1 flex flex-col items-center justify-center gap-3 text-muted-foreground">
-              <Mail className="h-10 w-10 opacity-20" />
-              <p className="text-sm">Select an email to read it</p>
+      <div
+        className={cn(pageGutter, 'flex min-h-0 flex-1 pb-4 sm:pb-6', hasThread && 'max-md:pt-4')}
+      >
+        <div className="flex min-h-[28rem] w-full overflow-hidden rounded-xl border bg-card">
+          <section
+            aria-label="Inbox"
+            className={cn(
+              'flex w-full shrink-0 flex-col md:w-80 md:border-r lg:w-96',
+              hasThread && 'max-md:hidden'
+            )}
+          >
+            <fieldset
+              aria-label="Filter by urgency"
+              className="flex min-w-0 shrink-0 items-center gap-1 border-b px-3 py-2"
+            >
+              {(['urgent', 'normal', 'low'] as const).map((u) => {
+                const active = urgencyFilter === u
+                return (
+                  <Button
+                    key={u}
+                    variant={active ? 'secondary' : 'ghost'}
+                    size="sm"
+                    aria-pressed={active}
+                    onClick={() => setUrgencyFilter(active ? undefined : u)}
+                    className={cn('h-8 capitalize', active && URGENCY_TEXT[u])}
+                  >
+                    {u}
+                  </Button>
+                )
+              })}
+            </fieldset>
+
+            <div className="min-h-0 flex-1 overflow-y-auto">
+              {isLoading ? (
+                <LoadingRows rows={8} className="p-3" rowClassName="h-16" label="Loading emails" />
+              ) : isError ? (
+                <ErrorState title="Couldn't load your inbox" onRetry={() => refetch()} compact />
+              ) : emails.length === 0 ? (
+                urgencyFilter ? (
+                  <EmptyState
+                    compact
+                    icon={Inbox}
+                    title={`No ${urgencyFilter} emails`}
+                    action={
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setUrgencyFilter(undefined)}
+                      >
+                        Clear filter
+                      </Button>
+                    }
+                  />
+                ) : (
+                  <EmptyState
+                    compact
+                    icon={Inbox}
+                    title="No emails yet"
+                    description="Sync to fetch your latest messages."
+                    action={
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => syncMutation.mutate()}
+                        disabled={syncMutation.isPending}
+                      >
+                        <RefreshCw />
+                        Sync inbox
+                      </Button>
+                    }
+                  />
+                )
+              ) : (
+                <ul>
+                  {emails.map((email) => (
+                    <EmailRow
+                      key={email.messageId}
+                      email={email}
+                      isSelected={selectedThreadId === email.threadId}
+                      onSelect={handleSelect}
+                      onStar={handleStar}
+                    />
+                  ))}
+                </ul>
+              )}
             </div>
-          )}
+          </section>
+
+          <section
+            aria-label="Reader"
+            className={cn('flex min-w-0 flex-1 flex-col', !hasThread && 'max-md:hidden')}
+          >
+            {selectedThreadId ? (
+              <ThreadPanel
+                key={selectedThreadId}
+                threadId={selectedThreadId}
+                onBack={() => setThread(null)}
+                onReply={(to, subject, inReplyTo) =>
+                  setCompose({ to, subject, threadId: selectedThreadId, inReplyTo })
+                }
+              />
+            ) : (
+              <EmptyState
+                className="flex-1"
+                icon={Mail}
+                title="No email selected"
+                description="Pick a message from the list to read it here."
+              />
+            )}
+          </section>
         </div>
       </div>
 
-      {/* Compose modal */}
-      {compose !== null && (
-        <ComposeModal
-          onClose={() => setCompose(null)}
-          defaultTo={compose.to}
-          defaultSubject={compose.subject}
-          threadId={compose.threadId}
-          inReplyTo={compose.inReplyTo}
-        />
-      )}
+      <EmailComposeDialog draft={compose} onClose={() => setCompose(null)} />
     </div>
   )
 }

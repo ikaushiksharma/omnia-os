@@ -1,12 +1,13 @@
 'use client'
 
 import type { WatchlistItem } from '@repo/api-client'
+import { Button } from '@repo/ui/components/button'
 import { useVirtualizer } from '@tanstack/react-virtual'
-import { Loader2 } from 'lucide-react'
+import { Loader2, RotateCw } from 'lucide-react'
 import type React from 'react'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 
-/** Columns by container width — mirrors the CSS grid breakpoints */
+/** Columns by container width; mirrors the CSS grid breakpoints */
 function getColCount(width: number): number {
   if (width >= 1280) return 5
   if (width >= 768) return 4
@@ -18,6 +19,8 @@ interface Props {
   items: WatchlistItem[]
   hasNextPage: boolean
   isFetchingNextPage: boolean
+  /** The last page request failed; stop auto-fetching and offer a retry. */
+  isFetchNextPageError?: boolean
   onFetchNextPage: () => void
   renderItem: (item: WatchlistItem) => React.ReactNode
   /** Changes when something above the grid resizes, forcing a margin recompute. */
@@ -28,6 +31,7 @@ export function VirtualizedWatchlistGrid({
   items,
   hasNextPage,
   isFetchingNextPage,
+  isFetchNextPageError = false,
   onFetchNextPage,
   renderItem,
   layoutKey
@@ -112,10 +116,22 @@ export function VirtualizedWatchlistGrid({
   const lastRenderedIndex = virtualRows.at(-1)?.index ?? -1
 
   useEffect(() => {
-    if (lastRenderedIndex >= rowCount && hasNextPage && !isFetchingNextPage) {
+    if (
+      lastRenderedIndex >= rowCount &&
+      hasNextPage &&
+      !isFetchingNextPage &&
+      !isFetchNextPageError
+    ) {
       onFetchNextPage()
     }
-  }, [lastRenderedIndex, rowCount, hasNextPage, isFetchingNextPage, onFetchNextPage])
+  }, [
+    lastRenderedIndex,
+    rowCount,
+    hasNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
+    onFetchNextPage
+  ])
 
   return (
     <div
@@ -140,9 +156,25 @@ export function VirtualizedWatchlistGrid({
             }}
           >
             {isLoadingRow ? (
-              <div className="flex justify-center items-center py-8">
-                <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
-              </div>
+              isFetchNextPageError && !isFetchingNextPage ? (
+                <div
+                  role="alert"
+                  className="flex flex-col items-center justify-center gap-2 py-8 text-center sm:flex-row sm:gap-3"
+                >
+                  <p className="text-sm text-muted-foreground">Couldn&apos;t load more titles.</p>
+                  <Button variant="outline" size="sm" onClick={() => onFetchNextPage()}>
+                    <RotateCw />
+                    Try again
+                  </Button>
+                </div>
+              ) : (
+                <div role="status" className="flex items-center justify-center py-8">
+                  <Loader2
+                    className="size-5 animate-spin text-muted-foreground"
+                    aria-label="Loading more titles"
+                  />
+                </div>
+              )
             ) : (
               <div
                 className="grid gap-3 sm:gap-4 pb-3"

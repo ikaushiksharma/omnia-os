@@ -6,7 +6,7 @@ import { Skeleton } from '@repo/ui/components/skeleton'
 import { cn } from '@repo/ui/lib/utils'
 import { Play, Timer } from 'lucide-react'
 import Link from 'next/link'
-import { CardHead, DashCard, formatMinutes, Meter } from './shared'
+import { CardError, CardHead, DashCard, formatDayLabel, formatMinutes, Meter } from './shared'
 
 const DAY_INITIALS = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
 
@@ -16,7 +16,17 @@ function dayInitial(isoDate: string) {
   return DAY_INITIALS[date.getDay()] ?? ''
 }
 
-export function FocusCard({ data, loading }: { data?: DashboardData; loading: boolean }) {
+export function FocusCard({
+  data,
+  loading,
+  error,
+  onRetry
+}: {
+  data?: DashboardData
+  loading: boolean
+  error: boolean
+  onRetry: () => void
+}) {
   const focus = data?.focus
   const week = focus?.last7Days ?? []
   const peak = Math.max(...week.map((entry) => entry.minutes), 1)
@@ -29,28 +39,32 @@ export function FocusCard({ data, loading }: { data?: DashboardData; loading: bo
         description={
           focus
             ? `${focus.todayPomodoros} pomodoro${focus.todayPomodoros === 1 ? '' : 's'} today · ${formatMinutes(focus.weekMinutes)} this week`
-            : 'Loading focus sessions…'
+            : error
+              ? 'Focus data unavailable'
+              : 'Loading focus sessions…'
         }
         icon={Timer}
         action={
-          <Button size="sm" asChild className="h-7 rounded-lg px-2.5 text-xs">
+          <Button size="xs" asChild>
             <Link href="/productivity/focus">
-              <Play className="size-3" /> Start
+              <Play aria-hidden /> Start
             </Link>
           </Button>
         }
       />
 
-      {loading || !focus ? (
+      {error ? (
+        <CardError onRetry={onRetry} />
+      ) : loading || !focus ? (
         <div className="space-y-3 px-5 pb-5">
           <Skeleton className="h-10 w-32" />
           <Skeleton className="h-2 w-full rounded-full" />
-          <Skeleton className="h-24 w-full rounded-xl" />
+          <Skeleton className="h-24 w-full rounded-lg" />
         </div>
       ) : (
         <div className="flex flex-1 flex-col gap-4 px-5 pb-5">
           <div>
-            <span className="font-semibold text-3xl leading-none">
+            <span className="font-semibold text-3xl leading-none tabular-nums">
               {formatMinutes(focus.todayMinutes)}
             </span>
             <span className="ml-2 text-muted-foreground text-xs">focused today</span>
@@ -63,7 +77,7 @@ export function FocusCard({ data, loading }: { data?: DashboardData; loading: bo
               color="var(--viz-2)"
               label="Daily focus goal"
             />
-            <p className="mt-1.5 text-[11px] text-muted-foreground tabular-nums">
+            <p className="mt-1.5 text-xs text-muted-foreground tabular-nums">
               {Math.min(
                 100,
                 Math.round((focus.todayMinutes / Math.max(focus.dailyGoalMinutes, 1)) * 100)
@@ -72,7 +86,7 @@ export function FocusCard({ data, loading }: { data?: DashboardData; loading: bo
             </p>
           </div>
 
-          {/* Last seven days — columns from a single baseline, today emphasised. */}
+          {/* Last seven days: columns from a single baseline, today emphasised. */}
           <div className="mt-auto">
             <span className="mb-2 block text-muted-foreground text-xs">Last 7 days</span>
             <div className="flex h-24 items-end gap-1.5">
@@ -83,7 +97,7 @@ export function FocusCard({ data, loading }: { data?: DashboardData; loading: bo
                   <div
                     key={entry.date}
                     className="group flex flex-1 flex-col items-center justify-end gap-1.5"
-                    title={`${entry.date}: ${formatMinutes(entry.minutes)}`}
+                    title={`${formatDayLabel(entry.date)}: ${formatMinutes(entry.minutes)}`}
                   >
                     <span
                       className={cn(
@@ -96,7 +110,7 @@ export function FocusCard({ data, loading }: { data?: DashboardData; loading: bo
                     />
                     <span
                       className={cn(
-                        'text-[10px]',
+                        'text-xs',
                         isToday ? 'font-semibold text-foreground' : 'text-muted-foreground'
                       )}
                     >

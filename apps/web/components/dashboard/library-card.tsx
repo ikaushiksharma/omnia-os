@@ -5,14 +5,24 @@ import { Button } from '@repo/ui/components/button'
 import { Skeleton } from '@repo/ui/components/skeleton'
 import { ArrowRight, Inbox, Mail, Popcorn } from 'lucide-react'
 import Link from 'next/link'
-import { CardHead, DashCard, STATUS_COLOR } from './shared'
+import { CardError, CardHead, DashCard, STATUS_COLOR } from './shared'
 
 const WATCH_SEGMENTS = [
   { key: 'wantToWatch', label: 'To watch', color: 'var(--viz-1)' },
   { key: 'watched', label: 'Watched', color: 'var(--viz-3)' }
 ] as const
 
-export function LibraryCard({ data, loading }: { data?: DashboardData; loading: boolean }) {
+export function LibraryCard({
+  data,
+  loading,
+  error,
+  onRetry
+}: {
+  data?: DashboardData
+  loading: boolean
+  error: boolean
+  onRetry: () => void
+}) {
   const watchlist = data?.watchlist
   const emails = data?.emails
   const total = watchlist?.total ?? 0
@@ -22,13 +32,17 @@ export function LibraryCard({ data, loading }: { data?: DashboardData; loading: 
       <CardHead
         title="Inbox & library"
         description={
-          emails ? `${emails.unread} unread email${emails.unread === 1 ? '' : 's'}` : 'Loading…'
+          emails
+            ? `${emails.unread} unread email${emails.unread === 1 ? '' : 's'}`
+            : error
+              ? 'Inbox unavailable'
+              : 'Loading…'
         }
         icon={Inbox}
         action={
-          <Button variant="ghost" size="sm" asChild className="h-7 px-2 text-xs">
+          <Button variant="ghost" size="xs" asChild>
             <Link href="/communications/emails">
-              Mail <ArrowRight className="size-3" />
+              Mail <ArrowRight aria-hidden />
             </Link>
           </Button>
         }
@@ -36,10 +50,12 @@ export function LibraryCard({ data, loading }: { data?: DashboardData; loading: 
 
       {loading ? (
         <div className="space-y-3 px-5 pb-5">
-          <Skeleton className="h-10 w-full rounded-xl" />
-          <Skeleton className="h-10 w-full rounded-xl" />
-          <Skeleton className="h-8 w-full rounded-xl" />
+          <Skeleton className="h-10 w-full rounded-lg" />
+          <Skeleton className="h-10 w-full rounded-lg" />
+          <Skeleton className="h-8 w-full rounded-lg" />
         </div>
+      ) : error ? (
+        <CardError onRetry={onRetry} />
       ) : (
         <div className="flex flex-1 flex-col gap-4 px-5 pb-5">
           {/* Unread mail */}
@@ -49,7 +65,7 @@ export function LibraryCard({ data, loading }: { data?: DashboardData; loading: 
                 <li key={email.id}>
                   <Link
                     href="/communications/emails"
-                    className="flex items-start gap-2 rounded-lg px-1 py-1 transition-colors hover:bg-accent/50"
+                    className="flex items-start gap-2 rounded-lg px-1.5 py-1 transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <Mail
                       className="mt-0.5 size-3.5 shrink-0"
@@ -59,8 +75,8 @@ export function LibraryCard({ data, loading }: { data?: DashboardData; loading: 
                       }}
                     />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-xs">{email.subject}</p>
-                      <p className="truncate text-[11px] text-muted-foreground">
+                      <p className="truncate text-sm">{email.subject}</p>
+                      <p className="truncate text-xs text-muted-foreground">
                         {email.from}
                         {email.urgency === 'urgent' ? ' · urgent' : ''}
                       </p>
@@ -74,21 +90,21 @@ export function LibraryCard({ data, loading }: { data?: DashboardData; loading: 
           )}
 
           {/* Watchlist part-to-whole */}
-          <div className="mt-auto border-glass-border border-t pt-4">
+          <div className="mt-auto border-t pt-4">
             <div className="mb-2 flex items-center justify-between">
               <span className="flex items-center gap-1.5 text-muted-foreground text-xs">
-                <Popcorn className="size-3.5" /> Watchlist
+                <Popcorn className="size-3.5" aria-hidden /> Watchlist
               </span>
               <Link
                 href="/lifestyle/watchlist"
-                className="text-[11px] text-muted-foreground transition-colors hover:text-primary"
+                className="text-xs text-muted-foreground tabular-nums transition-colors hover:text-foreground"
               >
                 {total} title{total === 1 ? '' : 's'}
               </Link>
             </div>
 
             {total === 0 ? (
-              <p className="text-[11px] text-muted-foreground">Nothing saved yet.</p>
+              <p className="text-xs text-muted-foreground">Nothing saved yet.</p>
             ) : (
               <>
                 <div className="flex h-2.5 w-full gap-[2px] overflow-hidden rounded-full">
@@ -112,7 +128,7 @@ export function LibraryCard({ data, loading }: { data?: DashboardData; loading: 
                   {WATCH_SEGMENTS.map((segment) => (
                     <li
                       key={segment.key}
-                      className="flex items-center gap-1.5 text-[11px] text-muted-foreground"
+                      className="flex items-center gap-1.5 text-xs text-muted-foreground"
                     >
                       <span
                         className="size-2 rounded-[2px]"

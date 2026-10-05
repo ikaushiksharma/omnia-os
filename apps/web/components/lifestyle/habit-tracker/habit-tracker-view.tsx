@@ -3,7 +3,9 @@
 import type { Habit } from '@repo/api-client'
 import { addDaysKey, type DayKey, dayKeyToLocalDate, minDayKey, startOfWeekKey } from '@repo/core'
 import { Button } from '@repo/ui/components/button'
+import { PageHeader, pageGutter } from '@repo/ui/components/page-header'
 import { Skeleton } from '@repo/ui/components/skeleton'
+import { EmptyState } from '@repo/ui/components/state'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@repo/ui/components/tabs'
 import {
   BarChart3,
@@ -57,7 +59,7 @@ function TodayTab({
         logs={week.grouped}
       />
       {date !== today && (
-        <div className="flex items-center justify-between gap-2 rounded-xl bg-primary/10 px-3 py-2 text-sm">
+        <div className="flex items-center justify-between gap-2 rounded-lg border bg-muted px-3 py-2 text-sm">
           <span>Editing {dayLabel(date, today)}</span>
           <Button variant="ghost" size="sm" onClick={() => onSelect(today)}>
             Back to today
@@ -96,16 +98,17 @@ function WeekTab({ today, onCreate }: { today: DayKey; onCreate: () => void }) {
         </Button>
         <div className="text-center">
           <p className="font-medium text-sm">
-            {fmt(weekStart)} – {fmt(end)}
+            {fmt(weekStart)} - {fmt(end)}
           </p>
           {!isCurrent && (
-            <button
-              type="button"
-              className="text-xs text-primary hover:underline"
+            <Button
+              variant="link"
+              size="xs"
+              className="h-auto py-0.5"
               onClick={() => setWeekStart(startOfWeekKey(today))}
             >
               This week
-            </button>
+            </Button>
           )}
         </div>
         <Button
@@ -119,7 +122,7 @@ function WeekTab({ today, onCreate }: { today: DayKey; onCreate: () => void }) {
         </Button>
       </div>
       {habits.isPending || logs.isPending ? (
-        <Skeleton className="h-64 w-full rounded-2xl" />
+        <Skeleton className="h-64 w-full rounded-xl" />
       ) : habits.isError || logs.isError ? (
         <LoadError
           what="this week"
@@ -129,10 +132,13 @@ function WeekTab({ today, onCreate }: { today: DayKey; onCreate: () => void }) {
           }}
         />
       ) : (habits.data ?? []).length === 0 ? (
-        <div className="grid justify-items-center gap-3 rounded-2xl border border-dashed border-glass-border py-12 text-center">
-          <p className="text-sm text-muted-foreground">No habits yet.</p>
-          <Button onClick={onCreate}>Create a habit</Button>
-        </div>
+        <EmptyState
+          icon={CalendarRange}
+          title="No habits yet"
+          description="Create a habit to see your week at a glance."
+          action={<Button onClick={onCreate}>Create a habit</Button>}
+          className="rounded-xl border border-dashed"
+        />
       ) : (
         <WeekGrid weekStart={weekStart} today={today} habits={habits.data ?? []} logs={grouped} />
       )}
@@ -169,7 +175,7 @@ export function HabitTrackerView() {
 
   if (!today) {
     return (
-      <div className="mx-auto grid w-full max-w-3xl gap-4 px-4 py-6 sm:px-6 sm:py-8">
+      <div className="mx-auto grid w-full max-w-3xl gap-4 px-4 py-6 sm:px-6">
         <Skeleton className="h-10 w-48" />
         <Skeleton className="h-10 w-full" />
         <TodayListSkeleton />
@@ -179,68 +185,68 @@ export function HabitTrackerView() {
   const date = selected && selected <= today ? selected : today
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 pt-6 pb-24 sm:px-6 sm:pt-8">
-      <header className="mb-5 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="font-semibold text-2xl tracking-tight">Habits</h1>
-          <p className="text-sm text-muted-foreground">
-            {dayKeyToLocalDate(today).toLocaleDateString(undefined, {
-              weekday: 'long',
-              month: 'long',
-              day: 'numeric'
-            })}
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <ReminderSettingsDialog />
-          <Button
-            variant="outline"
-            size="icon"
-            onClick={() => setManageOpen(true)}
-            aria-label="Manage habits"
-          >
-            <Settings2 />
-          </Button>
-          <Button onClick={openCreate} className="hidden sm:inline-flex">
-            <Plus /> New habit
-          </Button>
-        </div>
-      </header>
+    <div className="mx-auto w-full max-w-3xl pb-24">
+      <PageHeader
+        title="Habits"
+        description={dayKeyToLocalDate(today).toLocaleDateString(undefined, {
+          weekday: 'long',
+          month: 'long',
+          day: 'numeric'
+        })}
+        actions={
+          <>
+            <ReminderSettingsDialog />
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={() => setManageOpen(true)}
+              aria-label="Manage habits"
+            >
+              <Settings2 />
+            </Button>
+            <Button onClick={openCreate} className="hidden sm:inline-flex">
+              <Plus /> New habit
+            </Button>
+          </>
+        }
+      />
 
-      <Tabs value={tab} onValueChange={setTab}>
-        <TabsList className="w-full sm:w-fit">
-          <TabsTrigger value="today">
-            <ListChecks /> Today
-          </TabsTrigger>
-          <TabsTrigger value="week">
-            <CalendarRange /> Week
-          </TabsTrigger>
-          <TabsTrigger value="insights">
-            <BarChart3 /> Insights
-          </TabsTrigger>
-        </TabsList>
-        <TabsContent value="today">
-          <TodayTab
-            today={today}
-            date={date}
-            onSelect={setSelected}
-            onEdit={openEdit}
-            onCreate={openCreate}
-          />
-        </TabsContent>
-        <TabsContent value="week">
-          <WeekTab today={today} onCreate={openCreate} />
-        </TabsContent>
-        <TabsContent value="insights">
-          <AnalyticsTab today={today} />
-        </TabsContent>
-      </Tabs>
+      <div className={pageGutter}>
+        <Tabs value={tab} onValueChange={setTab}>
+          <TabsList className="w-full sm:w-fit">
+            <TabsTrigger value="today">
+              <ListChecks /> Today
+            </TabsTrigger>
+            <TabsTrigger value="week">
+              <CalendarRange /> Week
+            </TabsTrigger>
+            <TabsTrigger value="insights">
+              <BarChart3 /> Insights
+            </TabsTrigger>
+          </TabsList>
+          <TabsContent value="today">
+            <TodayTab
+              today={today}
+              date={date}
+              onSelect={setSelected}
+              onEdit={openEdit}
+              onCreate={openCreate}
+            />
+          </TabsContent>
+          <TabsContent value="week">
+            <WeekTab today={today} onCreate={openCreate} />
+          </TabsContent>
+          <TabsContent value="insights">
+            <AnalyticsTab today={today} />
+          </TabsContent>
+        </Tabs>
+      </div>
 
       {/* Thumb-reachable create button on phones. */}
       <Button
         onClick={openCreate}
         size="icon-lg"
-        className="fixed right-4 bottom-4 z-20 size-14 rounded-full shadow-lg sm:hidden"
+        className="fixed right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-20 size-14 rounded-full shadow-lg sm:hidden"
         aria-label="New habit"
       >
         <Plus className="size-6" />

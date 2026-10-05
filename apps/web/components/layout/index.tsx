@@ -1,32 +1,33 @@
-import { SidebarProvider, SidebarTrigger } from '@repo/ui/components/sidebar'
-import { ModeToggle } from '../mode-toggle'
+import { SidebarInset, SidebarProvider, SidebarTrigger } from '@repo/ui/components/sidebar'
 import { TimezoneSync } from '../providers/timezone-sync'
 import { InvitationsInbox } from './invitations-inbox'
 import { SearchDialog } from './search-dialog'
 import { AppSidebar } from './sidebar'
 import { UserNav } from './user-nav'
 
+/**
+ * App shell: the sidebar sits on the page background and the content floats beside it as
+ * one inset panel. Only the panel body scrolls, so the header stays put without `sticky`.
+ */
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <SidebarProvider>
+    <SidebarProvider className="h-dvh overflow-hidden">
       <TimezoneSync />
       <AppSidebar />
-      <main className="w-full">
-        <header className="sticky border-b border-glass-border top-0 z-10 w-full backdrop-blur-sm">
-          <div className="mx-4 sm:mx-8 flex h-14 items-center">
-            <div className="flex items-center space-x-4 lg:space-x-0">
-              <SidebarTrigger />
-            </div>
-            <div className="flex flex-1 gap-2 items-center justify-end">
-              <SearchDialog />
-              <ModeToggle />
-              <InvitationsInbox />
-              <UserNav />
-            </div>
+      <SidebarInset className="min-h-0 min-w-0 overflow-hidden">
+        <header className="flex h-12 shrink-0 items-center gap-2 border-b px-3 sm:px-4">
+          <SidebarTrigger className="size-8 text-muted-foreground" />
+          <div className="mx-1 h-4 w-px bg-border" aria-hidden />
+          <SearchDialog />
+          <div className="ml-auto flex items-center gap-1">
+            <InvitationsInbox />
+            <UserNav />
           </div>
         </header>
-        <div className="h-[calc(100dvh-56px)] overflow-auto">{children}</div>
-      </main>
+        <div id="main-scroll" className="min-h-0 flex-1 overflow-auto">
+          {children}
+        </div>
+      </SidebarInset>
     </SidebarProvider>
   )
 }

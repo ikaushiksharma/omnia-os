@@ -29,7 +29,7 @@ export const ToolbarButton = forwardRef<
           aria-pressed={active === undefined ? undefined : active}
           className={cn(
             'size-9 shrink-0 sm:size-8',
-            active && 'bg-primary/15 text-primary',
+            active && 'bg-muted text-foreground',
             className
           )}
           onMouseDown={(e) => e.preventDefault()}

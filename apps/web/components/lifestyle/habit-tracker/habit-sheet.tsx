@@ -172,13 +172,29 @@ function fromPreset(p: HabitPreset, today: DayKey, prev: FormState): FormState {
   }
 }
 
-function validate(f: FormState): string | null {
-  if (!f.name.trim()) return 'Give the habit a name.'
-  if (f.type === 'numeric' && !(Number(f.targetValue) > 0)) return 'Set a daily goal above zero.'
-  if (f.type === 'numeric' && !(Number(f.stepValue) > 0)) return 'The step must be above zero.'
+type FieldKey = 'name' | 'target' | 'step' | 'weekdays'
+type FormErrors = Partial<Record<FieldKey, string>>
+/** Form order, so focus lands on the first problem a reader would hit. */
+const FIELD_ORDER: FieldKey[] = ['name', 'target', 'step', 'weekdays']
+
+function validate(f: FormState): FormErrors {
+  const errors: FormErrors = {}
+  if (!f.name.trim()) errors.name = 'Give the habit a name.'
+  if (f.type === 'numeric' && !(Number(f.targetValue) > 0))
+    errors.target = 'Set a daily goal above zero.'
+  if (f.type === 'numeric' && !(Number(f.stepValue) > 0)) errors.step = 'Must be above zero.'
   if (f.frequencyType === 'specific_days' && f.weekdays.length === 0)
-    return 'Pick at least one day.'
-  return null
+    errors.weekdays = 'Pick at least one day.'
+  return errors
+}
+
+function FieldError({ id, message }: { id: string; message?: string }) {
+  if (!message) return null
+  return (
+    <p id={id} className="text-xs text-destructive">
+      {message}
+    </p>
+  )
 }
 
 function toInput(f: FormState): CreateHabitInput {
@@ -210,20 +226,23 @@ function Field({
   label,
   htmlFor,
   hint,
+  error,
   children
 }: {
   label: string
   htmlFor?: string
   hint?: string
+  error?: string
   children: React.ReactNode
 }) {
   return (
-    <div className="grid gap-2">
+    <div className="grid content-start gap-2">
       <Label htmlFor={htmlFor} className="text-sm">
         {label}
       </Label>
       {children}
       {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
+      {htmlFor && <FieldError id={`${htmlFor}-error`} message={error} />}
     </div>
   )
 }
@@ -242,7 +261,7 @@ export function HabitSheet({
 }) {
   const id = useId()
   const [form, setForm] = useState<FormState>(() => (habit ? fromHabit(habit) : blank(today)))
-  const [error, setError] = useState<string | null>(null)
+  const [errors, setErrors] = useState<FormErrors>({})
   const create = useCreateHabit()
   const update = useUpdateHabit()
   const pending = create.isPending || update.isPending
@@ -250,18 +269,36 @@ export function HabitSheet({
   useEffect(() => {
     if (open) {
       setForm(habit ? fromHabit(habit) : blank(today))
-      setError(null)
+      setErrors({})
     }
   }, [open, habit, today])
 
   const set = <K extends keyof FormState>(key: K, value: FormState[K]) =>
     setForm((f) => ({ ...f, [key]: value }))
+  // Re-check live once a field has been flagged, so errors clear as they're fixed.
+  useEffect(() => {
+    setErrors((prev) => {
+      if (Object.keys(prev).length === 0) return prev
+      const next = validate(form)
+      const kept: FormErrors = {}
+      for (const k of FIELD_ORDER) if (prev[k] && next[k]) kept[k] = next[k]
+      return kept
+    })
+  }, [form])
+
+  const fieldId = (k: FieldKey) => `${id}-${k}`
+  const invalidProps = (k: FieldKey) =>
+    errors[k] ? { 'aria-invalid': true as const, 'aria-describedby': `${fieldId(k)}-error` } : {}
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault()
-    const problem = validate(form)
-    if (problem) {
-      setError(problem)
+    const problems = validate(form)
+    setErrors(problems)
+    const first = FIELD_ORDER.find((k) => problems[k])
+    if (first) {
+      const el = document.getElementById(fieldId(first))
+      const target = first === 'weekdays' ? el?.querySelector<HTMLElement>('button') : el
+      target?.focus()
       return
     }
     const input = toInput(form)
@@ -272,15 +309,12 @@ export function HabitSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent
-        side="right"
-        className="w-full gap-0 overflow-y-auto bg-background/90 sm:max-w-md"
-      >
-        <SheetHeader className="border-b border-glass-border">
+      <SheetContent side="right" className="w-full gap-0 overflow-y-auto sm:max-w-md">
+        <SheetHeader className="border-b border-border">
           <SheetTitle>{habit ? 'Edit habit' : 'New habit'}</SheetTitle>
           <SheetDescription>
             {habit
-              ? 'Changes apply to history too — streaks are recalculated.'
+              ? 'Changes apply to history too. Streaks are recalculated.'
               : 'Pick a starter or make your own.'}
           </SheetDescription>
         </SheetHeader>
@@ -297,8 +331,8 @@ export function HabitSheet({
                     onClick={() => setForm((f) => fromPreset(p, today, f))}
                     aria-pressed={form.presetKey === p.key}
                     className={cn(
-                      'flex shrink-0 items-center gap-1.5 rounded-full border border-glass-border px-3 py-1.5 text-sm transition-colors hover:bg-white/10',
-                      form.presetKey === p.key && 'border-primary bg-primary/15'
+                      'flex shrink-0 items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-sm transition-colors hover:bg-muted',
+                      form.presetKey === p.key && 'border-primary bg-primary/10 text-foreground'
                     )}
                   >
                     <span aria-hidden>{p.icon}</span>
@@ -309,14 +343,14 @@ export function HabitSheet({
             </div>
           )}
 
-          <div className="flex items-end gap-3">
+          <div className="flex items-start gap-3">
             <Popover>
               <PopoverTrigger asChild>
                 <button
                   type="button"
                   aria-label={form.icon ? `Icon ${form.icon}. Change` : 'Choose an icon'}
                   className={cn(
-                    'flex size-12 shrink-0 items-center justify-center rounded-xl border border-glass-border text-2xl outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                    'mt-7 flex size-12 shrink-0 items-center justify-center rounded-xl border border-border text-2xl outline-none focus-visible:ring-2 focus-visible:ring-ring',
                     HABIT_COLOR_CLASSES[form.color].soft
                   )}
                 >
@@ -331,7 +365,7 @@ export function HabitSheet({
                       type="button"
                       onClick={() => set('icon', e)}
                       className={cn(
-                        'flex size-8 items-center justify-center rounded-md text-lg hover:bg-white/10',
+                        'flex size-8 items-center justify-center rounded-md text-lg hover:bg-muted',
                         form.icon === e && 'bg-primary/20'
                       )}
                       aria-label={`Use ${e}`}
@@ -355,9 +389,10 @@ export function HabitSheet({
               </PopoverContent>
             </Popover>
             <div className="grid flex-1 gap-2">
-              <Label htmlFor={`${id}-name`}>Name</Label>
+              <Label htmlFor={fieldId('name')}>Name</Label>
               <Input
-                id={`${id}-name`}
+                id={fieldId('name')}
+                {...invalidProps('name')}
                 value={form.name}
                 maxLength={HABIT_NAME_MAX}
                 onChange={(e) => set('name', e.target.value)}
@@ -365,6 +400,7 @@ export function HabitSheet({
                 autoFocus={!habit}
                 required
               />
+              <FieldError id={`${fieldId('name')}-error`} message={errors.name} />
             </div>
           </div>
 
@@ -409,7 +445,7 @@ export function HabitSheet({
               className="w-full"
             >
               <ToggleGroupItem value="boolean" className="flex-1">
-                Done / not done
+                Done or not
               </ToggleGroupItem>
               <ToggleGroupItem value="numeric" className="flex-1">
                 An amount
@@ -417,9 +453,10 @@ export function HabitSheet({
             </ToggleGroup>
             {form.type === 'numeric' && (
               <div className="grid grid-cols-3 gap-2">
-                <Field label="Daily goal" htmlFor={`${id}-target`}>
+                <Field label="Daily goal" htmlFor={fieldId('target')} error={errors.target}>
                   <Input
-                    id={`${id}-target`}
+                    id={fieldId('target')}
+                    {...invalidProps('target')}
                     type="number"
                     inputMode="decimal"
                     min={0}
@@ -438,9 +475,10 @@ export function HabitSheet({
                     placeholder="glasses"
                   />
                 </Field>
-                <Field label="Step" htmlFor={`${id}-step`}>
+                <Field label="Step" htmlFor={fieldId('step')} error={errors.step}>
                   <Input
-                    id={`${id}-step`}
+                    id={fieldId('step')}
+                    {...invalidProps('step')}
                     type="number"
                     inputMode="decimal"
                     min={0}
@@ -478,7 +516,9 @@ export function HabitSheet({
                 variant="outline"
                 value={form.weekdays.map(String)}
                 onValueChange={(v) => set('weekdays', v.map(Number))}
+                id={fieldId('weekdays')}
                 aria-label="Days of the week"
+                {...invalidProps('weekdays')}
                 className="w-full"
               >
                 {WEEK_ORDER.map((d) => (
@@ -492,6 +532,9 @@ export function HabitSheet({
                   </ToggleGroupItem>
                 ))}
               </ToggleGroup>
+            )}
+            {form.frequencyType === 'specific_days' && (
+              <FieldError id={`${fieldId('weekdays')}-error`} message={errors.weekdays} />
             )}
             {form.frequencyType === 'times_per_week' && (
               <div className="flex items-center gap-2 text-sm">
@@ -545,7 +588,7 @@ export function HabitSheet({
             />
           </Field>
 
-          <div className="grid gap-3 rounded-xl border border-glass-border p-3">
+          <div className="grid gap-3 rounded-xl border border-border p-3">
             <div className="flex items-center justify-between gap-3">
               <Label htmlFor={`${id}-reminder`} className="text-sm">
                 Remind me
@@ -576,15 +619,9 @@ export function HabitSheet({
               </div>
             )}
           </div>
-
-          {error && (
-            <p role="alert" className="text-sm text-destructive">
-              {error}
-            </p>
-          )}
         </form>
 
-        <SheetFooter className="sticky bottom-0 flex-row justify-end border-t border-glass-border bg-background/90 backdrop-blur-md">
+        <SheetFooter className="sticky bottom-0 flex-row justify-end border-t border-border bg-popover">
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
             Cancel
           </Button>

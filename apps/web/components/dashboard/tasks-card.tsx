@@ -6,7 +6,7 @@ import { Skeleton } from '@repo/ui/components/skeleton'
 import { cn } from '@repo/ui/lib/utils'
 import { AlertTriangle, ArrowRight, CalendarDays, ListChecks } from 'lucide-react'
 import Link from 'next/link'
-import { CardHead, DashCard, Meter, PRIORITY_RAMP, STATUS_COLOR } from './shared'
+import { CardError, CardHead, DashCard, Meter, PRIORITY_RAMP, STATUS_COLOR } from './shared'
 
 const PRIORITY_ORDER = ['urgent', 'high', 'medium', 'low'] as const
 
@@ -17,7 +17,17 @@ const QUADRANTS = [
   { key: 'eliminate', label: 'Drop', hint: 'Neither' }
 ] as const
 
-export function TasksCard({ data, loading }: { data?: DashboardData; loading: boolean }) {
+export function TasksCard({
+  data,
+  loading,
+  error,
+  onRetry
+}: {
+  data?: DashboardData
+  loading: boolean
+  error: boolean
+  onRetry: () => void
+}) {
   const tasks = data?.tasks
   const breakdown = tasks?.priorityBreakdown ?? []
   const byPriority = new Map(breakdown.map((entry) => [entry.priority, entry.count]))
@@ -29,19 +39,25 @@ export function TasksCard({ data, loading }: { data?: DashboardData; loading: bo
       <CardHead
         title="Task load"
         description={
-          tasks ? `${tasks.open} open · ${tasks.completedToday} completed today` : 'Loading tasks…'
+          tasks
+            ? `${tasks.open} open · ${tasks.completedToday} completed today`
+            : error
+              ? 'Tasks unavailable'
+              : 'Loading tasks…'
         }
         icon={ListChecks}
         action={
-          <Button variant="ghost" size="sm" asChild className="h-7 px-2 text-xs">
+          <Button variant="ghost" size="xs" asChild>
             <Link href="/productivity/todo">
-              Open <ArrowRight className="size-3" />
+              Open <ArrowRight aria-hidden />
             </Link>
           </Button>
         }
       />
 
-      {loading || !tasks ? (
+      {error ? (
+        <CardError onRetry={onRetry} />
+      ) : loading || !tasks ? (
         <div className="space-y-3 px-5 pb-5">
           {['a', 'b', 'c', 'd'].map((key) => (
             <Skeleton key={key} className="h-6 w-full rounded-lg" />
@@ -49,7 +65,7 @@ export function TasksCard({ data, loading }: { data?: DashboardData; loading: bo
         </div>
       ) : (
         <div className="flex flex-1 flex-col gap-5 px-5 pb-5">
-          {/* Overall completion — one ratio against a limit, so a meter, not a pie. */}
+          {/* Overall completion: one ratio against a limit, so a meter, not a pie. */}
           <div>
             <div className="mb-1.5 flex items-baseline justify-between">
               <span className="text-muted-foreground text-xs">All-time completion</span>
@@ -61,12 +77,12 @@ export function TasksCard({ data, loading }: { data?: DashboardData; loading: bo
               color="var(--viz-ord-3)"
               label="Task completion"
             />
-            <p className="mt-1.5 text-[11px] text-muted-foreground tabular-nums">
+            <p className="mt-1.5 text-xs text-muted-foreground tabular-nums">
               {tasks.completed} of {tasks.total} tasks closed
             </p>
           </div>
 
-          {/* Open tasks by priority — magnitude on an ordered scale, one hue stepped. */}
+          {/* Open tasks by priority: magnitude on an ordered scale, one hue stepped. */}
           <div>
             <span className="mb-2 block text-muted-foreground text-xs">Open by priority</span>
             <ul className="space-y-1.5">
@@ -75,7 +91,7 @@ export function TasksCard({ data, loading }: { data?: DashboardData; loading: bo
                 const ramp = PRIORITY_RAMP[priority]
                 return (
                   <li key={priority} className="flex items-center gap-2.5">
-                    <span className="w-14 shrink-0 text-[11px] text-muted-foreground">
+                    <span className="w-14 shrink-0 text-xs text-muted-foreground">
                       {ramp?.label}
                     </span>
                     <div className="flex h-4 flex-1 items-center">
@@ -86,7 +102,7 @@ export function TasksCard({ data, loading }: { data?: DashboardData; loading: bo
                           backgroundColor: ramp?.color
                         }}
                       />
-                      <span className="ml-2 font-medium text-[11px] tabular-nums">{count}</span>
+                      <span className="ml-2 font-medium text-xs tabular-nums">{count}</span>
                     </div>
                   </li>
                 )
@@ -105,11 +121,9 @@ export function TasksCard({ data, loading }: { data?: DashboardData; loading: bo
                     key={quadrant.key}
                     href="/productivity/todo"
                     title={quadrant.hint}
-                    className="group rounded-xl border border-glass-border bg-white/5 px-3 py-2 transition-colors hover:bg-accent/70"
+                    className="group rounded-lg border bg-surface-sunken px-3 py-2 transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
-                    <span className="block text-[10px] text-muted-foreground">
-                      {quadrant.label}
-                    </span>
+                    <span className="block text-xs text-muted-foreground">{quadrant.label}</span>
                     <span className="font-semibold text-lg leading-tight tabular-nums">
                       {count}
                     </span>
@@ -126,22 +140,22 @@ export function TasksCard({ data, loading }: { data?: DashboardData; loading: bo
             </div>
           </div>
 
-          {/* Status callouts — colour never alone, always icon + words. */}
+          {/* Status callouts: colour never alone, always icon + words. */}
           <div className="mt-auto flex flex-wrap gap-2">
             <span
               className={cn(
-                'inline-flex items-center gap-1.5 rounded-full border border-glass-border px-2.5 py-1 text-[11px]'
+                'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs'
               )}
               style={{ color: tasks.overdue > 0 ? STATUS_COLOR.critical : undefined }}
             >
-              <AlertTriangle className="size-3" />
+              <AlertTriangle className="size-3" aria-hidden />
               {tasks.overdue} overdue
             </span>
             <span
-              className="inline-flex items-center gap-1.5 rounded-full border border-glass-border px-2.5 py-1 text-[11px]"
+              className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs"
               style={{ color: tasks.dueToday > 0 ? STATUS_COLOR.warning : undefined }}
             >
-              <CalendarDays className="size-3" />
+              <CalendarDays className="size-3" aria-hidden />
               {tasks.dueToday} due today
             </span>
           </div>

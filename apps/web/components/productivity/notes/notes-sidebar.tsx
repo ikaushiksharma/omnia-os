@@ -70,8 +70,8 @@ function NavItem({
       className={cn(
         'group flex items-center rounded-lg',
         active
-          ? 'bg-primary/15 text-foreground'
-          : 'text-muted-foreground hover:bg-white/10 hover:text-foreground'
+          ? 'bg-muted font-medium text-foreground'
+          : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground'
       )}
     >
       <button
@@ -158,26 +158,32 @@ function FolderRow({
           indent={depth}
           onClick={() => onSelect(node.id)}
           trailing={
-            <span className="flex items-center pr-1 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 max-lg:opacity-100">
+            <span className="flex items-center pr-1 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 max-lg:opacity-100 [@media(hover:none)]:opacity-100">
               {node.children.length > 0 && (
-                <button
-                  type="button"
+                <Button
+                  variant="ghost"
+                  size="icon-xs"
                   aria-label={open ? `Collapse ${node.name}` : `Expand ${node.name}`}
                   aria-expanded={open}
                   onClick={() => setOpen((o) => !o)}
-                  className="rounded p-1 hover:bg-white/10"
                 >
                   <ChevronRight
-                    className={cn('size-3.5 transition-transform', open && 'rotate-90')}
+                    className={cn(
+                      'transition-transform motion-reduce:transition-none',
+                      open && 'rotate-90'
+                    )}
                   />
-                </button>
+                </Button>
               )}
               <DropdownMenu>
-                <DropdownMenuTrigger
-                  className="rounded p-1 hover:bg-white/10"
-                  aria-label={`Folder actions for ${node.name}`}
-                >
-                  <MoreHorizontal className="size-3.5" />
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    size="icon-xs"
+                    aria-label={`Folder actions for ${node.name}`}
+                  >
+                    <MoreHorizontal />
+                  </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
                   <DropdownMenuItem onSelect={() => setRenaming(true)}>Rename</DropdownMenuItem>
@@ -192,7 +198,7 @@ function FolderRow({
                     </DropdownMenuItem>
                   )}
                   <DropdownMenuItem variant="destructive" onSelect={() => setConfirmDelete(true)}>
-                    Delete…
+                    Delete
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -218,9 +224,9 @@ function FolderRow({
       <AlertDialog open={confirmDelete} onOpenChange={setConfirmDelete}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete “{node.name}”?</AlertDialogTitle>
+            <AlertDialogTitle>Delete "{node.name}"?</AlertDialogTitle>
             <AlertDialogDescription>
-              Its subfolders are deleted too. Notes inside aren’t deleted — they move to Unfiled.
+              Its subfolders are deleted too. Notes inside aren't deleted, they move to Unfiled.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -255,7 +261,7 @@ function TagRenameDialog({ tag, onClose }: { tag: string | null; onClose: () => 
           <AlertDialogHeader>
             <AlertDialogTitle>Rename #{tag}</AlertDialogTitle>
             <AlertDialogDescription>
-              Renames the tag on every note. Use an existing tag’s name to merge them; leave it
+              Renames the tag on every note. Use an existing tag's name to merge them; leave it
               empty to remove it.
             </AlertDialogDescription>
           </AlertDialogHeader>
@@ -338,7 +344,7 @@ export function NotesSidebar({ onNavigate }: { onNavigate?: () => void }) {
           onNavigate?.()
         }}
       >
-        <Sun /> Today’s note
+        <Sun /> Today's note
       </Button>
 
       <ul className="grid gap-0.5">
@@ -373,7 +379,7 @@ export function NotesSidebar({ onNavigate }: { onNavigate?: () => void }) {
           <Link
             href="/productivity/notes/graph"
             onClick={onNavigate}
-            className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-muted-foreground outline-none hover:bg-white/10 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-muted-foreground outline-none hover:bg-muted/60 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
           >
             <Network className="size-4" aria-hidden /> Graph
           </Link>
@@ -388,14 +394,15 @@ export function NotesSidebar({ onNavigate }: { onNavigate?: () => void }) {
           >
             Folders
           </h2>
-          <button
-            type="button"
+          <Button
+            variant="ghost"
+            size="icon-xs"
             onClick={() => setNewFolderParent(null)}
-            className="rounded p-1 text-muted-foreground hover:bg-white/10 hover:text-foreground"
+            className="text-muted-foreground"
             aria-label="New folder"
           >
-            <FolderPlus className="size-3.5" />
-          </button>
+            <FolderPlus />
+          </Button>
         </div>
         {newFolderParent !== undefined && (
           <form
@@ -469,32 +476,34 @@ export function NotesSidebar({ onNavigate }: { onNavigate?: () => void }) {
                   active={view.tag === tag}
                   onClick={() => go({ tag })}
                   trailing={
-                    <button
-                      type="button"
+                    <Button
+                      variant="ghost"
+                      size="icon-xs"
                       onClick={() => setRenamingTag(tag)}
-                      className="mr-1 rounded p-1 opacity-0 hover:bg-white/10 group-focus-within:opacity-100 group-hover:opacity-100 max-lg:opacity-100"
+                      className="mr-1 opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 max-lg:opacity-100 [@media(hover:none)]:opacity-100"
                       aria-label={`Rename tag ${tag}`}
                     >
-                      <MoreHorizontal className="size-3.5" />
-                    </button>
+                      <MoreHorizontal />
+                    </Button>
                   }
                 />
               </li>
             ))}
           </ul>
           {(tags.data?.length ?? 0) > 8 && (
-            <button
-              type="button"
-              className="px-2 text-left text-xs text-primary hover:underline"
+            <Button
+              variant="link"
+              size="xs"
+              className="justify-start"
               onClick={() => setShowAllTags((v) => !v)}
             >
               {showAllTags ? 'Show fewer' : `Show all ${tags.data?.length}`}
-            </button>
+            </Button>
           )}
         </section>
       )}
 
-      <ul className="mt-auto grid gap-0.5 border-t border-glass-border pt-3">
+      <ul className="mt-auto grid gap-0.5 border-t pt-3">
         <li>
           <NavItem
             icon={Archive}
@@ -517,7 +526,7 @@ export function NotesSidebar({ onNavigate }: { onNavigate?: () => void }) {
           <NavItem icon={Download} label="Export all" onClick={exportAll} />
         </li>
         <li>
-          <NavItem icon={Upload} label="Import…" onClick={() => fileRef.current?.click()} />
+          <NavItem icon={Upload} label="Import" onClick={() => fileRef.current?.click()} />
         </li>
       </ul>
       <input

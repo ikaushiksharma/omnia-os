@@ -18,9 +18,11 @@ import {
   DropdownMenuTrigger
 } from '@repo/ui/components/dropdown-menu'
 import { Skeleton } from '@repo/ui/components/skeleton'
+import { EmptyState } from '@repo/ui/components/state'
 import { useQuery } from '@tanstack/react-query'
 import {
   Archive,
+  ArchiveRestore,
   ArrowLeft,
   CalendarDays,
   ChevronLeft,
@@ -76,7 +78,7 @@ export function HabitDetailView({ habitId }: { habitId: string }) {
   const [month, setMonth] = useState<DayKey | null>(null)
   const [editing, setEditing] = useState(false)
   const [deleting, setDeleting] = useState(false)
-  const { archive } = useArchiveHabit()
+  const { archive, unarchive } = useArchiveHabit()
 
   const monthStart = startOfMonthKey(month ?? today ?? '2000-01-01')
   const monthEnd = endOfMonthKey(monthStart)
@@ -100,13 +102,13 @@ export function HabitDetailView({ habitId }: { habitId: string }) {
   if (!today || stats.isPending) {
     return (
       <div className="mx-auto grid w-full max-w-3xl gap-4 px-4 py-6 sm:px-6">
-        <Skeleton className="h-16 w-full rounded-2xl" />
+        <Skeleton className="h-16 w-full rounded-xl" />
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {[0, 1, 2, 3].map((i) => (
-            <Skeleton key={i} className="h-24 rounded-2xl" />
+            <Skeleton key={i} className="h-24 rounded-xl" />
           ))}
         </div>
-        <Skeleton className="h-80 rounded-2xl" />
+        <Skeleton className="h-80 rounded-xl" />
       </div>
     )
   }
@@ -115,12 +117,14 @@ export function HabitDetailView({ habitId }: { habitId: string }) {
     return (
       <div className="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6">
         {notFound ? (
-          <div className="grid justify-items-center gap-3 text-center">
-            <p className="text-sm text-muted-foreground">This habit no longer exists.</p>
-            <Button asChild variant="outline">
-              <Link href="/lifestyle/habit-tracker">Back to habits</Link>
-            </Button>
-          </div>
+          <EmptyState
+            title="This habit no longer exists"
+            action={
+              <Button asChild variant="outline">
+                <Link href="/lifestyle/habit-tracker">Back to habits</Link>
+              </Button>
+            }
+          />
         ) : (
           <LoadError what="this habit" onRetry={() => stats.refetch()} />
         )}
@@ -141,7 +145,7 @@ export function HabitDetailView({ habitId }: { habitId: string }) {
       </Link>
 
       <header className="flex items-start gap-4">
-        <HabitIcon habit={habit} className="size-14 rounded-2xl text-3xl" />
+        <HabitIcon habit={habit} className="size-14 rounded-xl text-3xl" />
         <div className="min-w-0 flex-1">
           <h1 className="truncate font-semibold text-2xl tracking-tight">{habit.name}</h1>
           <p className="text-sm text-muted-foreground">
@@ -157,12 +161,16 @@ export function HabitDetailView({ habitId }: { habitId: string }) {
           </Button>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" size="icon" className="size-8" aria-label="More actions">
+              <Button variant="outline" size="icon-sm" aria-label="More actions">
                 <MoreHorizontal />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              {!habit.archivedAt && (
+              {habit.archivedAt ? (
+                <DropdownMenuItem onSelect={() => unarchive.mutate(habit.id)}>
+                  <ArchiveRestore /> Restore
+                </DropdownMenuItem>
+              ) : (
                 <DropdownMenuItem
                   onSelect={() =>
                     archive.mutate(habit, {
@@ -180,6 +188,22 @@ export function HabitDetailView({ habitId }: { habitId: string }) {
           </DropdownMenu>
         </div>
       </header>
+
+      {habit.archivedAt && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border bg-muted px-4 py-3 text-sm">
+          <span className="text-muted-foreground">
+            This habit is archived. It won't show up on your daily list.
+          </span>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => unarchive.mutate(habit.id)}
+            disabled={unarchive.isPending}
+          >
+            <ArchiveRestore /> Restore
+          </Button>
+        </div>
+      )}
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Stat
@@ -268,7 +292,7 @@ export function HabitDetailView({ habitId }: { habitId: string }) {
                 >
                   <span className="text-muted-foreground">{WEEKDAY_SHORT[wd]}</span>
                   <span
-                    className="h-2 overflow-hidden rounded-full bg-foreground/10"
+                    className="h-2 overflow-hidden rounded-full bg-muted"
                     title={w.due ? `${w.completed} of ${w.due}` : 'Not scheduled'}
                   >
                     <span
@@ -280,7 +304,7 @@ export function HabitDetailView({ habitId }: { habitId: string }) {
                     />
                   </span>
                   <span className="text-right tabular-nums">
-                    {w.due ? formatRate(w.rate) : '—'}
+                    {w.due ? formatRate(w.rate) : '-'}
                   </span>
                 </li>
               )
@@ -297,8 +321,8 @@ export function HabitDetailView({ habitId }: { habitId: string }) {
             ) : (
               <ol className="grid max-h-72 gap-3 overflow-y-auto pr-1">
                 {journal.map((j) => (
-                  <li key={j.date} className="border-l-2 border-glass-border pl-3">
-                    <p className="text-[11px] text-muted-foreground">
+                  <li key={j.date} className="border-l-2 border-border pl-3">
+                    <p className="text-xs text-muted-foreground">
                       {dayLabel(j.date, today)} ·{' '}
                       <span
                         style={{

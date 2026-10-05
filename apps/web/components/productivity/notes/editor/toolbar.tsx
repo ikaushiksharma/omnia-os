@@ -90,7 +90,7 @@ export function EditorToolbar({ onFind, extra }: { onFind: () => void; extra?: R
         aria-label="Formatting"
         tabIndex={-1}
         onKeyDown={onKeyDown}
-        className="sticky top-0 z-10 -mx-1 mb-3 flex items-center gap-0.5 overflow-x-auto rounded-xl border border-glass-border bg-background/85 p-1 backdrop-blur-md [scrollbar-width:none]"
+        className="sticky top-0 z-10 -mx-1 mb-3 flex items-center gap-0.5 overflow-x-auto rounded-xl border bg-card p-1 shadow-xs [scrollbar-width:none]"
       >
         <ToolbarButton
           first
@@ -186,7 +186,7 @@ export function EditorToolbar({ onFind, extra }: { onFind: () => void; extra?: R
               <Smile /> Emoji
             </DropdownMenuItem>
             <DropdownMenuItem onSelect={insertText(todayLabel())}>
-              <CalendarDays /> Today’s date
+              <CalendarDays /> Today's date
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

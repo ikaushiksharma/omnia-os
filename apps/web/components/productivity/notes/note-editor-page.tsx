@@ -2,6 +2,17 @@
 
 import { ApiError, type Note, type NotePage, notesApi } from '@repo/api-client'
 import { excerptOf, extractWikilinkIds, scoreMatch } from '@repo/core'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger
+} from '@repo/ui/components/alert-dialog'
 import { Button } from '@repo/ui/components/button'
 import {
   DropdownMenu,
@@ -14,6 +25,7 @@ import {
   DropdownMenuTrigger
 } from '@repo/ui/components/dropdown-menu'
 import { Skeleton } from '@repo/ui/components/skeleton'
+import { EmptyState, ErrorState } from '@repo/ui/components/state'
 import { cn } from '@repo/ui/lib/utils'
 import { type InfiniteData, useQueryClient } from '@tanstack/react-query'
 import {
@@ -24,6 +36,7 @@ import {
   ClipboardCopy,
   Copy,
   Download,
+  FileQuestion,
   FileUp,
   Folder,
   FolderInput,
@@ -69,7 +82,7 @@ function Banner({
           'border-[var(--viz-critical)]/40 bg-[color-mix(in_srgb,var(--viz-critical)_10%,transparent)]',
         tone === 'warn' &&
           'border-[var(--viz-warning)]/40 bg-[color-mix(in_srgb,var(--viz-warning)_12%,transparent)]',
-        tone === 'info' && 'border-glass-border bg-white/5'
+        tone === 'info' && 'border-border bg-surface-sunken'
       )}
     >
       {children}
@@ -126,7 +139,7 @@ function TitleField({
       placeholder="Untitled"
       aria-label="Note title"
       maxLength={200}
-      className="w-full resize-none overflow-hidden bg-transparent font-bold text-2xl leading-tight tracking-tight outline-none placeholder:text-muted-foreground/50 disabled:opacity-80 sm:text-3xl"
+      className="w-full resize-none overflow-hidden bg-transparent font-semibold text-2xl leading-tight tracking-[-0.02em] outline-none placeholder:text-muted-foreground/60 disabled:opacity-80 sm:text-[2rem]"
     />
   )
 }
@@ -228,8 +241,8 @@ function LoadedNote({ note, isNew }: { note: Note; isNew: boolean }) {
   }
 
   return (
-    <article className="mx-auto w-full max-w-3xl px-4 pt-4 pb-10 sm:px-8 sm:pt-6">
-      <div className="mb-3 flex items-center gap-2">
+    <article className="mx-auto w-full max-w-[calc(70ch+4rem)] px-4 pt-4 pb-16 sm:px-8 sm:pt-8">
+      <div className="mb-6 flex items-center gap-2">
         <Button asChild variant="ghost" size="icon" className="size-9 md:hidden">
           <Link
             href={`/productivity/notes${search ? `?${search}` : ''}`}
@@ -373,7 +386,7 @@ function LoadedNote({ note, isNew }: { note: Note; isNew: boolean }) {
           <span className="flex-1">
             This note was changed in another tab or device
             {autosave.conflict ? ` (${formatNoteDate(autosave.conflict.updatedAt)})` : ''}. Your
-            edits are paused — nothing is lost.
+            edits are paused. Nothing is lost.
           </span>
           <Button size="sm" variant="outline" onClick={() => autosave.resolveConflict('reload')}>
             Load theirs
@@ -387,17 +400,32 @@ function LoadedNote({ note, isNew }: { note: Note; isNew: boolean }) {
         <Banner tone="info">
           <Trash2 className="size-4 shrink-0" aria-hidden />
           <span className="flex-1">This note is in the trash and is read-only.</span>
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() =>
-              lifecycle.purge.mutate(note.id, {
-                onSuccess: () => router.push('/productivity/notes?view=trash')
-              })
-            }
-          >
-            Delete forever
-          </Button>
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button size="sm" variant="outline">
+                Delete forever
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Delete this note forever?</AlertDialogTitle>
+                <AlertDialogDescription>This can't be undone.</AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogAction
+                  variant="destructive"
+                  onClick={() =>
+                    lifecycle.purge.mutate(note.id, {
+                      onSuccess: () => router.push('/productivity/notes?view=trash')
+                    })
+                  }
+                >
+                  Delete forever
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
           <Button size="sm" onClick={() => lifecycle.restore.mutate(note.id)}>
             Restore
           </Button>
@@ -406,7 +434,7 @@ function LoadedNote({ note, isNew }: { note: Note; isNew: boolean }) {
       {note.archivedAt && !trashed && (
         <Banner tone="info">
           <Archive className="size-4 shrink-0" aria-hidden />
-          <span className="flex-1">Archived — hidden from your notes list.</span>
+          <span className="flex-1">Archived. Hidden from your notes list.</span>
           <Button size="sm" variant="outline" onClick={() => lifecycle.unarchive.mutate(note.id)}>
             Unarchive
           </Button>
@@ -439,8 +467,8 @@ function LoadedNote({ note, isNew }: { note: Note; isNew: boolean }) {
         onExitTop={() => titleRef.current?.focus()}
       />
 
-      <footer className="mt-8 grid gap-4 border-t border-glass-border pt-4 text-xs text-muted-foreground">
-        <p>
+      <footer className="mt-10 grid gap-4 border-t pt-4 text-xs text-muted-foreground">
+        <p className="tabular-nums">
           {note.wordCount.toLocaleString()} word{note.wordCount === 1 ? '' : 's'} · Edited{' '}
           {formatFullDate(note.updatedAt)} · Created {formatFullDate(note.createdAt)}
         </p>
@@ -454,7 +482,7 @@ function LoadedNote({ note, isNew }: { note: Note; isNew: boolean }) {
                 <li key={b.id}>
                   <Link
                     href={noteHref(b.id)}
-                    className="grid rounded-lg border border-glass-border px-3 py-2 hover:bg-white/5"
+                    className="grid rounded-lg border bg-card px-3 py-2 transition-colors hover:bg-muted"
                   >
                     <span className="truncate font-medium text-foreground text-sm">{b.title}</span>
                     <span className="line-clamp-2">{b.excerpt}</span>
@@ -502,40 +530,35 @@ export function NoteEditorPage({ noteId }: { noteId: number }) {
     (q.isError && q.error instanceof ApiError && q.error.statusCode === 404)
   ) {
     return (
-      <div className="grid h-full place-items-center p-8 text-center">
-        <div className="grid justify-items-center gap-3">
-          <p className="font-medium">This note doesn’t exist</p>
-          <p className="text-sm text-muted-foreground">It may have been deleted from the trash.</p>
-          <Button asChild variant="outline">
-            <Link href="/productivity/notes">Back to notes</Link>
-          </Button>
-        </div>
+      <div className="grid h-full place-items-center p-8">
+        <EmptyState
+          icon={FileQuestion}
+          title="This note doesn't exist"
+          description="It may have been deleted from the trash."
+          action={
+            <Button asChild variant="outline" size="sm">
+              <Link href="/productivity/notes">Back to notes</Link>
+            </Button>
+          }
+        />
       </div>
     )
   }
   if (q.isError) {
     return (
-      <div
-        role="alert"
-        className="grid h-full place-items-center p-8 text-center text-sm text-muted-foreground"
-      >
-        <div className="grid justify-items-center gap-3">
-          Couldn’t load this note.
-          <Button variant="outline" size="sm" onClick={() => q.refetch()}>
-            Try again
-          </Button>
-        </div>
+      <div className="grid h-full place-items-center p-8">
+        <ErrorState title="Couldn't load this note" onRetry={() => q.refetch()} />
       </div>
     )
   }
   if (!q.data) {
     return (
       <div
-        className="mx-auto grid w-full max-w-3xl gap-4 px-4 pt-6 sm:px-8"
+        className="mx-auto grid w-full max-w-[calc(70ch+4rem)] gap-4 px-4 pt-8 sm:px-8"
         role="status"
         aria-busy
       >
-        <span className="sr-only">Loading note…</span>
+        <span className="sr-only">Loading note</span>
         <Skeleton className="h-10 w-2/3" />
         <Skeleton className="h-6 w-40" />
         <Skeleton className="h-64 w-full rounded-xl" />

@@ -46,11 +46,11 @@ export function SuggestionList<I>({
       aria-label={label}
       aria-activedescendant={items.length ? `${listId}-${active}` : undefined}
       tabIndex={-1}
-      className="max-h-80 w-72 overflow-y-auto rounded-xl border border-glass-border bg-popover bg-[linear-gradient(rgba(0,0,0,0.06),rgba(0,0,0,0.06))] p-1 text-popover-foreground shadow-xl backdrop-blur-md dark:bg-[linear-gradient(rgba(0,0,0,0.5),rgba(0,0,0,0.5))]"
+      className="max-h-80 w-72 overflow-y-auto rounded-xl border bg-popover p-1 text-popover-foreground shadow-lg"
     >
       {items.length === 0 ? (
         <div className="px-3 py-2 text-sm text-muted-foreground">
-          {loading ? 'Searching…' : (empty ?? 'No matches')}
+          {loading ? 'Searching' : (empty ?? 'No matches')}
         </div>
       ) : (
         items.map((item, i) => (
@@ -69,7 +69,7 @@ export function SuggestionList<I>({
             }}
             className={cn(
               'flex cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm',
-              i === active && 'bg-accent text-accent-foreground'
+              i === active && 'bg-muted text-foreground'
             )}
           >
             {renderItem(item, i === active)}

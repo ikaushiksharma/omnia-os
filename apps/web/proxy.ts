@@ -5,7 +5,6 @@ const AUTH_PATHS = [
   '/auth/sign-up',
   '/auth/forgot-password',
   '/auth/verify-email',
-  '/auth/reset-password',
   '/privacy-policy',
   '/terms-of-service',
   // Let Better Auth handle its own routes (OAuth callbacks, sign-in, etc.)

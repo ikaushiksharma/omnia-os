@@ -1,32 +1,23 @@
+/**
+ * The ambient backdrop. Hidden by CSS unless <html data-ambient="on">, which
+ * the pre-paint script sets from the stored theme config, so toggling it never
+ * flashes on load.
+ */
 export function LiquidBackground() {
   return (
-    <div className="fixed inset-0 -z-10 overflow-hidden">
-      {/* Base gradient layer */}
+    <div
+      aria-hidden
+      className="ambient-backdrop pointer-events-none fixed inset-0 -z-10 overflow-hidden"
+    >
       <div
-        className="absolute inset-0 transition-all duration-700"
+        className="absolute inset-0 transition-[background] duration-700"
         style={{
           background: `linear-gradient(135deg, var(--gradient-from), var(--gradient-via), var(--gradient-to))`
         }}
       />
-
-      {/* Dark mode darkness overlay */}
-      <div className="absolute inset-0 bg-transparent dark:bg-black/40 transition-colors duration-700" />
-
-      {/* Animated floating blobs for refractive depth */}
-      <div className="absolute top-1/4 left-1/4 w-[50vw] h-[50vw] bg-primary rounded-full mix-blend-screen filter blur-[180px] animate-blob opacity-40 dark:opacity-10" />
-      <div className="absolute top-1/3 right-1/4 w-[40vw] h-[40vw] bg-secondary rounded-full mix-blend-screen filter blur-[150px] animate-blob animation-delay-2000 opacity-30 dark:opacity-5" />
-      <div className="absolute bottom-1/4 left-1/3 w-[35vw] h-[35vw] bg-primary rounded-full mix-blend-screen filter blur-[120px] animate-blob animation-delay-4000 opacity-40 dark:opacity-10" />
-
-      {/* Subtle noise texture overlay for depth */}
-      <div
-        className="absolute inset-0 opacity-[0.015] dark:opacity-[0.04]"
-        style={{
-          backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E")`
-        }}
-      />
-
-      {/* Vignette effect for depth */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_0%,rgba(0,0,0,0.1)_100%)] dark:bg-[radial-gradient(ellipse_at_center,rgba(0,0,0,0.1),rgba(0,0,0,0.4)_100%)]" />
+      <div className="absolute inset-0 dark:bg-black/40" />
+      <div className="absolute top-1/4 left-1/4 h-[50vw] w-[50vw] animate-blob rounded-full bg-primary opacity-25 mix-blend-screen blur-[180px] dark:opacity-10" />
+      <div className="animation-delay-2000 absolute top-1/3 right-1/4 h-[40vw] w-[40vw] animate-blob rounded-full bg-secondary opacity-20 mix-blend-screen blur-[150px] dark:opacity-5" />
     </div>
   )
 }

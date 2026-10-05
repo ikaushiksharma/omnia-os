@@ -6,7 +6,7 @@ import { cn } from '@repo/ui/lib/utils'
 import { DeltaPill, METRIC_ORDER, METRICS, Sparkline } from './shared'
 
 /**
- * The KPI row doubles as the trend chart's series picker — one row of tiles
+ * The KPI row doubles as the trend chart's series picker: one row of tiles
  * instead of a row of tiles plus a separate control.
  */
 export function MetricTiles({
@@ -15,7 +15,8 @@ export function MetricTiles({
   selected,
   onSelect,
   periodLabel,
-  loading
+  loading,
+  error = false
 }: {
   series: ActivityPoint[]
   trends?: ActivityTrends
@@ -23,9 +24,10 @@ export function MetricTiles({
   onSelect: (metric: ActivityMetric) => void
   periodLabel: string
   loading: boolean
+  error?: boolean
 }) {
   return (
-    <fieldset className="grid min-w-0 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+    <fieldset className="grid min-w-0 grid-cols-2 gap-3 xl:grid-cols-4">
       <legend className="sr-only">Pick a metric to plot</legend>
       {METRIC_ORDER.map((key) => {
         const metric = METRICS[key]
@@ -41,35 +43,37 @@ export function MetricTiles({
             aria-pressed={isSelected}
             onClick={() => onSelect(key)}
             className={cn(
-              'group relative flex flex-col gap-3 overflow-hidden rounded-2xl border p-4 text-left',
-              'bg-card shadow-sm backdrop-blur-xl transition-all duration-300',
-              isSelected ? 'border-transparent shadow-md' : 'border-glass-border hover:shadow-md'
+              'group relative flex min-w-0 flex-col gap-3 overflow-hidden rounded-xl border bg-card p-3 text-left sm:p-4',
+              'outline-none transition-[border-color,background-color] duration-150 focus-visible:ring-2 focus-visible:ring-ring',
+              isSelected ? 'border-transparent' : 'hover:bg-muted/50'
             )}
             // The selected ring wears the series colour, so the tile and the
             // chart below it are unmistakably the same thing.
             style={isSelected ? { boxShadow: `0 0 0 2px ${metric.color}` } : undefined}
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="flex items-center gap-2 text-muted-foreground text-xs">
+              <span className="flex min-w-0 items-center gap-2 text-muted-foreground text-xs">
                 <span
                   className="size-2.5 shrink-0 rounded-[3px]"
                   style={{ backgroundColor: metric.color }}
                   aria-hidden
                 />
-                {metric.label}
+                <span className="truncate">{metric.label}</span>
               </span>
-              <Icon className="size-3.5 text-muted-foreground/60" />
+              <Icon className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
             </div>
 
-            <div className="flex items-baseline gap-2">
+            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
               {loading ? (
                 <Skeleton className="h-8 w-20" />
+              ) : error ? (
+                <span className="text-muted-foreground text-sm">Unavailable</span>
               ) : (
-                <span className="font-semibold text-2xl leading-none">
+                <span className="font-semibold text-xl leading-none tabular-nums sm:text-2xl">
                   {metric.format(trend?.current ?? 0)}
                 </span>
               )}
-              {!loading && trend && (
+              {!loading && !error && trend && (
                 <DeltaPill
                   percent={trend.deltaPercent}
                   upIsGood={metric.upIsGood}

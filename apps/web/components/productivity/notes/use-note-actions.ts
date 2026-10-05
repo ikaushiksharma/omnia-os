@@ -308,7 +308,7 @@ export function useFolderActions() {
     }),
     remove: useMutation({
       mutationFn: (id: string) => notesApi.deleteFolder(id),
-      onSuccess: () => toast.success('Folder deleted — its notes are now unfiled'),
+      onSuccess: () => toast.success('Folder deleted. Its notes are now unfiled'),
       onError: (err) => toast.error(noteError(err, 'Could not delete the folder')),
       onSettled: done
     })

@@ -1,18 +1,34 @@
 'use client'
 
-import { type Column, type Project, tasksApi } from '@repo/api-client'
-import { cn } from '@repo/ui/lib/utils'
+import { ApiError, type Column, type Project, tasksApi } from '@repo/api-client'
+import { Button } from '@repo/ui/components/button'
+import { Input } from '@repo/ui/components/input'
+import { Skeleton } from '@repo/ui/components/skeleton'
+import { EmptyState, ErrorState } from '@repo/ui/components/state'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@repo/ui/components/tabs'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, Check, Folder, LayoutDashboard, List, Pencil, Plus, X } from 'lucide-react'
+import {
+  ArrowLeft,
+  Check,
+  Folder,
+  FolderX,
+  LayoutDashboard,
+  List,
+  Pencil,
+  Plus,
+  X
+} from 'lucide-react'
 import Link from 'next/link'
+import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
+import { toast } from 'sonner'
 import { KanbanBoard } from '@/components/productivity/tasks/kanban-board'
 import { TaskListView } from '@/components/productivity/tasks/task-list-view'
 
 type View = 'kanban' | 'list'
 
 const VIEWS: { id: View; label: string; Icon: React.ElementType }[] = [
-  { id: 'kanban', label: 'Kanban', Icon: LayoutDashboard },
+  { id: 'kanban', label: 'Board', Icon: LayoutDashboard },
   { id: 'list', label: 'List', Icon: List }
 ]
 
@@ -23,206 +39,246 @@ function EditableTitle({ project }: { project: Project }) {
   const inputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
-    if (editing) inputRef.current?.focus()
+    if (editing) inputRef.current?.select()
   }, [editing])
 
   const mutation = useMutation({
-    mutationFn: () => tasksApi.updateProject(project.id, { name: value }),
+    mutationFn: (name: string) => tasksApi.updateProject(project.id, { name }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['project', project.id] })
       qc.invalidateQueries({ queryKey: ['projects'] })
       setEditing(false)
-    }
+    },
+    onError: () => toast.error("Couldn't rename the project")
   })
+
+  function cancel() {
+    setEditing(false)
+    setValue(project.name)
+  }
+
+  function save() {
+    const name = value.trim()
+    if (!name || name === project.name) return cancel()
+    mutation.mutate(name)
+  }
 
   if (editing) {
     return (
-      <div className="flex items-center gap-1.5">
-        <input
+      <form
+        className="flex min-w-0 items-center gap-1"
+        onSubmit={(e) => {
+          e.preventDefault()
+          save()
+        }}
+      >
+        <Input
           ref={inputRef}
+          aria-label="Project name"
           value={value}
           onChange={(e) => setValue(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === 'Enter') mutation.mutate()
-            if (e.key === 'Escape') {
-              setEditing(false)
-              setValue(project.name)
-            }
+            if (e.key === 'Escape') cancel()
           }}
-          className="text-lg font-semibold bg-transparent border-b border-primary/50 focus:outline-none w-56"
+          className="h-8 w-56 max-w-full text-base font-semibold"
         />
-        <button
-          type="button"
-          onClick={() => mutation.mutate()}
-          className="p-1 hover:text-primary transition-colors"
+        <Button
+          type="submit"
+          variant="ghost"
+          size="icon-sm"
+          aria-label="Save name"
+          disabled={mutation.isPending}
         >
-          <Check className="h-4 w-4" />
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            setEditing(false)
-            setValue(project.name)
-          }}
-          className="p-1 hover:text-destructive transition-colors"
-        >
-          <X className="h-4 w-4" />
-        </button>
-      </div>
+          <Check />
+        </Button>
+        <Button type="button" variant="ghost" size="icon-sm" aria-label="Cancel" onClick={cancel}>
+          <X />
+        </Button>
+      </form>
     )
   }
 
   return (
-    <div className="flex items-center gap-1.5 group">
-      <h1 className="text-lg font-semibold">{project.name}</h1>
-      <button
-        type="button"
+    <div className="group flex min-w-0 items-center gap-1">
+      <h1 className="truncate text-lg font-semibold tracking-tight">{project.name}</h1>
+      <Button
+        variant="ghost"
+        size="icon-xs"
+        aria-label="Rename project"
         onClick={() => setEditing(true)}
-        className="opacity-0 group-hover:opacity-60 hover:opacity-100! p-1 rounded text-muted-foreground transition-opacity"
+        className="text-muted-foreground opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100"
       >
-        <Pencil className="h-3.5 w-3.5" />
-      </button>
+        <Pencil />
+      </Button>
     </div>
+  )
+}
+
+function AddColumnInline({
+  projectId,
+  onAdded
+}: {
+  projectId: string
+  onAdded: (col: Column) => void
+}) {
+  const qc = useQueryClient()
+  const [open, setOpen] = useState(false)
+  const [name, setName] = useState('')
+
+  const mutation = useMutation({
+    mutationFn: () => tasksApi.createColumn(projectId, { name: name.trim() }),
+    onSuccess: (col) => {
+      onAdded(col)
+      qc.invalidateQueries({ queryKey: ['project', projectId] })
+      setName('')
+      setOpen(false)
+    },
+    onError: () => toast.error("Couldn't add the column")
+  })
+
+  function close() {
+    setOpen(false)
+    setName('')
+  }
+
+  if (!open) {
+    return (
+      <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
+        <Plus />
+        Add column
+      </Button>
+    )
+  }
+
+  return (
+    <form
+      className="flex items-center gap-1"
+      onSubmit={(e) => {
+        e.preventDefault()
+        if (name.trim() && !mutation.isPending) mutation.mutate()
+      }}
+    >
+      <Input
+        autoFocus
+        aria-label="New column name"
+        placeholder="Column name"
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape') close()
+        }}
+        className="h-8 w-36"
+      />
+      <Button type="submit" size="sm" disabled={!name.trim() || mutation.isPending}>
+        Add
+      </Button>
+      <Button type="button" variant="ghost" size="icon-sm" aria-label="Cancel" onClick={close}>
+        <X />
+      </Button>
+    </form>
   )
 }
 
 function ProjectDetailInner({ project }: { project: Project }) {
   const qc = useQueryClient()
-  const [view, setView] = useState<View>('kanban')
-  const [addingColumn, setAddingColumn] = useState(false)
-  const [newColName, setNewColName] = useState('')
+  const router = useRouter()
+  const pathname = usePathname()
+  const searchParams = useSearchParams()
+  const view: View = searchParams.get('view') === 'list' ? 'list' : 'kanban'
   const columnAddedRef = useRef<((col: Column) => void) | null>(null)
-  const newColInputRef = useRef<HTMLInputElement>(null)
-  const allTasks = project.columns.flatMap((c) => c.tasks ?? [])
+  const taskCount = project.columns.reduce((n, c) => n + (c.tasks?.length ?? 0), 0)
 
-  useEffect(() => {
-    if (addingColumn) newColInputRef.current?.focus()
-  }, [addingColumn])
-
-  const addColumnMutation = useMutation({
-    mutationFn: () => tasksApi.createColumn(project.id, { name: newColName }),
-    onSuccess: (col) => {
-      columnAddedRef.current?.(col)
-      setNewColName('')
-      setAddingColumn(false)
-    }
-  })
+  function setView(next: View) {
+    const params = new URLSearchParams(searchParams.toString())
+    if (next === 'kanban') params.delete('view')
+    else params.set('view', next)
+    const qs = params.toString()
+    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false })
+  }
 
   function handleTaskDeleted(_taskId: string) {
     qc.invalidateQueries({ queryKey: ['project', project.id] })
   }
 
   return (
-    <div className="flex h-full flex-col overflow-hidden">
-      {/* Header */}
-      <div className="flex items-center gap-3 px-6 py-3 border-b border-border/40 shrink-0">
-        <Link
-          href="/productivity/projects"
-          className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-colors"
-        >
-          <ArrowLeft className="h-4 w-4" />
-        </Link>
-
-        <div
-          className="h-7 w-7 rounded-lg flex items-center justify-center shrink-0"
-          style={{ background: `${project.color}22` }}
-        >
-          <Folder className="h-3.5 w-3.5" style={{ color: project.color }} />
+    <Tabs
+      value={view}
+      onValueChange={(v) => setView(v as View)}
+      className="flex h-full min-h-0 flex-col gap-0"
+    >
+      <header className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 border-b px-4 py-3 sm:px-6 lg:px-8">
+        <div className="flex min-w-0 flex-1 items-center gap-2">
+          <Button asChild variant="ghost" size="icon-sm" className="text-muted-foreground">
+            <Link href="/productivity/projects" aria-label="Back to projects">
+              <ArrowLeft />
+            </Link>
+          </Button>
+          <Folder className="size-4 shrink-0" style={{ color: project.color }} aria-hidden />
+          <EditableTitle project={project} />
+          <span className="shrink-0 text-sm text-muted-foreground tabular-nums">
+            {taskCount} task{taskCount !== 1 ? 's' : ''}
+          </span>
         </div>
 
-        <EditableTitle project={project} />
+        <div className="flex flex-wrap items-center gap-2">
+          {view === 'kanban' && (
+            <AddColumnInline
+              projectId={project.id}
+              onAdded={(col) => columnAddedRef.current?.(col)}
+            />
+          )}
+          <TabsList aria-label="Project view" className="h-8">
+            {VIEWS.map(({ id, label, Icon }) => (
+              <TabsTrigger key={id} value={id} className="px-2.5 text-xs">
+                <Icon aria-hidden />
+                {label}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </div>
 
         {project.description && (
-          <span className="text-xs text-muted-foreground hidden sm:block">
+          <p className="w-full truncate text-sm text-muted-foreground sm:pl-10">
             {project.description}
-          </span>
+          </p>
         )}
+      </header>
 
-        <div className="ml-auto flex items-center gap-1 text-xs text-muted-foreground">
-          <span>
-            {allTasks.length} task{allTasks.length !== 1 ? 's' : ''}
-          </span>
-        </div>
+      <TabsContent value="kanban" className="min-h-0 flex-1">
+        <KanbanBoard
+          project={project}
+          registerColumnAdded={(fn) => {
+            columnAddedRef.current = fn
+          }}
+        />
+      </TabsContent>
+      <TabsContent value="list" className="min-h-0 flex-1">
+        <TaskListView project={project} onTaskDeleted={handleTaskDeleted} />
+      </TabsContent>
+    </Tabs>
+  )
+}
 
-        {/* View switcher + Add Column */}
-        <div className="flex items-center gap-2">
-          {view === 'kanban' &&
-            (addingColumn ? (
-              <div className="flex items-center gap-1">
-                <input
-                  ref={newColInputRef}
-                  value={newColName}
-                  onChange={(e) => setNewColName(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' && newColName.trim()) addColumnMutation.mutate()
-                    if (e.key === 'Escape') {
-                      setAddingColumn(false)
-                      setNewColName('')
-                    }
-                  }}
-                  placeholder="Column name"
-                  className="text-xs rounded-lg border border-border/40 bg-muted/20 px-2 py-1 focus:outline-none focus:ring-1 focus:ring-primary/50 w-32"
-                />
-                <button
-                  type="button"
-                  disabled={!newColName.trim() || addColumnMutation.isPending}
-                  onClick={() => addColumnMutation.mutate()}
-                  className="text-xs bg-primary text-primary-foreground px-2 py-1 rounded-lg hover:bg-primary/90 disabled:opacity-50 transition-colors"
-                >
-                  Add
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setAddingColumn(false)
-                    setNewColName('')
-                  }}
-                  className="p-1 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-colors"
-                >
-                  <X className="h-3.5 w-3.5" />
-                </button>
-              </div>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setAddingColumn(true)}
-                className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground hover:bg-muted/40 rounded-lg px-2 py-1 transition-colors"
-              >
-                <Plus className="h-3.5 w-3.5" /> Add column
-              </button>
-            ))}
-          <div className="flex items-center rounded-lg border border-border/40 bg-muted/20 p-0.5">
-            {VIEWS.map(({ id, label, Icon }) => (
-              <button
-                key={id}
-                type="button"
-                onClick={() => setView(id)}
-                className={cn(
-                  'flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors',
-                  view === id
-                    ? 'bg-background shadow-sm text-foreground'
-                    : 'text-muted-foreground hover:text-foreground'
-                )}
-              >
-                <Icon className="h-3.5 w-3.5" />
-                {label}
-              </button>
-            ))}
-          </div>
-        </div>
+function ProjectDetailSkeleton() {
+  return (
+    <div role="status" aria-label="Loading project" className="flex h-full flex-col">
+      <div className="flex items-center gap-3 border-b px-4 py-3 sm:px-6 lg:px-8">
+        <Skeleton className="size-8" />
+        <Skeleton className="h-6 w-48" />
+        <Skeleton className="ml-auto h-8 w-40" />
       </div>
-
-      {/* View content */}
-      <div className="flex-1 overflow-hidden">
-        {view === 'kanban' && (
-          <KanbanBoard
-            project={project}
-            registerColumnAdded={(fn) => {
-              columnAddedRef.current = fn
-            }}
-          />
-        )}
-        {view === 'list' && <TaskListView project={project} onTaskDeleted={handleTaskDeleted} />}
+      <div className="flex gap-4 overflow-hidden px-4 py-4 sm:px-6 lg:px-8">
+        {Array.from({ length: 3 }, (_, i) => (
+          <div
+            // biome-ignore lint/suspicious/noArrayIndexKey: static placeholder list
+            key={i}
+            className="w-72 shrink-0 space-y-2 rounded-xl border bg-surface-sunken p-3"
+          >
+            <Skeleton className="h-5 w-24" />
+            <Skeleton className="h-20 w-full rounded-lg" />
+            <Skeleton className="h-20 w-full rounded-lg" />
+          </div>
+        ))}
       </div>
     </div>
   )
@@ -232,36 +288,40 @@ export function ProjectDetailView({ projectId }: { projectId: string }) {
   const {
     data: project,
     isLoading,
-    error
+    error,
+    refetch
   } = useQuery({
     queryKey: ['project', projectId],
     queryFn: () => tasksApi.getProject(projectId),
     staleTime: 30_000
   })
 
-  if (isLoading) {
+  if (isLoading) return <ProjectDetailSkeleton />
+
+  if (error && !(error instanceof ApiError && error.statusCode === 404)) {
     return (
-      <div className="flex h-full items-center justify-center">
-        <div className="flex flex-col items-center gap-3 text-muted-foreground">
-          <LayoutDashboard className="h-8 w-8 opacity-30 animate-pulse" />
-          <p className="text-sm">Loading project…</p>
-        </div>
+      <div className="flex h-full items-center justify-center p-4">
+        <ErrorState title="Couldn't load this project" onRetry={() => refetch()} />
       </div>
     )
   }
 
-  if (error || !project) {
+  if (!project) {
     return (
-      <div className="flex h-full items-center justify-center">
-        <div className="text-center text-muted-foreground">
-          <p className="text-sm">Project not found</p>
-          <Link
-            href="/productivity/projects"
-            className="text-xs text-primary mt-2 inline-block hover:underline"
-          >
-            ← Back to projects
-          </Link>
-        </div>
+      <div className="flex h-full items-center justify-center p-4">
+        <EmptyState
+          icon={FolderX}
+          title="Project not found"
+          description="It may have been deleted, or the link is wrong."
+          action={
+            <Button asChild variant="outline" size="sm">
+              <Link href="/productivity/projects">
+                <ArrowLeft />
+                Back to projects
+              </Link>
+            </Button>
+          }
+        />
       </div>
     )
   }

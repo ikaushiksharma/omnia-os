@@ -11,17 +11,18 @@ import {
 import {
   Sheet,
   SheetContent,
+  SheetDescription,
   SheetFooter,
   SheetHeader,
   SheetTitle
 } from '@repo/ui/components/sheet'
-import { cn } from '@repo/ui/lib/utils'
-import { Bookmark, Check, Eye, Layers, MoreHorizontal, Trash2, X } from 'lucide-react'
+import { Bookmark, Eye, Layers, MoreHorizontal, Trash2, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { ListCheckboxRow } from './list-checkbox-row'
 
 interface Props {
   count: number
-  /** Total on screen, so "select all" has something to select. */
+  /** Titles loaded so far; "select" only covers these, not unloaded pages. */
   visibleCount: number
   listName: string
   onMarkWatched: () => void
@@ -52,9 +53,15 @@ export function SelectionToolbar({
   if (count === 0) return null
 
   return (
-    <div className="pointer-events-none sticky bottom-4 z-40 flex justify-center px-2">
-      <div className="pointer-events-auto flex max-w-full items-center gap-2 overflow-x-auto rounded-full border bg-background/95 px-3 py-2 shadow-lg backdrop-blur-md">
-        <span className="shrink-0 pl-1 text-sm font-medium tabular-nums">{count} selected</span>
+    <div className="pointer-events-none sticky bottom-[calc(1rem+env(safe-area-inset-bottom))] z-40 flex justify-center px-2">
+      <div
+        role="toolbar"
+        aria-label="Selection actions"
+        className="pointer-events-auto flex max-w-full items-center gap-2 overflow-x-auto rounded-xl border bg-popover px-3 py-2 shadow-lg"
+      >
+        <span className="shrink-0 pl-1 text-sm font-medium tabular-nums" aria-live="polite">
+          {count} selected
+        </span>
 
         <Button
           variant="ghost"
@@ -63,10 +70,10 @@ export function SelectionToolbar({
           onClick={onSelectAll}
           disabled={count >= visibleCount}
         >
-          Select all {visibleCount}
+          Select {visibleCount} loaded
         </Button>
 
-        <span className="h-5 w-px shrink-0 bg-border" />
+        <span aria-hidden className="h-5 w-px shrink-0 bg-border" />
 
         <Button
           variant="outline"
@@ -166,42 +173,26 @@ export function BulkAddToListsSheet({
       <SheetContent className="flex flex-col">
         <SheetHeader>
           <SheetTitle>Add to lists</SheetTitle>
-          <p className="text-sm text-muted-foreground">
+          <SheetDescription>
             Adds {itemCount} title{itemCount === 1 ? '' : 's'} to the lists you pick. Nothing is
             removed from the lists they are already in.
-          </p>
+          </SheetDescription>
         </SheetHeader>
 
-        <div className="flex flex-col gap-2 overflow-y-auto px-4">
-          {lists.map((list) => {
-            const checked = selectedIds.has(list.id)
-            return (
-              <button
-                key={list.id}
-                type="button"
-                onClick={() => toggle(list.id)}
-                className={cn(
-                  'flex items-center gap-3 rounded-md border px-3 py-2.5 text-left transition-colors',
-                  checked ? 'border-foreground/40 bg-muted/60' : 'hover:bg-muted/40'
-                )}
-              >
-                <span
-                  aria-hidden
-                  className={cn(
-                    'flex h-4 w-4 shrink-0 items-center justify-center rounded border',
-                    checked
-                      ? 'border-foreground bg-foreground text-background'
-                      : 'border-muted-foreground/40'
-                  )}
-                >
-                  {checked && <Check className="h-3 w-3" />}
-                </span>
-                <span className="flex-1 truncate text-sm font-medium">{list.name}</span>
-                <span className="shrink-0 text-xs text-muted-foreground">{list.totalItems}</span>
-              </button>
-            )
-          })}
-        </div>
+        <fieldset aria-label="Lists" className="flex flex-col gap-2 overflow-y-auto px-4">
+          {lists.map((list) => (
+            <ListCheckboxRow
+              key={list.id}
+              name={list.name}
+              checked={selectedIds.has(list.id)}
+              onCheckedChange={() => toggle(list.id)}
+            >
+              <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
+                {list.totalItems}
+              </span>
+            </ListCheckboxRow>
+          ))}
+        </fieldset>
 
         <SheetFooter className="mt-auto px-4">
           <Button

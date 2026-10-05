@@ -87,12 +87,12 @@ export function DateStrip({
               }}
               className={cn(
                 'flex flex-col items-center gap-1 rounded-xl py-1.5 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-35',
-                isSelected ? 'bg-primary/15' : 'hover:bg-white/10'
+                isSelected ? 'bg-primary/10 ring-1 ring-primary/30' : 'hover:bg-muted'
               )}
             >
               <span
                 className={cn(
-                  'text-[10px] font-medium uppercase',
+                  'text-xs font-medium uppercase',
                   d === today ? 'text-primary' : 'text-muted-foreground'
                 )}
               >

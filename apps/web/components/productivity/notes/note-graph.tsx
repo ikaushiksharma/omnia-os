@@ -4,6 +4,7 @@ import { type NoteGraph as GraphData, notesApi } from '@repo/api-client'
 import { Button } from '@repo/ui/components/button'
 import { Input } from '@repo/ui/components/input'
 import { Skeleton } from '@repo/ui/components/skeleton'
+import { EmptyState, ErrorState } from '@repo/ui/components/state'
 import { Switch } from '@repo/ui/components/switch'
 import { useQuery } from '@tanstack/react-query'
 import {
@@ -17,7 +18,7 @@ import {
   type SimulationLinkDatum,
   type SimulationNodeDatum
 } from 'd3-force'
-import { ArrowLeft, Minus, Plus, RotateCcw } from 'lucide-react'
+import { ArrowLeft, Minus, Network, Plus, RotateCcw } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -128,21 +129,21 @@ export function NoteGraph() {
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <header className="flex flex-wrap items-center gap-2 border-b border-glass-border p-3">
-        <Button asChild variant="ghost" size="icon" className="size-9">
+      <header className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b px-4 py-3 sm:px-6">
+        <Button asChild variant="ghost" size="icon-sm">
           <Link href="/productivity/notes" aria-label="Back to notes">
             <ArrowLeft />
           </Link>
         </Button>
-        <h1 className="font-semibold text-lg">Graph</h1>
-        <span className="text-xs text-muted-foreground">
+        <h1 className="font-semibold text-lg tracking-tight sm:text-xl">Note graph</h1>
+        <span className="text-xs text-muted-foreground tabular-nums">
           {data.data ? `${data.data.nodes.length} notes · ${data.data.edges.length} links` : ''}
         </span>
         <div className="ml-auto flex flex-wrap items-center gap-3">
           <Input
             value={filter}
             onChange={(e) => setFilter(e.target.value)}
-            placeholder="Highlight notes…"
+            placeholder="Highlight notes"
             aria-label="Highlight notes by title"
             className="h-8 w-44"
           />
@@ -153,8 +154,7 @@ export function NoteGraph() {
           <div className="flex">
             <Button
               variant="ghost"
-              size="icon"
-              className="size-8"
+              size="icon-sm"
               aria-label="Zoom out"
               onClick={() => setView((v) => ({ ...v, k: Math.max(0.2, v.k / 1.25) }))}
             >
@@ -162,8 +162,7 @@ export function NoteGraph() {
             </Button>
             <Button
               variant="ghost"
-              size="icon"
-              className="size-8"
+              size="icon-sm"
               aria-label="Zoom in"
               onClick={() => setView((v) => ({ ...v, k: Math.min(4, v.k * 1.25) }))}
             >
@@ -171,8 +170,7 @@ export function NoteGraph() {
             </Button>
             <Button
               variant="ghost"
-              size="icon"
-              className="size-8"
+              size="icon-sm"
               aria-label="Reset view"
               onClick={() => setView({ x: 0, y: 0, k: 1 })}
             >
@@ -183,12 +181,31 @@ export function NoteGraph() {
       </header>
       <div ref={boxRef} className="relative min-h-0 flex-1">
         {data.isPending ? (
-          <Skeleton className="m-4 h-[calc(100%-2rem)] rounded-2xl" />
+          <Skeleton className="m-4 h-[calc(100%-2rem)] rounded-xl" />
+        ) : data.isError ? (
+          <div className="grid h-full place-items-center p-8">
+            <ErrorState title="Couldn't load the graph" onRetry={() => data.refetch()} />
+          </div>
         ) : !graph || graph.nodes.length === 0 ? (
-          <div className="grid h-full place-items-center p-8 text-center text-sm text-muted-foreground">
-            {data.data?.nodes.length
-              ? 'None of your notes link to each other yet. Type [[ in a note to link one.'
-              : 'No notes yet.'}
+          <div className="grid h-full place-items-center p-8">
+            {data.data?.nodes.length ? (
+              <EmptyState
+                icon={Network}
+                title="No links yet"
+                description="None of your notes link to each other yet. Type [[ in a note to link one."
+              />
+            ) : (
+              <EmptyState
+                icon={Network}
+                title="No notes yet"
+                description="Notes you write and link together show up here."
+                action={
+                  <Button asChild size="sm">
+                    <Link href="/productivity/notes">Go to notes</Link>
+                  </Button>
+                }
+              />
+            )}
           </div>
         ) : (
           <svg
@@ -261,7 +278,7 @@ export function NoteGraph() {
                       <text
                         y={r + 11}
                         textAnchor="middle"
-                        fontSize={11}
+                        fontSize={12}
                         fill="var(--foreground)"
                         paintOrder="stroke"
                         stroke="var(--background)"

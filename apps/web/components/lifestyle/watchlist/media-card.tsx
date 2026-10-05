@@ -2,7 +2,6 @@
 
 import type { WatchItemStatus } from '@repo/api-client'
 import { Button } from '@repo/ui/components/button'
-import { Card } from '@repo/ui/components/card'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -13,8 +12,20 @@ import {
 import { Skeleton } from '@repo/ui/components/skeleton'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@repo/ui/components/tooltip'
 import { cn } from '@repo/ui/lib/utils'
-import { Bookmark, Check, Eye, Layers, Loader2, MoreHorizontal, Plus, Trash2 } from 'lucide-react'
+import {
+  Bookmark,
+  Check,
+  Clapperboard,
+  Eye,
+  Layers,
+  Loader2,
+  MoreHorizontal,
+  Plus,
+  Star,
+  Trash2
+} from 'lucide-react'
 import Image from 'next/image'
+import { useId, useState } from 'react'
 import { STATUS_LABELS } from './watchlist-keys'
 
 export interface CardMedia {
@@ -28,30 +39,27 @@ export interface CardMedia {
 }
 
 export function StarRating({ value, className }: { value: number; className?: string }) {
-  const pct = Math.round((value / 10) * 100)
+  const score = value ? value.toFixed(1) : '0.0'
   return (
     <span
-      className={`text-xs tabular-nums whitespace-nowrap ${className || 'text-muted-foreground'}`}
+      className={cn(
+        'inline-flex items-center gap-1 text-xs tabular-nums whitespace-nowrap',
+        className || 'text-muted-foreground'
+      )}
     >
-      ★ {value?.toFixed(1) || 0}
-      {/* The percentage only fits once the grid widens; the score alone carries the card. */}
-      <span className="ml-1 hidden opacity-50 xl:inline">({pct}%)</span>
+      <Star className="size-3 fill-current" aria-hidden />
+      <span className="sr-only">Rated </span>
+      {score}
     </span>
   )
 }
 
+/** Small scrim label for use on top of a poster. */
+const posterChip =
+  'inline-flex h-6 items-center gap-1 rounded-md bg-black/70 px-2 text-xs font-medium text-white'
+
 export function MediaBadge({ type }: { type: string }) {
-  return (
-    <span
-      className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide shadow-sm backdrop-blur-md ${
-        type === 'movie'
-          ? 'bg-blue-500/80 text-white border border-blue-400/30'
-          : 'bg-purple-500/80 text-white border border-purple-400/30'
-      }`}
-    >
-      {type === 'movie' ? 'Movie' : 'TV'}
-    </span>
-  )
+  return <span className={posterChip}>{type === 'movie' ? 'Movie' : 'TV'}</span>
 }
 
 export function Poster({ url, title }: { url: string | null; title: string }) {
@@ -60,12 +68,12 @@ export function Poster({ url, title }: { url: string | null; title: string }) {
       src={url}
       alt={title}
       fill
-      className="object-cover h-full w-full transition-transform duration-500 group-hover:scale-105"
+      className="h-full w-full object-cover"
       sizes="(max-width: 768px) 50vw, (max-width: 1200px) 25vw, 20vw"
     />
   ) : (
-    <div className="flex h-full w-full items-center justify-center text-2xl text-muted-foreground bg-muted transition-transform duration-500 group-hover:scale-105">
-      🎬
+    <div className="flex h-full w-full items-center justify-center bg-surface-sunken text-muted-foreground">
+      <Clapperboard className="size-6" aria-hidden />
     </div>
   )
 }
@@ -76,19 +84,17 @@ export const STATUS_META = {
     label: STATUS_LABELS.WANT_TO_WATCH,
     short: 'Want',
     icon: Bookmark,
-    pill: 'bg-amber-500/85 text-white border-amber-300/30',
-    active: 'bg-amber-500 text-white shadow-sm'
+    tone: 'text-warning'
   },
   WATCHED: {
     label: STATUS_LABELS.WATCHED,
     short: 'Watched',
     icon: Eye,
-    pill: 'bg-emerald-600/85 text-white border-emerald-300/30',
-    active: 'bg-emerald-600 text-white shadow-sm'
+    tone: 'text-success'
   }
 } as const satisfies Record<
   WatchItemStatus,
-  { label: string; short: string; icon: typeof Bookmark; pill: string; active: string }
+  { label: string; short: string; icon: typeof Bookmark; tone: string }
 >
 
 const STATUS_ORDER: WatchItemStatus[] = ['WANT_TO_WATCH', 'WATCHED']
@@ -97,10 +103,8 @@ export function StatusPill({ status }: { status: WatchItemStatus }) {
   const meta = STATUS_META[status]
   const Icon = meta.icon
   return (
-    <span
-      className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold shadow-sm backdrop-blur-md ${meta.pill}`}
-    >
-      <Icon className="h-3 w-3" />
+    <span className={posterChip}>
+      <Icon className="size-3" aria-hidden />
       {meta.label}
     </span>
   )
@@ -128,7 +132,7 @@ export function StatusToggle({
     <fieldset
       aria-label="Watch status"
       className={cn(
-        'inline-flex items-center rounded-full bg-muted p-0.5',
+        'inline-flex items-center rounded-lg bg-muted p-0.5',
         size === 'sm' ? 'gap-0.5' : 'gap-1'
       )}
     >
@@ -150,17 +154,17 @@ export function StatusToggle({
                   if (!isActive) onChange(option)
                 }}
                 className={cn(
-                  'inline-flex items-center gap-1 rounded-full font-medium transition-colors disabled:opacity-60',
-                  size === 'sm' ? 'px-2 py-1 text-[11px]' : 'px-3 py-1.5 text-xs',
+                  'inline-flex items-center justify-center gap-1.5 rounded-md text-xs font-medium transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-60',
+                  size === 'sm' ? 'h-8 min-w-8 px-2' : 'h-8 px-3',
                   isActive
-                    ? meta.active
-                    : 'text-muted-foreground hover:text-foreground hover:bg-background/60'
+                    ? 'bg-card text-foreground shadow-xs'
+                    : 'text-muted-foreground hover:bg-card hover:text-foreground'
                 )}
               >
                 {isPending && isActive ? (
-                  <Loader2 className="h-3 w-3 animate-spin" />
+                  <Loader2 className="size-3.5 animate-spin" aria-hidden />
                 ) : (
-                  <Icon className="h-3 w-3 shrink-0" />
+                  <Icon className={cn('size-3.5 shrink-0', isActive && meta.tone)} aria-hidden />
                 )}
                 <span className={size === 'sm' ? 'hidden sm:inline' : ''}>{meta.short}</span>
               </button>
@@ -212,45 +216,77 @@ export function MediaCard({
   onSelectedChange
 }: MediaCardProps) {
   const isSaved = status !== null
+  const [showOverview, setShowOverview] = useState(false)
+  const overviewId = useId()
 
   return (
-    <Card
+    <article
+      aria-label={item.title}
       className={cn(
-        'group relative h-full py-0 flex flex-col gap-0 rounded-lg overflow-hidden transition-all hover:shadow-xl hover:-translate-y-1',
-        selected && 'ring-2 ring-foreground ring-offset-2 ring-offset-background'
+        'group relative flex h-full flex-col overflow-hidden rounded-xl border bg-card text-card-foreground transition-colors',
+        selected && 'border-primary ring-2 ring-primary'
       )}
     >
-      <div className="relative w-full aspect-2/3 bg-muted overflow-hidden">
+      <div className="relative aspect-2/3 w-full overflow-hidden bg-surface-sunken">
         <Poster url={item.posterUrl ?? null} title={item.title} />
 
-        <div className="absolute top-2 left-2 z-10 flex flex-col items-start gap-1.5">
+        {item.overview && (
+          // Tap or Enter shows the synopsis; hover-capable pointers also get it on hover.
+          <button
+            type="button"
+            aria-expanded={showOverview}
+            aria-controls={overviewId}
+            aria-label={`${showOverview ? 'Hide' : 'Show'} overview of ${item.title}`}
+            onClick={() => setShowOverview((v) => !v)}
+            className="absolute inset-0 z-10 cursor-pointer outline-none focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-ring"
+          />
+        )}
+
+        {item.overview && (
+          <div
+            id={overviewId}
+            className={cn(
+              'pointer-events-none absolute inset-0 z-20 flex flex-col justify-end bg-black/75 p-3 pb-12 transition-opacity duration-200 motion-reduce:transition-none',
+              showOverview ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
+            )}
+          >
+            <p className="line-clamp-6 text-xs leading-relaxed text-white">{item.overview}</p>
+          </div>
+        )}
+
+        <div className="pointer-events-none absolute top-2 left-2 z-20 flex flex-col items-start gap-1.5">
           <MediaBadge type={item.mediaType} />
           {status && <StatusPill status={status} />}
         </div>
 
         {selectable && (
-          <div className="absolute top-2 right-2 z-30">
-            <button
-              type="button"
-              aria-pressed={selected}
-              aria-label={selected ? `Deselect ${item.title}` : `Select ${item.title}`}
-              onClick={(e) => {
-                e.preventDefault()
-                e.stopPropagation()
-                onSelectedChange?.(!selected)
-              }}
+          <label
+            className={cn(
+              'absolute top-1 right-1 z-30 flex size-9 cursor-pointer items-center justify-center rounded-md transition-opacity has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring',
+              selected
+                ? 'opacity-100'
+                : 'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100'
+            )}
+          >
+            <input
+              type="checkbox"
+              className="sr-only"
+              checked={selected}
+              aria-label={`Select ${item.title}`}
+              onChange={(e) => onSelectedChange?.(e.target.checked)}
+            />
+            <span
+              aria-hidden
               className={cn(
-                'flex h-6 w-6 items-center justify-center rounded-md border shadow-sm transition-all',
+                'flex size-6 items-center justify-center rounded-md border-2',
                 selected
-                  ? 'bg-foreground border-foreground text-background opacity-100'
-                  : 'bg-black/50 border-white/60 text-transparent backdrop-blur-sm opacity-0 group-hover:opacity-100 focus-visible:opacity-100',
-                // Hover cannot be relied on for touch, so the box stays put there.
-                'max-sm:opacity-100'
+                  ? 'border-primary bg-primary text-primary-foreground'
+                  : 'border-white bg-black/60 text-transparent'
               )}
             >
-              <Check className="h-3.5 w-3.5" />
-            </button>
-          </div>
+              <Check className="size-3.5" strokeWidth={3} />
+            </span>
+          </label>
         )}
 
         {isSaved && listCount > 0 && (
@@ -258,15 +294,19 @@ export function MediaCard({
             <TooltipTrigger asChild>
               <button
                 type="button"
+                aria-label={`In ${listCount} list${listCount === 1 ? '' : 's'}. Edit lists`}
                 onClick={(e) => {
                   e.preventDefault()
                   e.stopPropagation()
                   onEditLists()
                 }}
-                className="absolute bottom-2 left-2 z-30 inline-flex items-center gap-1 rounded-full border border-white/20 bg-black/60 px-2 py-0.5 text-[10px] font-semibold text-white shadow-sm backdrop-blur-md transition-colors hover:bg-black/80"
+                className={cn(
+                  posterChip,
+                  'absolute bottom-2 left-2 z-30 h-8 px-2.5 outline-none transition-colors hover:bg-black/85 focus-visible:ring-[3px] focus-visible:ring-ring'
+                )}
               >
-                <Layers className="h-3 w-3" />
-                {listCount}
+                <Layers className="size-3.5" aria-hidden />
+                <span className="tabular-nums">{listCount}</span>
               </button>
             </TooltipTrigger>
             <TooltipContent side="top">
@@ -274,54 +314,49 @@ export function MediaCard({
             </TooltipContent>
           </Tooltip>
         )}
-
-        <div className="absolute inset-0 bg-black/60 opacity-0 transition-opacity duration-300 group-hover:opacity-100 flex flex-col justify-end p-3 pb-10 z-20 pointer-events-none">
-          {item.overview && (
-            <p className="line-clamp-5 text-xs leading-relaxed text-white/90 drop-shadow-sm">
-              {item.overview}
-            </p>
-          )}
-        </div>
       </div>
 
-      <div className="flex flex-1 flex-col justify-between p-3 gap-1 bg-card">
-        <span className="font-semibold leading-tight line-clamp-2 min-h-10" title={item.title}>
+      <div className="flex flex-1 flex-col gap-1 p-3">
+        <h3 className="line-clamp-2 min-h-10 text-sm font-medium leading-snug" title={item.title}>
           {item.title}
-        </span>
+        </h3>
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
-          <span>{item.releaseDate ? item.releaseDate.slice(0, 4) : 'N/A'}</span>
+          <span className="tabular-nums">
+            {item.releaseDate ? item.releaseDate.slice(0, 4) : 'N/A'}
+          </span>
+          <span aria-hidden>·</span>
           <StarRating value={item.voteAverage} />
         </div>
 
-        <div className="mt-2 flex items-center gap-1">
+        <div className="mt-auto flex items-center gap-1 pt-2">
           {isSaved ? (
             <>
               <StatusToggle status={status} isPending={isPending} onChange={onSetStatus} />
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button
-                    size="icon"
+                    size="icon-sm"
                     variant="ghost"
-                    className="ml-auto size-7 shrink-0 text-muted-foreground"
+                    className="ml-auto shrink-0 text-muted-foreground"
                     aria-label={`More actions for ${item.title}`}
                   >
-                    <MoreHorizontal className="h-4 w-4" />
+                    <MoreHorizontal className="size-4" />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
                   <DropdownMenuItem onClick={onEditLists}>
-                    <Layers className="h-3.5 w-3.5" />
+                    <Layers className="size-3.5" />
                     Edit lists{listCount > 0 ? ` (${listCount})` : ''}
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   {onRemoveFromList && (
                     <DropdownMenuItem onClick={onRemoveFromList}>
-                      <Trash2 className="h-3.5 w-3.5" />
+                      <Trash2 className="size-3.5" />
                       Remove from {removeFromListLabel ?? 'this list'}
                     </DropdownMenuItem>
                   )}
                   <DropdownMenuItem variant="destructive" onClick={onRemoveEverywhere}>
-                    <Trash2 className="h-3.5 w-3.5" />
+                    <Trash2 className="size-3.5" />
                     Remove from all lists
                   </DropdownMenuItem>
                 </DropdownMenuContent>
@@ -331,8 +366,9 @@ export function MediaCard({
             <Button
               size="sm"
               variant="outline"
-              className="h-7 w-full gap-1.5 text-xs"
+              className="h-8 w-full gap-1.5 text-xs"
               disabled={isPending}
+              aria-label={`Save ${item.title}`}
               onClick={(e) => {
                 e.preventDefault()
                 e.stopPropagation()
@@ -340,35 +376,37 @@ export function MediaCard({
               }}
             >
               {isPending ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                <Loader2 className="size-3.5 animate-spin" aria-hidden />
               ) : (
-                <Plus className="h-3.5 w-3.5" />
+                <Plus className="size-3.5" aria-hidden />
               )}
               Save
             </Button>
           )}
         </div>
       </div>
-    </Card>
+    </article>
   )
 }
 
 export function CardSkeletons() {
   const ids = Array.from({ length: 10 }, (_, i) => i)
   return (
-    <div className="grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5">
+    <div
+      role="status"
+      aria-label="Loading titles"
+      className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 xl:grid-cols-5"
+    >
       {ids.map((id) => (
-        <Card key={id} className="h-full py-0 flex flex-col gap-0 rounded-lg overflow-hidden">
-          <Skeleton className="w-full aspect-2/3 rounded-none" />
-          <div className="flex flex-col p-3 gap-2 bg-card">
-            <div className="flex flex-col gap-1">
-              <Skeleton className="h-4 w-full" />
-              <Skeleton className="h-4 w-3/4" />
-            </div>
+        <div key={id} className="flex h-full flex-col overflow-hidden rounded-xl border bg-card">
+          <Skeleton className="aspect-2/3 w-full rounded-none" />
+          <div className="flex flex-col gap-2 p-3">
+            <Skeleton className="h-4 w-full" />
+            <Skeleton className="h-4 w-3/4" />
             <Skeleton className="h-3 w-20" />
-            <Skeleton className="mt-1 h-7 w-full rounded-full" />
+            <Skeleton className="mt-1 h-8 w-full rounded-md" />
           </div>
-        </Card>
+        </div>
       ))}
     </div>
   )

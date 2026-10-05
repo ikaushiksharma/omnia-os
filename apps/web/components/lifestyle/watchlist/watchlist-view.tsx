@@ -10,10 +10,25 @@ import type {
 import { ApiError, watchlistApi } from '@repo/api-client'
 import { Button } from '@repo/ui/components/button'
 import { Input } from '@repo/ui/components/input'
+import { PageHeader, pageGutter } from '@repo/ui/components/page-header'
+import { EmptyState, ErrorState } from '@repo/ui/components/state'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@repo/ui/components/tabs'
 import { TooltipProvider } from '@repo/ui/components/tooltip'
-import { cn } from '@repo/ui/lib/utils'
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Compass, Library, Loader2, Search, Users, X } from 'lucide-react'
+import {
+  Clapperboard,
+  Compass,
+  Film,
+  Library,
+  Loader2,
+  Search,
+  SearchX,
+  SlidersHorizontal,
+  TrendingUp,
+  Users,
+  X
+} from 'lucide-react'
+import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import { ConfirmSheet } from './confirm-sheet'
@@ -40,6 +55,12 @@ import {
 } from './watchlist-keys'
 
 type Section = 'library' | 'discover' | 'shared'
+
+function isSection(value: string | null): value is Section {
+  return value === 'library' || value === 'discover' || value === 'shared'
+}
+
+const GRID_CLASS = 'grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 xl:grid-cols-5'
 
 const SECTIONS: { key: Section; label: string; icon: typeof Library }[] = [
   { key: 'library', label: 'My lists', icon: Library },
@@ -73,32 +94,15 @@ function watchlistItemToCard(item: WatchlistItem): CardMedia {
   }
 }
 
-function EmptyState({
-  emoji,
-  title,
-  body,
-  action
-}: {
-  emoji: string
-  title: string
-  body: string
-  action?: React.ReactNode
-}) {
-  return (
-    <div className="flex flex-col items-center justify-center py-16 text-center">
-      <span className="mb-4 text-4xl">{emoji}</span>
-      <h3 className="text-lg font-semibold">{title}</h3>
-      <p className="mt-1 max-w-sm text-sm text-muted-foreground">{body}</p>
-      {action && <div className="mt-6">{action}</div>}
-    </div>
-  )
-}
-
 export function WatchlistView() {
   const queryClient = useQueryClient()
   const actions = useWatchlistActions()
 
-  const [section, setSection] = useState<Section>('library')
+  const router = useRouter()
+  const pathname = usePathname()
+  const searchParams = useSearchParams()
+  const sectionParam = searchParams.get('section')
+  const section: Section = isSection(sectionParam) ? sectionParam : 'library'
   const [selectedListId, setSelectedListId] = useState<string | null>(null)
   const [searchInput, setSearchInput] = useState('')
   const [searchQuery, setSearchQuery] = useState('')
@@ -117,7 +121,12 @@ export function WatchlistView() {
 
   // ── Queries ───────────────────────────────────────────────────────────────
 
-  const { data: lists = [], isLoading: loadingLists } = useQuery({
+  const {
+    data: lists = [],
+    isLoading: loadingLists,
+    isError: listsError,
+    refetch: refetchLists
+  } = useQuery({
     queryKey: watchlistQueryKeys.lists,
     queryFn: watchlistApi.getLists
   })
@@ -135,7 +144,12 @@ export function WatchlistView() {
   )
   const activeListId = activeList?.id ?? null
 
-  const { data: trendingItems = [], isLoading: loadingTrending } = useQuery({
+  const {
+    data: trendingItems = [],
+    isLoading: loadingTrending,
+    isError: trendingError,
+    refetch: refetchTrending
+  } = useQuery({
     queryKey: watchlistQueryKeys.trending,
     queryFn: watchlistApi.getTrending,
     staleTime: 1000 * 60 * 60 * 24,
@@ -145,7 +159,10 @@ export function WatchlistView() {
   const {
     data: watchlistData,
     isLoading: loadingWatchlist,
+    isError: watchlistError,
+    refetch: refetchWatchlist,
     isFetchingNextPage,
+    isFetchNextPageError,
     fetchNextPage,
     hasNextPage
   } = useInfiniteQuery({
@@ -173,13 +190,23 @@ export function WatchlistView() {
   const statusCounts = watchlistData?.pages[0]?.statusCounts
   const listHasAnyItems = (statusCounts?.wantToWatch ?? 0) + (statusCounts?.watched ?? 0) > 0
 
-  const { data: sharedWatchlists = [], isLoading: loadingShared } = useQuery({
+  const {
+    data: sharedWatchlists = [],
+    isLoading: loadingShared,
+    isError: sharedError,
+    refetch: refetchShared
+  } = useQuery({
     queryKey: watchlistQueryKeys.shared,
     queryFn: watchlistApi.getShared,
     enabled: section === 'shared'
   })
 
-  const { data: searchData, isFetching: loadingSearch } = useQuery({
+  const {
+    data: searchData,
+    isFetching: loadingSearch,
+    isError: searchError,
+    refetch: refetchSearch
+  } = useQuery({
     queryKey: watchlistQueryKeys.search(searchQuery),
     queryFn: () => watchlistApi.search(searchQuery),
     enabled: section === 'discover' && searchQuery.length > 0
@@ -225,6 +252,18 @@ export function WatchlistView() {
   const selectedInputs = useMemo(() => selectedItems.map(watchlistItemToInput), [selectedItems])
 
   const clearSelection = useCallback(() => setSelection(new Map()), [])
+
+  const setSection = useCallback(
+    (next: Section) => {
+      const params = new URLSearchParams(searchParams.toString())
+      if (next === 'library') params.delete('section')
+      else params.set('section', next)
+      const qs = params.toString()
+      router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false })
+      setSelection(new Map())
+    },
+    [pathname, router, searchParams]
+  )
 
   // A selection made in one list, or under one filter, means nothing in the next.
   const handleSelectList = useCallback((id: string) => {
@@ -338,244 +377,257 @@ export function WatchlistView() {
 
   const isSearching = section === 'discover' && searchQuery.length > 0
 
+  const searchResultsFailed = isSearching && searchError && searchResults.length === 0
+
   return (
     <TooltipProvider disableHoverableContent>
-      <div className="mx-auto max-w-7xl px-2 py-6 sm:px-4 md:px-8">
-        <div className="mb-5 flex flex-col gap-1">
-          <h2 className="text-2xl font-bold tracking-tight">Watchlist</h2>
-          <p className="text-sm text-muted-foreground">
-            Keep track of what you want to watch and what you have seen. A title&apos;s status is
-            shared across every list it is in.
-          </p>
-        </div>
+      <Tabs
+        value={section}
+        onValueChange={(value) => isSection(value) && setSection(value)}
+        className="mx-auto w-full max-w-7xl gap-0 pb-10"
+      >
+        <PageHeader
+          title="Watchlist"
+          description="What you want to watch and what you have seen. A title's status is shared across every list it is in."
+        >
+          <TabsList aria-label="Watchlist sections" className="w-full sm:w-fit">
+            {SECTIONS.map(({ key, label, icon: Icon }) => (
+              <TabsTrigger key={key} value={key}>
+                <Icon aria-hidden />
+                <span className={key === 'shared' ? 'hidden sm:inline' : ''}>{label}</span>
+                {key === 'shared' && <span className="sm:hidden">Shared</span>}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </PageHeader>
 
-        {/* Section switcher */}
-        <div className="mb-5 inline-flex items-center gap-1 rounded-lg bg-muted p-1">
-          {SECTIONS.map(({ key, label, icon: Icon }) => (
-            <button
-              key={key}
-              type="button"
-              onClick={() => {
-                setSection(key)
-                clearSelection()
-              }}
-              className={cn(
-                'inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors',
-                section === key
-                  ? 'bg-background text-foreground shadow-sm'
-                  : 'text-muted-foreground hover:text-foreground'
-              )}
-            >
-              <Icon className="h-3.5 w-3.5" />
-              <span className={key === 'shared' ? 'hidden sm:inline' : ''}>{label}</span>
-              {key === 'shared' && <span className="sm:hidden">Shared</span>}
-            </button>
-          ))}
-        </div>
+        {/* Discover */}
+        <TabsContent value="discover" className={pageGutter}>
+          <div className="relative mb-6 max-w-lg">
+            <Search
+              aria-hidden
+              className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+            />
+            <Input
+              type="search"
+              aria-label="Search movies and TV shows"
+              placeholder="Search movies and TV shows"
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+              className="pr-10 pl-9 [&::-webkit-search-cancel-button]:hidden"
+            />
+            {searchInput && (
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                onClick={() => setSearchInput('')}
+                aria-label="Clear search"
+                className="absolute top-1/2 right-0.5 -translate-y-1/2 text-muted-foreground"
+              >
+                {loadingSearch ? <Loader2 className="animate-spin" /> : <X />}
+              </Button>
+            )}
+          </div>
 
-        {/* ── Discover ─────────────────────────────────────────────────────── */}
-        {section === 'discover' && (
-          <>
-            <div className="relative mb-6 max-w-lg">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                placeholder="Search movies & TV shows…"
-                value={searchInput}
-                onChange={(e) => setSearchInput(e.target.value)}
-                className="pl-9 pr-9 shadow-sm"
-              />
-              {searchInput && (
-                <button
-                  type="button"
-                  onClick={() => setSearchInput('')}
-                  aria-label="Clear search"
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                >
-                  {loadingSearch ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                  ) : (
-                    <X className="h-4 w-4" />
-                  )}
-                </button>
-              )}
-            </div>
+          <div className="mb-4 flex items-baseline gap-2">
+            <h2 className="text-sm font-semibold">
+              {isSearching ? `Results for "${searchQuery}"` : 'Trending this week'}
+            </h2>
+            {isSearching && !searchResultsFailed && (
+              <span className="text-xs text-muted-foreground tabular-nums">
+                {searchResults.length}
+              </span>
+            )}
+          </div>
 
-            <div className="mb-4 flex items-center gap-2">
-              <h3 className="text-sm font-semibold">
-                {isSearching ? `Results for "${searchQuery}"` : 'Trending this week'}
-              </h3>
-              {isSearching && (
-                <span className="text-xs text-muted-foreground tabular-nums">
-                  {searchResults.length}
-                </span>
-              )}
-            </div>
-
-            {(isSearching ? loadingSearch && searchResults.length === 0 : loadingTrending) ? (
+          {isSearching ? (
+            loadingSearch && searchResults.length === 0 ? (
               <CardSkeletons />
-            ) : isSearching ? (
-              searchResults.length === 0 ? (
-                <EmptyState
-                  emoji="🔍"
-                  title="No results found"
-                  body="No movies or TV shows matched that search. Try a different term."
-                />
-              ) : (
-                <div className="grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5">
-                  {searchResults.map((item) => (
-                    <div key={`${item.id}-${item.mediaType}`}>{renderDiscoveryCard(item)}</div>
-                  ))}
-                </div>
-              )
-            ) : trendingItems.length === 0 ? (
+            ) : searchResultsFailed ? (
+              <ErrorState
+                title="Search failed"
+                description="We couldn't reach the movie database. Try again in a moment."
+                onRetry={() => refetchSearch()}
+              />
+            ) : searchResults.length === 0 ? (
               <EmptyState
-                emoji="🍿"
-                title="No trending items found"
-                body="We couldn't load the trending movies and TV shows right now."
+                icon={SearchX}
+                title="No results"
+                description="No movies or TV shows matched that search. Try a different term."
               />
             ) : (
-              <div className="grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5">
-                {trendingItems.map((item) => (
+              <div className={GRID_CLASS}>
+                {searchResults.map((item) => (
                   <div key={`${item.id}-${item.mediaType}`}>{renderDiscoveryCard(item)}</div>
                 ))}
               </div>
-            )}
-          </>
-        )}
-
-        {/* ── My lists ─────────────────────────────────────────────────────── */}
-        {section === 'library' && (
-          <>
-            <div className="mb-4">
-              <ListRail
-                lists={lists}
-                activeId={activeListId}
-                onSelect={handleSelectList}
-                onCreate={(name) => createListMutation.mutate(name)}
-                isCreating={createListMutation.isPending}
-              />
-            </div>
-
-            {loadingLists ? (
-              <CardSkeletons />
-            ) : !activeList ? (
-              <EmptyState
-                emoji="🎬"
-                title="No lists yet"
-                body="Create your first list, then save titles into it from Discover."
-                action={
-                  <Button variant="outline" onClick={() => setSection('discover')}>
-                    Browse trending
-                  </Button>
-                }
-              />
-            ) : (
-              <>
-                <div className="mb-4 flex flex-wrap items-center gap-3">
-                  <StatusFilter
-                    value={libraryFilters.status}
-                    counts={statusCounts}
-                    onChange={(status) => handleFiltersChange({ ...libraryFilters, status })}
-                  />
-                  <div className="ml-auto">
-                    <ListActionsMenu list={activeList} onDeleted={handleListDeleted} />
-                  </div>
-                </div>
-
-                <WatchlistFiltersBar
-                  filters={libraryFilters}
-                  onChange={handleFiltersChange}
-                  totalItems={watchlistTotal}
-                />
-
-                {loadingWatchlist ? (
-                  <CardSkeletons />
-                ) : watchlistItems.length === 0 ? (
-                  hasActiveFilters(libraryFilters) ? (
-                    <EmptyState
-                      emoji="🔎"
-                      title="Nothing matches these filters"
-                      body={
-                        listHasAnyItems
-                          ? 'Try widening the status, type or genre filters.'
-                          : 'This list is empty, so no filter will match yet.'
-                      }
-                      action={
-                        <Button
-                          variant="outline"
-                          onClick={() => handleFiltersChange(DEFAULT_FILTERS)}
-                        >
-                          Clear filters
-                        </Button>
-                      }
-                    />
-                  ) : (
-                    <EmptyState
-                      emoji="👀"
-                      title={`"${activeList.name}" is empty`}
-                      body="Find something on Discover and save it here to start tracking it."
-                      action={
-                        <Button variant="outline" onClick={() => setSection('discover')}>
-                          Browse trending
-                        </Button>
-                      }
-                    />
-                  )
-                ) : (
-                  <>
-                    <VirtualizedWatchlistGrid
-                      items={watchlistItems}
-                      hasNextPage={hasNextPage ?? false}
-                      isFetchingNextPage={isFetchingNextPage}
-                      onFetchNextPage={fetchNextPage}
-                      renderItem={renderLibraryCard}
-                      layoutKey={`${activeList.id}-${libraryFilters.status ?? 'all'}`}
-                    />
-
-                    <SelectionToolbar
-                      count={selection.size}
-                      visibleCount={watchlistItems.length}
-                      listName={`"${activeList.name}"`}
-                      onMarkWatched={() => {
-                        actions.setStatus(selectedInputs, 'WATCHED')
-                        clearSelection()
-                      }}
-                      onMarkWantToWatch={() => {
-                        actions.setStatus(selectedInputs, 'WANT_TO_WATCH')
-                        clearSelection()
-                      }}
-                      onAddToLists={() => setBulkAddOpen(true)}
-                      onRemoveFromList={() => {
-                        actions.removeFromList(
-                          selectedInputs,
-                          activeList.id,
-                          `"${activeList.name}"`,
-                          listIdsByKey
-                        )
-                        clearSelection()
-                      }}
-                      onRemoveEverywhere={() => setBulkRemoveAllOpen(true)}
-                      onSelectAll={() =>
-                        setSelection(new Map(watchlistItems.map((item) => [titleKey(item), item])))
-                      }
-                      onClear={clearSelection}
-                    />
-                  </>
-                )}
-              </>
-            )}
-          </>
-        )}
-
-        {/* ── Shared with me ───────────────────────────────────────────────── */}
-        {section === 'shared' &&
-          (loadingShared ? (
+            )
+          ) : loadingTrending ? (
             <CardSkeletons />
+          ) : trendingError ? (
+            <ErrorState title="Couldn't load trending titles" onRetry={() => refetchTrending()} />
+          ) : trendingItems.length === 0 ? (
+            <EmptyState
+              icon={TrendingUp}
+              title="Nothing trending right now"
+              description="Search above to find a movie or show."
+            />
+          ) : (
+            <div className={GRID_CLASS}>
+              {trendingItems.map((item) => (
+                <div key={`${item.id}-${item.mediaType}`}>{renderDiscoveryCard(item)}</div>
+              ))}
+            </div>
+          )}
+        </TabsContent>
+
+        {/* My lists */}
+        <TabsContent value="library" className={pageGutter}>
+          {loadingLists ? (
+            <CardSkeletons />
+          ) : listsError ? (
+            <ErrorState title="Couldn't load your lists" onRetry={() => refetchLists()} />
+          ) : (
+            <>
+              <div className="mb-4">
+                <ListRail
+                  lists={lists}
+                  activeId={activeListId}
+                  onSelect={handleSelectList}
+                  onCreate={(name) => createListMutation.mutateAsync(name)}
+                  isCreating={createListMutation.isPending}
+                />
+              </div>
+
+              {!activeList ? (
+                <EmptyState
+                  icon={Clapperboard}
+                  title="No lists yet"
+                  description="Create your first list, then save titles into it from Discover."
+                  action={
+                    <Button variant="outline" onClick={() => setSection('discover')}>
+                      Browse trending
+                    </Button>
+                  }
+                />
+              ) : (
+                <>
+                  <div className="mb-4 flex flex-wrap items-center gap-3">
+                    <StatusFilter
+                      value={libraryFilters.status}
+                      counts={statusCounts}
+                      onChange={(status) => handleFiltersChange({ ...libraryFilters, status })}
+                    />
+                    <div className="ml-auto">
+                      <ListActionsMenu list={activeList} onDeleted={handleListDeleted} />
+                    </div>
+                  </div>
+
+                  <WatchlistFiltersBar
+                    filters={libraryFilters}
+                    onChange={handleFiltersChange}
+                    totalItems={watchlistError ? undefined : watchlistTotal}
+                  />
+
+                  {loadingWatchlist ? (
+                    <CardSkeletons />
+                  ) : watchlistError && watchlistItems.length === 0 ? (
+                    <ErrorState
+                      title={`Couldn't load "${activeList.name}"`}
+                      onRetry={() => refetchWatchlist()}
+                    />
+                  ) : watchlistItems.length === 0 ? (
+                    hasActiveFilters(libraryFilters) ? (
+                      <EmptyState
+                        icon={SlidersHorizontal}
+                        title="Nothing matches these filters"
+                        description={
+                          listHasAnyItems
+                            ? 'Try widening the status, type or genre filters.'
+                            : 'This list is empty, so no filter will match yet.'
+                        }
+                        action={
+                          <Button
+                            variant="outline"
+                            onClick={() => handleFiltersChange(DEFAULT_FILTERS)}
+                          >
+                            Clear filters
+                          </Button>
+                        }
+                      />
+                    ) : (
+                      <EmptyState
+                        icon={Film}
+                        title={`"${activeList.name}" is empty`}
+                        description="Find something on Discover and save it here to start tracking it."
+                        action={
+                          <Button variant="outline" onClick={() => setSection('discover')}>
+                            Browse trending
+                          </Button>
+                        }
+                      />
+                    )
+                  ) : (
+                    <>
+                      <VirtualizedWatchlistGrid
+                        items={watchlistItems}
+                        hasNextPage={hasNextPage ?? false}
+                        isFetchingNextPage={isFetchingNextPage}
+                        isFetchNextPageError={isFetchNextPageError}
+                        onFetchNextPage={fetchNextPage}
+                        renderItem={renderLibraryCard}
+                        layoutKey={`${activeList.id}-${libraryFilters.status ?? 'all'}`}
+                      />
+
+                      <SelectionToolbar
+                        count={selection.size}
+                        visibleCount={watchlistItems.length}
+                        listName={`"${activeList.name}"`}
+                        onMarkWatched={() => {
+                          actions.setStatus(selectedInputs, 'WATCHED')
+                          clearSelection()
+                        }}
+                        onMarkWantToWatch={() => {
+                          actions.setStatus(selectedInputs, 'WANT_TO_WATCH')
+                          clearSelection()
+                        }}
+                        onAddToLists={() => setBulkAddOpen(true)}
+                        onRemoveFromList={() => {
+                          actions.removeFromList(
+                            selectedInputs,
+                            activeList.id,
+                            `"${activeList.name}"`,
+                            listIdsByKey
+                          )
+                          clearSelection()
+                        }}
+                        onRemoveEverywhere={() => setBulkRemoveAllOpen(true)}
+                        onSelectAll={() =>
+                          setSelection(
+                            new Map(watchlistItems.map((item) => [titleKey(item), item]))
+                          )
+                        }
+                        onClear={clearSelection}
+                      />
+                    </>
+                  )}
+                </>
+              )}
+            </>
+          )}
+        </TabsContent>
+
+        {/* Shared with me */}
+        <TabsContent value="shared" className={pageGutter}>
+          {loadingShared ? (
+            <CardSkeletons />
+          ) : sharedError ? (
+            <ErrorState title="Couldn't load shared lists" onRetry={() => refetchShared()} />
           ) : sharedWatchlists.length === 0 ? (
             <EmptyState
-              emoji="🤝"
+              icon={Users}
               title="No shared lists yet"
-              body="When someone shares a list with you and you accept, it shows up here."
+              description="When someone shares a list with you and you accept, it shows up here."
             />
           ) : (
             <>
@@ -591,7 +643,8 @@ export function WatchlistView() {
                 ))}
               </div>
             </>
-          ))}
+          )}
+        </TabsContent>
 
         <ItemListsSheet
           open={sheetItem !== null}
@@ -635,7 +688,7 @@ export function WatchlistView() {
             clearSelection()
           }}
         />
-      </div>
+      </Tabs>
     </TooltipProvider>
   )
 }

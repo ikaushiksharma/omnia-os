@@ -1,16 +1,16 @@
 'use client'
 
-import { type Task, type TaskWithProject, tasksApi } from '@repo/api-client'
+import { type TaskWithProject, tasksApi, type UpdateTaskInput } from '@repo/api-client'
+import { Button } from '@repo/ui/components/button'
+import { pageGutter } from '@repo/ui/components/page-header'
+import { EmptyState, ErrorState, LoadingRows } from '@repo/ui/components/state'
 import { cn } from '@repo/ui/lib/utils'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { type QueryKey, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   CalendarClock,
+  Check,
   CheckCircle2,
-  ChevronDown,
   ChevronRight,
-  Circle,
-  Clock,
-  Flag,
   Inbox,
   Pencil,
   Plus,
@@ -20,16 +20,15 @@ import {
   X
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { AddFromBacklogSheet } from './add-from-backlog-sheet'
+import { toast } from 'sonner'
+import { PriorityBadge, priorityColor } from './priority'
 import { QuickAddBar } from './quick-add-bar'
 import { TaskEditSheet } from './task-edit-sheet'
 
-const PRIORITY_COLOR_BADGES: Record<string, string> = {
-  urgent: 'bg-red-500/10 text-red-500 border-red-500/20',
-  high: 'bg-orange-500/10 text-orange-500 border-orange-500/20',
-  medium: 'bg-yellow-500/10 text-yellow-500 border-yellow-500/20',
-  low: 'bg-green-500/10 text-green-500 border-green-500/20'
-}
+const ROW =
+  'group flex items-center gap-3 rounded-lg border bg-card px-3 py-2.5 transition-colors hover:border-input'
+const ROW_ACTIONS =
+  'flex shrink-0 items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100'
 
 // ── Midnight invalidation hook ────────────────────────────────────────────────
 
@@ -47,307 +46,199 @@ function useMyDayMidnightReset() {
   }, [queryClient])
 }
 
-// ── Suggestion chip ───────────────────────────────────────────────────────────
+// ── Mutations ─────────────────────────────────────────────────────────────────
 
-function SuggestionChip({ task }: { task: TaskWithProject }) {
+/**
+ * Updates a task and optimistically drops it from the given lists. Rolls the lists back
+ * and toasts on failure; refetches everything that could have changed afterwards.
+ */
+function useTaskUpdate(
+  task: TaskWithProject,
+  {
+    removeFrom = [],
+    invalidate,
+    errorMessage
+  }: { removeFrom?: QueryKey[]; invalidate: QueryKey[]; errorMessage: string }
+) {
   const qc = useQueryClient()
-  const commit = useMutation({
-    mutationFn: () =>
-      tasksApi.updateTask(task.projectId, task.id, { myDayDate: new Date().toISOString() }),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['my-day'] })
-      qc.invalidateQueries({ queryKey: ['my-day-suggestions'] })
-      qc.invalidateQueries({ queryKey: ['eisenhower'] })
+  return useMutation({
+    mutationFn: (data: UpdateTaskInput) => tasksApi.updateTask(task.projectId, task.id, data),
+    onMutate: async () => {
+      await Promise.all(removeFrom.map((queryKey) => qc.cancelQueries({ queryKey })))
+      const snapshots = removeFrom.map(
+        (queryKey) => [queryKey, qc.getQueryData<TaskWithProject[]>(queryKey)] as const
+      )
+      for (const queryKey of removeFrom) {
+        qc.setQueryData<TaskWithProject[]>(queryKey, (old) => old?.filter((t) => t.id !== task.id))
+      }
+      return { snapshots }
+    },
+    onError: (_err, _vars, ctx) => {
+      for (const [queryKey, data] of ctx?.snapshots ?? []) qc.setQueryData(queryKey, data)
+      toast.error(errorMessage)
+    },
+    onSettled: () => {
+      for (const queryKey of invalidate) qc.invalidateQueries({ queryKey })
     }
   })
+}
 
+const AFTER_COMPLETE: QueryKey[] = [
+  ['my-day'],
+  ['my-day-suggestions'],
+  ['inbox-tasks'],
+  ['eisenhower'],
+  ['completed-tasks'],
+  ['calendar-tasks']
+]
+
+function useCompleteTask(task: TaskWithProject) {
+  const qc = useQueryClient()
+  const mutation = useTaskUpdate(task, {
+    removeFrom: [['my-day'], ['inbox-tasks']],
+    invalidate: [...AFTER_COMPLETE, ['project', task.projectId]],
+    errorMessage: "Couldn't complete the task. Try again."
+  })
+
+  return {
+    isPending: mutation.isPending,
+    complete: () =>
+      mutation.mutate(
+        { completedAt: new Date().toISOString() },
+        {
+          onSuccess: () =>
+            toast.success('Task completed', {
+              action: {
+                label: 'Undo',
+                onClick: () => {
+                  tasksApi
+                    .updateTask(task.projectId, task.id, { completedAt: null })
+                    .catch(() => toast.error("Couldn't undo. Reopen it from Completed."))
+                    .finally(() => {
+                      for (const queryKey of AFTER_COMPLETE) qc.invalidateQueries({ queryKey })
+                    })
+                }
+              }
+            })
+        }
+      )
+  }
+}
+
+// ── Shared row parts ──────────────────────────────────────────────────────────
+
+function CompleteToggle({
+  task,
+  onComplete,
+  pending,
+  tinted
+}: {
+  task: TaskWithProject
+  onComplete: () => void
+  pending: boolean
+  tinted?: boolean
+}) {
   return (
     <button
       type="button"
-      onClick={() => commit.mutate()}
-      disabled={commit.isPending}
-      className="flex items-center gap-1.5 rounded-full border border-border/50 bg-muted/30 px-3 py-1 text-xs hover:bg-primary/10 hover:border-primary/40 hover:text-primary transition-all disabled:opacity-50"
+      onClick={onComplete}
+      disabled={pending}
+      aria-label={`Complete ${task.title}`}
+      className="group/check -m-1 flex size-7 shrink-0 items-center justify-center rounded-full focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
     >
-      <Plus className="h-3 w-3" />
-      {task.title}
+      <span
+        className={cn(
+          'flex size-[18px] items-center justify-center rounded-full border-[1.5px] transition-colors',
+          pending ? 'bg-current' : 'group-hover/check:bg-muted'
+        )}
+        style={{ color: tinted ? priorityColor(task.priority) : 'var(--muted-foreground)' }}
+      >
+        <Check
+          className={cn(
+            'size-3 transition-opacity',
+            pending
+              ? 'text-background opacity-100'
+              : 'text-foreground opacity-0 group-hover/check:opacity-60'
+          )}
+          strokeWidth={3}
+        />
+      </span>
     </button>
   )
 }
 
-// ── Task row ──────────────────────────────────────────────────────────────────
-
-function MyDayTaskRow({
-  task,
-  onCompleted
-}: {
-  task: TaskWithProject
-  onCompleted: (taskId: string) => void
-}) {
-  const qc = useQueryClient()
-  const [editOpen, setEditOpen] = useState(false)
-
-  const complete = useMutation({
-    mutationFn: () =>
-      tasksApi.updateTask(task.projectId, task.id, { completedAt: new Date().toISOString() }),
-    onSuccess: () => {
-      onCompleted(task.id)
-      qc.invalidateQueries({ queryKey: ['my-day'] })
-      qc.invalidateQueries({ queryKey: ['eisenhower'] })
-      qc.invalidateQueries({ queryKey: ['inbox-tasks'] })
-      qc.invalidateQueries({ queryKey: ['project', task.projectId] })
-      qc.invalidateQueries({ queryKey: ['completed-tasks'] })
-    }
-  })
-
-  const remove = useMutation({
-    mutationFn: () => tasksApi.updateTask(task.projectId, task.id, { myDayDate: null }),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['my-day'] })
-      qc.invalidateQueries({ queryKey: ['my-day-suggestions'] })
-      qc.invalidateQueries({ queryKey: ['eisenhower'] })
-    }
-  })
-
-  const PRIORITY_COLORS: Record<string, string> = {
-    urgent: 'text-red-500',
-    high: 'text-orange-400',
-    medium: 'text-yellow-400',
-    low: 'text-green-400'
-  }
-
+function ProjectChip({ project }: { project: TaskWithProject['project'] }) {
   return (
-    <>
-      <div className="group flex items-center gap-3 rounded-xl border border-border/40 bg-card/50 px-4 py-3 hover:bg-card/80 transition-all">
-        <button
-          type="button"
-          onClick={() => complete.mutate()}
-          disabled={complete.isPending}
-          className={cn(
-            'shrink-0 transition-colors',
-            PRIORITY_COLORS[task.priority] ?? 'text-muted-foreground',
-            'hover:text-primary'
-          )}
-        >
-          {complete.isPending ? (
-            <CheckCircle2 className="h-5 w-5 opacity-50" />
-          ) : (
-            <Circle className="h-5 w-5" />
-          )}
-        </button>
-
-        <div className="flex-1 min-w-0">
-          <p className="text-sm font-medium truncate">{task.title}</p>
-          <div className="flex items-center gap-2 mt-0.5">
-            {task.project && (
-              <span className="flex items-center gap-1 text-[10px] font-medium text-muted-foreground bg-muted/40 border border-border/30 rounded px-1.5 py-0.5">
-                <span
-                  className="h-1.5 w-1.5 rounded-full shrink-0"
-                  style={{ backgroundColor: task.project.color }}
-                />
-                {task.project.name}
-              </span>
-            )}
-            {task.priority && (
-              <span
-                className={cn(
-                  'inline-flex items-center gap-1 text-[10px] font-medium rounded px-1.5 py-0.5 border border-border/30 capitalize',
-                  PRIORITY_COLOR_BADGES[task.priority] ?? 'bg-muted/40 text-muted-foreground'
-                )}
-              >
-                <Flag className="h-2.5 w-2.5 shrink-0" />
-                {task.priority}
-              </span>
-            )}
-            {task.isRecurring && (
-              <span className="flex items-center gap-0.5 text-[11px] text-muted-foreground">
-                <RotateCcw className="h-3 w-3" />
-                Recurring
-              </span>
-            )}
-            {task.description && (
-              <span className="text-[11px] text-muted-foreground/60 truncate max-w-40">
-                {task.description}
-              </span>
-            )}
-            {task.labels.map((l) => (
-              <span
-                key={l}
-                className="rounded-full bg-primary/10 text-primary/70 px-1.5 py-0.5 text-[10px] font-medium"
-              >
-                {l}
-              </span>
-            ))}
-          </div>
-        </div>
-
-        <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-all shrink-0">
-          <button
-            type="button"
-            onClick={() => setEditOpen(true)}
-            className="text-muted-foreground hover:text-foreground transition-colors p-1 rounded"
-            title="Edit task"
-          >
-            <Pencil className="h-3.5 w-3.5" />
-          </button>
-          <button
-            type="button"
-            onClick={() => remove.mutate()}
-            disabled={remove.isPending}
-            className="text-muted-foreground hover:text-destructive transition-all p-1 rounded"
-            title="Remove from My Day"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-      </div>
-
-      {editOpen && <TaskEditSheet task={task} onClose={() => setEditOpen(false)} />}
-    </>
+    <span className="inline-flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
+      <span
+        className="size-1.5 shrink-0 rounded-full"
+        style={{ backgroundColor: project.color }}
+        aria-hidden
+      />
+      <span className="truncate">{project.name}</span>
+    </span>
   )
 }
 
-// ── Inbox task row ────────────────────────────────────────────────────────────
+function formatShortDate(iso: string) {
+  return new Date(iso).toLocaleDateString([], { month: 'short', day: 'numeric' })
+}
 
-function InboxTaskRow({
-  task,
-  onCompleted
-}: {
-  task: TaskWithProject
-  onCompleted: (taskId: string) => void
-}) {
-  const qc = useQueryClient()
-  const [editOpen, setEditOpen] = useState(false)
+// ── Suggestion chip ───────────────────────────────────────────────────────────
 
-  const complete = useMutation({
-    mutationFn: () =>
-      tasksApi.updateTask(task.projectId, task.id, { completedAt: new Date().toISOString() }),
-    onSuccess: () => {
-      onCompleted(task.id)
-      qc.invalidateQueries({ queryKey: ['inbox-tasks'] })
-      qc.invalidateQueries({ queryKey: ['eisenhower'] })
-      qc.invalidateQueries({ queryKey: ['my-day'] })
-      qc.invalidateQueries({ queryKey: ['project', task.projectId] })
-      qc.invalidateQueries({ queryKey: ['completed-tasks'] })
-    }
-  })
-
-  const commitToMyDay = useMutation({
-    mutationFn: () =>
-      tasksApi.updateTask(task.projectId, task.id, { myDayDate: new Date().toISOString() }),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['inbox-tasks'] })
-      qc.invalidateQueries({ queryKey: ['my-day'] })
-      qc.invalidateQueries({ queryKey: ['my-day-suggestions'] })
-    }
+function SuggestionChip({ task }: { task: TaskWithProject }) {
+  const commit = useTaskUpdate(task, {
+    removeFrom: [['my-day-suggestions']],
+    invalidate: [['my-day'], ['my-day-suggestions'], ['eisenhower']],
+    errorMessage: "Couldn't add the task to My Day. Try again."
   })
 
   return (
-    <>
-      <div className="group flex items-center gap-3 rounded-xl border border-border/30 bg-card/30 px-4 py-3 hover:bg-card/60 transition-all">
-        <button
-          type="button"
-          onClick={() => complete.mutate()}
-          disabled={complete.isPending}
-          className="shrink-0 text-muted-foreground/50 hover:text-primary transition-colors"
-        >
-          {complete.isPending ? (
-            <CheckCircle2 className="h-5 w-5 opacity-50" />
-          ) : (
-            <Circle className="h-5 w-5" />
-          )}
-        </button>
-
-        <div className="flex-1 min-w-0">
-          <p className="text-sm truncate">{task.title}</p>
-          <div className="flex items-center gap-2 mt-0.5">
-            {task.dueDate && (
-              <span className="text-[11px] text-muted-foreground">
-                {new Date(task.dueDate).toLocaleDateString([], { month: 'short', day: 'numeric' })}
-              </span>
-            )}
-            {task.priority && (
-              <span
-                className={cn(
-                  'inline-flex items-center gap-1 text-[10px] font-medium rounded px-1.5 py-0.5 border border-border/30 capitalize',
-                  PRIORITY_COLOR_BADGES[task.priority] ?? 'bg-muted/40 text-muted-foreground'
-                )}
-              >
-                <Flag className="h-2.5 w-2.5 shrink-0" />
-                {task.priority}
-              </span>
-            )}
-            {task.description && (
-              <span className="text-[11px] text-muted-foreground/60 truncate max-w-40">
-                {task.description}
-              </span>
-            )}
-          </div>
-        </div>
-
-        <div className="flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-all">
-          <button
-            type="button"
-            onClick={() => setEditOpen(true)}
-            title="Edit task"
-            className="text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1 rounded-md border border-border/40 px-1.5 py-0.5 text-xs"
-          >
-            <Pencil className="h-3 w-3" />
-            Edit
-          </button>
-          <button
-            type="button"
-            onClick={() => commitToMyDay.mutate()}
-            disabled={commitToMyDay.isPending}
-            title="Add to My Day"
-            className="text-xs text-muted-foreground hover:text-amber-500 transition-colors flex items-center gap-1 rounded-md border border-border/40 px-1.5 py-0.5"
-          >
-            <Sun className="h-3 w-3" />
-            My Day
-          </button>
-        </div>
-      </div>
-
-      {editOpen && <TaskEditSheet task={task} onClose={() => setEditOpen(false)} />}
-    </>
+    <Button
+      variant="outline"
+      size="xs"
+      onClick={() => commit.mutate({ myDayDate: new Date().toISOString() })}
+      disabled={commit.isPending}
+      aria-label={`Add ${task.title} to My Day`}
+      className="max-w-full"
+    >
+      <Plus />
+      <span className="truncate">{task.title}</span>
+    </Button>
   )
 }
 
-// ── Completed task row ────────────────────────────────────────────────────────
+// ── My Day task row ───────────────────────────────────────────────────────────
 
-function CompletedTaskRow({ task }: { task: TaskWithProject }) {
-  const qc = useQueryClient()
+function MyDayTaskRow({ task }: { task: TaskWithProject }) {
+  const [editOpen, setEditOpen] = useState(false)
+  const { complete, isPending } = useCompleteTask(task)
 
-  const reopen = useMutation({
-    mutationFn: () => tasksApi.updateTask(task.projectId, task.id, { completedAt: null }),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['completed-tasks'] })
-      qc.invalidateQueries({ queryKey: ['inbox-tasks'] })
-      qc.invalidateQueries({ queryKey: ['my-day'] })
-      qc.invalidateQueries({ queryKey: ['eisenhower'] })
-      qc.invalidateQueries({ queryKey: ['project', task.projectId] })
-    }
+  const remove = useTaskUpdate(task, {
+    removeFrom: [['my-day']],
+    invalidate: [['my-day'], ['my-day-suggestions'], ['inbox-tasks'], ['eisenhower']],
+    errorMessage: "Couldn't remove the task from My Day. Try again."
   })
 
-  const completedTime = task.completedAt
-    ? new Date(task.completedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-    : null
-
   return (
-    <div className="group flex items-center gap-3 rounded-xl border border-border/20 bg-muted/10 px-4 py-3 hover:bg-card/40 transition-all">
-      <CheckCircle2 className="h-5 w-5 shrink-0 text-green-500/60" />
+    <li className={ROW}>
+      <CompleteToggle task={task} onComplete={complete} pending={isPending} tinted />
 
-      <div className="flex-1 min-w-0">
-        <p className="text-sm line-through text-muted-foreground/60 truncate">{task.title}</p>
-        <div className="flex items-center gap-2 mt-0.5">
-          {completedTime && (
-            <span className="text-[11px] text-muted-foreground/50">
-              Completed at {completedTime}
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-sm font-medium">{task.title}</p>
+        <div className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5">
+          {task.project && <ProjectChip project={task.project} />}
+          {task.priority && <PriorityBadge priority={task.priority} />}
+          {task.isRecurring && (
+            <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+              <RotateCcw className="size-3" aria-hidden />
+              Repeats
             </span>
           )}
           {task.labels.map((l) => (
             <span
               key={l}
-              className="rounded-full bg-muted/40 text-muted-foreground/50 px-1.5 py-0.5 text-[10px] font-medium"
+              className="rounded bg-muted px-1.5 py-px text-xs font-medium text-muted-foreground"
             >
               {l}
             </span>
@@ -355,33 +246,163 @@ function CompletedTaskRow({ task }: { task: TaskWithProject }) {
         </div>
       </div>
 
-      <button
-        type="button"
-        onClick={() => reopen.mutate()}
-        disabled={reopen.isPending}
-        title="Reopen task"
-        className="opacity-0 group-hover:opacity-100 flex items-center gap-1 rounded-md border border-border/40 px-1.5 py-0.5 text-xs text-muted-foreground hover:text-foreground hover:border-border/70 transition-all shrink-0"
-      >
-        {reopen.isPending ? (
-          <CheckCircle2 className="h-3 w-3 animate-spin" />
-        ) : (
-          <RotateCcw className="h-3 w-3" />
+      <div className={ROW_ACTIONS}>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          onClick={() => setEditOpen(true)}
+          aria-label={`Edit ${task.title}`}
+          className="text-muted-foreground"
+        >
+          <Pencil />
+        </Button>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          onClick={() => remove.mutate({ myDayDate: null })}
+          disabled={remove.isPending}
+          aria-label={`Remove ${task.title} from My Day`}
+          className="text-muted-foreground hover:text-destructive"
+        >
+          <X />
+        </Button>
+      </div>
+
+      <TaskEditSheet task={task} open={editOpen} onOpenChange={setEditOpen} />
+    </li>
+  )
+}
+
+// ── Inbox task row ────────────────────────────────────────────────────────────
+
+function InboxTaskRow({ task }: { task: TaskWithProject }) {
+  const [editOpen, setEditOpen] = useState(false)
+  const { complete, isPending } = useCompleteTask(task)
+
+  const commit = useTaskUpdate(task, {
+    removeFrom: [['inbox-tasks']],
+    invalidate: [['inbox-tasks'], ['my-day'], ['my-day-suggestions']],
+    errorMessage: "Couldn't add the task to My Day. Try again."
+  })
+
+  return (
+    <li className={ROW}>
+      <CompleteToggle task={task} onComplete={complete} pending={isPending} />
+
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-sm">{task.title}</p>
+        {(task.dueDate || task.priority) && (
+          <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5">
+            {task.dueDate && (
+              <span className="text-xs text-muted-foreground tabular-nums">
+                Due {formatShortDate(task.dueDate)}
+              </span>
+            )}
+            {task.priority && <PriorityBadge priority={task.priority} />}
+          </div>
         )}
-        Reopen
-      </button>
-    </div>
+      </div>
+
+      <div className={ROW_ACTIONS}>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          onClick={() => setEditOpen(true)}
+          aria-label={`Edit ${task.title}`}
+          className="text-muted-foreground"
+        >
+          <Pencil />
+        </Button>
+        <Button
+          variant="outline"
+          size="xs"
+          onClick={() => commit.mutate({ myDayDate: new Date().toISOString() })}
+          disabled={commit.isPending}
+          aria-label={`Add ${task.title} to My Day`}
+        >
+          <Sun />
+          My Day
+        </Button>
+      </div>
+
+      <TaskEditSheet task={task} open={editOpen} onOpenChange={setEditOpen} />
+    </li>
+  )
+}
+
+// ── Completed task row ────────────────────────────────────────────────────────
+
+function CompletedTaskRow({ task }: { task: TaskWithProject }) {
+  const reopen = useTaskUpdate(task, {
+    removeFrom: [['completed-tasks']],
+    invalidate: [...AFTER_COMPLETE, ['project', task.projectId]],
+    errorMessage: "Couldn't reopen the task. Try again."
+  })
+
+  const completedTime = task.completedAt
+    ? new Date(task.completedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
+    : null
+
+  return (
+    <li className={cn(ROW, 'bg-surface-sunken')}>
+      <CheckCircle2 className="size-5 shrink-0 text-success" aria-hidden />
+
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-sm text-muted-foreground line-through">{task.title}</p>
+        {completedTime && (
+          <p className="mt-0.5 text-xs text-muted-foreground tabular-nums">
+            Completed at {completedTime}
+          </p>
+        )}
+      </div>
+
+      <div className={ROW_ACTIONS}>
+        <Button
+          variant="outline"
+          size="xs"
+          onClick={() => reopen.mutate({ completedAt: null })}
+          disabled={reopen.isPending}
+          aria-label={`Reopen ${task.title}`}
+        >
+          <RotateCcw />
+          Reopen
+        </Button>
+      </div>
+    </li>
+  )
+}
+
+// ── Section heading ───────────────────────────────────────────────────────────
+
+function SectionLabel({
+  icon: Icon,
+  children,
+  id
+}: {
+  icon: React.ElementType
+  children: React.ReactNode
+  id: string
+}) {
+  return (
+    <h2 id={id} className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+      <Icon className="size-3.5" aria-hidden />
+      {children}
+    </h2>
   )
 }
 
 // ── Main view ─────────────────────────────────────────────────────────────────
 
-export function MyDayView() {
+export function MyDayView({ onOpenBacklog }: { onOpenBacklog?: () => void }) {
   useMyDayMidnightReset()
-  const [addOpen, setAddOpen] = useState(false)
-  const [justCompleted, setJustCompleted] = useState<Set<string>>(new Set())
   const [completedExpanded, setCompletedExpanded] = useState(false)
 
-  const { data: tasks = [], isLoading } = useQuery({
+  const {
+    data: tasks = [],
+    isLoading,
+    isError,
+    refetch
+  } = useQuery({
     queryKey: ['my-day'],
     queryFn: tasksApi.getMyDay
   })
@@ -401,147 +422,116 @@ export function MyDayView() {
     queryFn: tasksApi.getCompletedTasks
   })
 
-  const visibleTasks = tasks.filter((t) => !justCompleted.has(t.id))
-  // Inbox tasks not already showing in My Day (i.e. myDayDate is null or past)
   const today = new Date()
   today.setHours(0, 0, 0, 0)
-  const visibleInbox = inboxTasks.filter(
-    (t) =>
-      !justCompleted.has(t.id) &&
-      !visibleTasks.some((mt) => mt.id === t.id) &&
-      (!t.myDayDate || new Date(t.myDayDate) < today)
+  const myDayIds = new Set(tasks.map((t) => t.id))
+  // Personal tasks that aren't planned for today.
+  const otherInbox = inboxTasks.filter(
+    (t) => !myDayIds.has(t.id) && (!t.myDayDate || new Date(t.myDayDate) < today)
   )
 
-  const dateLabel = new Date().toLocaleDateString('en-US', {
-    weekday: 'long',
-    month: 'long',
-    day: 'numeric'
-  })
-
   return (
-    <div className="flex flex-col h-full max-w-2xl mx-auto py-8 px-4 gap-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <div className="flex items-center gap-2 text-amber-500 mb-1">
-            <Sun className="h-5 w-5" />
-            <span className="text-sm font-medium">My Day</span>
-          </div>
-          <h1 className="text-2xl font-semibold text-foreground">{dateLabel}</h1>
-        </div>
-        <button
-          type="button"
-          onClick={() => setAddOpen(true)}
-          className="flex items-center gap-1.5 rounded-lg bg-muted/40 border border-border/40 text-muted-foreground hover:text-foreground hover:bg-muted/70 px-3 py-1.5 text-sm transition-all"
-        >
-          <Plus className="h-4 w-4" />
-          From backlog
-        </button>
-      </div>
+    <div className={cn('flex max-w-3xl flex-col gap-6 pb-10', pageGutter)}>
+      <QuickAddBar placeholder="Add a task for today" />
 
-      {/* Quick add */}
-      <QuickAddBar placeholder="Add a personal task…" />
-
-      {/* Suggestions */}
       {suggestions.length > 0 && (
-        <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-4 space-y-2">
-          <div className="flex items-center gap-1.5 text-xs font-medium text-amber-500">
-            <Sparkles className="h-3.5 w-3.5" />
-            Suggested for today (due today)
-          </div>
-          <div className="flex flex-wrap gap-2">
+        <section aria-labelledby="my-day-suggested" className="space-y-2">
+          <SectionLabel icon={Sparkles} id="my-day-suggested">
+            Due today, not planned yet
+          </SectionLabel>
+          <div className="flex flex-wrap gap-1.5">
             {suggestions.map((t) => (
               <SuggestionChip key={t.id} task={t} />
             ))}
           </div>
-        </div>
+        </section>
       )}
 
-      {/* My Day task list */}
       {isLoading ? (
-        <div className="flex flex-col gap-2">
-          {[1, 2, 3].map((i) => (
-            <div key={i} className="h-14 rounded-xl bg-muted/30 animate-pulse" />
-          ))}
-        </div>
-      ) : visibleTasks.length === 0 && visibleInbox.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-16 text-center gap-3">
-          <CalendarClock className="h-10 w-10 text-muted-foreground/30" />
-          <p className="text-sm text-muted-foreground">
-            Nothing planned for today yet.
-            <br />
-            Type above to add a task or pull from your backlog.
-          </p>
-        </div>
+        <LoadingRows rows={4} label="Loading today's tasks" />
+      ) : isError ? (
+        <ErrorState
+          title="Couldn't load today's tasks"
+          onRetry={() => refetch()}
+          className="rounded-xl border"
+        />
       ) : (
-        <>
-          {visibleTasks.length > 0 && (
-            <div className="flex flex-col gap-2">
-              {visibleTasks.map((task) => (
-                <MyDayTaskRow
-                  key={task.id}
-                  task={task}
-                  onCompleted={(id) => setJustCompleted((s) => new Set([...s, id]))}
-                />
+        <section aria-labelledby="my-day-today" className="space-y-2">
+          <div className="flex items-baseline justify-between gap-3">
+            <SectionLabel icon={Sun} id="my-day-today">
+              Today
+            </SectionLabel>
+            {tasks.length > 0 && (
+              <span className="text-xs text-muted-foreground tabular-nums">
+                {tasks.length} {tasks.length === 1 ? 'task' : 'tasks'} planned
+              </span>
+            )}
+          </div>
+          {tasks.length === 0 ? (
+            <EmptyState
+              compact
+              icon={CalendarClock}
+              title="Nothing planned for today"
+              description="Type above to add a task, or pull one in from your backlog."
+              action={
+                onOpenBacklog && (
+                  <Button variant="outline" size="sm" onClick={onOpenBacklog}>
+                    <Inbox />
+                    Add from backlog
+                  </Button>
+                )
+              }
+              className="rounded-xl border border-dashed"
+            />
+          ) : (
+            <ul className="flex flex-col gap-1.5">
+              {tasks.map((task) => (
+                <MyDayTaskRow key={task.id} task={task} />
               ))}
-            </div>
+            </ul>
           )}
-
-          {/* Inbox section */}
-          {visibleInbox.length > 0 && (
-            <div className="flex flex-col gap-2">
-              <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-                <Inbox className="h-3.5 w-3.5" />
-                Personal tasks
-              </div>
-              {visibleInbox.map((task) => (
-                <InboxTaskRow
-                  key={task.id}
-                  task={task}
-                  onCompleted={(id) => setJustCompleted((s) => new Set([...s, id]))}
-                />
-              ))}
-            </div>
-          )}
-        </>
+        </section>
       )}
 
-      {/* Count */}
-      {visibleTasks.length + visibleInbox.length > 0 && (
-        <p className="text-xs text-muted-foreground text-center">
-          {visibleTasks.length + visibleInbox.length} task
-          {visibleTasks.length + visibleInbox.length !== 1 ? 's' : ''} today
-        </p>
+      {otherInbox.length > 0 && (
+        <section aria-labelledby="my-day-personal" className="space-y-2">
+          <SectionLabel icon={Inbox} id="my-day-personal">
+            Personal tasks
+          </SectionLabel>
+          <ul className="flex flex-col gap-1.5">
+            {otherInbox.map((task) => (
+              <InboxTaskRow key={task.id} task={task} />
+            ))}
+          </ul>
+        </section>
       )}
 
-      {/* Completed tasks */}
       {completedTasks.length > 0 && (
-        <div className="flex flex-col gap-2">
+        <section className="space-y-2">
           <button
             type="button"
             onClick={() => setCompletedExpanded((v) => !v)}
-            className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
+            aria-expanded={completedExpanded}
+            aria-controls="my-day-completed"
+            className="flex items-center gap-1.5 rounded text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
           >
-            {completedExpanded ? (
-              <ChevronDown className="h-3.5 w-3.5" />
-            ) : (
-              <ChevronRight className="h-3.5 w-3.5" />
-            )}
-            <CheckCircle2 className="h-3.5 w-3.5 text-green-500/70" />
-            Completed ({completedTasks.length})
+            <ChevronRight
+              className={cn('size-3.5 transition-transform', completedExpanded && 'rotate-90')}
+              aria-hidden
+            />
+            Completed
+            <span className="tabular-nums">({completedTasks.length})</span>
           </button>
 
           {completedExpanded && (
-            <div className="flex flex-col gap-1.5">
+            <ul id="my-day-completed" className="flex flex-col gap-1.5">
               {completedTasks.map((task) => (
                 <CompletedTaskRow key={task.id} task={task} />
               ))}
-            </div>
+            </ul>
           )}
-        </div>
+        </section>
       )}
-
-      {addOpen && <AddFromBacklogSheet onClose={() => setAddOpen(false)} />}
     </div>
   )
 }

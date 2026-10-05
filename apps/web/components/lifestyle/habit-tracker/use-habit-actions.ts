@@ -224,7 +224,7 @@ export function useHabitLog(habit: Habit) {
     onError: (err, { date }, ctx) => {
       if (ctx && latestWrite.get(ctx.key) === ctx.seq) applyLog(qc, habit, date, ctx.previous)
       else void qc.invalidateQueries({ queryKey: habitKeys.all })
-      toast.error(errorMessage(err, `Couldn't save “${habit.name}” — change undone`))
+      toast.error(errorMessage(err, `Couldn't save “${habit.name}”. Change undone`))
     },
     onSuccess: (result, { date }, ctx) => {
       if (ctx && latestWrite.get(ctx.key) !== ctx.seq) return

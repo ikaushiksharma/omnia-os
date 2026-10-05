@@ -60,7 +60,7 @@ const GENRES: { id: number; name: string }[] = [
   { id: 37, name: 'Western' }
 ]
 
-/** Whether anything narrows the grid — sort order alone does not. */
+/** Whether anything narrows the grid. Sort order alone does not. */
 export function hasActiveFilters(f: WatchlistFilters): boolean {
   return f.genres.length > 0 || f.mediaType !== undefined || f.status !== undefined
 }
@@ -95,7 +95,7 @@ export function StatusFilter({
   return (
     <fieldset
       aria-label="Filter by watch status"
-      className="inline-flex items-center gap-1 rounded-lg bg-muted p-1"
+      className="inline-flex items-center gap-0.5 rounded-lg bg-muted p-0.5"
     >
       {options.map((option) => {
         const isActive = value === option.key
@@ -106,21 +106,14 @@ export function StatusFilter({
             aria-pressed={isActive}
             onClick={() => onChange(option.key)}
             className={cn(
-              'inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors',
+              'inline-flex h-8 items-center gap-1.5 rounded-md px-3 text-xs font-medium transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
               isActive
-                ? 'bg-background text-foreground shadow-sm'
+                ? 'bg-card text-foreground shadow-xs'
                 : 'text-muted-foreground hover:text-foreground'
             )}
           >
             {option.label}
-            <span
-              className={cn(
-                'tabular-nums',
-                isActive ? 'text-muted-foreground' : 'text-muted-foreground/70'
-              )}
-            >
-              {option.count}
-            </span>
+            <span className="tabular-nums text-muted-foreground">{option.count}</span>
           </button>
         )
       })}
@@ -158,6 +151,7 @@ export function WatchlistFiltersBar({ filters, onChange, totalItems, action }: P
         <DropdownMenuTrigger asChild>
           <Button variant="outline" size="sm" className="h-8 gap-1.5 text-xs">
             <OrderIcon className="h-3.5 w-3.5" />
+            <span className="sr-only">Sort by </span>
             {activeSort?.label ?? 'Sort'}
           </Button>
         </DropdownMenuTrigger>
@@ -194,7 +188,7 @@ export function WatchlistFiltersBar({ filters, onChange, totalItems, action }: P
             <SlidersHorizontal className="h-3.5 w-3.5" />
             Filters
             {narrowingCount > 0 && (
-              <span className="rounded-full bg-background/20 px-1.5 text-[10px] font-semibold tabular-nums">
+              <span className="rounded-full bg-primary-foreground px-1.5 text-xs font-semibold text-primary tabular-nums">
                 {narrowingCount}
               </span>
             )}

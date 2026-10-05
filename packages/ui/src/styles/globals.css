@@ -9,55 +9,61 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  /* Core Liquid Glass Palette - Light Mode */
-  --background: #f4f2f0;
-  --foreground: #1a1a2e;
-  --card: rgba(255, 255, 255, 0.6);
-  --card-foreground: #1a1a2e;
-  --popover: rgba(255, 255, 255, 0.8);
-  --popover-foreground: #1a1a2e;
+  /* Surfaces - solid by default. Layering is carried by lightness steps and
+     hairline borders, not by translucency. The translucent "liquid glass"
+     look lives behind [data-ambient="on"] further down. */
+  --background: #f5f5f6;
+  --foreground: #16171b;
+  --card: #fdfdfd;
+  --card-foreground: #16171b;
+  --popover: #fdfdfd;
+  --popover-foreground: #16171b;
+  --surface-sunken: #efeff1;
 
-  /* Dynamic Theme Colors (overridden per preset in themes.css) */
-  --primary: #7856d0;
+  /* Accent layer (overridden per preset in themes.css) */
+  --primary: #2f54c7;
   --primary-foreground: #ffffff;
   --secondary: #0e7490;
   --secondary-foreground: #ffffff;
 
-  --muted: rgba(0, 0, 0, 0.05);
-  --muted-foreground: #64748b;
-  --accent: rgba(120, 86, 208, 0.15);
-  --accent-foreground: #5b21b6;
-  --destructive: #ff4757;
+  --muted: #ececee;
+  --muted-foreground: #5f6169;
+  --accent: rgba(47, 84, 199, 0.1);
+  --accent-foreground: #23409c;
+  --destructive: #d42a3a;
   --destructive-foreground: #ffffff;
-  --border: rgba(0, 0, 0, 0.1);
-  --input: rgba(0, 0, 0, 0.05);
-  --ring: #7856d0;
+  --success: #12805c;
+  --warning: #b45309;
+  --border: #e2e3e7;
+  --input: #d9dadf;
+  --ring: #2f54c7;
 
-  /* Glass-specific tokens */
-  --glass-border: rgba(255, 255, 255, 0.8);
-  --glass-edge: rgba(255, 255, 255, 0.1);
-  --glass-shine: rgba(255, 255, 255, 0.4);
+  /* Kept so existing border-glass-border / glass utilities still resolve. In
+     solid mode they are plain hairlines. */
+  --glass-border: var(--border);
+  --glass-edge: rgba(0, 0, 0, 0.04);
+  --glass-shine: rgba(255, 255, 255, 0.6);
 
-  /* Background Gradient Colors (customizable) */
-  --gradient-from: #ffdcc6;
-  --gradient-via: #f0e6ff;
-  --gradient-to: #acedff;
+  /* Ambient backdrop colours (only painted when ambient is on) */
+  --gradient-from: #dfe6fb;
+  --gradient-via: #f1f3f9;
+  --gradient-to: #d8f1f6;
 
-  /* Sidebar */
-  --sidebar: rgba(255, 255, 255, 0.4);
-  --sidebar-foreground: #1a1a2e;
-  --sidebar-primary: #7856d0;
-  --sidebar-accent: rgba(120, 86, 208, 0.15);
-  --sidebar-accent-foreground: #5b21b6;
-  --sidebar-border: rgba(0, 0, 0, 0.1);
-  --sidebar-ring: #7856d0;
+  /* Sidebar sits on the page background; content floats as an inset panel. */
+  --sidebar: #f5f5f6;
+  --sidebar-foreground: #16171b;
+  --sidebar-primary: #2f54c7;
+  --sidebar-accent: rgba(22, 23, 27, 0.06);
+  --sidebar-accent-foreground: #16171b;
+  --sidebar-border: #e2e3e7;
+  --sidebar-ring: #2f54c7;
 
   /* Charts */
-  --chart-1: #d2bbff;
-  --chart-2: #4cd7f6;
-  --chart-3: #ffb784;
+  --chart-1: #2f54c7;
+  --chart-2: #0e7490;
+  --chart-3: #c2410c;
   --chart-4: #7c3aed;
-  --chart-5: #03b5d3;
+  --chart-5: #12805c;
 
   /* ── Data-viz palette (light) ──────────────────────────────────────────────
      Deliberately theme-independent: --primary/--chart-* are swapped at runtime
@@ -66,7 +72,7 @@
      validated as a set against the card surface (lightness band, chroma floor,
      CVD separation, normal-vision floor, contrast). Do not hand-tweak a single
      value — re-validate the whole set. */
-  --viz-surface: #fbfaf9;
+  --viz-surface: #fdfdfd;
 
   /* Categorical — fixed order, never cycled. */
   --viz-1: #2a78d6;
@@ -97,72 +103,69 @@
   --viz-muted: #b6b4ad;
 
   /* Typography & Spacing */
-  --font-sans: "Inter", ui-sans-serif, sans-serif, system-ui;
-  --font-display: "Hanken Grotesk", var(--font-sans);
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
-  --radius: 0.75rem;
+  --font-sans: var(--font-geist-sans, ui-sans-serif), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-sans);
+  --font-mono: var(--font-geist-mono, ui-monospace), ui-monospace, monospace;
+  --radius: 0.625rem;
   --spacing: 0.25rem;
 
-  /* Glass blur multiplier. Declared here so .glass-tier-* renders on the
-     first paint — the theme store only overrides it after hydration. */
+  /* Ambient blur multiplier. Declared here so ambient surfaces render on the
+     first paint; the theme store only overrides it after hydration. */
   --refraction-intensity: 1;
 }
 
 .dark {
-  /* Core Liquid Glass Palette - Dark Mode */
-  --background: #101415;
-  --foreground: #e0e3e5;
-  --card: rgba(255, 255, 255, 0.08);
-  --card-foreground: #e0e3e5;
-  --popover: rgba(255, 255, 255, 0.12);
-  --popover-foreground: #e0e3e5;
+  --background: #0e0f11;
+  --foreground: #e7e8eb;
+  --card: #16171a;
+  --card-foreground: #e7e8eb;
+  --popover: #1b1c20;
+  --popover-foreground: #e7e8eb;
+  --surface-sunken: #121315;
 
-  /* Dynamic Theme Colors */
-  --primary: #d2bbff;
-  --primary-foreground: #2e1065;
+  --primary: #8aa8ff;
+  --primary-foreground: #0c1a40;
   --secondary: #4cd7f6;
   --secondary-foreground: #003640;
 
-  --muted: rgba(255, 255, 255, 0.05);
-  --muted-foreground: #a0a0a0;
-  --accent: rgba(210, 187, 255, 0.2);
-  --accent-foreground: #d2bbff;
-  --destructive: #ff4757;
+  --muted: #1f2024;
+  --muted-foreground: #9b9da5;
+  --accent: rgba(138, 168, 255, 0.14);
+  --accent-foreground: #b9caff;
+  --destructive: #f05264;
   --destructive-foreground: #ffffff;
-  --border: rgba(255, 255, 255, 0.1);
-  --input: rgba(255, 255, 255, 0.05);
-  --ring: #d2bbff;
+  --success: #3ccf91;
+  --warning: #f2a93b;
+  --border: #25262b;
+  --input: #2e3036;
+  --ring: #8aa8ff;
 
-  /* Glass-specific tokens */
-  --glass-border: rgba(255, 255, 255, 0.2);
-  --glass-edge: rgba(255, 255, 255, 0.08);
-  --glass-shine: rgba(255, 255, 255, 0.3);
+  --glass-border: var(--border);
+  --glass-edge: rgba(255, 255, 255, 0.04);
+  --glass-shine: rgba(255, 255, 255, 0.06);
 
-  /* Background Gradient Colors (customizable) */
-  --gradient-from: #101415;
-  --gradient-via: #3f008e;
-  --gradient-to: #7c3aed;
+  --gradient-from: #0e0f11;
+  --gradient-via: #172554;
+  --gradient-to: #1e3a8a;
 
-  /* Sidebar */
-  --sidebar: rgba(255, 255, 255, 0.05);
-  --sidebar-foreground: #e0e3e5;
-  --sidebar-primary: #d2bbff;
-  --sidebar-accent: rgba(210, 187, 255, 0.2);
-  --sidebar-accent-foreground: #d2bbff;
-  --sidebar-border: rgba(255, 255, 255, 0.1);
-  --sidebar-ring: #d2bbff;
+  --sidebar: #0e0f11;
+  --sidebar-foreground: #e7e8eb;
+  --sidebar-primary: #8aa8ff;
+  --sidebar-accent: rgba(255, 255, 255, 0.06);
+  --sidebar-accent-foreground: #f2f3f5;
+  --sidebar-border: #25262b;
+  --sidebar-ring: #8aa8ff;
 
-  /* Charts */
-  --chart-1: #d2bbff;
+  --chart-1: #8aa8ff;
   --chart-2: #4cd7f6;
-  --chart-3: #ffb784;
-  --chart-4: #7c3aed;
-  --chart-5: #03b5d3;
+  --chart-3: #fb923c;
+  --chart-4: #c4b5fd;
+  --chart-5: #3ccf91;
 
   /* ── Data-viz palette (dark) ───────────────────────────────────────────────
      The same hues re-stepped for the dark surface and validated as their own
      set — never an automatic flip of the light values. */
-  --viz-surface: #1e2223;
+  --viz-surface: #16171a;
 
   --viz-1: #3987e5;
   --viz-2: #d95926;
@@ -206,6 +209,9 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-surface-sunken: var(--surface-sunken);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -238,7 +244,6 @@
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-accent: var(--sidebar-accent);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
@@ -259,96 +264,145 @@
   --radius-xl: calc(var(--radius) + 4px);
   --radius-2xl: calc(var(--radius) + 8px);
 
-  --shadow-2xs: 0 1px 2px rgba(0, 0, 0, 0.05);
-  --shadow-xs: 0 1px 3px rgba(0, 0, 0, 0.1);
-  --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.1);
-  --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-  --shadow-md: 0 6px 10px rgba(0, 0, 0, 0.1);
-  --shadow-lg: 0 10px 20px rgba(0, 0, 0, 0.15);
-  --shadow-xl: 0 20px 40px rgba(0, 0, 0, 0.2);
-  --shadow-2xl: 0 25px 50px rgba(0, 0, 0, 0.25);
-  --shadow-glass-glow: 0 0 20px -5px var(--primary);
-  --shadow-glass-inner: inset 1px 1px 0 0 var(--glass-shine);
+  --shadow-2xs: 0 1px 1px rgba(16, 18, 27, 0.04);
+  --shadow-xs: 0 1px 2px rgba(16, 18, 27, 0.05);
+  --shadow-sm: 0 1px 2px rgba(16, 18, 27, 0.05), 0 1px 3px rgba(16, 18, 27, 0.04);
+  --shadow: 0 2px 4px rgba(16, 18, 27, 0.05), 0 1px 2px rgba(16, 18, 27, 0.04);
+  --shadow-md: 0 4px 12px -2px rgba(16, 18, 27, 0.08), 0 2px 4px rgba(16, 18, 27, 0.04);
+  --shadow-lg: 0 12px 28px -6px rgba(16, 18, 27, 0.14), 0 4px 8px -2px rgba(16, 18, 27, 0.06);
+  --shadow-xl: 0 24px 48px -12px rgba(16, 18, 27, 0.2);
+  --shadow-2xl: 0 32px 64px -16px rgba(16, 18, 27, 0.28);
+  --shadow-glass-glow: none;
+  --shadow-glass-inner: inset 0 1px 0 0 var(--glass-shine);
+
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
+  html {
+    color-scheme: light;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
   body {
-    @apply text-foreground antialiased;
+    @apply bg-background text-foreground antialiased;
+    font-family: var(--font-sans);
     font-feature-settings:
       "rlig" 1,
-      "calt" 1;
+      "calt" 1,
+      "ss01" 1;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--primary) 24%, transparent);
+  }
+  :focus-visible {
+    outline-offset: 2px;
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
   }
 }
 
 /* ═══════════════════════════════════════════════════════════
-   LIQUID GLASS TIERS - Elevation System
+   SURFACE TIERS
+   Solid by default. The names are historical (they were glass tiers) and are
+   kept so existing call sites keep working.
+   1 - page-level regions   2 - content panels   3 - floating overlays
    ═══════════════════════════════════════════════════════════ */
 
 @layer components {
-  /* Tier 1 (Base): Sidebars & Large Layouts */
   .glass-tier-1 {
-    background: rgba(255, 255, 255, 0.05);
-    backdrop-filter: blur(calc(8px * var(--refraction-intensity)));
-    -webkit-backdrop-filter: blur(calc(8px * var(--refraction-intensity)));
-    border: 1px solid var(--glass-border);
+    background: var(--surface-sunken);
+    border: 1px solid var(--border);
   }
 
-  .dark .glass-tier-1 {
-    background: rgba(255, 255, 255, 0.03);
-  }
-
-  /* Tier 2 (Floating): Main Content Cards */
   .glass-tier-2 {
-    background: rgba(255, 255, 255, 0.12);
-    backdrop-filter: blur(calc(20px * var(--refraction-intensity)));
-    -webkit-backdrop-filter: blur(calc(20px * var(--refraction-intensity)));
-    border: 1px solid var(--glass-border);
-    box-shadow: inset 1px 1px 0 0 var(--glass-shine);
+    background: var(--card);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-xs);
     @apply rounded-xl;
   }
 
-  .dark .glass-tier-2 {
-    background: rgba(255, 255, 255, 0.08);
-  }
-
-  /* Tier 3 (Overlay): Modals & Tooltips */
   .glass-tier-3 {
-    background: rgba(255, 255, 255, 0.2);
-    backdrop-filter: blur(calc(40px * var(--refraction-intensity)));
-    -webkit-backdrop-filter: blur(calc(40px * var(--refraction-intensity)));
-    border: 1px solid var(--glass-border);
-    /* Chromatic Aberration Effect */
-    box-shadow:
-      inset 1px 1px 0 0 var(--glass-shine),
-      -2px 0 0 rgba(255, 100, 100, 0.1),
-      2px 0 0 rgba(100, 200, 255, 0.1);
+    background: var(--popover);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-lg);
   }
 
-  .dark .glass-tier-3 {
-    background: rgba(255, 255, 255, 0.15);
-  }
-
-  /* Glass Button Glow */
+  /* Retired glow. Kept as a no-op so old call sites don't break. */
   .glass-glow {
-    box-shadow: 0 0 20px -5px var(--primary);
-    transition: box-shadow 0.3s ease;
-  }
-
-  .glass-glow:hover {
-    box-shadow: 0 0 30px -5px var(--primary);
+    box-shadow: none;
   }
 }
 
 /* ═══════════════════════════════════════════════════════════
-   ANIMATED BACKGROUND UTILITIES
+   AMBIENT MODE  (Settings -> Appearance -> Ambient backdrop)
+   Opt-in: re-enables the gradient backdrop and frosted surfaces. Every
+   surface keeps at least 82% opacity so text contrast holds over the
+   gradient, which the old 8-12% glass did not.
+   ═══════════════════════════════════════════════════════════ */
+
+:root[data-ambient="on"] {
+  --background: transparent;
+  --card: rgba(253, 253, 253, 0.82);
+  --popover: rgba(253, 253, 253, 0.94);
+  --surface-sunken: rgba(239, 239, 241, 0.7);
+  --sidebar: rgba(253, 253, 253, 0.5);
+  --muted: rgba(22, 23, 27, 0.06);
+  --border: rgba(22, 23, 27, 0.1);
+  --sidebar-border: rgba(22, 23, 27, 0.1);
+}
+
+.dark[data-ambient="on"] {
+  --background: transparent;
+  --card: rgba(22, 23, 26, 0.82);
+  --popover: rgba(27, 28, 32, 0.94);
+  --surface-sunken: rgba(18, 19, 21, 0.7);
+  --sidebar: rgba(14, 15, 17, 0.55);
+  --muted: rgba(255, 255, 255, 0.06);
+  --border: rgba(255, 255, 255, 0.09);
+  --sidebar-border: rgba(255, 255, 255, 0.09);
+}
+
+[data-ambient="on"] .glass-tier-1,
+[data-ambient="on"] .glass-tier-2,
+[data-ambient="on"] .glass-tier-3,
+[data-ambient="on"] [data-slot="card"],
+[data-ambient="on"] [data-slot="sidebar-inner"],
+[data-ambient="on"] [data-slot="sidebar-inset"] {
+  backdrop-filter: blur(calc(20px * var(--refraction-intensity)));
+  -webkit-backdrop-filter: blur(calc(20px * var(--refraction-intensity)));
+}
+
+.ambient-backdrop {
+  display: none;
+}
+[data-ambient="on"] .ambient-backdrop {
+  display: block;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root[data-ambient="on"] {
+    --card: #fdfdfd;
+    --popover: #fdfdfd;
+  }
+  .dark[data-ambient="on"] {
+    --card: #16171a;
+    --popover: #1b1c20;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   MOTION
    ═══════════════════════════════════════════════════════════ */
 
 @layer utilities {
   .animate-blob {
-    animation: blob 7s infinite;
+    animation: blob 14s infinite;
   }
 
   .animation-delay-2000 {
@@ -357,6 +411,17 @@
 
   .animation-delay-4000 {
     animation-delay: 4s;
+  }
+
+  .animate-rise {
+    animation: rise 0.42s var(--ease-out-quint) both;
+  }
+
+  .press {
+    transition: transform 0.12s var(--ease-out-quint);
+  }
+  .press:active {
+    transform: scale(0.98);
   }
 }
 
@@ -370,5 +435,26 @@
   }
   66% {
     transform: translate(-20px, 20px) scale(0.9);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-blob,
+  .animate-rise {
+    animation: none;
+  }
+  .press:active {
+    transform: none;
   }
 }

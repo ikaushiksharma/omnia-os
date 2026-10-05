@@ -8,6 +8,7 @@ import {
   type DragOverEvent,
   DragOverlay,
   type DragStartEvent,
+  KeyboardSensor,
   PointerSensor,
   useSensor,
   useSensors
@@ -16,11 +17,13 @@ import {
   arrayMove,
   horizontalListSortingStrategy,
   SortableContext,
+  sortableKeyboardCoordinates,
   useSortable,
   verticalListSortingStrategy
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { type Column, type Project, type Task, tasksApi } from '@repo/api-client'
+import { Button } from '@repo/ui/components/button'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -32,20 +35,43 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger
 } from '@repo/ui/components/dropdown-menu'
+import { Input } from '@repo/ui/components/input'
+import { Label } from '@repo/ui/components/label'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue
+} from '@repo/ui/components/select'
+import { Switch } from '@repo/ui/components/switch'
+import { Textarea } from '@repo/ui/components/textarea'
 import { cn } from '@repo/ui/lib/utils'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Flag, GripVertical, Lock, MoreHorizontal, Pencil, Plus, Trash2, X } from 'lucide-react'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import {
+  CheckCircle2,
+  GripVertical,
+  Lock,
+  MoreHorizontal,
+  Pencil,
+  Plus,
+  Trash2
+} from 'lucide-react'
+import { useCallback, useEffect, useId, useRef, useState } from 'react'
+import { toast } from 'sonner'
+import { ConfirmDialog } from './confirm-dialog'
+import { PRIORITIES, PriorityBadge, priorityMeta } from './priority'
 import { TaskDetailModal } from './task-detail-modal'
 
-// ─── Priority config ──────────────────────────────────────────────────────────
+const revealOnHover =
+  'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100'
 
-const PRIORITY = {
-  urgent: { label: 'Urgent', color: 'text-red-500', bg: 'bg-red-500/10' },
-  high: { label: 'High', color: 'text-orange-500', bg: 'bg-orange-500/10' },
-  medium: { label: 'Medium', color: 'text-yellow-500', bg: 'bg-yellow-500/10' },
-  low: { label: 'Low', color: 'text-green-500', bg: 'bg-green-500/10' }
-} as const
+function invalidateTaskViews(qc: ReturnType<typeof useQueryClient>) {
+  qc.invalidateQueries({ queryKey: ['my-day'] })
+  qc.invalidateQueries({ queryKey: ['my-day-suggestions'] })
+  qc.invalidateQueries({ queryKey: ['eisenhower'] })
+  qc.invalidateQueries({ queryKey: ['inbox-tasks'] })
+}
 
 // ─── Task Card ────────────────────────────────────────────────────────────────
 
@@ -58,7 +84,7 @@ export function TaskCard({
   task: Task
   projectId?: string
   overlay?: boolean
-  onDelete?: (taskId: string) => void
+  onDelete?: (task: Task) => void
   onOpen?: () => void
 }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
@@ -71,128 +97,91 @@ export function TaskCard({
     transition
   }
 
-  const p = PRIORITY[task.priority as keyof typeof PRIORITY] ?? PRIORITY.medium
-  const isOverdue = task.dueDate && new Date(task.dueDate) < new Date()
+  const isOverdue = !!task.dueDate && new Date(task.dueDate) < new Date()
+
+  const body = (
+    <>
+      <p className="text-sm leading-snug font-medium">{task.title}</p>
+      {task.description && (
+        <p className="line-clamp-2 text-xs text-muted-foreground">{task.description}</p>
+      )}
+      <div className="flex flex-wrap items-center gap-1.5">
+        <PriorityBadge priority={task.priority} />
+        {task.dueDate && (
+          <span
+            className={cn(
+              'rounded-md px-1.5 py-0.5 text-xs tabular-nums',
+              isOverdue ? 'bg-destructive/10 text-destructive' : 'bg-muted text-muted-foreground'
+            )}
+          >
+            {isOverdue && <span className="sr-only">Overdue, </span>}
+            {new Date(task.dueDate).toLocaleDateString(undefined, {
+              month: 'short',
+              day: 'numeric'
+            })}
+          </span>
+        )}
+        {task.labels.map((l) => (
+          <span key={l} className="rounded-md bg-muted px-1.5 py-0.5 text-xs text-muted-foreground">
+            {l}
+          </span>
+        ))}
+      </div>
+    </>
+  )
 
   return (
     <div
       ref={setNodeRef}
       style={style}
       className={cn(
-        'group relative rounded-xl border border-border/40 bg-card/80 p-3 shadow-sm select-none',
-        onOpen && 'hover:border-border/70 hover:shadow-md',
+        'group relative rounded-lg border bg-card py-2.5 pr-8 pl-7 shadow-xs select-none',
+        onOpen && 'transition-colors hover:border-input',
         isDragging && !overlay && 'opacity-40',
-        overlay && 'rotate-1 shadow-xl opacity-95'
+        overlay && 'rotate-1 shadow-lg'
       )}
     >
-      {/* drag handle */}
       <button
         type="button"
         {...attributes}
         {...listeners}
-        className="absolute left-1.5 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-40 hover:opacity-80! cursor-grab active:cursor-grabbing text-muted-foreground p-0.5 transition-opacity"
+        aria-label={`Drag ${task.title}`}
+        className={cn(
+          'absolute top-2 left-1 flex size-6 cursor-grab items-center justify-center rounded-md text-muted-foreground outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing',
+          revealOnHover
+        )}
       >
-        <GripVertical className="h-3.5 w-3.5" />
+        <GripVertical className="size-3.5" />
       </button>
 
-      {/* card body — clickable to open detail */}
       {onOpen ? (
         <button
           type="button"
           onClick={onOpen}
-          className="ml-3 w-[calc(100%-1.75rem)] space-y-1.5 text-left"
+          className="w-full space-y-1.5 rounded-sm text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <p className="text-sm leading-snug font-medium">{task.title}</p>
-          {task.description && (
-            <p className="text-[11px] text-muted-foreground line-clamp-2">{task.description}</p>
-          )}
-          <div className="flex items-center gap-1.5 flex-wrap">
-            <span
-              className={cn(
-                'inline-flex items-center gap-0.5 text-[10px] font-medium rounded px-1 py-0.5',
-                p.bg,
-                p.color
-              )}
-            >
-              <Flag className="h-2.5 w-2.5" />
-              {p.label}
-            </span>
-            {task.dueDate && (
-              <span
-                className={cn(
-                  'text-[10px] rounded px-1 py-0.5',
-                  isOverdue ? 'bg-red-500/10 text-red-500' : 'bg-muted/50 text-muted-foreground'
-                )}
-              >
-                {new Date(task.dueDate).toLocaleDateString(undefined, {
-                  month: 'short',
-                  day: 'numeric'
-                })}
-              </span>
-            )}
-            {task.labels.map((l) => (
-              <span
-                key={l}
-                className="text-[10px] rounded px-1 py-0.5 bg-primary/10 text-primary/80"
-              >
-                {l}
-              </span>
-            ))}
-          </div>
+          {body}
         </button>
       ) : (
-        <div className="ml-3 space-y-1.5">
-          <p className="text-sm leading-snug font-medium">{task.title}</p>
-          {task.description && (
-            <p className="text-[11px] text-muted-foreground line-clamp-2">{task.description}</p>
-          )}
-          <div className="flex items-center gap-1.5 flex-wrap">
-            <span
-              className={cn(
-                'inline-flex items-center gap-0.5 text-[10px] font-medium rounded px-1 py-0.5',
-                p.bg,
-                p.color
-              )}
-            >
-              <Flag className="h-2.5 w-2.5" />
-              {p.label}
-            </span>
-            {task.dueDate && (
-              <span
-                className={cn(
-                  'text-[10px] rounded px-1 py-0.5',
-                  isOverdue ? 'bg-red-500/10 text-red-500' : 'bg-muted/50 text-muted-foreground'
-                )}
-              >
-                {new Date(task.dueDate).toLocaleDateString(undefined, {
-                  month: 'short',
-                  day: 'numeric'
-                })}
-              </span>
-            )}
-            {task.labels.map((l) => (
-              <span
-                key={l}
-                className="text-[10px] rounded px-1 py-0.5 bg-primary/10 text-primary/80"
-              >
-                {l}
-              </span>
-            ))}
-          </div>
-        </div>
+        <div className="space-y-1.5">{body}</div>
       )}
 
       {onDelete && (
-        <button
-          type="button"
+        <Button
+          variant="ghost"
+          size="icon-xs"
+          aria-label={`Delete ${task.title}`}
           onClick={(e) => {
             e.stopPropagation()
-            onDelete(task.id)
+            onDelete(task)
           }}
-          className="absolute right-1.5 top-1.5 opacity-0 group-hover:opacity-60 hover:opacity-100! p-0.5 rounded text-muted-foreground hover:text-destructive transition-all"
+          className={cn(
+            'absolute top-2 right-1.5 text-muted-foreground hover:text-destructive',
+            revealOnHover
+          )}
         >
-          <X className="h-3 w-3" />
-        </button>
+          <Trash2 />
+        </Button>
       )}
     </div>
   )
@@ -202,108 +191,113 @@ export function TaskCard({
 
 function AddTaskInline({
   columnId,
+  columnName,
   projectId,
   onAdded
 }: {
   columnId: string
+  columnName: string
   projectId: string
   onAdded: (task: Task) => void
 }) {
   const [open, setOpen] = useState(false)
-  const textareaRef = useRef<HTMLTextAreaElement>(null)
-
-  useEffect(() => {
-    if (open) textareaRef.current?.focus()
-  }, [open])
   const [title, setTitle] = useState('')
-  const [priority, setPriority] = useState('medium')
+  const [priority, setPriority] = useState<string>('medium')
 
   const mutation = useMutation({
-    mutationFn: () => tasksApi.createTask(projectId, { columnId, title, priority }),
+    mutationFn: () => tasksApi.createTask(projectId, { columnId, title: title.trim(), priority }),
     onSuccess: (task) => {
       onAdded(task)
       setTitle('')
       setOpen(false)
-    }
+    },
+    onError: () => toast.error("Couldn't add the task")
   })
+
+  function submit() {
+    if (title.trim() && !mutation.isPending) mutation.mutate()
+  }
 
   if (!open) {
     return (
-      <button
-        type="button"
+      <Button
+        variant="ghost"
+        size="sm"
         onClick={() => setOpen(true)}
-        className="flex w-full items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs text-muted-foreground hover:bg-muted/40 hover:text-foreground transition-colors"
+        className="w-full justify-start text-muted-foreground"
       >
-        <Plus className="h-3.5 w-3.5" /> Add task
-      </button>
+        <Plus />
+        Add task
+      </Button>
     )
   }
 
   return (
-    <div className="rounded-xl border border-primary/30 bg-card/80 p-2.5 space-y-2">
-      <textarea
-        ref={textareaRef}
+    <form
+      className="space-y-2 rounded-lg border bg-card p-2"
+      onSubmit={(e) => {
+        e.preventDefault()
+        submit()
+      }}
+    >
+      <Textarea
+        autoFocus
+        aria-label={`New task in ${columnName}`}
         value={title}
         onChange={(e) => setTitle(e.target.value)}
         onKeyDown={(e) => {
-          if (e.key === 'Enter' && !e.shiftKey && title.trim()) {
+          if (e.key === 'Enter' && !e.shiftKey) {
             e.preventDefault()
-            mutation.mutate()
+            submit()
           }
           if (e.key === 'Escape') setOpen(false)
         }}
-        placeholder="Task title…"
+        placeholder="Task title"
         rows={2}
-        className="w-full resize-none bg-transparent text-sm focus:outline-none placeholder:text-muted-foreground"
+        className="min-h-0 resize-none"
       />
-      <div className="flex items-center justify-between">
-        <select
-          value={priority}
-          onChange={(e) => setPriority(e.target.value)}
-          className="text-xs bg-transparent border border-border/40 rounded px-1.5 py-0.5 focus:outline-none text-muted-foreground"
-        >
-          {Object.entries(PRIORITY).map(([k, v]) => (
-            <option key={k} value={k}>
-              {v.label}
-            </option>
-          ))}
-        </select>
+      <div className="flex items-center justify-between gap-2">
+        <Select value={priority} onValueChange={setPriority}>
+          <SelectTrigger size="sm" aria-label="Priority" className="text-xs">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {PRIORITIES.map((p) => (
+              <SelectItem key={p} value={p}>
+                {priorityMeta(p).label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
         <div className="flex gap-1">
-          <button
-            type="button"
-            onClick={() => setOpen(false)}
-            className="rounded px-2 py-0.5 text-xs text-muted-foreground hover:bg-muted/40 transition-colors"
-          >
+          <Button type="button" variant="ghost" size="sm" onClick={() => setOpen(false)}>
             Cancel
-          </button>
-          <button
-            type="button"
-            disabled={!title.trim() || mutation.isPending}
-            onClick={() => mutation.mutate()}
-            className="rounded px-2 py-0.5 text-xs bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50 transition-colors"
-          >
+          </Button>
+          <Button type="submit" size="sm" disabled={!title.trim() || mutation.isPending}>
             Add
-          </button>
+          </Button>
         </div>
       </div>
-    </div>
+    </form>
   )
 }
 
 // ─── Column colour palette ────────────────────────────────────────────────────
 
 const COLUMN_COLORS = [
-  '#94a3b8', // slate
-  '#f59e0b', // amber
-  '#22c55e', // green
-  '#6366f1', // indigo
-  '#ec4899', // pink
-  '#ef4444', // red
-  '#f97316', // orange
-  '#14b8a6', // teal
-  '#8b5cf6', // violet
-  '#06b6d4' // cyan
+  { value: '#94a3b8', name: 'Slate' },
+  { value: '#f59e0b', name: 'Amber' },
+  { value: '#22c55e', name: 'Green' },
+  { value: '#6366f1', name: 'Indigo' },
+  { value: '#ec4899', name: 'Pink' },
+  { value: '#ef4444', name: 'Red' },
+  { value: '#f97316', name: 'Orange' },
+  { value: '#14b8a6', name: 'Teal' },
+  { value: '#8b5cf6', name: 'Violet' },
+  { value: '#06b6d4', name: 'Cyan' }
 ]
+
+const DEFAULT_COLUMN_COLOR = '#94a3b8'
 
 // ─── Kanban Column ────────────────────────────────────────────────────────────
 
@@ -332,41 +326,47 @@ function KanbanColumn({
     transition
   }
 
-  const [dropdownOpen, setDropdownOpen] = useState(false)
+  const formId = useId()
   const qc = useQueryClient()
+  const [dropdownOpen, setDropdownOpen] = useState(false)
+  const [confirmColumnDelete, setConfirmColumnDelete] = useState(false)
+  const [taskToDelete, setTaskToDelete] = useState<Task | null>(null)
 
-  // Local edit form state — initialised from column props
   const [editName, setEditName] = useState(column.name)
-  const [editColor, setEditColor] = useState(column.color ?? '#94a3b8')
+  const [editColor, setEditColor] = useState(column.color ?? DEFAULT_COLUMN_COLOR)
   const [editIsCompleted, setEditIsCompleted] = useState(column.isCompleted)
 
-  // Keep local state in sync when column prop changes (e.g. after refetch)
   useEffect(() => {
     setEditName(column.name)
-    setEditColor(column.color ?? '#94a3b8')
+    setEditColor(column.color ?? DEFAULT_COLUMN_COLOR)
     setEditIsCompleted(column.isCompleted)
   }, [column.name, column.color, column.isCompleted])
 
   const updateColumnMutation = useMutation({
     mutationFn: (input: { name?: string; color?: string; isCompleted?: boolean }) =>
       tasksApi.updateColumn(projectId, column.id, input),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['project', projectId] })
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['project', projectId] }),
+    onError: () => toast.error("Couldn't update the column")
   })
 
   const deleteColumnMutation = useMutation({
     mutationFn: () => tasksApi.deleteColumn(projectId, column.id),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['project', projectId] })
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['project', projectId] })
+      qc.invalidateQueries({ queryKey: ['projects'] })
+      invalidateTaskViews(qc)
+    },
+    onError: () => toast.error("Couldn't delete the column")
   })
 
   const deleteTaskMutation = useMutation({
     mutationFn: (taskId: string) => tasksApi.deleteTask(projectId, taskId),
     onSuccess: (_, taskId) => {
       onTaskDeleted(column.id, taskId)
-      qc.invalidateQueries({ queryKey: ['my-day'] })
-      qc.invalidateQueries({ queryKey: ['my-day-suggestions'] })
-      qc.invalidateQueries({ queryKey: ['eisenhower'] })
-      qc.invalidateQueries({ queryKey: ['inbox-tasks'] })
-    }
+      qc.invalidateQueries({ queryKey: ['project', projectId] })
+      invalidateTaskViews(qc)
+    },
+    onError: () => toast.error("Couldn't delete the task")
   })
 
   function saveEdit() {
@@ -379,181 +379,167 @@ function KanbanColumn({
   }
 
   const taskIds = tasks.map((t) => t.id)
+  const color = column.color ?? DEFAULT_COLUMN_COLOR
 
   return (
-    <div
+    <section
       ref={setNodeRef}
       style={style}
+      aria-label={column.name}
       className={cn(
-        'flex flex-col w-72 shrink-0 rounded-2xl border border-border/40 bg-muted/20 backdrop-blur-sm',
+        'flex max-h-full w-72 shrink-0 flex-col rounded-xl border bg-surface-sunken',
         isDragging && 'opacity-50'
       )}
     >
-      {/* Column header */}
-      <div className="flex items-center gap-2 px-3 py-2.5 border-b border-border/30">
+      <div className="flex items-center gap-2 py-2 pr-2 pl-1.5">
         <button
           type="button"
           {...attributes}
           {...listeners}
-          className="cursor-grab active:cursor-grabbing text-muted-foreground/40 hover:text-muted-foreground transition-colors"
+          aria-label={`Drag column ${column.name}`}
+          className="flex size-6 cursor-grab items-center justify-center rounded-md text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing"
         >
-          <GripVertical className="h-4 w-4" />
+          <GripVertical className="size-4" />
         </button>
 
-        <div
-          className="h-2 w-2 rounded-full shrink-0"
-          style={{ background: column.color ?? '#94a3b8' }}
-        />
-        <span className="flex-1 text-sm font-semibold truncate">{column.name}</span>
+        <span className="size-2 shrink-0 rounded-full" style={{ background: color }} aria-hidden />
+        <h2 className="flex-1 truncate text-sm font-semibold">{column.name}</h2>
 
-        {/* Completed badge */}
         {column.isCompleted && (
           <span
-            className="inline-flex items-center gap-0.5 text-[10px] font-medium rounded-full px-1.5 py-0.5 bg-emerald-500/10 text-emerald-600 border border-emerald-500/20"
-            title="Tasks in this column are treated as completed"
+            className="inline-flex items-center gap-1 text-xs font-medium text-success"
+            title="Tasks in this column count as done"
           >
-            <Lock className="h-2.5 w-2.5" />
+            <CheckCircle2 className="size-3.5" aria-hidden />
             Done
           </span>
         )}
 
-        <span className="text-xs text-muted-foreground font-medium tabular-nums">
+        <span className="text-xs font-medium text-muted-foreground tabular-nums">
           {tasks.length}
+          <span className="sr-only"> tasks</span>
         </span>
 
-        {/* ⋯ Menu */}
         <DropdownMenu open={dropdownOpen} onOpenChange={setDropdownOpen}>
           <DropdownMenuTrigger asChild>
-            <button
-              type="button"
-              className="p-0.5 rounded text-muted-foreground/50 hover:text-muted-foreground hover:bg-muted/40 transition-colors"
+            <Button
+              variant="ghost"
+              size="icon-xs"
+              aria-label={`Actions for column ${column.name}`}
+              className="text-muted-foreground"
             >
-              <MoreHorizontal className="h-3.5 w-3.5" />
-            </button>
+              <MoreHorizontal />
+            </Button>
           </DropdownMenuTrigger>
 
-          <DropdownMenuContent align="end" className="w-44">
-            {/* Edit column → submenu */}
+          <DropdownMenuContent align="end" className="w-48">
             <DropdownMenuSub>
               <DropdownMenuSubTrigger>
-                <Pencil className="h-3.5 w-3.5" />
+                <Pencil />
                 Edit column
               </DropdownMenuSubTrigger>
               <DropdownMenuPortal>
                 <DropdownMenuSubContent
-                  className="w-64 p-3 space-y-3"
+                  className="w-64 p-3"
                   onInteractOutside={(e) => e.preventDefault()}
                   onPointerDownOutside={(e) => e.preventDefault()}
                 >
-                  {/* Name */}
-                  <div className="space-y-1">
-                    <label
-                      htmlFor="col-name"
-                      className="text-[11px] font-medium text-muted-foreground uppercase tracking-wide"
-                    >
-                      Label
-                    </label>
-                    <input
-                      id="col-name"
-                      value={editName}
-                      onChange={(e) => setEditName(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter') saveEdit()
-                        if (e.key === 'Escape') setDropdownOpen(false)
-                      }}
-                      placeholder="Column name"
-                      className="w-full bg-muted/30 border border-border/40 rounded-lg px-2.5 py-1.5 text-sm focus:outline-none focus:border-primary/50 transition-colors"
-                    />
-                  </div>
+                  <form
+                    className="space-y-3"
+                    onSubmit={(e) => {
+                      e.preventDefault()
+                      saveEdit()
+                    }}
+                  >
+                    <div className="space-y-1.5">
+                      <Label htmlFor={`${formId}-name`} className="text-xs">
+                        Column name
+                      </Label>
+                      <Input
+                        id={`${formId}-name`}
+                        value={editName}
+                        onChange={(e) => setEditName(e.target.value)}
+                        onKeyDown={(e) => {
+                          e.stopPropagation()
+                          if (e.key === 'Escape') setDropdownOpen(false)
+                        }}
+                        className="h-8"
+                      />
+                    </div>
 
-                  {/* Color swatches */}
-                  <div className="space-y-1.5">
-                    <label
-                      htmlFor="color"
-                      className="text-[11px] font-medium text-muted-foreground uppercase tracking-wide"
-                    >
-                      Color
-                    </label>
-                    <div className="flex flex-wrap gap-1.5">
-                      {COLUMN_COLORS.map((c) => (
-                        <button
-                          key={c}
-                          type="button"
-                          onClick={() => setEditColor(c)}
-                          className={cn(
-                            'h-5 w-5 rounded-full border-2 transition-transform hover:scale-110',
-                            editColor === c ? 'border-foreground scale-110' : 'border-transparent'
-                          )}
-                          style={{ background: c }}
-                          title={c}
+                    <fieldset className="space-y-1.5">
+                      <legend className="mb-1.5 text-xs font-medium">Colour</legend>
+                      <div className="flex flex-wrap gap-1.5">
+                        {COLUMN_COLORS.map((c) => (
+                          <button
+                            key={c.value}
+                            type="button"
+                            aria-label={c.name}
+                            aria-pressed={editColor === c.value}
+                            onClick={() => setEditColor(c.value)}
+                            className={cn(
+                              'size-5 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-popover',
+                              editColor === c.value &&
+                                'ring-2 ring-foreground ring-offset-1 ring-offset-popover'
+                            )}
+                            style={{ background: c.value }}
+                          />
+                        ))}
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <input
+                          type="color"
+                          aria-label="Custom colour"
+                          value={editColor}
+                          onChange={(e) => setEditColor(e.target.value)}
+                          className="size-6 cursor-pointer rounded-md border bg-transparent p-0"
                         />
-                      ))}
-                    </div>
-                    {/* Custom hex */}
-                    <div className="flex items-center gap-1.5">
-                      <input
-                        id="color"
-                        type="color"
-                        value={editColor}
-                        onChange={(e) => setEditColor(e.target.value)}
-                        className="h-5 w-5 rounded cursor-pointer border border-border/40 bg-transparent p-0"
-                      />
-                      <input
-                        id="hex-color"
-                        value={editColor}
-                        onChange={(e) => setEditColor(e.target.value)}
-                        className="flex-1 bg-muted/30 border border-border/40 rounded px-2 py-0.5 text-xs font-mono focus:outline-none focus:border-primary/50 transition-colors"
-                        placeholder="#000000"
-                        maxLength={7}
-                      />
-                    </div>
-                  </div>
+                        <Input
+                          aria-label="Hex colour"
+                          value={editColor}
+                          onChange={(e) => setEditColor(e.target.value)}
+                          onKeyDown={(e) => e.stopPropagation()}
+                          className="h-7 flex-1 font-mono text-xs md:text-xs"
+                          placeholder="#000000"
+                          maxLength={7}
+                        />
+                      </div>
+                    </fieldset>
 
-                  {/* isCompleted toggle */}
-                  <div className="flex items-center justify-between rounded-lg bg-muted/30 border border-border/30 px-2.5 py-2">
-                    <div className="space-y-0.5">
-                      <p className="text-xs font-medium">Mark as Completed</p>
-                      <p className="text-[10px] text-muted-foreground leading-tight">
-                        Tasks here count as done
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      role="switch"
-                      aria-checked={editIsCompleted}
-                      onClick={() => setEditIsCompleted((v) => !v)}
-                      className={cn(
-                        'relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors',
-                        editIsCompleted ? 'bg-emerald-500' : 'bg-muted-foreground/30'
-                      )}
-                    >
-                      <span
-                        className={cn(
-                          'pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-lg transition-transform',
-                          editIsCompleted ? 'translate-x-4' : 'translate-x-0'
-                        )}
+                    <div className="flex items-center justify-between gap-3 rounded-lg border bg-surface-sunken px-2.5 py-2">
+                      <div className="space-y-0.5">
+                        <Label htmlFor={`${formId}-done`} className="text-xs">
+                          Counts as done
+                        </Label>
+                        <p className="text-xs text-muted-foreground">Tasks here are completed</p>
+                      </div>
+                      <Switch
+                        id={`${formId}-done`}
+                        checked={editIsCompleted}
+                        onCheckedChange={setEditIsCompleted}
                       />
-                    </button>
-                  </div>
+                    </div>
 
-                  {/* Actions */}
-                  <div className="flex gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => setDropdownOpen(false)}
-                      className="flex-1 text-xs rounded-lg px-2 py-1.5 border border-border/40 text-muted-foreground hover:bg-muted/40 transition-colors"
-                    >
-                      Cancel
-                    </button>
-                    <button
-                      type="button"
-                      disabled={updateColumnMutation.isPending}
-                      onClick={saveEdit}
-                      className="flex-1 text-xs rounded-lg px-2 py-1.5 bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50 transition-colors"
-                    >
-                      {updateColumnMutation.isPending ? 'Saving…' : 'Save'}
-                    </button>
-                  </div>
+                    <div className="flex gap-1.5">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="flex-1"
+                        onClick={() => setDropdownOpen(false)}
+                      >
+                        Cancel
+                      </Button>
+                      <Button
+                        type="submit"
+                        size="sm"
+                        className="flex-1"
+                        disabled={updateColumnMutation.isPending}
+                      >
+                        {updateColumnMutation.isPending ? 'Saving…' : 'Save'}
+                      </Button>
+                    </div>
+                  </form>
                 </DropdownMenuSubContent>
               </DropdownMenuPortal>
             </DropdownMenuSub>
@@ -562,15 +548,12 @@ function KanbanColumn({
 
             {column.isCompleted ? (
               <DropdownMenuItem disabled>
-                <Lock className="h-3.5 w-3.5" />
-                Cannot delete
+                <Lock />
+                Done column can't be deleted
               </DropdownMenuItem>
             ) : (
-              <DropdownMenuItem
-                variant="destructive"
-                onSelect={() => deleteColumnMutation.mutate()}
-              >
-                <Trash2 className="h-3.5 w-3.5" />
+              <DropdownMenuItem variant="destructive" onSelect={() => setConfirmColumnDelete(true)}>
+                <Trash2 />
                 Delete column
               </DropdownMenuItem>
             )}
@@ -578,102 +561,64 @@ function KanbanColumn({
         </DropdownMenu>
       </div>
 
-      {/* Tasks */}
-      <div className="flex-1 overflow-y-auto p-2 space-y-2 min-h-15">
+      <div className="min-h-16 flex-1 space-y-2 overflow-y-auto px-2 pb-2">
         <SortableContext items={taskIds} strategy={verticalListSortingStrategy}>
           {tasks.map((task) => (
             <TaskCard
               key={task.id}
               task={task}
               projectId={projectId}
-              onDelete={(id) => deleteTaskMutation.mutate(id)}
+              onDelete={setTaskToDelete}
               onOpen={() => onOpenTask(task.id)}
             />
           ))}
         </SortableContext>
+        {tasks.length === 0 && (
+          <p className="rounded-lg border border-dashed px-3 py-5 text-center text-xs text-muted-foreground">
+            No tasks. Drop one here or add one below.
+          </p>
+        )}
       </div>
 
-      {/* Add task */}
-      <div className="p-2 border-t border-border/30">
+      <div className="border-t p-2">
         <AddTaskInline
           columnId={column.id}
+          columnName={column.name}
           projectId={projectId}
           onAdded={(task) => onTaskAdded(column.id, task)}
         />
       </div>
-    </div>
-  )
-}
 
-// ─── Add Column Button ────────────────────────────────────────────────────────
-
-export function AddColumn({
-  projectId,
-  onAdded
-}: {
-  projectId: string
-  onAdded: (col: Column) => void
-}) {
-  const [open, setOpen] = useState(false)
-  const [name, setName] = useState('')
-  const inputRef = useRef<HTMLInputElement>(null)
-
-  useEffect(() => {
-    if (open) inputRef.current?.focus()
-  }, [open])
-
-  const mutation = useMutation({
-    mutationFn: () => tasksApi.createColumn(projectId, { name }),
-    onSuccess: (col) => {
-      onAdded(col)
-      setName('')
-      setOpen(false)
-    }
-  })
-
-  if (!open) {
-    return (
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className="flex h-10 w-72 shrink-0 items-center justify-center gap-1.5 rounded-2xl border border-dashed border-border/50 text-xs text-muted-foreground hover:border-border hover:text-foreground hover:bg-muted/20 transition-all"
-      >
-        <Plus className="h-3.5 w-3.5" /> Add column
-      </button>
-    )
-  }
-
-  return (
-    <div className="w-72 shrink-0 rounded-2xl border border-primary/30 bg-muted/20 p-3 space-y-2">
-      <input
-        ref={inputRef}
-        placeholder="Column name"
-        value={name}
-        onChange={(e) => setName(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' && name.trim()) mutation.mutate()
-          if (e.key === 'Escape') setOpen(false)
-        }}
-        className="w-full bg-transparent text-sm focus:outline-none placeholder:text-muted-foreground border border-border/40 rounded-lg px-2 py-1.5"
+      <ConfirmDialog
+        open={confirmColumnDelete}
+        onOpenChange={setConfirmColumnDelete}
+        title={`Delete column "${column.name}"?`}
+        description={
+          tasks.length
+            ? `Its ${tasks.length} task${tasks.length !== 1 ? 's' : ''} will be deleted too. This can't be undone.`
+            : "This can't be undone."
+        }
+        confirmLabel="Delete column"
+        onConfirm={() => deleteColumnMutation.mutate()}
       />
-      <div className="flex justify-end gap-1.5">
-        <button
-          type="button"
-          onClick={() => setOpen(false)}
-          className="text-xs text-muted-foreground hover:text-foreground px-2 py-1 rounded hover:bg-muted/40 transition-colors"
-        >
-          Cancel
-        </button>
-        <button
-          type="button"
-          disabled={!name.trim() || mutation.isPending}
-          onClick={() => mutation.mutate()}
-          className="text-xs bg-primary text-primary-foreground px-3 py-1 rounded hover:bg-primary/90 disabled:opacity-50 transition-colors"
-        >
-          Add
-        </button>
-      </div>
-    </div>
+      <ConfirmDialog
+        open={!!taskToDelete}
+        onOpenChange={(open) => {
+          if (!open) setTaskToDelete(null)
+        }}
+        title="Delete this task?"
+        description={
+          taskToDelete
+            ? `"${taskToDelete.title}" will be deleted. This can't be undone.`
+            : undefined
+        }
+        confirmLabel="Delete task"
+        onConfirm={() => {
+          if (taskToDelete) deleteTaskMutation.mutate(taskToDelete.id)
+          setTaskToDelete(null)
+        }}
+      />
+    </section>
   )
 }
 
@@ -689,6 +634,12 @@ function buildBoardState(columns: Column[]): BoardState {
   return state
 }
 
+function sortColumns(columns: Column[]) {
+  return [...columns].sort((a, b) => a.position - b.position)
+}
+
+type Snapshot = { columns: Column[]; boardState: BoardState }
+
 // ─── Kanban Board (main) ──────────────────────────────────────────────────────
 
 export function KanbanBoard({
@@ -699,9 +650,8 @@ export function KanbanBoard({
   registerColumnAdded?: (fn: (col: Column) => void) => void
 }) {
   const qc = useQueryClient()
-  const [columns, setColumns] = useState<Column[]>(
-    [...project.columns].sort((a, b) => a.position - b.position)
-  )
+  // Local copies so drags feel instant; they re-sync whenever the project query refetches.
+  const [columns, setColumns] = useState<Column[]>(() => sortColumns(project.columns))
   const [boardState, setBoardState] = useState<BoardState>(() => buildBoardState(project.columns))
   const [openTaskId, setOpenTaskId] = useState<string | null>(null)
 
@@ -709,8 +659,25 @@ export function KanbanBoard({
   const [activeType, setActiveType] = useState<'task' | 'column' | null>(null)
   const [activeTask, setActiveTask] = useState<Task | null>(null)
   const dragSourceColRef = useRef<string | null>(null)
+  const snapshotRef = useRef<Snapshot | null>(null)
+  const draggingRef = useRef(false)
 
-  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }))
+  useEffect(() => {
+    if (draggingRef.current) return
+    setColumns(sortColumns(project.columns))
+    setBoardState(buildBoardState(project.columns))
+  }, [project])
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+  )
+
+  const restore = useCallback((snapshot: Snapshot | null | undefined) => {
+    if (!snapshot) return
+    setColumns(snapshot.columns)
+    setBoardState(snapshot.boardState)
+  }, [])
 
   const moveTaskMutation = useMutation({
     mutationFn: ({
@@ -722,13 +689,25 @@ export function KanbanBoard({
       columnId: string
       position: number
     }) => tasksApi.moveTask(project.id, taskId, { columnId, position }),
-    onSuccess: () => {
+    onMutate: () => ({ snapshot: snapshotRef.current }),
+    onError: (_err, _vars, ctx) => {
+      restore(ctx?.snapshot)
+      toast.error("Couldn't move the task")
+    },
+    onSettled: () => {
       qc.invalidateQueries({ queryKey: ['project', project.id] })
+      invalidateTaskViews(qc)
     }
   })
 
   const reorderColumnsMutation = useMutation({
-    mutationFn: (columnIds: string[]) => tasksApi.reorderColumns(project.id, columnIds)
+    mutationFn: (columnIds: string[]) => tasksApi.reorderColumns(project.id, columnIds),
+    onMutate: () => ({ snapshot: snapshotRef.current }),
+    onError: (_err, _vars, ctx) => {
+      restore(ctx?.snapshot)
+      toast.error("Couldn't reorder the columns")
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: ['project', project.id] })
   })
 
   const findColumnOfTask = useCallback(
@@ -751,18 +730,31 @@ export function KanbanBoard({
     return closestCorners(args)
   }, [])
 
-  const onDragStart = useCallback(({ active }: DragStartEvent) => {
-    const data = active.data.current
-    setActiveId(active.id as string)
-    if (data?.type === 'column') {
-      setActiveType('column')
-      dragSourceColRef.current = null
-    } else if (data?.type === 'task') {
-      setActiveType('task')
-      setActiveTask(data.task as Task)
-      dragSourceColRef.current = (data.task as Task).columnId
-    }
+  const resetDrag = useCallback(() => {
+    setActiveId(null)
+    setActiveType(null)
+    setActiveTask(null)
+    dragSourceColRef.current = null
+    draggingRef.current = false
   }, [])
+
+  const onDragStart = useCallback(
+    ({ active }: DragStartEvent) => {
+      const data = active.data.current
+      draggingRef.current = true
+      snapshotRef.current = { columns, boardState }
+      setActiveId(active.id as string)
+      if (data?.type === 'column') {
+        setActiveType('column')
+        dragSourceColRef.current = null
+      } else if (data?.type === 'task') {
+        setActiveType('task')
+        setActiveTask(data.task as Task)
+        dragSourceColRef.current = (data.task as Task).columnId
+      }
+    },
+    [columns, boardState]
+  )
 
   const onDragOver = useCallback(
     ({ active, over }: DragOverEvent) => {
@@ -782,7 +774,6 @@ export function KanbanBoard({
 
       if (!activeColId || !overColId || activeColId === overColId) return
 
-      // Move task from activeCol to overCol at end
       setBoardState((prev) => {
         const activeTasks = prev[activeColId] ?? []
         const overTasks = prev[overColId] ?? []
@@ -798,15 +789,23 @@ export function KanbanBoard({
     [activeType, findColumnOfTask]
   )
 
+  const onDragCancel = useCallback(() => {
+    restore(snapshotRef.current)
+    resetDrag()
+  }, [restore, resetDrag])
+
   const onDragEnd = useCallback(
     ({ active, over }: DragEndEvent) => {
-      setActiveId(null)
-      setActiveType(null)
-      setActiveTask(null)
+      const type = activeType
+      const sourceColId = dragSourceColRef.current
+      resetDrag()
 
-      if (!over) return
+      if (!over) {
+        restore(snapshotRef.current)
+        return
+      }
 
-      if (activeType === 'column') {
+      if (type === 'column') {
         const oldIdx = columns.findIndex((c) => c.id === active.id)
         const newIdx = columns.findIndex((c) => c.id === over.id)
         if (oldIdx !== newIdx && oldIdx !== -1 && newIdx !== -1) {
@@ -817,8 +816,7 @@ export function KanbanBoard({
         return
       }
 
-      if (activeType === 'task') {
-        const sourceColId = dragSourceColRef.current
+      if (type === 'task') {
         const overData = over.data.current
 
         let targetColId: string | undefined
@@ -828,13 +826,12 @@ export function KanbanBoard({
           targetColId = (overData.task as Task)?.columnId
         }
 
-        dragSourceColRef.current = null
+        if (!targetColId || !sourceColId) {
+          restore(snapshotRef.current)
+          return
+        }
 
-        if (!targetColId || !sourceColId) return
-
-        const isCrossColumn = sourceColId !== targetColId
-
-        if (isCrossColumn) {
+        if (sourceColId !== targetColId) {
           const targetColTasks = boardState[targetColId] ?? []
           const overIdx =
             overData?.type === 'task' ? targetColTasks.findIndex((t) => t.id === over.id) : -1
@@ -860,13 +857,12 @@ export function KanbanBoard({
         }
       }
     },
-    [activeType, columns, boardState, moveTaskMutation, reorderColumnsMutation]
+    [activeType, columns, boardState, moveTaskMutation, reorderColumnsMutation, resetDrag, restore]
   )
 
   const handleTaskAdded = useCallback(
     (colId: string, task: Task) => {
       setBoardState((prev) => ({ ...prev, [colId]: [...(prev[colId] ?? []), task] }))
-      // Also refresh for accurate positions
       qc.invalidateQueries({ queryKey: ['project', project.id] })
     },
     [project.id, qc]
@@ -888,7 +884,6 @@ export function KanbanBoard({
     setBoardState((prev) => ({ ...prev, [col.id]: [] }))
   }, [])
 
-  // Expose handleColumnAdded to the parent (e.g. header Add Column button)
   useEffect(() => {
     registerColumnAdded?.(handleColumnAdded)
   }, [registerColumnAdded, handleColumnAdded])
@@ -903,8 +898,9 @@ export function KanbanBoard({
         onDragStart={onDragStart}
         onDragOver={onDragOver}
         onDragEnd={onDragEnd}
+        onDragCancel={onDragCancel}
       >
-        <div className="flex gap-4 overflow-x-auto h-full pb-4 px-6 pt-2">
+        <div className="flex h-full items-start gap-3 overflow-x-auto px-4 py-4 sm:px-6 lg:px-8">
           <SortableContext items={columnIds} strategy={horizontalListSortingStrategy}>
             {columns.map((col) => (
               <KanbanColumn
@@ -924,8 +920,8 @@ export function KanbanBoard({
           {activeType === 'task' && activeTask ? (
             <TaskCard task={activeTask} projectId={project.id} overlay />
           ) : activeType === 'column' && activeId ? (
-            <div className="w-72 rounded-2xl border border-border/60 bg-muted/40 opacity-90 h-16 flex items-center px-4">
-              <span className="text-sm font-semibold text-muted-foreground">
+            <div className="flex h-14 w-72 items-center rounded-xl border bg-surface-sunken px-4 shadow-lg">
+              <span className="text-sm font-semibold">
                 {columns.find((c) => c.id === activeId)?.name}
               </span>
             </div>
@@ -939,14 +935,12 @@ export function KanbanBoard({
           project={project}
           onClose={() => setOpenTaskId(null)}
           onDeleted={(taskId) => {
-            // find which column the task was in
             const colId = Object.entries(boardState).find(([, tasks]) =>
               tasks.some((t) => t.id === taskId)
             )?.[0]
             if (colId) handleTaskDeleted(colId, taskId)
           }}
           onUpdated={(updated) => {
-            // update boardState to reflect changes (priority, description, notes, etc.)
             setBoardState((prev) => {
               const newState = { ...prev }
               const currentColId = Object.entries(prev).find(([, tasks]) =>
@@ -957,7 +951,6 @@ export function KanbanBoard({
                   t.id === updated.id ? { ...t, ...updated } : t
                 )
               }
-              // If column changed, move task
               if (currentColId && updated.columnId !== currentColId) {
                 for (const colId of Object.keys(newState)) {
                   newState[colId] = (newState[colId] ?? []).filter((t) => t.id !== updated.id)
