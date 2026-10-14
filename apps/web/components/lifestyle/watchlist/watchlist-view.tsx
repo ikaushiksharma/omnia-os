@@ -29,7 +29,7 @@ import {
   X
 } from 'lucide-react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { ConfirmSheet } from './confirm-sheet'
 import { ItemListsSheet } from './item-lists-sheet'
@@ -39,6 +39,7 @@ import { type CardMedia, CardSkeletons, MediaCard } from './media-card'
 import { BulkAddToListsSheet, SelectionToolbar } from './selection-toolbar'
 import { SharedWatchlistSection } from './shared-watchlist-section'
 import { useWatchlistActions } from './use-watchlist-actions'
+import { VideoPlayerDialog } from './video-player-dialog'
 import { VirtualizedWatchlistGrid } from './virtualized-watchlist-grid'
 import {
   DEFAULT_FILTERS,
@@ -110,6 +111,8 @@ export function WatchlistView() {
   const [sharedFilters, setSharedFilters] = useState<WatchlistFilters>(DEFAULT_FILTERS)
   const [selection, setSelection] = useState<Map<string, WatchlistItem>>(new Map())
   const [sheetItem, setSheetItem] = useState<AddToWatchlistInput | null>(null)
+  const [playingItem, setPlayingItem] = useState<CardMedia | null>(null)
+  const playerTriggerRef = useRef<HTMLButtonElement | null>(null)
   const [bulkAddOpen, setBulkAddOpen] = useState(false)
   const [bulkRemoveAllOpen, setBulkRemoveAllOpen] = useState(false)
 
@@ -311,6 +314,10 @@ export function WatchlistView() {
           listNames={listIds.map((id) => listNameById.get(id) ?? 'a list')}
           isPending={actions.isPending(key)}
           onSave={() => openListsSheet(input)}
+          onPlay={(trigger) => {
+            playerTriggerRef.current = trigger
+            setPlayingItem(media)
+          }}
           onEditLists={() => openListsSheet(input)}
           onSetStatus={(status) => actions.setStatus([input], status)}
           onRemoveFromList={
@@ -645,6 +652,12 @@ export function WatchlistView() {
             </>
           )}
         </TabsContent>
+
+        <VideoPlayerDialog
+          item={playingItem}
+          onClose={() => setPlayingItem(null)}
+          returnFocusTo={playerTriggerRef}
+        />
 
         <ItemListsSheet
           open={sheetItem !== null}

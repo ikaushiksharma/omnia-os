@@ -20,12 +20,14 @@ import {
   Layers,
   Loader2,
   MoreHorizontal,
+  Play,
   Plus,
   Star,
   Trash2
 } from 'lucide-react'
 import Image from 'next/image'
 import { useId, useState } from 'react'
+import { getVidyEmbedUrl } from './vidy-player'
 import { STATUS_LABELS } from './watchlist-keys'
 
 export interface CardMedia {
@@ -188,6 +190,7 @@ interface MediaCardProps {
   listNames?: string[]
   isPending?: boolean
   onSave: () => void
+  onPlay?: (trigger: HTMLButtonElement) => void
   onEditLists: () => void
   onSetStatus: (status: WatchItemStatus) => void
   /** Present only inside one of the user's own lists. */
@@ -206,6 +209,7 @@ export function MediaCard({
   listNames,
   isPending = false,
   onSave,
+  onPlay,
   onEditLists,
   onSetStatus,
   onRemoveFromList,
@@ -328,7 +332,19 @@ export function MediaCard({
           <StarRating value={item.voteAverage} />
         </div>
 
-        <div className="mt-auto flex items-center gap-1 pt-2">
+        {onPlay && getVidyEmbedUrl(item.id, item.mediaType) && (
+          <Button
+            size="sm"
+            className="mt-auto w-full"
+            aria-label={`Watch ${item.title}`}
+            onClick={(event) => onPlay(event.currentTarget)}
+          >
+            <Play data-icon="inline-start" aria-hidden />
+            Watch
+          </Button>
+        )}
+
+        <div className="flex items-center gap-1 pt-2">
           {isSaved ? (
             <>
               <StatusToggle status={status} isPending={isPending} onChange={onSetStatus} />
