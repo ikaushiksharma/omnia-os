@@ -100,7 +100,7 @@ export class BriefingService {
     }
 
     const genAI = new GoogleGenerativeAI(apiKey)
-    const model = genAI.getGenerativeModel({ model: 'gemini-2.5-flash' })
+    const model = genAI.getGenerativeModel({ model: 'gemini-3.8-flash' })
 
     const prompt = `Write a short, friendly 1-2 sentence daily briefing summary for ${name}.
 Tasks: ${tasks.map((t) => `${t.title} (${t.priority})`).join(', ') || 'none'}

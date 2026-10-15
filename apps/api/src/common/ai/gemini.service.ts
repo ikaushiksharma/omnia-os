@@ -1,7 +1,7 @@
 import { GoogleGenerativeAI, type ResponseSchema } from '@google/generative-ai'
 import { Injectable, Logger } from '@nestjs/common'
 
-const MODEL = 'gemini-2.5-flash'
+const MODEL = 'gemini-3.8-flash'
 
 /**
  * Thin wrapper over Gemini so features don't each re-create the client. Every method returns

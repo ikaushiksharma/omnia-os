@@ -1,5 +1,5 @@
-import { Injectable, Logger } from '@nestjs/common'
 import { GoogleGenerativeAI } from '@google/generative-ai'
+import { Injectable, Logger } from '@nestjs/common'
 
 export interface TriageInput {
   messageId: string
@@ -32,7 +32,7 @@ export class AiTriageService {
     }
 
     const genAI = new GoogleGenerativeAI(apiKey)
-    const model = genAI.getGenerativeModel({ model: 'gemini-2.5-flash' })
+    const model = genAI.getGenerativeModel({ model: 'gemini-3.8-flash' })
 
     const prompt = `You are an email triage assistant. Categorize each of the following emails.
 

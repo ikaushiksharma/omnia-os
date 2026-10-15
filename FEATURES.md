@@ -11,15 +11,15 @@ frontend surfaces it**.
 
 ## 1. Architecture at a Glance
 
-| Layer | Tech |
-| --- | --- |
-| Monorepo | Turborepo + Bun workspaces (`apps/*`, `packages/*`) |
-| Backend | NestJS 11, Prisma 7 (PostgreSQL via `@prisma/adapter-pg`), Better Auth |
-| Frontend | Next.js 16 (App Router), React 19, Tailwind CSS v4, TanStack Query v5, TipTap 3 |
-| Shared | `@repo/api-client` (typed fetch layer), `@repo/ui` (shadcn-style components), `@repo/typescript-config` |
-| AI | Google Gemini (`gemini-2.5-flash`) for search, email triage, daily briefing |
-| External | Gmail API, Google Calendar API, TMDB, Resend (email), Web Push (VAPID) |
-| Tooling | Biome (lint + format), Husky (pre-commit format, pre-push build gate), Jest, Docker Compose (Postgres 16) |
+| Layer    | Tech                                                                                                      |
+| -------- | --------------------------------------------------------------------------------------------------------- |
+| Monorepo | Turborepo + Bun workspaces (`apps/*`, `packages/*`)                                                       |
+| Backend  | NestJS 11, Prisma 7 (PostgreSQL via `@prisma/adapter-pg`), Better Auth                                    |
+| Frontend | Next.js 16 (App Router), React 19, Tailwind CSS v4, TanStack Query v5, TipTap 3                           |
+| Shared   | `@repo/api-client` (typed fetch layer), `@repo/ui` (shadcn-style components), `@repo/typescript-config`   |
+| AI       | Google Gemini (`gemini-3.8-flash`) for search, email triage, daily briefing                               |
+| External | Gmail API, Google Calendar API, TMDB, Resend (email), Web Push (VAPID)                                    |
+| Tooling  | Biome (lint + format), Husky (pre-commit format, pre-push build gate), Jest, Docker Compose (Postgres 16) |
 
 ```
 apps/
@@ -95,11 +95,11 @@ body parser disabled (required by Better Auth).
 
 ### Backend — `/api/dashboard`
 
-| Endpoint | Purpose |
-| --- | --- |
-| `GET /` | Full dashboard payload; `?days=` (default 30, clamped) |
-| `GET /activity` | Just the time series + trends for a different range |
-| `GET /briefing` | AI daily briefing |
+| Endpoint        | Purpose                                                |
+| --------------- | ------------------------------------------------------ |
+| `GET /`         | Full dashboard payload; `?days=` (default 30, clamped) |
+| `GET /activity` | Just the time series + trends for a different range    |
+| `GET /briefing` | AI daily briefing                                      |
 
 `DashboardService` (~635 lines) builds one aggregated payload from day buckets:
 
@@ -139,15 +139,15 @@ greeting is time-of-day aware.
 
 **Backend — `/api/productivity/projects`** (`ProjectsService`, ~509 lines)
 
-| Method | Route |
-| --- | --- |
-| GET / POST | `/` — list, create (creates default columns) |
-| GET / PATCH / DELETE | `/:projectId` |
-| POST | `/:projectId/columns`, `/:projectId/columns/reorder` |
-| PATCH / DELETE | `/:projectId/columns/:columnId` |
-| POST | `/:projectId/tasks` |
-| PATCH | `/:projectId/tasks/:taskId`, `/:projectId/tasks/:taskId/move` |
-| DELETE | `/:projectId/tasks/:taskId` |
+| Method               | Route                                                         |
+| -------------------- | ------------------------------------------------------------- |
+| GET / POST           | `/` — list, create (creates default columns)                  |
+| GET / PATCH / DELETE | `/:projectId`                                                 |
+| POST                 | `/:projectId/columns`, `/:projectId/columns/reorder`          |
+| PATCH / DELETE       | `/:projectId/columns/:columnId`                               |
+| POST                 | `/:projectId/tasks`                                           |
+| PATCH                | `/:projectId/tasks/:taskId`, `/:projectId/tasks/:taskId/move` |
+| DELETE               | `/:projectId/tasks/:taskId`                                   |
 
 Data model: `Project → Column → Task`, each with `position` for ordering; a column can be flagged
 `isCompleted` (moving a task there completes it). Tasks carry `priority`, `dueDate`, `labels[]`,
@@ -174,15 +174,15 @@ event through `CalendarService.pushTaskToCalendar` (upsert by `taskId`, failures
 
 **Backend — `/api/productivity/todo`**
 
-| Route | Purpose |
-| --- | --- |
-| `GET /my-day` | Tasks committed to today (`myDayDate`) |
-| `GET /my-day/suggestions` | Candidates worth pulling into today |
-| `GET /matrix` | Eisenhower buckets from `isUrgent` × `isImportant` |
-| `GET /backlog` | Everything not scheduled |
-| `GET /calendar` | Tasks with due dates, for calendar rendering |
-| `GET /tasks` / `POST /tasks` | Inbox tasks / quick-add |
-| `GET /completed` | Recently completed |
+| Route                        | Purpose                                            |
+| ---------------------------- | -------------------------------------------------- |
+| `GET /my-day`                | Tasks committed to today (`myDayDate`)             |
+| `GET /my-day/suggestions`    | Candidates worth pulling into today                |
+| `GET /matrix`                | Eisenhower buckets from `isUrgent` × `isImportant` |
+| `GET /backlog`               | Everything not scheduled                           |
+| `GET /calendar`              | Tasks with due dates, for calendar rendering       |
+| `GET /tasks` / `POST /tasks` | Inbox tasks / quick-add                            |
+| `GET /completed`             | Recently completed                                 |
 
 Quick-add tasks land in a **hidden Inbox project** created on demand by `getOrCreateInbox`, so a
 user can capture a task without picking a board.
@@ -200,19 +200,19 @@ user can capture a task without picking a board.
 
 **Backend — `/api/productivity/notes`**
 
-| Route | Purpose |
-| --- | --- |
-| `GET /` | Summaries only (never `content`), keyset-paginated: `?status=active\|archived\|trashed&folderId=&tag=&pinned=&daily=&sort=&order=&cursor=&limit=`; pinned first in the active list |
-| `POST /` | Create (`title?`, `content?`, `tags?`, `folderId?`, `templateKey?`) — defaults to a valid empty doc |
-| `GET /:id`, `PATCH /:id` | Read / update. `PATCH` needs `version` when title, content or tags change and returns **409** if the note moved on; pin/folder changes don't |
-| `DELETE /:id`, `POST /:id/restore`, `DELETE /:id/purge`, `POST /trash/empty` | Trash (30-day retention, purged by the hourly cron) |
-| `POST /:id/archive`, `/unarchive`, `/duplicate`, `POST /bulk` | Lifecycle and bulk actions |
-| `GET /search?q=` | Ranked full-text search (prefix matching, highlighted snippets) |
-| `GET /daily?date=&today=` | Get-or-create the daily note |
-| `GET /counts`, `/tags`, `PATCH /tags`, `/graph`, `/refs?ids=`, `/:id/backlinks` | Sidebar counts, tag list/rename/merge, graph, wikilink titles, backlinks |
-| `GET /:id/versions`, `/:id/versions/:v`, `PUT /:id/versions/:v/restore` | Version history |
-| `GET /export`, `POST /import` | JSON backup |
-| `/folders` (+ `/:folderId`, `/reorder`) | Nested folders |
+| Route                                                                           | Purpose                                                                                                                                                                            |
+| ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /`                                                                         | Summaries only (never `content`), keyset-paginated: `?status=active\|archived\|trashed&folderId=&tag=&pinned=&daily=&sort=&order=&cursor=&limit=`; pinned first in the active list |
+| `POST /`                                                                        | Create (`title?`, `content?`, `tags?`, `folderId?`, `templateKey?`) — defaults to a valid empty doc                                                                                |
+| `GET /:id`, `PATCH /:id`                                                        | Read / update. `PATCH` needs `version` when title, content or tags change and returns **409** if the note moved on; pin/folder changes don't                                       |
+| `DELETE /:id`, `POST /:id/restore`, `DELETE /:id/purge`, `POST /trash/empty`    | Trash (30-day retention, purged by the hourly cron)                                                                                                                                |
+| `POST /:id/archive`, `/unarchive`, `/duplicate`, `POST /bulk`                   | Lifecycle and bulk actions                                                                                                                                                         |
+| `GET /search?q=`                                                                | Ranked full-text search (prefix matching, highlighted snippets)                                                                                                                    |
+| `GET /daily?date=&today=`                                                       | Get-or-create the daily note                                                                                                                                                       |
+| `GET /counts`, `/tags`, `PATCH /tags`, `/graph`, `/refs?ids=`, `/:id/backlinks` | Sidebar counts, tag list/rename/merge, graph, wikilink titles, backlinks                                                                                                           |
+| `GET /:id/versions`, `/:id/versions/:v`, `PUT /:id/versions/:v/restore`         | Version history                                                                                                                                                                    |
+| `GET /export`, `POST /import`                                                   | JSON backup                                                                                                                                                                        |
+| `/folders` (+ `/:folderId`, `/reorder`)                                         | Nested folders                                                                                                                                                                     |
 
 Model: `Note` (`@@map("note")`, user FK, `version`, `plainText`/`excerpt`/`wordCount` derived on
 write, `isPinned`, `archivedAt`, `deletedAt`, `dailyDate`, a generated `tsvector` column with a GIN
@@ -253,11 +253,11 @@ due-dated tasks, plus a manual **Sync** button.
 
 **Backend — `/api/productivity/focus`**
 
-| Route | Purpose |
-| --- | --- |
-| `POST /start` | Start a session (`work` / `short_break` / `long_break`, optional `taskId`) |
-| `POST /:id/end` | End it; `durationSeconds` computed server-side |
-| `GET /history` | Recent sessions (`?limit=`) |
+| Route              | Purpose                                                                                   |
+| ------------------ | ----------------------------------------------------------------------------------------- |
+| `POST /start`      | Start a session (`work` / `short_break` / `long_break`, optional `taskId`)                |
+| `POST /:id/end`    | End it; `durationSeconds` computed server-side                                            |
+| `GET /history`     | Recent sessions (`?limit=`)                                                               |
 | `GET /daily-stats` | Today's `totalFocusSeconds`, `completedPomodoros` (≥25 min work sessions), `sessionCount` |
 
 **Frontend** — `/productivity/focus`: `pomodoro-timer.tsx` with 25/5/15-minute presets, play / pause /
@@ -278,15 +278,15 @@ today is `pending`; `times_per_week` habits streak in weeks and their target shr
 
 **Backend — `/api/lifestyle/habits`**
 
-| Route | Purpose |
-| --- | --- |
-| `GET /`, `POST /`, `GET/PATCH/DELETE /:id` | Habits (no logs embedded). Validated DTOs; `PATCH` can't touch ownership or bookkeeping fields |
-| `PATCH /reorder`, `POST /:id/archive`, `/unarchive` | Ordering and archiving (history kept) |
-| `GET /day?date=&today=` | The Today feed: habits listed that day with log, outcome, current streak and weekly progress |
-| `GET /logs?from=&to=` | Logs for a range (≤ 400 days) |
-| `PUT /:id/logs/:date`, `DELETE /:id/logs/:date` | Log / unlog. Numeric status is derived (`partial` below target, `completed` at it); returns the new streak |
-| `GET /:id/stats` | Stats, month calendar outcomes, weekday breakdown, journal |
-| `GET/PUT /reminders` | Daily check-in and per-habit reminder times |
+| Route                                               | Purpose                                                                                                    |
+| --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `GET /`, `POST /`, `GET/PATCH/DELETE /:id`          | Habits (no logs embedded). Validated DTOs; `PATCH` can't touch ownership or bookkeeping fields             |
+| `PATCH /reorder`, `POST /:id/archive`, `/unarchive` | Ordering and archiving (history kept)                                                                      |
+| `GET /day?date=&today=`                             | The Today feed: habits listed that day with log, outcome, current streak and weekly progress               |
+| `GET /logs?from=&to=`                               | Logs for a range (≤ 400 days)                                                                              |
+| `PUT /:id/logs/:date`, `DELETE /:id/logs/:date`     | Log / unlog. Numeric status is derived (`partial` below target, `completed` at it); returns the new streak |
+| `GET /:id/stats`                                    | Stats, month calendar outcomes, weekday breakdown, journal                                                 |
+| `GET/PUT /reminders`                                | Daily check-in and per-habit reminder times                                                                |
 
 `/api/lifestyle/analytics/overview` returns completion rate vs the previous period, per-habit rates
 and streaks, a daily trend, a 365-day heatmap with relative intensity, and weekday / time-of-day
@@ -315,16 +315,19 @@ the client sends its date as `today`, which the server trusts within ±1 day (`c
 **Backend — `/api/lifestyle/watchlist`** (`WatchlistService`, ~818 lines; TMDB-backed)
 
 Discovery
+
 - `GET /trending`, `GET /search?query=&page=` — proxied to TMDB with `TMDB_API_TOKEN`; poster and
   backdrop paths are rewritten to full `image.tmdb.org` URLs.
 
 Lists
+
 - `GET /lists`, `POST /lists`, `PATCH /lists/:id` (rename), `DELETE /lists/:id`
 - `PATCH /lists/:id/status` — set every item in a list to one status
 - `GET /mine` — the default list (auto-created on first use), `GET /keys` — lightweight membership
   keys for fast client-side "is this saved?" checks
 
 Items
+
 - `POST /` — add, `POST /import` — bulk import by title (TMDB search, first hit, 250 ms delay
   between calls for rate limits; reports `imported` / `failed` / `alreadyExists`)
 - `PUT /:tmdbId/:mediaType/lists` — set which lists an item belongs to
@@ -335,6 +338,7 @@ Items
   independently of the status filter.
 
 Sharing
+
 - `POST /:id/share` creates a `WatchlistInvitation`, `GET /shared` lists lists shared with you.
 - `/api/lifestyle/invitations` — `GET /` pending, `POST /:id/accept`, `POST /:id/reject`.
 
@@ -359,23 +363,23 @@ Uniqueness is enforced by `@@unique([watchlistId, tmdbId, mediaType])`; duplicat
 
 ### Backend — `/api/communications/emails`
 
-| Route | Purpose |
-| --- | --- |
-| `GET /` | Cached inbox, `?page=&pageSize=&urgency=` |
-| `POST /sync` | Pull up to 50 `in:inbox` messages from Gmail into `EmailCache` |
-| `POST /triage` | Run AI triage on untriaged cached mail |
-| `POST /send` | Send (optionally as a thread reply) |
-| `GET /thread/:threadId` | Full thread |
-| `GET /:messageId` | Single message with decoded body |
-| `PATCH /:messageId/read` | Mark read/unread (also modifies the Gmail `UNREAD` label) |
-| `PATCH /:messageId/star` | Star/unstar (Gmail `STARRED` label) |
-| `GET /cron/sync` | Bearer `CRON_SECRET` — sync every Google-linked user |
+| Route                    | Purpose                                                        |
+| ------------------------ | -------------------------------------------------------------- |
+| `GET /`                  | Cached inbox, `?page=&pageSize=&urgency=`                      |
+| `POST /sync`             | Pull up to 50 `in:inbox` messages from Gmail into `EmailCache` |
+| `POST /triage`           | Run AI triage on untriaged cached mail                         |
+| `POST /send`             | Send (optionally as a thread reply)                            |
+| `GET /thread/:threadId`  | Full thread                                                    |
+| `GET /:messageId`        | Single message with decoded body                               |
+| `PATCH /:messageId/read` | Mark read/unread (also modifies the Gmail `UNREAD` label)      |
+| `PATCH /:messageId/star` | Star/unstar (Gmail `STARRED` label)                            |
+| `GET /cron/sync`         | Bearer `CRON_SECRET` — sync every Google-linked user           |
 
 `GmailService` wraps `googleapis`: OAuth client construction from the stored account, automatic
 refresh-token persistence, message list/get/send/modify, header parsing, `From` parsing, and a
 recursive MIME body decoder that prefers `text/html`, falls back to `text/plain`, then the snippet.
 
-`AiTriageService` sends batched `{messageId, subject, fromEmail, snippet}` to `gemini-2.5-flash` and
+`AiTriageService` sends batched `{messageId, subject, fromEmail, snippet}` to `gemini-3.8-flash` and
 gets back `urgency` (`urgent | normal | low`), `aiCategory`
 (`work | personal | newsletter | notification | promotional | other`), and a ≤15-word `aiReason`.
 Without `GEMINI_API_KEY`, or on any parse/API failure, every message defaults to `normal` / `other`
@@ -397,18 +401,18 @@ aware).
 
 ### Backend — `POST /api/search/ask`
 
-`SearchService` (~602 lines) runs a real function-calling loop against `gemini-2.5-flash`:
+`SearchService` (~602 lines) runs a real function-calling loop against `gemini-3.8-flash`:
 
 **Tools exposed to the model**
 
-| Tool | What it queries |
-| --- | --- |
-| `queryTasks` | Tasks — filter by `status` (`active`/`completed`/`all`), `priority`, keyword |
-| `queryNotes` | Notes — keyword over title and tags |
-| `queryEmails` | `EmailCache` — filter by AI `urgency` / `category` / keyword |
-| `queryWatchlist` | Saved movies & TV, optional `mediaType` |
-| `queryHabitsAndLogs` | Habits + logs over a date range (default: last 7 days) |
-| `searchMoviesAndTv` | Live TMDB search for recommendations |
+| Tool                 | What it queries                                                              |
+| -------------------- | ---------------------------------------------------------------------------- |
+| `queryTasks`         | Tasks — filter by `status` (`active`/`completed`/`all`), `priority`, keyword |
+| `queryNotes`         | Notes — keyword over title and tags                                          |
+| `queryEmails`        | `EmailCache` — filter by AI `urgency` / `category` / keyword                 |
+| `queryWatchlist`     | Saved movies & TV, optional `mediaType`                                      |
+| `queryHabitsAndLogs` | Habits + logs over a date range (default: last 7 days)                       |
+| `searchMoviesAndTv`  | Live TMDB search for recommendations                                         |
 
 The loop keeps executing every requested `functionCall`, feeding `functionResponse` parts back,
 until the model emits final text. Along the way it extracts typed **references**
@@ -431,14 +435,14 @@ watchlist directly), habits show recent log status.
 
 ### Backend — `/api/communications/notifications`
 
-| Route | Purpose |
-| --- | --- |
-| `GET /vapid-public-key` | Public key for the browser subscription |
-| `POST /subscribe`, `DELETE /unsubscribe` | Store / remove a `PushSubscription` (endpoint is unique) |
-| `GET /subscription?endpoint=` | Whether the server still holds this browser's subscription |
-| `POST /test` | Send a test notification |
-| `GET /cron/hourly` | Bearer `CRON_SECRET` — reminders, briefing, digest and note-trash purge |
-| `GET /cron/reminders`, `/cron/briefing`, `/cron/digest` | Bearer `CRON_SECRET` — individual jobs |
+| Route                                                   | Purpose                                                                 |
+| ------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `GET /vapid-public-key`                                 | Public key for the browser subscription                                 |
+| `POST /subscribe`, `DELETE /unsubscribe`                | Store / remove a `PushSubscription` (endpoint is unique)                |
+| `GET /subscription?endpoint=`                           | Whether the server still holds this browser's subscription              |
+| `POST /test`                                            | Send a test notification                                                |
+| `GET /cron/hourly`                                      | Bearer `CRON_SECRET` — reminders, briefing, digest and note-trash purge |
+| `GET /cron/reminders`, `/cron/briefing`, `/cron/digest` | Bearer `CRON_SECRET` — individual jobs                                  |
 
 - **Web Push** via `web-push` with VAPID. A `410`/`404` prunes the dead subscription.
 - Everything is matched against each user's **local** hour (`User.timezone`): a 20:00 reminder fires
@@ -531,20 +535,20 @@ calendar events, `(userId, startedAt)` on focus sessions).
 
 ## 11. Configuration
 
-| Variable | Used by |
-| --- | --- |
-| `DATABASE_URL` | Prisma / Better Auth |
-| `BETTER_AUTH_SECRET`, `WEB_URL`, `HTTPS_ENABLED` | Auth |
-| `GOOGLE_CLIENT_ID` / `_SECRET` | Google login, Gmail, Calendar |
-| `GITHUB_CLIENT_ID` / `_SECRET` | GitHub login |
-| `GEMINI_API_KEY` | AI search, email triage, briefing |
-| `TMDB_API_TOKEN` | Watchlist + movie search (`getOrThrow`) |
-| `RESEND_API_KEY`, `RESEND_FROM_EMAIL` | Weekly digest |
-| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | Web push |
-| `CRON_SECRET` | `/cron/*` endpoint auth |
-| `PORT` | API port (default 3000) |
-| `NEXT_PUBLIC_API_BASE_URL` | Next.js `/api/*` rewrite target |
-| `NEXT_PUBLIC_WEB_URL` | Better Auth client base URL |
+| Variable                                                 | Used by                                 |
+| -------------------------------------------------------- | --------------------------------------- |
+| `DATABASE_URL`                                           | Prisma / Better Auth                    |
+| `BETTER_AUTH_SECRET`, `WEB_URL`, `HTTPS_ENABLED`         | Auth                                    |
+| `GOOGLE_CLIENT_ID` / `_SECRET`                           | Google login, Gmail, Calendar           |
+| `GITHUB_CLIENT_ID` / `_SECRET`                           | GitHub login                            |
+| `GEMINI_API_KEY`                                         | AI search, email triage, briefing       |
+| `TMDB_API_TOKEN`                                         | Watchlist + movie search (`getOrThrow`) |
+| `RESEND_API_KEY`, `RESEND_FROM_EMAIL`                    | Weekly digest                           |
+| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | Web push                                |
+| `CRON_SECRET`                                            | `/cron/*` endpoint auth                 |
+| `PORT`                                                   | API port (default 3000)                 |
+| `NEXT_PUBLIC_API_BASE_URL`                               | Next.js `/api/*` rewrite target         |
+| `NEXT_PUBLIC_WEB_URL`                                    | Better Auth client base URL             |
 
 Every AI/email/push integration degrades gracefully when its key is absent — the feature returns a
 sensible default or logs a warning instead of erroring.
