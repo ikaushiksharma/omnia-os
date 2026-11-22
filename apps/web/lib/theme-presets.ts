@@ -267,6 +267,7 @@ export interface ThemeConfig {
   presetId: string
   /** Opt-in gradient backdrop with frosted surfaces. Off = solid surfaces. */
   ambient: boolean
+  reduceMotion: boolean
   refractionIntensity: number
 }
 
@@ -283,6 +284,7 @@ export const MAX_REFRACTION = 2
 export const defaultConfig: ThemeConfig = {
   presetId: 'liquid-glass',
   ambient: false,
+  reduceMotion: false,
   refractionIntensity: 1
 }
 
@@ -299,6 +301,7 @@ export function normalize(raw: unknown): ThemeConfig {
         ? c.presetId
         : defaultConfig.presetId,
     ambient: c.ambient === true,
+    reduceMotion: c.reduceMotion === true,
     refractionIntensity: Number.isFinite(intensity)
       ? Math.min(MAX_REFRACTION, Math.max(MIN_REFRACTION, intensity))
       : defaultConfig.refractionIntensity
@@ -316,5 +319,6 @@ var r=typeof c.refractionIntensity==='number'&&isFinite(c.refractionIntensity)?M
 var e=document.documentElement;
 e.setAttribute('data-theme',id);
 if(c.ambient===true)e.setAttribute('data-ambient','on');
+if(c.reduceMotion===true)e.setAttribute('data-reduce-motion','');
 e.style.setProperty('--refraction-intensity',String(r));
 }catch(_){}})()`

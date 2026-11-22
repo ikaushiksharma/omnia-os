@@ -65,13 +65,16 @@ export function MediaBadge({ type }: { type: string }) {
 }
 
 export function Poster({ url, title }: { url: string | null; title: string }) {
-  return url ? (
+  const [failedUrl, setFailedUrl] = useState<string | null>(null)
+
+  return url && url !== failedUrl ? (
     <Image
       src={url}
       alt={title}
       fill
       className="h-full w-full object-cover"
       sizes="(max-width: 768px) 50vw, (max-width: 1200px) 25vw, 20vw"
+      onError={() => setFailedUrl(url)}
     />
   ) : (
     <div className="flex h-full w-full items-center justify-center bg-surface-sunken text-muted-foreground">
@@ -231,7 +234,7 @@ export function MediaCard({
         selected && 'border-primary ring-2 ring-primary'
       )}
     >
-      <div className="relative aspect-2/3 w-full overflow-hidden bg-surface-sunken">
+      <div className="watchlist-poster relative aspect-2/3 w-full overflow-hidden bg-surface-sunken">
         <Poster url={item.posterUrl ?? null} title={item.title} />
 
         {item.overview && (
@@ -250,7 +253,7 @@ export function MediaCard({
           <div
             id={overviewId}
             className={cn(
-              'pointer-events-none absolute inset-0 z-20 flex flex-col justify-end bg-black/75 p-3 pb-12 transition-opacity duration-200 motion-reduce:transition-none',
+              'watchlist-overview pointer-events-none absolute inset-0 z-20 flex flex-col justify-end bg-black/75 p-3 pb-12',
               showOverview ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
             )}
           >
@@ -335,7 +338,7 @@ export function MediaCard({
         {onPlay && getVidyEmbedUrl(item.id, item.mediaType) && (
           <Button
             size="sm"
-            className="mt-auto w-full"
+            className="press mt-auto w-full"
             aria-label={`Watch ${item.title}`}
             onClick={(event) => onPlay(event.currentTarget)}
           >
@@ -382,7 +385,7 @@ export function MediaCard({
             <Button
               size="sm"
               variant="outline"
-              className="h-8 w-full gap-1.5 text-xs"
+              className="press h-8 w-full gap-1.5 text-xs"
               disabled={isPending}
               aria-label={`Save ${item.title}`}
               onClick={(e) => {

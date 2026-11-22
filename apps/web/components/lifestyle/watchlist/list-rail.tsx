@@ -88,7 +88,7 @@ export function ListRail({ lists, activeId, onSelect, onCreate, isCreating }: Pr
                 className={cn(
                   'inline-flex h-9 shrink-0 items-center gap-2 rounded-full border px-3.5 text-sm font-medium transition-colors',
                   isActive
-                    ? 'border-foreground bg-foreground text-background'
+                    ? 'border-primary bg-primary text-primary-foreground'
                     : 'border-border bg-card text-muted-foreground hover:border-foreground/40 hover:text-foreground'
                 )}
               >
@@ -96,7 +96,7 @@ export function ListRail({ lists, activeId, onSelect, onCreate, isCreating }: Pr
                 <span
                   className={cn(
                     'rounded-full px-1.5 py-0.5 text-xs font-semibold tabular-nums',
-                    isActive ? 'bg-background text-foreground' : 'bg-muted'
+                    isActive ? 'bg-primary-foreground/15' : 'bg-muted'
                   )}
                 >
                   {list.totalItems}

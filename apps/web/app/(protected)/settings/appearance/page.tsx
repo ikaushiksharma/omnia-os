@@ -40,7 +40,8 @@ function useMounted() {
 }
 
 export default function AppearancePage() {
-  const { config, setPreset, setAmbient, setRefractionIntensity, reset } = useThemeStore()
+  const { config, setPreset, setAmbient, setReduceMotion, setRefractionIntensity, reset } =
+    useThemeStore()
   const { theme, resolvedTheme, setTheme } = useTheme()
   const mounted = useMounted()
 
@@ -190,6 +191,24 @@ export default function AppearancePage() {
         )}
       </SettingsSection>
 
+      <SettingsSection title="Motion">
+        <div className="flex items-center justify-between gap-4">
+          <div className="grid gap-1">
+            <Label htmlFor="reduce-motion">Reduce motion</Label>
+            <p id="reduce-motion-description" className="text-sm text-muted-foreground">
+              Keep the ambient backdrop still and reduce decorative movement. Your device’s motion
+              preference also applies.
+            </p>
+          </div>
+          <Switch
+            id="reduce-motion"
+            checked={config.reduceMotion}
+            onCheckedChange={setReduceMotion}
+            aria-describedby="reduce-motion-description"
+          />
+        </div>
+      </SettingsSection>
+
       <div className="flex justify-end">
         <AlertDialog>
           <AlertDialogTrigger asChild>
@@ -202,8 +221,8 @@ export default function AppearancePage() {
             <AlertDialogHeader>
               <AlertDialogTitle>Reset appearance?</AlertDialogTitle>
               <AlertDialogDescription>
-                Color mode goes back to System, the accent to Cobalt, and the ambient backdrop turns
-                off.
+                Color mode goes back to System and the accent to Cobalt. Ambient backdrop and Reduce
+                motion turn off.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>

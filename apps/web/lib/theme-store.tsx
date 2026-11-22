@@ -23,6 +23,7 @@ interface ThemeStore {
   config: ThemeConfig
   setPreset: (presetId: string) => void
   setAmbient: (ambient: boolean) => void
+  setReduceMotion: (reduceMotion: boolean) => void
   setRefractionIntensity: (value: number) => void
   reset: () => void
 }
@@ -43,6 +44,7 @@ function applyThemeToDOM(config: ThemeConfig) {
   root.setAttribute('data-theme', config.presetId)
   if (config.ambient) root.setAttribute('data-ambient', 'on')
   else root.removeAttribute('data-ambient')
+  root.toggleAttribute('data-reduce-motion', config.reduceMotion)
   // Apply refraction intensity
   root.style.setProperty('--refraction-intensity', config.refractionIntensity.toString())
 }
@@ -108,6 +110,10 @@ export function ThemeStoreProvider({ children }: { children: ReactNode }) {
     setConfig((prev) => ({ ...prev, ambient }))
   }, [])
 
+  const setReduceMotion = useCallback((reduceMotion: boolean) => {
+    setConfig((prev) => ({ ...prev, reduceMotion }))
+  }, [])
+
   const setRefractionIntensity = useCallback((value: number) => {
     setConfig((prev) => ({
       ...prev,
@@ -125,6 +131,7 @@ export function ThemeStoreProvider({ children }: { children: ReactNode }) {
         config,
         setPreset,
         setAmbient,
+        setReduceMotion,
         setRefractionIntensity,
         reset
       }}

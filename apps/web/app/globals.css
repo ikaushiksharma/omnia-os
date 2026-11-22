@@ -4,3 +4,49 @@
 .h {
   border: 1px solid red;
 }
+
+.watchlist-filter-bar {
+  background: var(--card);
+}
+
+[data-ambient="on"] .watchlist-glass {
+  background: color-mix(in srgb, var(--popover) 96%, var(--primary));
+  -webkit-backdrop-filter: blur(calc(16px * var(--refraction-intensity)));
+  backdrop-filter: blur(calc(16px * var(--refraction-intensity)));
+  box-shadow:
+    inset 0 1px 0 var(--glass-shine),
+    inset 0 -1px 0 var(--glass-edge),
+    var(--watchlist-surface-shadow, var(--shadow-xs));
+}
+
+.watchlist-glass[data-slot="dialog-content"] {
+  --watchlist-surface-shadow: var(--shadow-lg);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  [data-ambient="on"] .watchlist-glass {
+    background: var(--popover);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-reduce-motion]) .watchlist-poster img {
+    transition: scale 400ms var(--ease-out-quint);
+  }
+
+  :root:not([data-reduce-motion]) .watchlist-poster:focus-within img {
+    scale: 1.025;
+  }
+
+  :root:not([data-reduce-motion]) .watchlist-overview {
+    transition: opacity 200ms var(--ease-out-quint);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    :root:not([data-reduce-motion]) .watchlist-poster:hover img {
+      scale: 1.025;
+    }
+  }
+}

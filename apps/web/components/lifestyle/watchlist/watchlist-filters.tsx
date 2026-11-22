@@ -146,11 +146,12 @@ export function WatchlistFiltersBar({ filters, onChange, totalItems, action }: P
   }
 
   return (
-    <div className="mb-4 flex flex-wrap items-center gap-2">
+    <fieldset className="watchlist-filter-bar watchlist-glass mb-4 flex min-w-0 flex-wrap items-center gap-2 rounded-xl border p-2">
+      <legend className="sr-only">Watchlist filters</legend>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="outline" size="sm" className="h-8 gap-1.5 text-xs">
-            <OrderIcon className="h-3.5 w-3.5" />
+          <Button variant="outline" size="sm" className="press h-11 sm:h-8">
+            <OrderIcon data-icon="inline-start" aria-hidden />
             <span className="sr-only">Sort by </span>
             {activeSort?.label ?? 'Sort'}
           </Button>
@@ -183,9 +184,9 @@ export function WatchlistFiltersBar({ filters, onChange, totalItems, action }: P
           <Button
             variant={narrowingCount > 0 ? 'default' : 'outline'}
             size="sm"
-            className="h-8 gap-1.5 text-xs"
+            className="press h-11 sm:h-8"
           >
-            <SlidersHorizontal className="h-3.5 w-3.5" />
+            <SlidersHorizontal data-icon="inline-start" aria-hidden />
             Filters
             {narrowingCount > 0 && (
               <span className="rounded-full bg-primary-foreground px-1.5 text-xs font-semibold text-primary tabular-nums">
@@ -228,7 +229,7 @@ export function WatchlistFiltersBar({ filters, onChange, totalItems, action }: P
         <Button
           variant="ghost"
           size="sm"
-          className="h-8 text-xs text-muted-foreground"
+          className="press h-11 sm:h-8"
           onClick={() => onChange({ ...filters, genres: [], mediaType: undefined })}
         >
           Clear
@@ -243,6 +244,6 @@ export function WatchlistFiltersBar({ filters, onChange, totalItems, action }: P
         )}
         {action}
       </div>
-    </div>
+    </fieldset>
   )
 }

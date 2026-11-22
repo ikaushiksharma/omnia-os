@@ -23,7 +23,7 @@ export function VideoPlayerDialog({ item, onClose, returnFocusTo }: VideoPlayerD
   return (
     <Dialog open={src !== null} onOpenChange={(open) => !open && onClose()}>
       <DialogContent
-        className="gap-3 p-4 sm:max-w-5xl sm:p-6"
+        className="watchlist-glass gap-3 p-4 sm:max-w-5xl sm:p-6"
         onCloseAutoFocus={(event) => {
           if (returnFocusTo?.current?.isConnected) {
             event.preventDefault()

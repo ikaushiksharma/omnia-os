@@ -449,12 +449,26 @@
   }
 }
 
+:root[data-reduce-motion] {
+  .animate-blob,
+  .animate-rise {
+    animation: none;
+  }
+  .press,
+  .press:active {
+    transition: none;
+    transform: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-blob,
   .animate-rise {
     animation: none;
   }
+  .press,
   .press:active {
+    transition: none;
     transform: none;
   }
 }
