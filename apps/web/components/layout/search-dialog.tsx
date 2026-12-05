@@ -701,7 +701,7 @@ export function SearchDialog() {
 
           {/* Footer hint */}
           <div className="hidden items-center justify-between border-t px-4 py-2 text-xs text-muted-foreground sm:flex">
-            <span>Powered by Gemini 2.5 Flash</span>
+            <span>Powered by Gemini 3.8 Flash</span>
             <div className="flex items-center gap-2">
               {shortcut && (
                 <>
