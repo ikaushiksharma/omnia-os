@@ -35,6 +35,7 @@ export interface CardMedia {
   mediaType: string
   title: string
   overview?: string | null
+  backdropUrl?: string | null
   posterUrl?: string | null
   releaseDate?: string | null
   voteAverage: number
@@ -188,11 +189,13 @@ interface MediaCardProps {
   item: CardMedia
   /** `null` when the title is on none of the user's lists. */
   status: WatchItemStatus | null
+  inList?: boolean
   /** How many of the user's lists hold this title. */
   listCount?: number
   listNames?: string[]
   isPending?: boolean
   onSave: () => void
+  onInfo?: (trigger: HTMLButtonElement) => void
   onPlay?: (trigger: HTMLButtonElement) => void
   onEditLists: () => void
   onSetStatus: (status: WatchItemStatus) => void
@@ -208,11 +211,13 @@ interface MediaCardProps {
 export function MediaCard({
   item,
   status,
+  inList = false,
   listCount = 0,
   listNames,
   isPending = false,
   onSave,
   onPlay,
+  onInfo,
   onEditLists,
   onSetStatus,
   onRemoveFromList,
@@ -234,10 +239,19 @@ export function MediaCard({
         selected && 'border-primary ring-2 ring-primary'
       )}
     >
+      {onInfo && (
+        <button
+          type="button"
+          aria-label={`View details for ${item.title}`}
+          aria-haspopup="dialog"
+          onClick={(event) => onInfo(event.currentTarget)}
+          className="peer/info absolute inset-0 z-10 cursor-pointer outline-none"
+        />
+      )}
       <div className="watchlist-poster relative aspect-2/3 w-full overflow-hidden bg-surface-sunken">
         <Poster url={item.posterUrl ?? null} title={item.title} />
 
-        {item.overview && (
+        {!onInfo && item.overview && (
           // Tap or Enter shows the synopsis; hover-capable pointers also get it on hover.
           <button
             type="button"
@@ -263,7 +277,7 @@ export function MediaCard({
 
         <div className="pointer-events-none absolute top-2 left-2 z-20 flex flex-col items-start gap-1.5">
           <MediaBadge type={item.mediaType} />
-          {status && <StatusPill status={status} />}
+          {status && !inList && <StatusPill status={status} />}
         </div>
 
         {selectable && (
@@ -323,7 +337,7 @@ export function MediaCard({
         )}
       </div>
 
-      <div className="flex flex-1 flex-col gap-1 p-3">
+      <div className="flex flex-1 flex-col gap-1 p-3 peer-focus-visible/info:[&_h3]:underline peer-focus-visible/info:[&_h3]:underline-offset-4">
         <h3 className="line-clamp-2 min-h-10 text-sm font-medium leading-snug" title={item.title}>
           {item.title}
         </h3>
@@ -338,7 +352,7 @@ export function MediaCard({
         {onPlay && getVidyEmbedUrl(item.id, item.mediaType) && (
           <Button
             size="sm"
-            className="press mt-auto w-full"
+            className="press relative z-20 mt-auto w-full"
             aria-label={`Watch ${item.title}`}
             onClick={(event) => onPlay(event.currentTarget)}
           >
@@ -347,7 +361,7 @@ export function MediaCard({
           </Button>
         )}
 
-        <div className="flex items-center gap-1 pt-2">
+        <div className="pointer-events-none relative z-20 flex items-center gap-1 pt-2 [&>*]:pointer-events-auto">
           {isSaved ? (
             <>
               <StatusToggle status={status} isPending={isPending} onChange={onSetStatus} />

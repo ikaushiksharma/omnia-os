@@ -1,4 +1,4 @@
-import { IsEnum, IsIn, IsNumberString, IsOptional, IsString } from 'class-validator'
+import { IsEnum, IsIn, IsNumberString, IsOptional, IsString, MaxLength } from 'class-validator'
 import { MediaType } from './search-watchlist.dto'
 import { WatchItemStatus } from './update-watchlist-item-status.dto'
 
@@ -27,6 +27,11 @@ export class GetWatchlistQueryDto {
   @IsOptional()
   @IsEnum(MediaType)
   mediaType?: MediaType
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  query?: string
 
   /** Narrows the page to one watch state. Status counts are unaffected by it. */
   @IsOptional()

@@ -39,6 +39,24 @@ import { WatchlistService } from './watchlist.service'
 export class WatchlistController {
   constructor(private readonly watchlistService: WatchlistService) {}
 
+  @Get('details/:mediaType/:id')
+  getTitleDetails(@Param('mediaType') mediaType: string, @Param('id', ParseIntPipe) id: number) {
+    return this.watchlistService.getTitleDetails(mediaType, id)
+  }
+
+  @Get('details/tv/:id/season/:season')
+  getSeasonDetails(
+    @Param('id', ParseIntPipe) id: number,
+    @Param('season', ParseIntPipe) season: number
+  ) {
+    return this.watchlistService.getSeasonDetails(id, season)
+  }
+
+  @Get('collections/:id')
+  getCollectionDetails(@Param('id', ParseIntPipe) id: number) {
+    return this.watchlistService.getCollectionDetails(id)
+  }
+
   @Get()
   async getWatchlist(
     @Session() session: UserSession,

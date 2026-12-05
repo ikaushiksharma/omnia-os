@@ -74,6 +74,17 @@
 
   "overrides": [
     {
+      "includes": ["apps/web/components/DarkVeil.jsx", "apps/web/components/DarkVeil.css"],
+      "formatter": { "enabled": false },
+      "linter": {
+        "rules": {
+          "a11y": { "noAriaHiddenOnFocusable": "off" },
+          "correctness": { "useHookAtTopLevel": "off" },
+          "style": { "useExponentiationOperator": "off" }
+        }
+      }
+    },
+    {
       "includes": ["*.tsx", "*.jsx"],
       "linter": {
         "rules": {

@@ -5,12 +5,21 @@ import type {
   MediaItem,
   WatchlistItem,
   WatchlistKey,
-  WatchlistListItem
+  WatchlistListItem,
+  WatchlistStatusCounts
 } from '@repo/api-client'
 import { ApiError, watchlistApi } from '@repo/api-client'
 import { Button } from '@repo/ui/components/button'
 import { Input } from '@repo/ui/components/input'
 import { PageHeader, pageGutter } from '@repo/ui/components/page-header'
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue
+} from '@repo/ui/components/select'
 import { EmptyState, ErrorState } from '@repo/ui/components/state'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@repo/ui/components/tabs'
 import { TooltipProvider } from '@repo/ui/components/tooltip'
@@ -36,6 +45,7 @@ import { ItemListsSheet } from './item-lists-sheet'
 import { ListActionsMenu } from './list-actions'
 import { ListRail } from './list-rail'
 import { type CardMedia, CardSkeletons, MediaCard } from './media-card'
+import { MediaInfoDialog } from './media-info-dialog'
 import { BulkAddToListsSheet, SelectionToolbar } from './selection-toolbar'
 import { SharedWatchlistSection } from './shared-watchlist-section'
 import { useWatchlistActions } from './use-watchlist-actions'
@@ -78,6 +88,7 @@ function mediaItemToCard(item: MediaItem): CardMedia {
     title: item.title,
     overview: item.overview,
     posterUrl: item.posterUrl,
+    backdropUrl: item.backdropUrl,
     releaseDate: item.releaseDate,
     voteAverage: item.voteAverage
   }
@@ -90,6 +101,7 @@ function watchlistItemToCard(item: WatchlistItem): CardMedia {
     title: item.title,
     overview: item.overview,
     posterUrl: item.posterUrl,
+    backdropUrl: item.backdropUrl,
     releaseDate: item.releaseDate,
     voteAverage: item.voteAverage
   }
@@ -105,22 +117,39 @@ export function WatchlistView() {
   const sectionParam = searchParams.get('section')
   const section: Section = isSection(sectionParam) ? sectionParam : 'library'
   const [selectedListId, setSelectedListId] = useState<string | null>(null)
+  const [searchScope, setSearchScope] = useState<'list' | 'global'>('list')
   const [searchInput, setSearchInput] = useState('')
   const [searchQuery, setSearchQuery] = useState('')
   const [libraryFilters, setLibraryFilters] = useState<WatchlistFilters>(DEFAULT_FILTERS)
+  const [lastStatusCounts, setLastStatusCounts] = useState<{
+    listId: string
+    counts: WatchlistStatusCounts
+  } | null>(null)
   const [sharedFilters, setSharedFilters] = useState<WatchlistFilters>(DEFAULT_FILTERS)
   const [selection, setSelection] = useState<Map<string, WatchlistItem>>(new Map())
   const [sheetItem, setSheetItem] = useState<AddToWatchlistInput | null>(null)
+  const [infoItem, setInfoItem] = useState<CardMedia | null>(null)
+  const infoTriggerRef = useRef<HTMLButtonElement | null>(null)
   const [playingItem, setPlayingItem] = useState<CardMedia | null>(null)
   const playerTriggerRef = useRef<HTMLButtonElement | null>(null)
   const [bulkAddOpen, setBulkAddOpen] = useState(false)
   const [bulkRemoveAllOpen, setBulkRemoveAllOpen] = useState(false)
 
-  // Typing searches on its own; the button is only there for the impatient.
+  // Debounce requests and clear selections when the result set changes.
   useEffect(() => {
-    const id = setTimeout(() => setSearchQuery(searchInput.trim()), SEARCH_DEBOUNCE_MS)
+    const nextQuery = searchInput.trim()
+    if (nextQuery === searchQuery) return
+    const id = setTimeout(() => {
+      setSelection(new Map())
+      setSearchQuery(nextQuery)
+    }, SEARCH_DEBOUNCE_MS)
     return () => clearTimeout(id)
-  }, [searchInput])
+  }, [searchInput, searchQuery])
+
+  const isGlobalSearch =
+    (section === 'discover' || (section === 'library' && searchScope === 'global')) &&
+    searchQuery.length > 0
+  const listQuery = section === 'library' && searchScope === 'list' ? searchQuery : ''
 
   // ── Queries ───────────────────────────────────────────────────────────────
 
@@ -169,7 +198,7 @@ export function WatchlistView() {
     fetchNextPage,
     hasNextPage
   } = useInfiniteQuery({
-    queryKey: [...watchlistQueryKeys.items, activeListId, libraryFilters],
+    queryKey: [...watchlistQueryKeys.items, activeListId, libraryFilters, listQuery],
     queryFn: ({ pageParam }) =>
       watchlistApi.getById(activeListId as string, {
         page: pageParam as number,
@@ -178,11 +207,12 @@ export function WatchlistView() {
         order: libraryFilters.order,
         genres: libraryFilters.genres.length ? libraryFilters.genres : undefined,
         mediaType: libraryFilters.mediaType,
-        status: libraryFilters.status
+        status: libraryFilters.status,
+        query: listQuery
       }),
     initialPageParam: 1,
     getNextPageParam: (lastPage) => (lastPage.hasNextPage ? lastPage.page + 1 : undefined),
-    enabled: section === 'library' && !!activeListId
+    enabled: section === 'library' && !!activeListId && !isGlobalSearch
   })
 
   const watchlistItems = useMemo(
@@ -190,7 +220,17 @@ export function WatchlistView() {
     [watchlistData]
   )
   const watchlistTotal = watchlistData?.pages[0]?.total ?? 0
-  const statusCounts = watchlistData?.pages[0]?.statusCounts
+  const currentStatusCounts = watchlistData?.pages[0]?.statusCounts
+  useEffect(() => {
+    if (activeListId && currentStatusCounts) {
+      setLastStatusCounts({ listId: activeListId, counts: currentStatusCounts })
+    }
+  }, [activeListId, currentStatusCounts])
+
+  // Status changes load a new grid, but the counts still belong to the same list.
+  const statusCounts =
+    currentStatusCounts ??
+    (lastStatusCounts?.listId === activeListId ? lastStatusCounts?.counts : undefined)
   const listHasAnyItems = (statusCounts?.wantToWatch ?? 0) + (statusCounts?.watched ?? 0) > 0
 
   const {
@@ -212,7 +252,7 @@ export function WatchlistView() {
   } = useQuery({
     queryKey: watchlistQueryKeys.search(searchQuery),
     queryFn: () => watchlistApi.search(searchQuery),
-    enabled: section === 'discover' && searchQuery.length > 0
+    enabled: isGlobalSearch
   })
   const searchResults = searchData?.results ?? []
 
@@ -299,7 +339,7 @@ export function WatchlistView() {
     (
       media: CardMedia,
       input: AddToWatchlistInput,
-      options?: { listContext?: WatchlistListItem; item?: WatchlistItem }
+      options?: { listContext?: WatchlistListItem; item?: WatchlistItem; shared?: boolean }
     ) => {
       const key = titleKey(input)
       const listIds = listIdsByKey.get(key) ?? []
@@ -310,10 +350,15 @@ export function WatchlistView() {
         <MediaCard
           item={media}
           status={statusByKey.get(key) ?? null}
+          inList={Boolean(selectableItem || options?.shared)}
           listCount={listIds.length}
           listNames={listIds.map((id) => listNameById.get(id) ?? 'a list')}
           isPending={actions.isPending(key)}
           onSave={() => openListsSheet(input)}
+          onInfo={(trigger) => {
+            infoTriggerRef.current = trigger
+            setInfoItem(media)
+          }}
           onPlay={(trigger) => {
             playerTriggerRef.current = trigger
             setPlayingItem(media)
@@ -372,19 +417,45 @@ export function WatchlistView() {
       // own state for the title rather than the owner's.
       const input = watchlistItemToInput(item)
       const key = titleKey(input)
-      return renderCard(watchlistItemToCard(item), {
-        ...input,
-        status: statusByKey.get(key) ?? undefined
-      })
+      return renderCard(
+        watchlistItemToCard(item),
+        { ...input, status: statusByKey.get(key) ?? undefined },
+        { shared: true }
+      )
     },
     [renderCard, statusByKey]
   )
 
   // ── Render ────────────────────────────────────────────────────────────────
 
-  const isSearching = section === 'discover' && searchQuery.length > 0
+  const searchResultsFailed = searchError && searchResults.length === 0
 
-  const searchResultsFailed = isSearching && searchError && searchResults.length === 0
+  const globalResults = isGlobalSearch && (
+    <>
+      <h2 className="mb-4 text-sm font-semibold">Results for “{searchQuery}”</h2>
+      {loadingSearch && searchResults.length === 0 ? (
+        <CardSkeletons />
+      ) : searchResultsFailed ? (
+        <ErrorState
+          title="Search failed"
+          description="We couldn't reach the movie database. Try again in a moment."
+          onRetry={() => refetchSearch()}
+        />
+      ) : searchResults.length === 0 ? (
+        <EmptyState
+          icon={SearchX}
+          title="No results"
+          description="No movies or TV shows matched that search. Try a different term."
+        />
+      ) : (
+        <div className={GRID_CLASS}>
+          {searchResults.map((item) => (
+            <div key={`${item.id}-${item.mediaType}`}>{renderDiscoveryCard(item)}</div>
+          ))}
+        </div>
+      )}
+    </>
+  )
 
   return (
     <TooltipProvider disableHoverableContent>
@@ -408,89 +479,105 @@ export function WatchlistView() {
           </TabsList>
         </PageHeader>
 
+        {section !== 'shared' && (
+          <div className={pageGutter}>
+            <div className="mb-6 flex max-w-xl items-center gap-2">
+              <div className="relative min-w-0 flex-1">
+                <Search
+                  aria-hidden
+                  className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+                />
+                <Input
+                  type="search"
+                  aria-label="Search movies and TV shows"
+                  placeholder={
+                    section === 'library' && searchScope === 'list'
+                      ? 'Search this list'
+                      : 'Search movies and TV shows'
+                  }
+                  maxLength={200}
+                  value={searchInput}
+                  onChange={(event) => {
+                    setSearchInput(event.target.value)
+                    clearSelection()
+                  }}
+                  className="pr-10 pl-9 [&::-webkit-search-cancel-button]:hidden"
+                />
+                {searchInput && (
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    onClick={() => {
+                      setSearchInput('')
+                      setSearchQuery('')
+                      clearSelection()
+                    }}
+                    aria-label="Clear search"
+                    className="absolute top-1/2 right-0.5 -translate-y-1/2 text-muted-foreground"
+                  >
+                    {isGlobalSearch && loadingSearch ? <Loader2 className="animate-spin" /> : <X />}
+                  </Button>
+                )}
+              </div>
+              {section === 'library' && (
+                <Select
+                  value={searchScope}
+                  onValueChange={(scope) => {
+                    setSearchScope(scope === 'global' ? 'global' : 'list')
+                    clearSelection()
+                  }}
+                >
+                  <SelectTrigger aria-label="Search scope" className="shrink-0">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent position="item-aligned">
+                    <SelectGroup>
+                      <SelectItem value="list">This list</SelectItem>
+                      <SelectItem value="global">Global (TMDB)</SelectItem>
+                    </SelectGroup>
+                  </SelectContent>
+                </Select>
+              )}
+            </div>
+          </div>
+        )}
+
         {/* Discover */}
         <TabsContent value="discover" className={pageGutter}>
-          <div className="relative mb-6 max-w-lg">
-            <Search
-              aria-hidden
-              className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-            />
-            <Input
-              type="search"
-              aria-label="Search movies and TV shows"
-              placeholder="Search movies and TV shows"
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-              className="pr-10 pl-9 [&::-webkit-search-cancel-button]:hidden"
-            />
-            {searchInput && (
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                onClick={() => setSearchInput('')}
-                aria-label="Clear search"
-                className="absolute top-1/2 right-0.5 -translate-y-1/2 text-muted-foreground"
-              >
-                {loadingSearch ? <Loader2 className="animate-spin" /> : <X />}
-              </Button>
-            )}
-          </div>
-
-          <div className="mb-4 flex items-baseline gap-2">
-            <h2 className="text-sm font-semibold">
-              {isSearching ? `Results for "${searchQuery}"` : 'Trending this week'}
-            </h2>
-            {isSearching && !searchResultsFailed && (
-              <span className="text-xs text-muted-foreground tabular-nums">
-                {searchResults.length}
-              </span>
-            )}
-          </div>
-
-          {isSearching ? (
-            loadingSearch && searchResults.length === 0 ? (
-              <CardSkeletons />
-            ) : searchResultsFailed ? (
-              <ErrorState
-                title="Search failed"
-                description="We couldn't reach the movie database. Try again in a moment."
-                onRetry={() => refetchSearch()}
-              />
-            ) : searchResults.length === 0 ? (
-              <EmptyState
-                icon={SearchX}
-                title="No results"
-                description="No movies or TV shows matched that search. Try a different term."
-              />
-            ) : (
-              <div className={GRID_CLASS}>
-                {searchResults.map((item) => (
-                  <div key={`${item.id}-${item.mediaType}`}>{renderDiscoveryCard(item)}</div>
-                ))}
-              </div>
-            )
-          ) : loadingTrending ? (
-            <CardSkeletons />
-          ) : trendingError ? (
-            <ErrorState title="Couldn't load trending titles" onRetry={() => refetchTrending()} />
-          ) : trendingItems.length === 0 ? (
-            <EmptyState
-              icon={TrendingUp}
-              title="Nothing trending right now"
-              description="Search above to find a movie or show."
-            />
+          {isGlobalSearch ? (
+            globalResults
           ) : (
-            <div className={GRID_CLASS}>
-              {trendingItems.map((item) => (
-                <div key={`${item.id}-${item.mediaType}`}>{renderDiscoveryCard(item)}</div>
-              ))}
-            </div>
+            <>
+              <h2 className="mb-4 text-sm font-semibold">Trending this week</h2>
+              {loadingTrending ? (
+                <CardSkeletons />
+              ) : trendingError ? (
+                <ErrorState
+                  title="Couldn't load trending titles"
+                  onRetry={() => refetchTrending()}
+                />
+              ) : trendingItems.length === 0 ? (
+                <EmptyState
+                  icon={TrendingUp}
+                  title="Nothing trending right now"
+                  description="Search above to find a movie or show."
+                />
+              ) : (
+                <div className={GRID_CLASS}>
+                  {trendingItems.map((item) => (
+                    <div key={`${item.id}-${item.mediaType}`}>{renderDiscoveryCard(item)}</div>
+                  ))}
+                </div>
+              )}
+            </>
           )}
         </TabsContent>
 
         {/* My lists */}
         <TabsContent value="library" className={pageGutter}>
-          {loadingLists ? (
+          {isGlobalSearch ? (
+            globalResults
+          ) : loadingLists ? (
             <CardSkeletons />
           ) : listsError ? (
             <ErrorState title="Couldn't load your lists" onRetry={() => refetchLists()} />
@@ -544,7 +631,13 @@ export function WatchlistView() {
                       onRetry={() => refetchWatchlist()}
                     />
                   ) : watchlistItems.length === 0 ? (
-                    hasActiveFilters(libraryFilters) ? (
+                    listQuery ? (
+                      <EmptyState
+                        icon={SearchX}
+                        title="No matching titles in this list"
+                        description="Try a different term, adjust the filters, or switch to Global (TMDB)."
+                      />
+                    ) : hasActiveFilters(libraryFilters) ? (
                       <EmptyState
                         icon={SlidersHorizontal}
                         title="Nothing matches these filters"
@@ -583,7 +676,7 @@ export function WatchlistView() {
                         isFetchNextPageError={isFetchNextPageError}
                         onFetchNextPage={fetchNextPage}
                         renderItem={renderLibraryCard}
-                        layoutKey={`${activeList.id}-${libraryFilters.status ?? 'all'}`}
+                        layoutKey={`${activeList.id}-${libraryFilters.status ?? 'all'}-${listQuery}`}
                       />
 
                       <SelectionToolbar
@@ -652,6 +745,12 @@ export function WatchlistView() {
             </>
           )}
         </TabsContent>
+
+        <MediaInfoDialog
+          item={infoItem}
+          onClose={() => setInfoItem(null)}
+          returnFocusTo={infoTriggerRef}
+        />
 
         <VideoPlayerDialog
           item={playingItem}
