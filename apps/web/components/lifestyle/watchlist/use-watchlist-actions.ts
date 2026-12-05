@@ -19,8 +19,14 @@ import type { WatchlistFilters } from './watchlist-filters'
 import { STATUS_LABELS, type TitleRef, titleKey, watchlistQueryKeys } from './watchlist-keys'
 
 type ItemsCache = InfiniteData<PaginatedWatchlistDetail>
-/** `['watchlist', 'items', listId, filters]` */
-type ItemsQueryKey = readonly [string, string, string | null, WatchlistFilters | undefined]
+/** Only the prefix is needed to patch the list cache across search terms. */
+type ItemsQueryKey = readonly [
+  string,
+  string,
+  string | null,
+  WatchlistFilters | undefined,
+  ...unknown[]
+]
 
 function errorMessage(err: unknown, fallback: string): string {
   return err instanceof ApiError ? err.message : fallback

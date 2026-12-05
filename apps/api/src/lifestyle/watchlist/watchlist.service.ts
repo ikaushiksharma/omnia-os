@@ -27,15 +27,17 @@ import type { SetItemListsDto } from './dto/set-item-lists.dto'
 import type { ShareWatchlistDto } from './dto/share-watchlist.dto'
 import type {
   PaginatedMediaItems,
+  TmdbCollectionDetails,
   TmdbMediaItem,
   TmdbPaginatedResponse,
+  TmdbSeasonDetails,
+  TmdbTitleDetails,
   TrendingItem
 } from './interfaces/watchlist.interface'
 
 @Injectable()
 export class WatchlistService {
   private readonly tmdbBaseUrl = 'https://api.themoviedb.org/3'
-  private readonly tmdbImageBase = 'https://image.tmdb.org/t/p/w400'
   private readonly logger = new Logger(WatchlistService.name)
 
   constructor(
@@ -116,11 +118,13 @@ export class WatchlistService {
           .filter((n) => !Number.isNaN(n) && n > 0)
       : []
 
-    // Genre and media type narrow the status counts too, so the filter reads as
-    // a breakdown of what is on screen. Only `status` itself is excluded.
+    // PostgreSQL LIKE treats these characters as wildcards or escape markers.
+    const title = query.query?.trim().replace(/[\\%_]/g, '\\$&')
+    // The counts describe matches across all watch statuses.
     const scopeWhere = {
       ...(genres.length ? { genreIds: { hasSome: genres } } : {}),
-      ...(query.mediaType ? { mediaType: query.mediaType } : {})
+      ...(query.mediaType ? { mediaType: query.mediaType } : {}),
+      ...(title ? { title: { contains: title, mode: 'insensitive' as const } } : {})
     }
 
     return {
@@ -777,6 +781,107 @@ export class WatchlistService {
     return result
   }
 
+  async getTitleDetails(mediaType: string, id: number) {
+    if (mediaType !== 'movie' && mediaType !== 'tv') {
+      throw new BadRequestException('Media type must be movie or tv')
+    }
+
+    this.validateTmdbId(id)
+    const ratingsEndpoint = mediaType === 'movie' ? 'release_dates' : 'content_ratings'
+    const details = await this.fetchTmdbDetails<TmdbTitleDetails>(`/${mediaType}/${id}`, {
+      append_to_response: `credits,images,videos,${ratingsEndpoint}`,
+      include_image_language: 'en,null'
+    })
+    const trailers = details.videos?.results.filter(
+      (video) =>
+        video.site === 'YouTube' && video.type === 'Trailer' && /^[\w-]{11}$/.test(video.key)
+    )
+    const movieRatings = details.release_dates?.results.find((region) => region.iso_3166_1 === 'US')
+    const tvRating = details.content_ratings?.results.find((region) => region.iso_3166_1 === 'US')
+
+    return {
+      overview: details.overview,
+      backdropUrl: this.buildImageUrl(details.backdrop_path, 'w1280'),
+      logoUrl: this.buildImageUrl(details.images?.logos[0]?.file_path, 'w500'),
+      genres: details.genres.map((genre) => genre.name),
+      voteAverage: details.vote_average,
+      voteCount: details.vote_count,
+      runtime: details.runtime ?? null,
+      status: details.status ?? null,
+      certification:
+        movieRatings?.release_dates.find((entry) => entry.certification)?.certification ||
+        tvRating?.rating ||
+        null,
+      trailerKey: (trailers?.find((video) => video.official) ?? trailers?.[0])?.key ?? null,
+      cast: (details.credits?.cast ?? []).slice(0, 16).map((person) => ({
+        id: person.credit_id,
+        name: person.name,
+        character: person.character,
+        profileUrl: this.buildImageUrl(person.profile_path, 'w185')
+      })),
+      seasons: (details.seasons ?? []).map((season) => ({
+        number: season.season_number,
+        name: season.name
+      })),
+      collection: details.belongs_to_collection ?? null
+    }
+  }
+
+  async getSeasonDetails(id: number, season: number) {
+    this.validateTmdbId(id)
+    if (!Number.isSafeInteger(season) || season < 0) {
+      throw new BadRequestException('Invalid season number')
+    }
+    const details = await this.fetchTmdbDetails<TmdbSeasonDetails>(`/tv/${id}/season/${season}`)
+    return details.episodes.map((episode) => ({
+      id: episode.id,
+      number: episode.episode_number,
+      season: episode.season_number,
+      title: episode.name,
+      overview: episode.overview,
+      airDate: episode.air_date,
+      runtime: episode.runtime,
+      stillUrl: this.buildImageUrl(episode.still_path, 'w300')
+    }))
+  }
+
+  async getCollectionDetails(id: number) {
+    this.validateTmdbId(id)
+    const collection = await this.fetchTmdbDetails<TmdbCollectionDetails>(`/collection/${id}`)
+    return {
+      name: collection.name,
+      parts: collection.parts.map((part) => ({
+        id: part.id,
+        title: part.title,
+        releaseDate: part.release_date,
+        posterUrl: this.buildImageUrl(part.poster_path, 'w185')
+      }))
+    }
+  }
+
+  private validateTmdbId(id: number) {
+    if (!Number.isSafeInteger(id) || id <= 0) {
+      throw new BadRequestException('Invalid TMDB ID')
+    }
+  }
+
+  private async fetchTmdbDetails<T>(path: string, params?: Record<string, string>): Promise<T> {
+    const token = this.configService.getOrThrow<string>('TMDB_API_TOKEN')
+    try {
+      const response = await axios.get<T>(`${this.tmdbBaseUrl}${path}`, {
+        params: { language: 'en-US', ...params },
+        headers: this.buildHeaders(token),
+        timeout: 8000
+      })
+      return response.data
+    } catch (error) {
+      if (axios.isAxiosError(error) && error.response?.status === 404) {
+        throw new NotFoundException('TMDB details were not found')
+      }
+      this.handleTmdbError(error, 'details')
+    }
+  }
+
   private buildHeaders(token: string): Record<string, string> {
     return {
       accept: 'application/json',
@@ -784,8 +889,8 @@ export class WatchlistService {
     }
   }
 
-  private buildImageUrl(path: string | null): string | null {
-    return path ? `${this.tmdbImageBase}${path}` : null
+  private buildImageUrl(path: string | null | undefined, size = 'w400'): string | null {
+    return path ? `https://image.tmdb.org/t/p/${size}${path}` : null
   }
 
   private mapMediaItem(item: TmdbMediaItem): TrendingItem {

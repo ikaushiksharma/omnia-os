@@ -25,21 +25,19 @@ export function InvitationsInbox() {
       return next
     })
 
-  const {
-    data: invitations = [],
-    isLoading,
-    isError,
-    refetch
-  } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: PENDING_KEY,
     queryFn: invitationsApi.getPending,
     staleTime: 30_000,
     refetchInterval: 60_000
   })
 
+  const invitations = Array.isArray(data) ? data : []
+  const hasInvalidData = data !== undefined && !Array.isArray(data)
+
   const removeFromList = (id: string) =>
     queryClient.setQueryData<InvitationResponse[]>(PENDING_KEY, (prev = []) =>
-      prev.filter((inv) => inv.id !== id)
+      Array.isArray(prev) ? prev.filter((inv) => inv.id !== id) : []
     )
 
   const acceptMutation = useMutation({
@@ -116,7 +114,7 @@ export function InvitationsInbox() {
 
           {isLoading ? (
             <LoadingRows rows={2} className="px-3 pb-3" rowClassName="h-16" />
-          ) : isError && pendingCount === 0 ? (
+          ) : (isError || hasInvalidData) && pendingCount === 0 ? (
             <ErrorState
               compact
               title="Couldn't load notifications"

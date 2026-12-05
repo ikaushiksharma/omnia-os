@@ -165,6 +165,7 @@ export interface ImportWatchlistResult {
 }
 
 export interface WatchlistQueryParams {
+  query?: string
   page?: number
   limit?: number
   sortBy?: 'createdAt' | 'voteAverage' | 'popularity'
@@ -195,11 +196,53 @@ function buildWatchlistParams(params?: WatchlistQueryParams): string {
   if (params.genres?.length) p.set('genres', params.genres.join(','))
   if (params.mediaType) p.set('mediaType', params.mediaType)
   if (params.status) p.set('status', params.status)
+  if (params.query) p.set('query', params.query)
   const str = p.toString()
   return str ? `?${str}` : ''
 }
 
+export interface WatchlistTitleDetails {
+  overview: string
+  backdropUrl: string | null
+  logoUrl: string | null
+  genres: string[]
+  voteAverage: number
+  voteCount: number
+  runtime: number | null
+  status: string | null
+  certification: string | null
+  trailerKey: string | null
+  cast: { id: string; name: string; character: string; profileUrl: string | null }[]
+  seasons: { number: number; name: string }[]
+  collection: { id: number; name: string } | null
+}
+
+export interface WatchlistEpisode {
+  id: number
+  number: number
+  season: number
+  title: string
+  overview: string
+  airDate: string | null
+  runtime: number | null
+  stillUrl: string | null
+}
+
+export interface WatchlistCollection {
+  name: string
+  parts: { id: number; title: string; releaseDate: string; posterUrl: string | null }[]
+}
+
 export const watchlistApi = {
+  getTitleDetails: (mediaType: 'movie' | 'tv', id: number) =>
+    apiFetch<WatchlistTitleDetails>(`/lifestyle/watchlist/details/${mediaType}/${id}`),
+
+  getSeasonDetails: (id: number, season: number) =>
+    apiFetch<WatchlistEpisode[]>(`/lifestyle/watchlist/details/tv/${id}/season/${season}`),
+
+  getCollectionDetails: (id: number) =>
+    apiFetch<WatchlistCollection>(`/lifestyle/watchlist/collections/${id}`),
+
   getWatchlist: (params?: WatchlistQueryParams) =>
     apiFetch<PaginatedWatchlistItems>(`/lifestyle/watchlist${buildWatchlistParams(params)}`),
 

@@ -265,7 +265,7 @@ const presetIds = new Set(themePresets.map((p) => p.id))
 
 export interface ThemeConfig {
   presetId: string
-  /** Opt-in gradient backdrop with frosted surfaces. Off = solid surfaces. */
+  /** Animated backdrop with frosted surfaces. Off = solid surfaces. */
   ambient: boolean
   reduceMotion: boolean
   refractionIntensity: number
@@ -283,7 +283,7 @@ export const MAX_REFRACTION = 2
 
 export const defaultConfig: ThemeConfig = {
   presetId: 'liquid-glass',
-  ambient: false,
+  ambient: true,
   reduceMotion: false,
   refractionIntensity: 1
 }
@@ -300,7 +300,7 @@ export function normalize(raw: unknown): ThemeConfig {
       typeof c.presetId === 'string' && presetIds.has(c.presetId)
         ? c.presetId
         : defaultConfig.presetId,
-    ambient: c.ambient === true,
+    ambient: typeof c.ambient === 'boolean' ? c.ambient : defaultConfig.ambient,
     reduceMotion: c.reduceMotion === true,
     refractionIntensity: Number.isFinite(intensity)
       ? Math.min(MAX_REFRACTION, Math.max(MIN_REFRACTION, intensity))
@@ -318,7 +318,7 @@ var id=ids.indexOf(c.presetId)>-1?c.presetId:'${defaultConfig.presetId}';
 var r=typeof c.refractionIntensity==='number'&&isFinite(c.refractionIntensity)?Math.min(${MAX_REFRACTION},Math.max(${MIN_REFRACTION},c.refractionIntensity)):1;
 var e=document.documentElement;
 e.setAttribute('data-theme',id);
-if(c.ambient===true)e.setAttribute('data-ambient','on');
+if(typeof c.ambient==='boolean'?c.ambient:${defaultConfig.ambient})e.setAttribute('data-ambient','on');
 if(c.reduceMotion===true)e.setAttribute('data-reduce-motion','');
 e.style.setProperty('--refraction-intensity',String(r));
 }catch(_){}})()`

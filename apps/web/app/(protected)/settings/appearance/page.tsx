@@ -150,7 +150,7 @@ export default function AppearancePage() {
 
       <SettingsSection
         title="Ambient backdrop"
-        description="A soft gradient behind translucent panels. Off keeps every surface solid."
+        description="A theme-colored veil behind translucent panels. Off keeps surfaces solid."
         action={
           <Switch
             id="ambient-backdrop"
@@ -221,8 +221,8 @@ export default function AppearancePage() {
             <AlertDialogHeader>
               <AlertDialogTitle>Reset appearance?</AlertDialogTitle>
               <AlertDialogDescription>
-                Color mode goes back to System and the accent to Cobalt. Ambient backdrop and Reduce
-                motion turn off.
+                Color mode goes back to System and the accent to Cobalt. Ambient backdrop turns on
+                and Reduce motion turns off.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>

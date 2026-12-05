@@ -6,15 +6,18 @@ const AUTH_PATHS = [
   '/auth/forgot-password',
   '/auth/verify-email',
   '/privacy-policy',
-  '/terms-of-service',
-  // Let Better Auth handle its own routes (OAuth callbacks, sign-in, etc.)
-  '/api/auth'
+  '/terms-of-service'
 ]
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
 
-  // Pass through auth pages, static assets, and Next.js internals
+  // Let NestJS authenticate API requests and return HTTP errors to API clients.
+  if (pathname === '/api' || pathname.startsWith('/api/')) {
+    return NextResponse.next()
+  }
+
+  // Pass through public pages.
   if (AUTH_PATHS.some((p) => pathname.startsWith(p))) {
     return NextResponse.next()
   }

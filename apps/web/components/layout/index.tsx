@@ -3,6 +3,7 @@ import { TimezoneSync } from '../providers/timezone-sync'
 import { InvitationsInbox } from './invitations-inbox'
 import { SearchDialog } from './search-dialog'
 import { AppSidebar } from './sidebar'
+import { SmoothScrollPanel } from './smooth-scroll'
 import { UserNav } from './user-nav'
 
 /**
@@ -24,9 +25,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             <UserNav />
           </div>
         </header>
-        <div id="main-scroll" className="min-h-0 flex-1 overflow-auto">
-          {children}
-        </div>
+        <SmoothScrollPanel>{children}</SmoothScrollPanel>
       </SidebarInset>
     </SidebarProvider>
   )

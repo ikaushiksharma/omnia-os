@@ -44,6 +44,7 @@
     "date-fns": "catalog:",
     "emojilib": "^4.0.3",
     "idb-keyval": "^6.2.2",
+    "lenis": "^1.3.30",
     "lexical": "0.50.0",
     "lucide-react": "catalog:",
     "mathjs": "^15.2.0",

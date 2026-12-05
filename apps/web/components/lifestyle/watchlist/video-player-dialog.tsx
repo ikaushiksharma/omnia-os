@@ -9,16 +9,22 @@ import {
 } from '@repo/ui/components/dialog'
 import type { RefObject } from 'react'
 import type { CardMedia } from './media-card'
-import { getVidyEmbedUrl } from './vidy-player'
+import { type EpisodeTarget, getVidyEmbedUrl } from './vidy-player'
 
 interface VideoPlayerDialogProps {
   item: CardMedia | null
+  episode?: EpisodeTarget
   onClose: () => void
   returnFocusTo?: RefObject<HTMLButtonElement | null>
 }
 
-export function VideoPlayerDialog({ item, onClose, returnFocusTo }: VideoPlayerDialogProps) {
-  const src = item ? getVidyEmbedUrl(item.id, item.mediaType) : null
+export function VideoPlayerDialog({
+  item,
+  episode,
+  onClose,
+  returnFocusTo
+}: VideoPlayerDialogProps) {
+  const src = item ? getVidyEmbedUrl(item.id, item.mediaType, episode) : null
 
   return (
     <Dialog open={src !== null} onOpenChange={(open) => !open && onClose()}>
@@ -32,7 +38,10 @@ export function VideoPlayerDialog({ item, onClose, returnFocusTo }: VideoPlayerD
         }}
       >
         <DialogHeader>
-          <DialogTitle>{item?.title}</DialogTitle>
+          <DialogTitle>
+            {item?.title}
+            {episode && ` · S${episode.season} E${episode.number}`}
+          </DialogTitle>
           <DialogDescription>
             {item?.mediaType === 'tv'
               ? 'Choose a season and episode in the player’s Episodes menu.'
