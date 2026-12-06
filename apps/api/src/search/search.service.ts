@@ -1,4 +1,10 @@
-import { GoogleGenerativeAI, type Part, SchemaType, type Tool } from '@google/generative-ai'
+import {
+  type Content,
+  GoogleGenerativeAI,
+  type Part,
+  SchemaType,
+  type Tool
+} from '@google/generative-ai'
 import { Injectable, Logger } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
 import { addDaysKey, completionRate, currentStreak, indexLogs, isDayKey } from '@repo/core'
@@ -157,15 +163,6 @@ export class SearchService {
       return { answer: 'AI search is not configured. Please set GEMINI_API_KEY.', references: [] }
     }
 
-    // Restrict which tools are available depending on category filter
-    const allowedTools = this.filterTools(category)
-
-    const genAI = new GoogleGenerativeAI(apiKey)
-    const model = genAI.getGenerativeModel({
-      model: 'gemini-3.8-flash',
-      tools: allowedTools
-    })
-
     // The user's date, not the server's — "today" and "this week" questions depend on it.
     const today = await this.clock.todayOf(userId)
     const systemPrompt = `You are an intelligent personal assistant integrated into Omnia OS — a productivity and lifestyle app.
@@ -175,19 +172,23 @@ When answering, ALWAYS call the relevant functions first to gather real data bef
 After calling functions, synthesize the data into a clear, helpful, friendly answer in markdown.
 Be concise but complete. Use bullet points or short paragraphs. Reference specific items by name when possible.`
 
-    const chat = model.startChat({
-      history: [{ role: 'user', parts: [{ text: systemPrompt }] }]
+    const model = new GoogleGenerativeAI(apiKey).getGenerativeModel({
+      model: 'gemini-3.8-flash',
+      tools: this.filterTools(category),
+      systemInstruction: systemPrompt
     })
 
+    const contents: Content[] = [{ role: 'user', parts: [{ text: query }] }]
     const references: SearchReference[] = []
 
-    let response = await chat.sendMessage(query)
-    let candidate = response.response
+    let result = await model.generateContent({ contents })
 
     // Agentic loop: keep calling functions until model produces final text
     while (true) {
-      const functionCalls = candidate.functionCalls()
-      if (!functionCalls || functionCalls.length === 0) break
+      const { response } = result
+      const functionCalls = response.functionCalls()
+      const modelContent = response.candidates?.[0]?.content
+      if (!functionCalls?.length || !modelContent) break
 
       // Execute each requested tool call
       const toolResultParts: Part[] = []
@@ -206,20 +207,21 @@ Be concise but complete. Use bullet points or short paragraphs. Reference specif
           toolResult = { error: 'Tool call failed, no data available.' }
         }
 
-        toolResultParts.push({
-          functionResponse: {
-            name: fc.name,
-            response: { result: toolResult }
-          }
-        } as unknown as Part)
+        const functionResponse = {
+          id: 'id' in fc && typeof fc.id === 'string' ? fc.id : undefined,
+          name: fc.name,
+          response: { result: toolResult }
+        }
+        toolResultParts.push({ functionResponse })
       }
 
-      // Send tool results back to the model
-      response = await chat.sendMessage(toolResultParts)
-      candidate = response.response
+      // Replay the original model parts to preserve Gemini's thought signatures.
+      // The legacy chat helper sends tool results with the unsupported 'function' role.
+      contents.push({ ...modelContent, role: 'model' }, { role: 'user', parts: toolResultParts })
+      result = await model.generateContent({ contents })
     }
 
-    const answer = candidate.text()
+    const answer = result.response.text()
 
     // Deduplicate references
     const seen = new Set<string>()
