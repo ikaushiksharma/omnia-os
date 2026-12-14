@@ -13,6 +13,7 @@ import {
   AlertDialogTitle
 } from '@repo/ui/components/alert-dialog'
 import { Button } from '@repo/ui/components/button'
+import { IconSwap } from '@repo/ui/components/icon-swap'
 import { Label } from '@repo/ui/components/label'
 import {
   Select,
@@ -181,7 +182,7 @@ export function PomodoroTimer() {
     <div className="mx-auto flex w-full max-w-md flex-col gap-6">
       <section
         aria-label="Timer"
-        className="flex flex-col items-center gap-6 rounded-xl border bg-card px-4 py-6 sm:px-6"
+        className="flex flex-col items-center gap-6 rounded-2xl border bg-card shadow-xs px-4 py-6 sm:px-6"
       >
         <Tabs value={sessionType} onValueChange={(v) => changeType(v as SessionType)}>
           <TabsList aria-label="Session type">
@@ -251,24 +252,20 @@ export function PomodoroTimer() {
         )}
 
         <div className="flex w-full gap-2">
-          {!isActive && (
-            <Button size="lg" onClick={handleStart} disabled={starting} className="flex-1">
-              <Play />
-              Start
-            </Button>
-          )}
-          {running && (
-            <Button size="lg" variant="outline" onClick={handlePause} className="flex-1">
-              <Pause />
-              Pause
-            </Button>
-          )}
-          {isActive && !running && (
-            <Button size="lg" onClick={handleResume} className="flex-1">
-              <Play />
-              Resume
-            </Button>
-          )}
+          <Button
+            size="lg"
+            variant={running ? 'outline' : 'default'}
+            onClick={running ? handlePause : isActive ? handleResume : handleStart}
+            disabled={starting && !running}
+            className="flex-1"
+          >
+            <IconSwap
+              active={running}
+              activeIcon={<Pause className="size-4" />}
+              inactiveIcon={<Play className="size-4" />}
+            />
+            {running ? 'Pause' : isActive ? 'Resume' : 'Start'}
+          </Button>
           {isActive && (
             <Button
               size="icon-lg"
@@ -283,7 +280,7 @@ export function PomodoroTimer() {
         </div>
       </section>
 
-      <section aria-labelledby="focus-today" className="rounded-xl border bg-card p-4">
+      <section aria-labelledby="focus-today" className="rounded-2xl border bg-card shadow-xs p-4">
         <h2 id="focus-today" className="mb-3 text-sm font-medium">
           Today
         </h2>

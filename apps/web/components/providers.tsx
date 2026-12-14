@@ -1,7 +1,9 @@
 'use client'
 import { idbPersister, queryClient } from '@repo/api-client'
+import { TooltipProvider } from '@repo/ui/components/tooltip'
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client'
 import { ThemeStoreProvider } from '@/lib/theme-store'
+import { InteractionMode } from './providers/interaction-mode'
 
 const ONE_DAY_MS = 1000 * 60 * 60 * 24
 
@@ -15,7 +17,12 @@ export function Providers({ children }: { children: React.ReactNode }) {
         buster: '' // bump this string to invalidate all persisted caches on deploy
       }}
     >
-      <ThemeStoreProvider>{children}</ThemeStoreProvider>
+      <ThemeStoreProvider>
+        <TooltipProvider>
+          <InteractionMode />
+          {children}
+        </TooltipProvider>
+      </ThemeStoreProvider>
     </PersistQueryClientProvider>
   )
 }

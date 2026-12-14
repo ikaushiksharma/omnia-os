@@ -22,19 +22,19 @@ function PageHeader({
   return (
     <header
       data-slot="page-header"
-      className={cn('flex flex-col gap-4 px-4 pt-6 pb-4 sm:px-6 lg:px-8', className)}
+      className={cn('flex flex-col gap-4 px-4 pt-7 pb-5 sm:px-6 lg:px-8 lg:pt-9', className)}
       {...props}
     >
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-        <div className="min-w-0 space-y-1">
-          <h1 className="truncate text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
+        <div className="flex min-w-0 flex-col gap-1.5">
+          <h1 className="text-2xl font-semibold tracking-[-0.035em] text-foreground sm:text-3xl">
             {title}
           </h1>
           {description && (
             <p className="max-w-[65ch] text-sm text-muted-foreground">{description}</p>
           )}
         </div>
-        {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
+        {actions && <div className="flex min-w-0 flex-wrap items-center gap-2">{actions}</div>}
       </div>
       {children}
     </header>

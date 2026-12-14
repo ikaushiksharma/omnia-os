@@ -283,7 +283,7 @@ export const MAX_REFRACTION = 2
 
 export const defaultConfig: ThemeConfig = {
   presetId: 'liquid-glass',
-  ambient: true,
+  ambient: false,
   reduceMotion: false,
   refractionIntensity: 1
 }

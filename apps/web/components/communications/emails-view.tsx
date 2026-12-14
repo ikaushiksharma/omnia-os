@@ -2,6 +2,7 @@
 
 import { type EmailListResponse, type EmailSummary, emailApi } from '@repo/api-client'
 import { Button } from '@repo/ui/components/button'
+import { IconSwap } from '@repo/ui/components/icon-swap'
 import { PageHeader, pageGutter } from '@repo/ui/components/page-header'
 import { EmptyState, ErrorState, LoadingRows } from '@repo/ui/components/state'
 import { cn } from '@repo/ui/lib/utils'
@@ -69,7 +70,11 @@ const EmailRow = React.memo(function EmailRow({
         onClick={() => onStar(email)}
         className="mt-0.5 ml-1 text-muted-foreground hover:text-warning"
       >
-        <Star className={cn(email.isStarred && 'fill-warning text-warning')} />
+        <IconSwap
+          active={email.isStarred}
+          activeIcon={<Star className="size-4 fill-warning text-warning" />}
+          inactiveIcon={<Star className="size-4" />}
+        />
       </Button>
 
       <button
@@ -219,7 +224,7 @@ export function EmailsView() {
         description={
           unreadCount > 0 ? `${unreadCount} unread in your inbox` : 'Your inbox, triaged.'
         }
-        className={cn(hasThread && 'max-md:hidden')}
+        className={cn(hasThread && 'max-lg:hidden')}
         actions={
           <>
             <Button
@@ -251,14 +256,14 @@ export function EmailsView() {
       />
 
       <div
-        className={cn(pageGutter, 'flex min-h-0 flex-1 pb-4 sm:pb-6', hasThread && 'max-md:pt-4')}
+        className={cn(pageGutter, 'flex min-h-0 flex-1 pb-4 sm:pb-6', hasThread && 'max-lg:pt-4')}
       >
-        <div className="flex min-h-[28rem] w-full overflow-hidden rounded-xl border bg-card">
+        <div className="flex min-h-[28rem] w-full overflow-hidden rounded-2xl border bg-card shadow-xs">
           <section
             aria-label="Inbox"
             className={cn(
-              'flex w-full shrink-0 flex-col md:w-80 md:border-r lg:w-96',
-              hasThread && 'max-md:hidden'
+              'flex w-full shrink-0 flex-col lg:w-80 lg:border-r xl:w-96',
+              hasThread && 'max-lg:hidden'
             )}
           >
             <fieldset
@@ -340,7 +345,7 @@ export function EmailsView() {
 
           <section
             aria-label="Reader"
-            className={cn('flex min-w-0 flex-1 flex-col', !hasThread && 'max-md:hidden')}
+            className={cn('flex min-w-0 flex-1 flex-col', !hasThread && 'max-lg:hidden')}
           >
             {selectedThreadId ? (
               <ThreadPanel

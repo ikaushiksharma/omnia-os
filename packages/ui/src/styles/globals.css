@@ -12,13 +12,13 @@
   /* Surfaces - solid by default. Layering is carried by lightness steps and
      hairline borders, not by translucency. The translucent "liquid glass"
      look lives behind [data-ambient="on"] further down. */
-  --background: #f5f5f6;
-  --foreground: #16171b;
-  --card: #fdfdfd;
+  --background: #eeefed;
+  --foreground: #171a19;
+  --card: #fcfcfa;
   --card-foreground: #16171b;
   --popover: #fdfdfd;
   --popover-foreground: #16171b;
-  --surface-sunken: #efeff1;
+  --surface-sunken: #e8ebe8;
 
   /* Accent layer (overridden per preset in themes.css) */
   --primary: #2f54c7;
@@ -26,16 +26,16 @@
   --secondary: #0e7490;
   --secondary-foreground: #ffffff;
 
-  --muted: #ececee;
-  --muted-foreground: #5f6169;
+  --muted: #e9ece9;
+  --muted-foreground: #5c6460;
   --accent: rgba(47, 84, 199, 0.1);
   --accent-foreground: #23409c;
   --destructive: #d42a3a;
   --destructive-foreground: #ffffff;
   --success: #12805c;
   --warning: #b45309;
-  --border: #e2e3e7;
-  --input: #d9dadf;
+  --border: #dfe4df;
+  --input: #d4dad5;
   --ring: #2f54c7;
 
   /* Kept so existing border-glass-border / glass utilities still resolve. In
@@ -50,12 +50,12 @@
   --gradient-to: #d8f1f6;
 
   /* Sidebar sits on the page background; content floats as an inset panel. */
-  --sidebar: #f5f5f6;
+  --sidebar: #eeefed;
   --sidebar-foreground: #16171b;
   --sidebar-primary: #2f54c7;
   --sidebar-accent: rgba(22, 23, 27, 0.06);
   --sidebar-accent-foreground: #16171b;
-  --sidebar-border: #e2e3e7;
+  --sidebar-border: #dfe4df;
   --sidebar-ring: #2f54c7;
 
   /* Charts */
@@ -106,12 +106,14 @@
   --font-sans: var(--font-geist-sans, ui-sans-serif), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-sans);
   --font-mono: var(--font-geist-mono, ui-monospace), ui-monospace, monospace;
-  --radius: 0.625rem;
+  --radius: 0.75rem;
   --spacing: 0.25rem;
 
   /* Ambient blur multiplier. Declared here so ambient surfaces render on the
      first paint; the theme store only overrides it after hydration. */
   --refraction-intensity: 1;
+  --ease-ui-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 .dark {
@@ -305,6 +307,106 @@
   .tabular {
     font-variant-numeric: tabular-nums;
   }
+  button,
+  a,
+  input,
+  textarea,
+  select {
+    -webkit-tap-highlight-color: transparent;
+  }
+  button,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+}
+
+/* Interaction rules apply to portal layers too. Keyboard actions never wait on motion. */
+:root:is([data-input-method="keyboard"], [data-reduce-motion])
+  :is(
+    [data-slot="dialog-content"],
+    [data-slot="dialog-overlay"],
+    [data-slot="alert-dialog-content"],
+    [data-slot="alert-dialog-overlay"],
+    [data-slot="sheet-content"],
+    [data-slot="sheet-overlay"],
+    [data-mobile="true"],
+    [data-slot="select-content"],
+    [data-slot="dropdown-menu-content"],
+    [data-slot="dropdown-menu-sub-content"],
+    [data-slot="popover-content"],
+    [data-slot="switch-thumb"],
+    [data-slot="tooltip-content"],
+    [data-slot="tabs-trigger"]
+  ) {
+  animation: none;
+  transition: none;
+}
+[data-motion="none"] {
+  animation: none;
+  transition: none;
+}
+/* Radix keeps exiting layers mounted until animationend; hold the final frame. */
+:is(
+  [data-slot="dialog-content"],
+  [data-slot="dialog-overlay"],
+  [data-slot="alert-dialog-content"],
+  [data-slot="alert-dialog-overlay"],
+  [data-slot="sheet-content"],
+  [data-slot="sheet-overlay"],
+  [data-mobile="true"],
+  [data-slot="popover-content"],
+  [data-slot="select-content"],
+  [data-slot="dropdown-menu-content"],
+  [data-slot="dropdown-menu-sub-content"],
+  [data-slot="tooltip-content"]
+)[data-state="closed"] {
+  animation-fill-mode: forwards;
+}
+.skip-link {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 100;
+  transform: translateY(calc(-100% - 16px));
+  border-radius: var(--radius);
+  padding: 12px 18px;
+  background: var(--foreground);
+  color: var(--background);
+  font-size: 14px;
+  font-weight: 600;
+}
+.skip-link:focus {
+  transform: none;
+}
+
+@media (pointer: coarse) {
+  :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, select) {
+    font-size: 16px;
+  }
+  :is(
+    [data-slot="button"],
+    [data-slot="select-trigger"],
+    [data-slot="sidebar-menu-button"],
+    [data-slot="tabs-trigger"],
+    [data-slot="dialog-close"],
+    [data-slot="sheet-close"],
+    [data-slot="dropdown-menu-item"],
+    [data-slot="select-item"]
+  ) {
+    min-height: 44px;
+  }
+  [data-slot="tabs-list"] {
+    height: 52px;
+  }
+  [data-slot="button"][data-size^="icon"],
+  [data-slot="dialog-close"],
+  [data-slot="sheet-close"] {
+    min-width: 44px;
+  }
+  :is([data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"]) {
+    min-height: 44px;
+    font-size: 16px;
+  }
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -401,6 +503,10 @@
    ═══════════════════════════════════════════════════════════ */
 
 @layer utilities {
+  :root[data-input-method="pointer"]
+    .ui-press:not(:disabled):not([aria-disabled="true"]):not([data-static="true"]):active {
+    transform: scale(0.98);
+  }
   .animate-blob {
     animation: blob 14s infinite;
   }
@@ -415,13 +521,6 @@
 
   .animate-rise {
     animation: rise 0.42s var(--ease-out-quint) both;
-  }
-
-  .press {
-    transition: transform 0.12s var(--ease-out-quint);
-  }
-  .press:active {
-    transform: scale(0.98);
   }
 }
 
@@ -454,21 +553,110 @@
   .animate-rise {
     animation: none;
   }
-  .press,
-  .press:active {
-    transition: none;
-    transform: none;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  :is(
+    [data-slot="dialog-content"],
+    [data-slot="dialog-overlay"],
+    [data-slot="alert-dialog-content"],
+    [data-slot="alert-dialog-overlay"],
+    [data-slot="sheet-content"],
+    [data-slot="sheet-overlay"],
+    [data-mobile="true"],
+    [data-slot="select-content"],
+    [data-slot="dropdown-menu-content"],
+    [data-slot="dropdown-menu-sub-content"],
+    [data-slot="popover-content"],
+    [data-slot="tooltip-content"],
+    [data-slot="switch-thumb"],
+    .ui-press
+  ) {
+    animation: none;
+    transition: none;
+    --tw-enter-translate-x: 0;
+    --tw-enter-translate-y: 0;
+  }
+  :root[data-input-method="pointer"]
+    .ui-press:not(:disabled):not([aria-disabled="true"]):not([data-static="true"]):active {
+    transform: none;
+  }
   .animate-blob,
   .animate-rise {
     animation: none;
   }
-  .press,
-  .press:active {
-    transition: none;
-    transform: none;
+}
+
+:root[data-reduce-motion][data-input-method="pointer"]
+  .ui-press:not(:disabled):not([aria-disabled="true"]):not([data-static="true"]):active {
+  transform: none;
+  transition: none;
+}
+
+/* State swaps stay in one grid cell: no layout shift and no entrance on first render. */
+.ui-icon-swap {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  vertical-align: middle;
+}
+.ui-icon-swap > span {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  opacity: 0;
+  transition: opacity 150ms var(--ease-ui-out);
+}
+.ui-icon-swap > [data-active="true"] {
+  opacity: 1;
+}
+
+/* One entrance per persistent workspace layout, never on routine route/tab changes. */
+.ui-workspace-enter {
+  animation: ui-enter-fade 300ms var(--ease-ui-out) both;
+}
+.ui-enter-content {
+  animation-delay: 100ms;
+}
+@keyframes ui-enter-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes ui-enter-workspace {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+    filter: blur(4px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-reduce-motion]) .ui-icon-swap > span {
+    scale: 0.25;
+    filter: blur(4px);
+    transition:
+      opacity 300ms cubic-bezier(0.2, 0, 0, 1),
+      scale 300ms cubic-bezier(0.2, 0, 0, 1),
+      filter 300ms cubic-bezier(0.2, 0, 0, 1);
+  }
+  :root:not([data-reduce-motion]) .ui-icon-swap > [data-active="true"] {
+    scale: 1;
+    filter: blur(0);
+  }
+  :root:not([data-reduce-motion]) .ui-workspace-enter {
+    animation-name: ui-enter-workspace;
+  }
+}
+:root[data-input-method="keyboard"] .ui-icon-swap > span {
+  transition: none;
+}
+:root[data-reduce-motion] .ui-workspace-enter {
+  animation-name: ui-enter-fade;
+  animation-duration: 150ms;
+  animation-delay: 0ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-workspace-enter {
+    animation-duration: 150ms;
+    animation-delay: 0ms;
   }
 }

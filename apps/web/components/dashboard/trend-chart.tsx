@@ -172,6 +172,7 @@ export function TrendChart({
                 />
               )}
               <Area
+                isAnimationActive={false}
                 type="monotone"
                 dataKey={metric}
                 stroke={config.color}

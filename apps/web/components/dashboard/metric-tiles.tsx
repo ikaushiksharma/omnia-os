@@ -43,13 +43,20 @@ export function MetricTiles({
             aria-pressed={isSelected}
             onClick={() => onSelect(key)}
             className={cn(
-              'group relative flex min-w-0 flex-col gap-3 overflow-hidden rounded-xl border bg-card p-3 text-left sm:p-4',
-              'outline-none transition-[border-color,background-color] duration-150 focus-visible:ring-2 focus-visible:ring-ring',
+              'group relative flex min-w-0 flex-col gap-4 overflow-hidden rounded-2xl border bg-card p-4 text-left sm:p-5',
+              'outline-none transition-[border-color,background-color,box-shadow] duration-150 focus-visible:ring-2 focus-visible:ring-ring',
               isSelected ? 'border-transparent' : 'hover:bg-muted/50'
             )}
             // The selected ring wears the series colour, so the tile and the
             // chart below it are unmistakably the same thing.
-            style={isSelected ? { boxShadow: `0 0 0 2px ${metric.color}` } : undefined}
+            style={
+              isSelected
+                ? {
+                    boxShadow: `inset 0 0 0 1.5px ${metric.color}`,
+                    backgroundColor: `color-mix(in srgb, ${metric.color} 7%, var(--card))`
+                  }
+                : undefined
+            }
           >
             <div className="flex items-center justify-between gap-2">
               <span className="flex min-w-0 items-center gap-2 text-muted-foreground text-xs">
@@ -69,7 +76,7 @@ export function MetricTiles({
               ) : error ? (
                 <span className="text-muted-foreground text-sm">Unavailable</span>
               ) : (
-                <span className="font-semibold text-xl leading-none tabular-nums sm:text-2xl">
+                <span className="font-semibold text-2xl leading-none tracking-tight tabular-nums sm:text-3xl">
                   {metric.format(trend?.current ?? 0)}
                 </span>
               )}

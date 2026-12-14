@@ -6,7 +6,8 @@ import {
   SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
-  SidebarMenuItem
+  SidebarMenuItem,
+  useSidebar
 } from '@repo/ui/components/sidebar'
 import {
   CalendarDays,
@@ -57,16 +58,21 @@ const navData: NavGroup[] = [
 
 export function AppSidebar() {
   const pathname = usePathname()
+  const { setOpenMobile } = useSidebar()
   const settingsActive = pathname.startsWith('/settings')
   return (
     <Sidebar variant="inset">
-      <SidebarHeader className="px-3 pt-3 pb-1">
+      <SidebarHeader className="px-3 pt-4 pb-3">
         <Link
           href="/"
-          className="flex items-center gap-2.5 rounded-md px-1.5 py-1 outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+          onClick={() => setOpenMobile(false)}
+          className="flex min-h-11 items-center gap-3 rounded-lg px-2 py-1 outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
         >
-          <BrandMark />
-          <span className="text-[15px] font-semibold tracking-tight">Omnia</span>
+          <BrandMark className="size-8" />
+          <span className="flex flex-col gap-0.5">
+            <span className="text-base font-semibold tracking-tight">Omnia</span>
+            <span className="text-xs text-muted-foreground">Your personal workspace</span>
+          </span>
         </Link>
       </SidebarHeader>
 
@@ -78,7 +84,7 @@ export function AppSidebar() {
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton asChild isActive={settingsActive}>
-              <Link href="/settings/profile">
+              <Link href="/settings/profile" onClick={() => setOpenMobile(false)}>
                 <Settings />
                 <span>Settings</span>
               </Link>

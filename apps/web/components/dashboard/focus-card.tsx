@@ -100,9 +100,7 @@ export function FocusCard({
                     title={`${formatDayLabel(entry.date)}: ${formatMinutes(entry.minutes)}`}
                   >
                     <span
-                      className={cn(
-                        'w-full max-w-6 rounded-t-[4px] transition-[height] duration-500 ease-out'
-                      )}
+                      className={cn('w-full max-w-6 rounded-t-[4px]')}
                       style={{
                         height: `${height}%`,
                         backgroundColor: isToday ? 'var(--viz-2)' : 'var(--viz-muted)'

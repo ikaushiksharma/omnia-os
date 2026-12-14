@@ -57,7 +57,7 @@ function RingMeter({
           strokeLinecap="round"
           strokeDasharray={circumference}
           strokeDashoffset={circumference * (1 - ratio)}
-          className="transition-[stroke-dashoffset] duration-700 ease-out"
+          className=""
         />
       </svg>
       <span className="absolute inset-0 flex items-center justify-center font-semibold text-xs tabular-nums">

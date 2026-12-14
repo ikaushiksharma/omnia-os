@@ -169,7 +169,7 @@ const ProjectCard = React.memo(function ProjectCard({ project }: { project: Proj
   const taskCount = project._count.tasks
 
   return (
-    <div className="group relative flex flex-col rounded-xl border bg-card transition-colors hover:border-input focus-within:border-input">
+    <div className="group relative flex flex-col rounded-2xl border bg-card shadow-xs transition-colors hover:border-input focus-within:border-input">
       <div className="flex items-start gap-3 p-4">
         <span
           className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg border bg-surface-sunken"
@@ -181,7 +181,7 @@ const ProjectCard = React.memo(function ProjectCard({ project }: { project: Proj
           <h2 className="truncate text-sm font-semibold">
             <Link
               href={`/productivity/projects/${project.id}`}
-              className="outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-2 focus-visible:after:ring-ring"
+              className="outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-2 focus-visible:after:ring-ring"
             >
               {project.name}
             </Link>
@@ -250,7 +250,7 @@ const ProjectCard = React.memo(function ProjectCard({ project }: { project: Proj
 
 function ProjectCardSkeleton() {
   return (
-    <div className="flex flex-col rounded-xl border bg-card">
+    <div className="flex flex-col rounded-2xl border bg-card shadow-xs">
       <div className="flex items-start gap-3 p-4">
         <Skeleton className="size-8 rounded-lg" />
         <div className="flex-1 space-y-2">

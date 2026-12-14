@@ -96,7 +96,7 @@ export function TasksCard({
                     </span>
                     <div className="flex h-4 flex-1 items-center">
                       <div
-                        className="h-4 rounded-r-[4px] transition-[width] duration-500 ease-out"
+                        className="h-4 rounded-r-[4px]"
                         style={{
                           width: `${Math.max((count / maxCount) * 100, count > 0 ? 4 : 0)}%`,
                           backgroundColor: ramp?.color

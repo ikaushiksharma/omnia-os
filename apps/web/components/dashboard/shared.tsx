@@ -117,7 +117,10 @@ export const STATUS_COLOR = {
 export function DashCard({ className, children, ...props }: React.ComponentProps<'section'>) {
   return (
     <section
-      className={cn('relative flex min-w-0 flex-col rounded-xl border bg-card', className)}
+      className={cn(
+        'relative flex min-w-0 flex-col rounded-2xl border bg-card shadow-xs',
+        className
+      )}
       {...props}
     >
       {children}
@@ -139,7 +142,12 @@ export function CardHead({
   className?: string
 }) {
   return (
-    <header className={cn('flex items-start justify-between gap-3 px-5 pt-5 pb-3', className)}>
+    <header
+      className={cn(
+        'flex flex-wrap items-start justify-between gap-x-3 gap-y-2 px-5 pt-5 pb-3',
+        className
+      )}
+    >
       <div className="flex min-w-0 items-start gap-2.5">
         {Icon && (
           <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-lg border bg-surface-sunken text-muted-foreground">
@@ -149,7 +157,7 @@ export function CardHead({
         <div className="min-w-0">
           <h2 className="truncate text-sm font-semibold tracking-tight">{title}</h2>
           {description && (
-            <p className="mt-0.5 truncate text-xs text-muted-foreground">{description}</p>
+            <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{description}</p>
           )}
         </div>
       </div>
@@ -274,8 +282,8 @@ export function Meter({
       aria-label={label}
     >
       <div
-        className="h-full rounded-full transition-[width] duration-500 ease-out"
-        style={{ width: `${ratio * 100}%`, backgroundColor: color }}
+        className="h-full origin-left rounded-full"
+        style={{ transform: `scaleX(${ratio})`, backgroundColor: color }}
       />
     </div>
   )

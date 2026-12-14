@@ -258,7 +258,7 @@ export function NotesList({ onOpenSidebar }: { onOpenSidebar: () => void }) {
           <Button
             variant="ghost"
             size="icon"
-            className="size-9 lg:hidden"
+            className="size-9 xl:hidden"
             onClick={onOpenSidebar}
             aria-label="Show folders and views"
           >

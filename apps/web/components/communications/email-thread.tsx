@@ -109,11 +109,11 @@ export const ThreadPanel = React.memo(function ThreadPanel({
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex shrink-0 items-center gap-2 border-b px-2 py-2 sm:px-4">
-        <Button variant="ghost" size="sm" onClick={onBack} className="md:hidden">
+        <Button variant="ghost" size="sm" onClick={onBack} className="lg:hidden">
           <ArrowLeft />
           Back
         </Button>
-        <h2 className="min-w-0 flex-1 truncate hidden text-sm font-semibold md:block md:px-2">
+        <h2 className="min-w-0 flex-1 truncate hidden text-sm font-semibold lg:block lg:px-2">
           {isLoading ? 'Loading thread' : subject}
         </h2>
         {last && (
@@ -138,7 +138,7 @@ export const ThreadPanel = React.memo(function ThreadPanel({
           <ErrorState title="Couldn't load this thread" onRetry={() => refetch()} />
         ) : (
           <>
-            <h2 className="px-4 pt-4 text-base font-semibold md:hidden">{subject}</h2>
+            <h2 className="px-4 pt-4 text-base font-semibold lg:hidden">{subject}</h2>
             <div className="divide-y">
               {messages.map((msg, i) => (
                 <MessageCard

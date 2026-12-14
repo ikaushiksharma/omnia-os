@@ -109,7 +109,7 @@ const QUICK_LINKS = [
 
 function QuickLinks() {
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
       {QUICK_LINKS.map(({ href, label, icon: Icon }) => (
         <Button key={href} asChild variant="outline" size="sm">
           <Link href={href}>
@@ -214,8 +214,11 @@ export function DashboardHero({
   const streak = data?.streak.current ?? 0
 
   return (
-    <section aria-label="Today at a glance" className="rounded-xl border bg-card">
-      <div className="grid gap-6 p-5 lg:grid-cols-[1.35fr_1fr]">
+    <section
+      aria-label="Today at a glance"
+      className="overflow-hidden rounded-2xl border bg-card shadow-xs"
+    >
+      <div className="grid gap-6 p-5 sm:p-6 lg:grid-cols-[1.35fr_1fr]">
         {/* Left: streak + what needs attention */}
         {error ? (
           <div className="flex flex-wrap items-center gap-3" role="alert">
@@ -265,7 +268,7 @@ export function DashboardHero({
       </div>
 
       {/* Briefing strip */}
-      <div className="border-t px-5 py-4">
+      <div className="border-t bg-muted/30 px-5 py-4 sm:px-6">
         <div className="flex items-start gap-2.5">
           <Sparkles className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
           <div className="min-w-0 flex-1">

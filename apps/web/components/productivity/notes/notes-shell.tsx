@@ -28,7 +28,7 @@ export function NotesShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex h-full min-h-0">
-      <aside className="hidden w-60 shrink-0 border-r bg-surface-sunken lg:block">
+      <aside className="hidden w-60 shrink-0 border-r bg-surface-sunken xl:block">
         <NotesSidebar />
       </aside>
       <Sheet open={sidebarOpen} onOpenChange={setSidebarOpen}>
@@ -42,15 +42,16 @@ export function NotesShell({ children }: { children: React.ReactNode }) {
       </Sheet>
       <section
         aria-label="Notes list"
-        className={cn('min-h-0 w-full shrink-0 border-r md:w-80', noteOpen && 'hidden md:block')}
+        className={cn('min-h-0 w-full shrink-0 border-r lg:w-80', noteOpen && 'hidden lg:block')}
       >
         <NotesList onOpenSidebar={() => setSidebarOpen(true)} />
       </section>
-      <main
-        className={cn('min-h-0 min-w-0 flex-1 overflow-y-auto', !noteOpen && 'hidden md:block')}
+      <section
+        aria-label="Note editor"
+        className={cn('min-h-0 min-w-0 flex-1 overflow-y-auto', !noteOpen && 'hidden lg:block')}
       >
         {children}
-      </main>
+      </section>
     </div>
   )
 }

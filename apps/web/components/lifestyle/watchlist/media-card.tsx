@@ -352,7 +352,7 @@ export function MediaCard({
         {onPlay && getVidyEmbedUrl(item.id, item.mediaType) && (
           <Button
             size="sm"
-            className="press relative z-20 mt-auto w-full"
+            className="relative z-20 mt-auto w-full"
             aria-label={`Watch ${item.title}`}
             onClick={(event) => onPlay(event.currentTarget)}
           >
@@ -399,7 +399,7 @@ export function MediaCard({
             <Button
               size="sm"
               variant="outline"
-              className="press h-8 w-full gap-1.5 text-xs"
+              className="h-8 w-full gap-1.5 text-xs"
               disabled={isPending}
               aria-label={`Save ${item.title}`}
               onClick={(e) => {

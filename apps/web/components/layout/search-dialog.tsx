@@ -507,7 +507,7 @@ export function SearchDialog() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="hidden h-8 w-full max-w-sm min-w-0 flex-1 items-center gap-2 rounded-md border bg-surface-sunken px-2.5 text-left text-sm text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring sm:flex"
+        className="hidden h-8 w-full max-w-sm min-w-0 flex-1 items-center gap-2 rounded-lg border border-transparent bg-muted/70 px-2.5 text-left text-sm text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring sm:flex"
       >
         <Search className="size-4 shrink-0" aria-hidden />
         <span className="flex-1 truncate">Search or ask…</span>
@@ -530,6 +530,7 @@ export function SearchDialog() {
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent
           showCloseButton={false}
+          motion="none"
           onOpenAutoFocus={(event) => {
             event.preventDefault()
             inputRef.current?.focus()

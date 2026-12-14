@@ -1,9 +1,7 @@
 import type { Metadata, Viewport } from 'next'
-import 'lenis/dist/lenis.css'
 import './globals.css'
 import { Geist, Geist_Mono } from 'next/font/google'
 import { AppToaster } from '@/components/app-toaster'
-import { PageSmoothScroll } from '@/components/layout/smooth-scroll'
 import { Providers } from '@/components/providers'
 import { ThemeBackdrop } from '@/components/theme-backdrop'
 import { ThemeProvider } from '@/components/theme-provider'
@@ -45,7 +43,6 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           <Providers>
-            <PageSmoothScroll />
             <ThemeBackdrop />
             {children}
             <AppToaster />

@@ -243,7 +243,7 @@ function LoadedNote({ note, isNew }: { note: Note; isNew: boolean }) {
   return (
     <article className="mx-auto w-full max-w-[calc(70ch+4rem)] px-4 pt-4 pb-16 sm:px-8 sm:pt-8">
       <div className="mb-6 flex items-center gap-2">
-        <Button asChild variant="ghost" size="icon" className="size-9 md:hidden">
+        <Button asChild variant="ghost" size="icon" className="size-9 lg:hidden">
           <Link
             href={`/productivity/notes${search ? `?${search}` : ''}`}
             aria-label="Back to notes"

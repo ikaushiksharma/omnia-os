@@ -32,6 +32,13 @@ const ThemeStoreContext = createContext<ThemeStore | null>(null)
 
 function applyThemeToDOM(config: ThemeConfig) {
   const root = document.documentElement
+  const changingPalette = root.dataset.theme !== config.presetId
+  const transitionGuard = changingPalette ? document.createElement('style') : null
+  if (transitionGuard) {
+    // Like next-themes' color-mode guard, this commits the accent change in one paint.
+    transitionGuard.textContent = '*,*::before,*::after{transition:none!important}'
+    document.head.append(transitionGuard)
+  }
   // Clear any legacy inline styles that were previously set by the store
   root.style.removeProperty('--primary')
   root.style.removeProperty('--secondary')
@@ -47,6 +54,10 @@ function applyThemeToDOM(config: ThemeConfig) {
   root.toggleAttribute('data-reduce-motion', config.reduceMotion)
   // Apply refraction intensity
   root.style.setProperty('--refraction-intensity', config.refractionIntensity.toString())
+  if (transitionGuard) {
+    void getComputedStyle(root).opacity
+    requestAnimationFrame(() => requestAnimationFrame(() => transitionGuard.remove()))
+  }
 }
 
 function parseStored(raw: string): ThemeConfig | null {

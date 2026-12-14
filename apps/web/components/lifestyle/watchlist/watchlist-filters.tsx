@@ -150,7 +150,7 @@ export function WatchlistFiltersBar({ filters, onChange, totalItems, action }: P
       <legend className="sr-only">Watchlist filters</legend>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="outline" size="sm" className="press h-11 sm:h-8">
+          <Button variant="outline" size="sm" className="h-11 sm:h-8">
             <OrderIcon data-icon="inline-start" aria-hidden />
             <span className="sr-only">Sort by </span>
             {activeSort?.label ?? 'Sort'}
@@ -184,7 +184,7 @@ export function WatchlistFiltersBar({ filters, onChange, totalItems, action }: P
           <Button
             variant={narrowingCount > 0 ? 'default' : 'outline'}
             size="sm"
-            className="press h-11 sm:h-8"
+            className="h-11 sm:h-8"
           >
             <SlidersHorizontal data-icon="inline-start" aria-hidden />
             Filters
@@ -229,7 +229,7 @@ export function WatchlistFiltersBar({ filters, onChange, totalItems, action }: P
         <Button
           variant="ghost"
           size="sm"
-          className="press h-11 sm:h-8"
+          className="h-11 sm:h-8"
           onClick={() => onChange({ ...filters, genres: [], mediaType: undefined })}
         >
           Clear

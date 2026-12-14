@@ -33,11 +33,11 @@ export function NavMain({ items }: { items: NavGroup[] }) {
   return (
     <>
       {items.map((group) => (
-        <SidebarGroup key={group.group} className="p-0 pt-4 first:pt-0">
+        <SidebarGroup key={group.group} className="p-0 pt-3 first:pt-0">
           <SidebarGroupLabel className="h-7 px-2 text-xs font-medium text-muted-foreground">
             {group.group}
           </SidebarGroupLabel>
-          <SidebarMenu className="gap-0.5">
+          <SidebarMenu className="gap-1">
             {group.items.map((item) => {
               const active = isActivePath(pathname, item.href)
               return (
@@ -46,7 +46,7 @@ export function NavMain({ items }: { items: NavGroup[] }) {
                     asChild
                     isActive={active}
                     tooltip={item.title}
-                    className="h-8 gap-2.5 px-2 text-[13.5px] text-sidebar-foreground/80 data-[active=true]:text-sidebar-foreground [&>svg]:text-muted-foreground data-[active=true]:[&>svg]:text-primary"
+                    className="h-10 gap-3 rounded-lg px-3 text-[13.5px] text-sidebar-foreground/80 data-[active=true]:bg-card data-[active=true]:text-sidebar-foreground data-[active=true]:shadow-xs [&>svg]:text-muted-foreground data-[active=true]:[&>svg]:text-primary"
                   >
                     <Link
                       href={item.href}
