@@ -11,6 +11,7 @@ import {
 } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
 import { AllowAnonymous, Session, type UserSession } from '@thallesp/nestjs-better-auth'
+import { clampInt } from '../../common/utils/numbers'
 import { MarkReadDto, SendEmailDto, ToggleStarDto } from './dto/email.dto'
 import { EmailService } from './email.service'
 
@@ -28,7 +29,12 @@ export class EmailController {
     @Query('pageSize') pageSize = '20',
     @Query('urgency') urgency?: string
   ) {
-    return this.emailService.listEmails(session.user.id, Number(page), Number(pageSize), urgency)
+    return this.emailService.listEmails(
+      session.user.id,
+      clampInt(page, 1, Number.MAX_SAFE_INTEGER, 1),
+      clampInt(pageSize, 1, 100, 20),
+      urgency
+    )
   }
 
   @Post('sync')

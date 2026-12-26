@@ -3295,6 +3295,7 @@ export namespace Prisma {
     emailVerified: boolean | null
     image: string | null
     username: string | null
+    displayUsername: string | null
     timezone: string | null
     createdAt: Date | null
     updatedAt: Date | null
@@ -3307,6 +3308,7 @@ export namespace Prisma {
     emailVerified: boolean | null
     image: string | null
     username: string | null
+    displayUsername: string | null
     timezone: string | null
     createdAt: Date | null
     updatedAt: Date | null
@@ -3319,6 +3321,7 @@ export namespace Prisma {
     emailVerified: number
     image: number
     username: number
+    displayUsername: number
     timezone: number
     createdAt: number
     updatedAt: number
@@ -3333,6 +3336,7 @@ export namespace Prisma {
     emailVerified?: true
     image?: true
     username?: true
+    displayUsername?: true
     timezone?: true
     createdAt?: true
     updatedAt?: true
@@ -3345,6 +3349,7 @@ export namespace Prisma {
     emailVerified?: true
     image?: true
     username?: true
+    displayUsername?: true
     timezone?: true
     createdAt?: true
     updatedAt?: true
@@ -3357,6 +3362,7 @@ export namespace Prisma {
     emailVerified?: true
     image?: true
     username?: true
+    displayUsername?: true
     timezone?: true
     createdAt?: true
     updatedAt?: true
@@ -3442,6 +3448,7 @@ export namespace Prisma {
     emailVerified: boolean
     image: string | null
     username: string | null
+    displayUsername: string | null
     timezone: string | null
     createdAt: Date
     updatedAt: Date
@@ -3471,6 +3478,7 @@ export namespace Prisma {
     emailVerified?: boolean
     image?: boolean
     username?: boolean
+    displayUsername?: boolean
     timezone?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -3498,6 +3506,7 @@ export namespace Prisma {
     emailVerified?: boolean
     image?: boolean
     username?: boolean
+    displayUsername?: boolean
     timezone?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -3510,6 +3519,7 @@ export namespace Prisma {
     emailVerified?: boolean
     image?: boolean
     username?: boolean
+    displayUsername?: boolean
     timezone?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -3522,12 +3532,13 @@ export namespace Prisma {
     emailVerified?: boolean
     image?: boolean
     username?: boolean
+    displayUsername?: boolean
     timezone?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type UserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "email" | "emailVerified" | "image" | "username" | "timezone" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
+  export type UserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "email" | "emailVerified" | "image" | "username" | "displayUsername" | "timezone" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
   export type UserInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     accounts?: boolean | User$accountsArgs<ExtArgs>
     sessions?: boolean | User$sessionsArgs<ExtArgs>
@@ -3573,6 +3584,7 @@ export namespace Prisma {
       emailVerified: boolean
       image: string | null
       username: string | null
+      displayUsername: string | null
       timezone: string | null
       createdAt: Date
       updatedAt: Date
@@ -4019,6 +4031,7 @@ export namespace Prisma {
     readonly emailVerified: FieldRef<"User", 'Boolean'>
     readonly image: FieldRef<"User", 'String'>
     readonly username: FieldRef<"User", 'String'>
+    readonly displayUsername: FieldRef<"User", 'String'>
     readonly timezone: FieldRef<"User", 'String'>
     readonly createdAt: FieldRef<"User", 'DateTime'>
     readonly updatedAt: FieldRef<"User", 'DateTime'>
@@ -29298,6 +29311,7 @@ export namespace Prisma {
     emailVerified: 'emailVerified',
     image: 'image',
     username: 'username',
+    displayUsername: 'displayUsername',
     timezone: 'timezone',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
@@ -29872,6 +29886,7 @@ export namespace Prisma {
     emailVerified?: BoolFilter<"User"> | boolean
     image?: StringNullableFilter<"User"> | string | null
     username?: StringNullableFilter<"User"> | string | null
+    displayUsername?: StringNullableFilter<"User"> | string | null
     timezone?: StringNullableFilter<"User"> | string | null
     createdAt?: DateTimeFilter<"User"> | Date | string
     updatedAt?: DateTimeFilter<"User"> | Date | string
@@ -29898,6 +29913,7 @@ export namespace Prisma {
     emailVerified?: SortOrder
     image?: SortOrderInput | SortOrder
     username?: SortOrderInput | SortOrder
+    displayUsername?: SortOrderInput | SortOrder
     timezone?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -29927,6 +29943,7 @@ export namespace Prisma {
     name?: StringFilter<"User"> | string
     emailVerified?: BoolFilter<"User"> | boolean
     image?: StringNullableFilter<"User"> | string | null
+    displayUsername?: StringNullableFilter<"User"> | string | null
     timezone?: StringNullableFilter<"User"> | string | null
     createdAt?: DateTimeFilter<"User"> | Date | string
     updatedAt?: DateTimeFilter<"User"> | Date | string
@@ -29953,6 +29970,7 @@ export namespace Prisma {
     emailVerified?: SortOrder
     image?: SortOrderInput | SortOrder
     username?: SortOrderInput | SortOrder
+    displayUsername?: SortOrderInput | SortOrder
     timezone?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -29971,6 +29989,7 @@ export namespace Prisma {
     emailVerified?: BoolWithAggregatesFilter<"User"> | boolean
     image?: StringNullableWithAggregatesFilter<"User"> | string | null
     username?: StringNullableWithAggregatesFilter<"User"> | string | null
+    displayUsername?: StringNullableWithAggregatesFilter<"User"> | string | null
     timezone?: StringNullableWithAggregatesFilter<"User"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"User"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"User"> | Date | string
@@ -31568,11 +31587,12 @@ export namespace Prisma {
 
   export type CalendarEventWhereUniqueInput = Prisma.AtLeast<{
     id?: string
-    googleEventId?: string
+    userId_googleEventId?: CalendarEventUserIdGoogleEventIdCompoundUniqueInput
     AND?: CalendarEventWhereInput | CalendarEventWhereInput[]
     OR?: CalendarEventWhereInput[]
     NOT?: CalendarEventWhereInput | CalendarEventWhereInput[]
     userId?: StringFilter<"CalendarEvent"> | string
+    googleEventId?: StringFilter<"CalendarEvent"> | string
     title?: StringFilter<"CalendarEvent"> | string
     description?: StringNullableFilter<"CalendarEvent"> | string | null
     startTime?: DateTimeFilter<"CalendarEvent"> | Date | string
@@ -31584,7 +31604,7 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"CalendarEvent"> | Date | string
     updatedAt?: DateTimeFilter<"CalendarEvent"> | Date | string
     user?: XOR<UserScalarRelationFilter, UserWhereInput>
-  }, "id" | "googleEventId">
+  }, "id" | "userId_googleEventId">
 
   export type CalendarEventOrderByWithAggregationInput = {
     id?: SortOrder
@@ -31764,6 +31784,7 @@ export namespace Prisma {
     emailVerified?: boolean
     image?: string | null
     username?: string | null
+    displayUsername?: string | null
     timezone?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -31790,6 +31811,7 @@ export namespace Prisma {
     emailVerified?: boolean
     image?: string | null
     username?: string | null
+    displayUsername?: string | null
     timezone?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -31816,6 +31838,7 @@ export namespace Prisma {
     emailVerified?: BoolFieldUpdateOperationsInput | boolean
     image?: NullableStringFieldUpdateOperationsInput | string | null
     username?: NullableStringFieldUpdateOperationsInput | string | null
+    displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     timezone?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -31842,6 +31865,7 @@ export namespace Prisma {
     emailVerified?: BoolFieldUpdateOperationsInput | boolean
     image?: NullableStringFieldUpdateOperationsInput | string | null
     username?: NullableStringFieldUpdateOperationsInput | string | null
+    displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     timezone?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -31868,6 +31892,7 @@ export namespace Prisma {
     emailVerified?: boolean
     image?: string | null
     username?: string | null
+    displayUsername?: string | null
     timezone?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -31880,6 +31905,7 @@ export namespace Prisma {
     emailVerified?: BoolFieldUpdateOperationsInput | boolean
     image?: NullableStringFieldUpdateOperationsInput | string | null
     username?: NullableStringFieldUpdateOperationsInput | string | null
+    displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     timezone?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -31892,6 +31918,7 @@ export namespace Prisma {
     emailVerified?: BoolFieldUpdateOperationsInput | boolean
     image?: NullableStringFieldUpdateOperationsInput | string | null
     username?: NullableStringFieldUpdateOperationsInput | string | null
+    displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     timezone?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -34033,6 +34060,7 @@ export namespace Prisma {
     emailVerified?: SortOrder
     image?: SortOrder
     username?: SortOrder
+    displayUsername?: SortOrder
     timezone?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -34045,6 +34073,7 @@ export namespace Prisma {
     emailVerified?: SortOrder
     image?: SortOrder
     username?: SortOrder
+    displayUsername?: SortOrder
     timezone?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -34057,6 +34086,7 @@ export namespace Prisma {
     emailVerified?: SortOrder
     image?: SortOrder
     username?: SortOrder
+    displayUsername?: SortOrder
     timezone?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -35367,6 +35397,11 @@ export namespace Prisma {
     weekStart?: SortOrder
     text?: SortOrder
     createdAt?: SortOrder
+  }
+
+  export type CalendarEventUserIdGoogleEventIdCompoundUniqueInput = {
+    userId: string
+    googleEventId: string
   }
 
   export type CalendarEventCountOrderByAggregateInput = {
@@ -38459,6 +38494,7 @@ export namespace Prisma {
     emailVerified?: boolean
     image?: string | null
     username?: string | null
+    displayUsername?: string | null
     timezone?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -38484,6 +38520,7 @@ export namespace Prisma {
     emailVerified?: boolean
     image?: string | null
     username?: string | null
+    displayUsername?: string | null
     timezone?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -38525,6 +38562,7 @@ export namespace Prisma {
     emailVerified?: BoolFieldUpdateOperationsInput | boolean
     image?: NullableStringFieldUpdateOperationsInput | string | null
     username?: NullableStringFieldUpdateOperationsInput | string | null
+    displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     timezone?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -38550,6 +38588,7 @@ export namespace Prisma {
     emailVerified?: BoolFieldUpdateOperationsInput | boolean
     image?: NullableStringFieldUpdateOperationsInput | string | null
     username?: NullableStringFieldUpdateOperationsInput | string | null
+    displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     timezone?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -38575,6 +38614,7 @@ export namespace Prisma {
     emailVerified?: boolean
     image?: string | null
     username?: string | null
+    displayUsername?: string | null
     timezone?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -38600,6 +38640,7 @@ export namespace Prisma {
     emailVerified?: boolean
     image?: string | null
     username?: string | null
+    displayUsername?: string | null
     timezone?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -38641,6 +38682,7 @@ export namespace Prisma {
     emailVerified?: BoolFieldUpdateOperationsInput | boolean
     image?: NullableStringFieldUpdateOperationsInput | string | null
     username?: NullableStringFieldUpdateOperationsInput | string | null
+    displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     timezone?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -38666,6 +38708,7 @@ export namespace Prisma {
     emailVerified?: BoolFieldUpdateOperationsInput | boolean
     image?: NullableStringFieldUpdateOperationsInput | string | null
     username?: NullableStringFieldUpdateOperationsInput | string | null
+    displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     timezone?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -38691,6 +38734,7 @@ export namespace Prisma {
     emailVerified?: boolean
     image?: string | null
     username?: string | null
+    displayUsername?: string | null
     timezone?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -38716,6 +38760,7 @@ export namespace Prisma {
     emailVerified?: boolean
     image?: string | null
     username?: string | null
+    displayUsername?: string | null
     timezone?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -38834,6 +38879,7 @@ export namespace Prisma {
     emailVerified?: BoolFieldUpdateOperationsInput | boolean
     image?: NullableStringFieldUpdateOperationsInput | string | null
     username?: NullableStringFieldUpdateOperationsInput | string | null
+    displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     timezone?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -38859,6 +38905,7 @@ export namespace Prisma {
     emailVerified?: BoolFieldUpdateOperationsInput | boolean
     image?: NullableStringFieldUpdateOperationsInput | string | null
     username?: NullableStringFieldUpdateOperationsInput | string | null
+    displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     timezone?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -39015,6 +39062,7 @@ export namespace Prisma {
     emailVerified?: boolean
     image?: string | null
     username?: string | null
+    displayUsername?: string | null
     timezone?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -39040,6 +39088,7 @@ export namespace Prisma {
     emailVerified?: boolean
     image?: string | null
     username?: string | null
+    displayUsername?: string | null
     timezone?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -39070,6 +39119,7 @@ export namespace Prisma {
     emailVerified?: boolean
     image?: string | null
     username?: string | null
+    displayUsername?: string | null
     timezone?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -39095,6 +39145,7 @@ export namespace Prisma {
     emailVerified?: boolean
     image?: string | null
     username?: string | null
+    displayUsername?: string | null
     timezone?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -39165,6 +39216,7 @@ export namespace Prisma {
     emailVerified?: BoolFieldUpdateOperationsInput | boolean
     image?: NullableStringFieldUpdateOperationsInput | string | null
     username?: NullableStringFieldUpdateOperationsInput | string | null
+    displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     timezone?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -39190,6 +39242,7 @@ export namespace Prisma {
     emailVerified?: BoolFieldUpdateOperationsInput | boolean
     image?: NullableStringFieldUpdateOperationsInput | string | null
     username?: NullableStringFieldUpdateOperationsInput | string | null
+    displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     timezone?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -39226,6 +39279,7 @@ export namespace Prisma {
     emailVerified?: BoolFieldUpdateOperationsInput | boolean
     image?: NullableStringFieldUpdateOperationsInput | string | null
     username?: NullableStringFieldUpdateOperationsInput | string | null
+    displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     timezone?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -39251,6 +39305,7 @@ export namespace Prisma {
     emailVerified?: BoolFieldUpdateOperationsInput | boolean
     image?: NullableStringFieldUpdateOperationsInput | string | null
     username?: NullableStringFieldUpdateOperationsInput | string | null
+    displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     timezone?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -39276,6 +39331,7 @@ export namespace Prisma {
     emailVerified?: boolean
     image?: string | null
     username?: string | null
+    displayUsername?: string | null
     timezone?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -39301,6 +39357,7 @@ export namespace Prisma {
     emailVerified?: boolean
     image?: string | null
     username?: string | null
+    displayUsername?: string | null
     timezone?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -39458,6 +39515,7 @@ export namespace Prisma {
     emailVerified?: BoolFieldUpdateOperationsInput | boolean
     image?: NullableStringFieldUpdateOperationsInput | string | null
     username?: NullableStringFieldUpdateOperationsInput | string | null
+    displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     timezone?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -39483,6 +39541,7 @@ export namespace Prisma {
     emailVerified?: BoolFieldUpdateOperationsInput | boolean
     image?: NullableStringFieldUpdateOperationsInput | string | null
     username?: NullableStringFieldUpdateOperationsInput | string | null
+    displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     timezone?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -39575,6 +39634,7 @@ export namespace Prisma {
     emailVerified?: boolean
     image?: string | null
     username?: string | null
+    displayUsername?: string | null
     timezone?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -39600,6 +39660,7 @@ export namespace Prisma {
     emailVerified?: boolean
     image?: string | null
     username?: string | null
+    displayUsername?: string | null
     timezone?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -39738,6 +39799,7 @@ export namespace Prisma {
     emailVerified?: BoolFieldUpdateOperationsInput | boolean
     image?: NullableStringFieldUpdateOperationsInput | string | null
     username?: NullableStringFieldUpdateOperationsInput | string | null
+    displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     timezone?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -39763,6 +39825,7 @@ export namespace Prisma {
     emailVerified?: BoolFieldUpdateOperationsInput | boolean
     image?: NullableStringFieldUpdateOperationsInput | string | null
     username?: NullableStringFieldUpdateOperationsInput | string | null
+    displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     timezone?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -40580,6 +40643,7 @@ export namespace Prisma {
     emailVerified?: boolean
     image?: string | null
     username?: string | null
+    displayUsername?: string | null
     timezone?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -40605,6 +40669,7 @@ export namespace Prisma {
     emailVerified?: boolean
     image?: string | null
     username?: string | null
+    displayUsername?: string | null
     timezone?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -40708,6 +40773,7 @@ export namespace Prisma {
     emailVerified?: BoolFieldUpdateOperationsInput | boolean
     image?: NullableStringFieldUpdateOperationsInput | string | null
     username?: NullableStringFieldUpdateOperationsInput | string | null
+    displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     timezone?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -40733,6 +40799,7 @@ export namespace Prisma {
     emailVerified?: BoolFieldUpdateOperationsInput | boolean
     image?: NullableStringFieldUpdateOperationsInput | string | null
     username?: NullableStringFieldUpdateOperationsInput | string | null
+    displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     timezone?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -40841,6 +40908,7 @@ export namespace Prisma {
     emailVerified?: boolean
     image?: string | null
     username?: string | null
+    displayUsername?: string | null
     timezone?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -40866,6 +40934,7 @@ export namespace Prisma {
     emailVerified?: boolean
     image?: string | null
     username?: string | null
+    displayUsername?: string | null
     timezone?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -40964,6 +41033,7 @@ export namespace Prisma {
     emailVerified?: BoolFieldUpdateOperationsInput | boolean
     image?: NullableStringFieldUpdateOperationsInput | string | null
     username?: NullableStringFieldUpdateOperationsInput | string | null
+    displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     timezone?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -40989,6 +41059,7 @@ export namespace Prisma {
     emailVerified?: BoolFieldUpdateOperationsInput | boolean
     image?: NullableStringFieldUpdateOperationsInput | string | null
     username?: NullableStringFieldUpdateOperationsInput | string | null
+    displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     timezone?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -41014,6 +41085,7 @@ export namespace Prisma {
     emailVerified?: boolean
     image?: string | null
     username?: string | null
+    displayUsername?: string | null
     timezone?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -41039,6 +41111,7 @@ export namespace Prisma {
     emailVerified?: boolean
     image?: string | null
     username?: string | null
+    displayUsername?: string | null
     timezone?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -41131,6 +41204,7 @@ export namespace Prisma {
     emailVerified?: BoolFieldUpdateOperationsInput | boolean
     image?: NullableStringFieldUpdateOperationsInput | string | null
     username?: NullableStringFieldUpdateOperationsInput | string | null
+    displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     timezone?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -41156,6 +41230,7 @@ export namespace Prisma {
     emailVerified?: BoolFieldUpdateOperationsInput | boolean
     image?: NullableStringFieldUpdateOperationsInput | string | null
     username?: NullableStringFieldUpdateOperationsInput | string | null
+    displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     timezone?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -41238,6 +41313,7 @@ export namespace Prisma {
     emailVerified?: boolean
     image?: string | null
     username?: string | null
+    displayUsername?: string | null
     timezone?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -41263,6 +41339,7 @@ export namespace Prisma {
     emailVerified?: boolean
     image?: string | null
     username?: string | null
+    displayUsername?: string | null
     timezone?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -41304,6 +41381,7 @@ export namespace Prisma {
     emailVerified?: BoolFieldUpdateOperationsInput | boolean
     image?: NullableStringFieldUpdateOperationsInput | string | null
     username?: NullableStringFieldUpdateOperationsInput | string | null
+    displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     timezone?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -41329,6 +41407,7 @@ export namespace Prisma {
     emailVerified?: BoolFieldUpdateOperationsInput | boolean
     image?: NullableStringFieldUpdateOperationsInput | string | null
     username?: NullableStringFieldUpdateOperationsInput | string | null
+    displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     timezone?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -41354,6 +41433,7 @@ export namespace Prisma {
     emailVerified?: boolean
     image?: string | null
     username?: string | null
+    displayUsername?: string | null
     timezone?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -41379,6 +41459,7 @@ export namespace Prisma {
     emailVerified?: boolean
     image?: string | null
     username?: string | null
+    displayUsername?: string | null
     timezone?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -41420,6 +41501,7 @@ export namespace Prisma {
     emailVerified?: BoolFieldUpdateOperationsInput | boolean
     image?: NullableStringFieldUpdateOperationsInput | string | null
     username?: NullableStringFieldUpdateOperationsInput | string | null
+    displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     timezone?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -41445,6 +41527,7 @@ export namespace Prisma {
     emailVerified?: BoolFieldUpdateOperationsInput | boolean
     image?: NullableStringFieldUpdateOperationsInput | string | null
     username?: NullableStringFieldUpdateOperationsInput | string | null
+    displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     timezone?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -41470,6 +41553,7 @@ export namespace Prisma {
     emailVerified?: boolean
     image?: string | null
     username?: string | null
+    displayUsername?: string | null
     timezone?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -41495,6 +41579,7 @@ export namespace Prisma {
     emailVerified?: boolean
     image?: string | null
     username?: string | null
+    displayUsername?: string | null
     timezone?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -41536,6 +41621,7 @@ export namespace Prisma {
     emailVerified?: BoolFieldUpdateOperationsInput | boolean
     image?: NullableStringFieldUpdateOperationsInput | string | null
     username?: NullableStringFieldUpdateOperationsInput | string | null
+    displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     timezone?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -41561,6 +41647,7 @@ export namespace Prisma {
     emailVerified?: BoolFieldUpdateOperationsInput | boolean
     image?: NullableStringFieldUpdateOperationsInput | string | null
     username?: NullableStringFieldUpdateOperationsInput | string | null
+    displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     timezone?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -41586,6 +41673,7 @@ export namespace Prisma {
     emailVerified?: boolean
     image?: string | null
     username?: string | null
+    displayUsername?: string | null
     timezone?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -41611,6 +41699,7 @@ export namespace Prisma {
     emailVerified?: boolean
     image?: string | null
     username?: string | null
+    displayUsername?: string | null
     timezone?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -41652,6 +41741,7 @@ export namespace Prisma {
     emailVerified?: BoolFieldUpdateOperationsInput | boolean
     image?: NullableStringFieldUpdateOperationsInput | string | null
     username?: NullableStringFieldUpdateOperationsInput | string | null
+    displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     timezone?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -41677,6 +41767,7 @@ export namespace Prisma {
     emailVerified?: BoolFieldUpdateOperationsInput | boolean
     image?: NullableStringFieldUpdateOperationsInput | string | null
     username?: NullableStringFieldUpdateOperationsInput | string | null
+    displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     timezone?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string

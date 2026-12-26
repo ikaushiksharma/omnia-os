@@ -10,16 +10,16 @@
     "./dashboard": "./src/dashboard.ts"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.4.13",
+    "@biomejs/biome": "^2.6.12",
     "@repo/typescript-config": "*",
-    "@types/node": "^25.6.0",
+    "@types/node": "^25.9.13",
     "typescript": "catalog:",
     "@tanstack/react-query": "catalog:"
   },
   "dependencies": {
     "@repo/core": "*",
-    "@tanstack/react-query-persist-client": "^5.100.8",
-    "axios": "^1.16.1",
-    "idb-keyval": "^6.2.2"
+    "@tanstack/react-query-persist-client": "^5.108.10",
+    "axios": "^1.23.0",
+    "idb-keyval": "^6.3.0"
   }
 }

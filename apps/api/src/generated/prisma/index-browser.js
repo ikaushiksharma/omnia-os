@@ -127,6 +127,7 @@ exports.Prisma.UserScalarFieldEnum = {
   emailVerified: 'emailVerified',
   image: 'image',
   username: 'username',
+  displayUsername: 'displayUsername',
   timezone: 'timezone',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'

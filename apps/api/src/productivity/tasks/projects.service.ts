@@ -1,7 +1,7 @@
 import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common'
 import { PrismaService } from '../../common/prisma/prisma.service'
 import { calculateNextOccurrence, type RecurrenceRule } from '../../common/utils/recurrence'
-import { Prisma } from '../../generated/prisma/client'
+import { Prisma, type Task } from '../../generated/prisma/client'
 import { CalendarService } from '../calendar/calendar.service'
 import { CreateProjectDto, UpdateProjectDto } from './dto/project.dto'
 import {
@@ -149,7 +149,7 @@ export class ProjectsService {
   // ── Tasks ────────────────────────────────────────────────────────────────────
 
   async createTask(userId: string, projectId: string, dto: CreateTaskDto) {
-    await this.assertProjectOwner(userId, projectId)
+    await this.assertColumnOwner(userId, projectId, dto.columnId)
     const last = await this.prisma.task.findFirst({
       where: { columnId: dto.columnId },
       orderBy: { position: 'desc' },
@@ -184,17 +184,18 @@ export class ProjectsService {
   }
 
   async updateTask(userId: string, projectId: string, taskId: string, dto: UpdateTaskDto) {
-    await this.assertTaskOwner(userId, projectId, taskId)
-
-    const completedColumn = await this.prisma.column.findFirst({
-      where: {
-        projectId,
-        isCompleted: true
-      },
-      select: {
-        id: true
-      }
-    })
+    const previous = await this.ownedTask(userId, projectId, taskId)
+    const completing = Boolean(dto.completedAt) && !previous.completedAt
+    const reopening = dto.completedAt === null && previous.column.isCompleted
+    // Completing moves a task to the Completed column; reopening takes it back out.
+    const column =
+      completing || reopening
+        ? await this.prisma.column.findFirst({
+            where: { projectId, isCompleted: completing },
+            orderBy: { position: 'asc' },
+            select: { id: true }
+          })
+        : null
 
     const task = await this.prisma.task.update({
       where: { id: taskId },
@@ -212,7 +213,7 @@ export class ProjectsService {
         }),
         ...(dto.completedAt !== undefined && {
           completedAt: dto.completedAt ? new Date(dto.completedAt) : null,
-          columnId: completedColumn?.id
+          columnId: column?.id
         }),
         ...(dto.isRecurring !== undefined && { isRecurring: dto.isRecurring }),
         ...(dto.recurrenceRule !== undefined && {
@@ -223,38 +224,7 @@ export class ProjectsService {
       }
     })
 
-    // When a recurring template is marked complete, spawn the next instance
-    if (dto.completedAt && task.isRecurring && !task.recurrenceParentId && task.recurrenceRule) {
-      const rule = task.recurrenceRule as unknown as RecurrenceRule
-      const completedDate = new Date(dto.completedAt)
-      const nextDue = calculateNextOccurrence(task.dueDate ?? completedDate, rule)
-
-      const last = await this.prisma.task.findFirst({
-        where: { columnId: task.columnId },
-        orderBy: { position: 'desc' },
-        select: { position: true }
-      })
-
-      await this.prisma.task.create({
-        data: {
-          projectId: task.projectId,
-          columnId: task.columnId,
-          userId: task.userId,
-          title: task.title,
-          description: task.description,
-          notes: task.notes,
-          priority: task.priority,
-          dueDate: nextDue,
-          labels: task.labels,
-          position: (last?.position ?? -1) + 1,
-          isUrgent: task.isUrgent,
-          isImportant: task.isImportant,
-          isRecurring: true,
-          recurrenceRule: task.recurrenceRule ?? undefined,
-          recurrenceParentId: task.id
-        }
-      })
-    }
+    if (completing) await this.createNextOccurrence(task, previous.columnId)
 
     if (task.dueDate && (dto.dueDate !== undefined || dto.title !== undefined)) {
       void this.calendarService.pushTaskToCalendar(userId, task.id, task.title, task.dueDate)
@@ -264,7 +234,7 @@ export class ProjectsService {
   }
 
   async moveTask(userId: string, projectId: string, taskId: string, dto: MoveTaskDto) {
-    await this.assertTaskOwner(userId, projectId, taskId)
+    const previous = await this.ownedTask(userId, projectId, taskId)
 
     const targetColumn = await this.prisma.column.findFirst({
       where: { id: dto.columnId, projectId },
@@ -278,18 +248,25 @@ export class ProjectsService {
       data: { position: { increment: 1 } }
     })
 
-    return this.prisma.task.update({
+    const task = await this.prisma.task.update({
       where: { id: taskId },
       data: {
         columnId: dto.columnId,
         position: dto.position,
-        completedAt: targetColumn.isCompleted ? new Date() : null
+        // Reordering inside the Completed column keeps the original completion time.
+        completedAt: targetColumn.isCompleted ? (previous.completedAt ?? new Date()) : null
       }
     })
+
+    if (task.completedAt && !previous.completedAt) {
+      await this.createNextOccurrence(task, previous.columnId)
+    }
+
+    return task
   }
 
   async removeTask(userId: string, projectId: string, taskId: string) {
-    await this.assertTaskOwner(userId, projectId, taskId)
+    await this.ownedTask(userId, projectId, taskId)
     return this.prisma.task.delete({ where: { id: taskId } })
   }
 
@@ -498,12 +475,63 @@ export class ProjectsService {
     if (!col) throw new NotFoundException(`Column ${columnId} not found`)
   }
 
-  private async assertTaskOwner(userId: string, projectId: string, taskId: string) {
+  private async ownedTask(userId: string, projectId: string, taskId: string) {
     const task = await this.prisma.task.findFirst({
       where: { id: taskId, projectId },
-      select: { userId: true }
+      select: {
+        userId: true,
+        columnId: true,
+        completedAt: true,
+        column: { select: { isCompleted: true } }
+      }
     })
     if (!task) throw new NotFoundException(`Task ${taskId} not found`)
     if (task.userId !== userId) throw new ForbiddenException()
+    return task
+  }
+
+  /** Completing any task of a recurring series opens the next one, in the column it was in. */
+  private async createNextOccurrence(task: Task, columnId: string) {
+    if (!task.isRecurring || !task.recurrenceRule) return
+
+    const seriesId = task.recurrenceParentId ?? task.id
+    // Reopening a task and completing it again must not start a second copy of the series.
+    const open = await this.prisma.task.findFirst({
+      where: {
+        id: { not: task.id },
+        completedAt: null,
+        OR: [{ id: seriesId }, { recurrenceParentId: seriesId }]
+      },
+      select: { id: true }
+    })
+    if (open) return
+
+    const last = await this.prisma.task.findFirst({
+      where: { columnId },
+      orderBy: { position: 'desc' },
+      select: { position: true }
+    })
+    await this.prisma.task.create({
+      data: {
+        projectId: task.projectId,
+        columnId,
+        userId: task.userId,
+        title: task.title,
+        description: task.description,
+        notes: task.notes,
+        priority: task.priority,
+        dueDate: calculateNextOccurrence(
+          task.dueDate ?? task.completedAt ?? new Date(),
+          task.recurrenceRule as unknown as RecurrenceRule
+        ),
+        labels: task.labels,
+        position: (last?.position ?? -1) + 1,
+        isUrgent: task.isUrgent,
+        isImportant: task.isImportant,
+        isRecurring: true,
+        recurrenceRule: task.recurrenceRule,
+        recurrenceParentId: seriesId
+      }
+    })
   }
 }

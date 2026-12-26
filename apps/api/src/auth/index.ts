@@ -38,6 +38,8 @@ export const auth: Auth = betterAuth({
   }),
   emailAndPassword: {
     enabled: true,
+    // Without this, anyone could register someone else's address, as it is never verified.
+    disableSignUp: true,
     // Signup is social-only; this keeps password-based login working without
     // requiring email verification on the credential account.
     requireEmailVerification: false

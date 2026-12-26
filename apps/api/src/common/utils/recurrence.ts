@@ -37,6 +37,8 @@ export function calculateNextOccurrence(from: Date, rule: RecurrenceRule): Date 
 
     case 'monthly': {
       const targetDay = rule.dayOfMonth ?? from.getDate()
+      // From the 1st, or 31 January plus a month would overflow into March.
+      next.setDate(1)
       next.setMonth(next.getMonth() + rule.interval)
       // Clamp to last day of the target month
       const lastDay = new Date(next.getFullYear(), next.getMonth() + 1, 0).getDate()

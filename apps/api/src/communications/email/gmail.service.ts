@@ -1,5 +1,5 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common'
-import { google, type gmail_v1 } from 'googleapis'
+import { type gmail_v1, google } from 'googleapis'
 import { PrismaService } from '../../common/prisma/prisma.service'
 
 @Injectable()
