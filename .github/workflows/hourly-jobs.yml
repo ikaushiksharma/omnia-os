@@ -1,0 +1,28 @@
+# Habit reminders, the morning briefing and the weekly digest are matched to each user's local hour,
+# so they need a call every hour. Vercel's free plan allows one a day, at 01:00 UTC, which is why
+# that hour is left out here.
+#
+# Needs two repository secrets: API_URL (e.g. https://api.example.com) and CRON_SECRET (the same
+# value as in the API's environment). Without them the job does nothing.
+name: Hourly jobs
+
+on:
+  schedule:
+    - cron: "5 0,2-23 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      API_URL: ${{ secrets.API_URL }}
+      CRON_SECRET: ${{ secrets.CRON_SECRET }}
+    steps:
+      - if: env.API_URL != '' && env.CRON_SECRET != ''
+        run: |
+          curl --fail --silent --show-error --max-time 120 \
+            -H "Authorization: Bearer $CRON_SECRET" \
+            "$API_URL/api/communications/notifications/cron/hourly"
