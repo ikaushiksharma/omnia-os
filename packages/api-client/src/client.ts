@@ -46,7 +46,8 @@ apiClient.interceptors.response.use(
   (error) => {
     if (error.response && error.response.status === 401) {
       if (typeof window !== 'undefined') {
-        window.location.href = '/auth/sign-in'
+        const here = window.location.pathname + window.location.search
+        window.location.href = `/auth/sign-in?callbackURL=${encodeURIComponent(here)}`
       }
     }
     return Promise.reject(error)

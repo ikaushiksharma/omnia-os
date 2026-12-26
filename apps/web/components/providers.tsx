@@ -14,7 +14,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
       persistOptions={{
         persister: idbPersister,
         maxAge: ONE_DAY_MS, // evict persisted cache older than 24 h
-        buster: '' // bump this string to invalidate all persisted caches on deploy
+        buster: '2026-12' // change this when cached data changes shape, so old copies are dropped
       }}
     >
       <ThemeStoreProvider>
