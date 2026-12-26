@@ -87,8 +87,13 @@ export function useSaveTasks() {
   const qc = useQueryClient()
   return useMutation({
     ...SAVE,
-    mutationFn: ({ tasks, data }: { tasks: Task[]; data: UpdateTaskInput }) =>
-      Promise.all(tasks.map((t) => tasksApi.updateTask(t.projectId, t.id, data))),
+    mutationFn: ({
+      tasks,
+      data
+    }: {
+      tasks: Pick<Task, 'id' | 'projectId'>[]
+      data: UpdateTaskInput
+    }) => Promise.all(tasks.map((t) => tasksApi.updateTask(t.projectId, t.id, data))),
     onMutate: async ({ tasks, data }) => {
       const undo = await snapshot(qc)
       // The project a task moves to is only known in full after the refetch.

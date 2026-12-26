@@ -1,6 +1,7 @@
 'use client'
 
-import { type SearchCategory, type SearchReference, searchApi, tasksApi } from '@repo/api-client'
+import { type SearchCategory, type SearchReference, searchApi } from '@repo/api-client'
+import { dueDay } from '@repo/core'
 import { Button } from '@repo/ui/components/button'
 import {
   Dialog,
@@ -26,9 +27,19 @@ import {
   Sparkles,
   X
 } from 'lucide-react'
+import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { toast } from 'sonner'
+import { dayLabel } from '@/components/productivity/todo/task-views'
+import { useSaveTasks } from '@/components/productivity/todo/use-tasks'
+import { useToday } from '@/lib/hooks/use-today'
+import { moveFocus, SearchActions } from './search-actions'
+
+// Loaded on first use: this dialog is on every page and the form is large.
+const HabitSheet = dynamic(() =>
+  import('@/components/lifestyle/habit-tracker/habit-sheet').then((m) => m.HabitSheet)
+)
 
 // ──────────────────────────────────────────────────────────────────────────
 // Types
@@ -107,48 +118,39 @@ const PRIORITY_TEXT: Record<string, string> = {
   low: 'text-success'
 }
 
-function TaskCard({ ref: r, onAction }: { ref: SearchReference; onAction: () => void }) {
-  const queryClient = useQueryClient()
+function TaskCard({ ref: r }: { ref: SearchReference }) {
   const meta = (r.meta ?? {}) as TaskMeta
+  const today = useToday()
+  const save = useSaveTasks()
+  const [done, setDone] = useState(!!meta.completedAt)
 
-  const completeMutation = useMutation({
-    mutationFn: () => {
-      if (!meta.projectId) return Promise.reject(new Error('No projectId'))
-      return tasksApi.updateTask(meta.projectId, r.id, {
-        completedAt: new Date().toISOString()
-      })
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['tasks'] })
-      toast.success('Task completed')
-      onAction()
-    },
-    onError: () => toast.error('Could not complete task')
-  })
-
-  const checked = completeMutation.isPending || completeMutation.isSuccess || !!meta.completedAt
+  function toggle() {
+    if (!meta.projectId) return
+    setDone(!done)
+    save.mutate(
+      {
+        tasks: [{ id: r.id, projectId: meta.projectId }],
+        data: { completedAt: done ? null : new Date().toISOString() }
+      },
+      { onError: () => setDone(done) }
+    )
+  }
 
   return (
     <div className={cn(cardClass, 'items-start gap-3')}>
-      {/* biome-ignore lint/a11y/useSemanticElements: one-way "complete" control styled as a checkbox */}
+      {/* biome-ignore lint/a11y/useSemanticElements: styled as a checkbox */}
       <button
         type="button"
         role="checkbox"
-        aria-checked={checked}
+        aria-checked={done}
         aria-label={`Complete ${r.title}`}
-        onClick={() => completeMutation.mutate()}
-        disabled={checked}
-        className="mt-0.5 flex size-4 shrink-0 items-center justify-center rounded border border-input text-primary-foreground transition-colors hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default aria-checked:border-primary aria-checked:bg-primary"
+        onClick={toggle}
+        className="mt-0.5 flex size-4 shrink-0 items-center justify-center rounded border border-input text-primary-foreground transition-colors hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-checked:border-primary aria-checked:bg-primary"
       >
-        {checked && <Check className="size-3" aria-hidden />}
+        {done && <Check className="size-3" aria-hidden />}
       </button>
       <div className="min-w-0 flex-1">
-        <p
-          className={cn(
-            'truncate text-sm font-medium',
-            meta.completedAt && 'line-through opacity-60'
-          )}
-        >
+        <p className={cn('truncate text-sm font-medium', done && 'line-through opacity-60')}>
           {r.title}
         </p>
         {r.subtitle && (
@@ -161,9 +163,9 @@ function TaskCard({ ref: r, onAction }: { ref: SearchReference; onAction: () => 
             {r.subtitle}
           </p>
         )}
-        {meta.dueDate && (
+        {meta.dueDate && today && (
           <p className="mt-0.5 text-xs text-muted-foreground">
-            Due {new Date(meta.dueDate).toLocaleDateString()}
+            Due {dayLabel(dueDay(meta.dueDate), today)}
           </p>
         )}
       </div>
@@ -451,6 +453,9 @@ export function SearchDialog() {
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState<SearchCategory>('all')
+  /** `null` until first opened. */
+  const [newHabit, setNewHabit] = useState<boolean | null>(null)
+  const today = useToday()
   const inputRef = useRef<HTMLInputElement>(null)
   const shortcut = useShortcutLabel()
 
@@ -536,6 +541,7 @@ export function SearchDialog() {
             event.preventDefault()
             inputRef.current?.focus()
           }}
+          onKeyDown={moveFocus}
           onEscapeKeyDown={(event) => {
             // First Esc clears a query or answer; the next one closes.
             if (query || data || isError) {
@@ -556,11 +562,12 @@ export function SearchDialog() {
             <Search className="ml-1 size-4 shrink-0 text-muted-foreground" aria-hidden />
             <input
               ref={inputRef}
+              data-stop
               id="ai-search-input"
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Ask anything about your tasks, emails, habits…"
+              placeholder="Ask anything, or type a task to add…"
               aria-label="Search or ask"
               autoComplete="off"
               className="h-9 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground sm:text-sm"
@@ -637,32 +644,36 @@ export function SearchDialog() {
             )}
 
             {!isPending && !isError && !data && (
-              <div className="flex flex-col items-center justify-center gap-4 px-6 py-10 text-center">
-                <div className="flex size-11 items-center justify-center rounded-xl border bg-surface-sunken">
-                  <Sparkles className="size-5 text-primary" aria-hidden />
-                </div>
-                <div className="space-y-1">
-                  <p className="text-sm font-medium">Ask your workspace</p>
-                  <p className="text-sm text-muted-foreground">
-                    Tasks, emails, notes, habits or your watchlist.
-                  </p>
-                </div>
-                <div className="flex max-w-md flex-wrap justify-center gap-2">
-                  {SUGGESTIONS.map((suggestion) => (
-                    <button
-                      key={suggestion}
-                      type="button"
-                      onClick={() => {
-                        setQuery(suggestion)
-                        inputRef.current?.focus()
-                      }}
-                      className="rounded-md border bg-card px-2.5 py-1.5 text-xs text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
-                    >
-                      {suggestion}
-                    </button>
-                  ))}
-                </div>
-              </div>
+              <>
+                <SearchActions
+                  query={query}
+                  onAsk={ask}
+                  onNewHabit={() => setNewHabit(true)}
+                  onDone={close}
+                />
+                {!query.trim() && (
+                  <div className="border-t p-4">
+                    <p className="mb-3 text-xs font-medium text-muted-foreground">
+                      Or ask about your workspace
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {SUGGESTIONS.map((suggestion) => (
+                        <button
+                          key={suggestion}
+                          type="button"
+                          onClick={() => {
+                            setQuery(suggestion)
+                            inputRef.current?.focus()
+                          }}
+                          className="rounded-md border bg-card px-2.5 py-1.5 text-left text-xs text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                        >
+                          {suggestion}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </>
             )}
 
             {!isPending && data && (
@@ -683,8 +694,7 @@ export function SearchDialog() {
                     <div className="grid gap-2 sm:grid-cols-2">
                       {data.references.map((ref) => {
                         const key = `${ref.type}:${ref.id}`
-                        if (ref.type === 'task')
-                          return <TaskCard key={key} ref={ref} onAction={() => reset()} />
+                        if (ref.type === 'task') return <TaskCard key={key} ref={ref} />
                         if (ref.type === 'email')
                           return <EmailCard key={key} ref={ref} onNavigate={close} />
                         if (ref.type === 'note')
@@ -717,6 +727,10 @@ export function SearchDialog() {
           </div>
         </DialogContent>
       </Dialog>
+
+      {newHabit !== null && today && (
+        <HabitSheet open={newHabit} onOpenChange={setNewHabit} today={today} />
+      )}
     </>
   )
 }
