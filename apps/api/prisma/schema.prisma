@@ -371,6 +371,10 @@ model Habit {
   position             Int                    @default(0)
   archivedAt           DateTime?
   presetKey            String?
+  /// Free text the user groups and filters by, e.g. "Health".
+  category             String?
+  /// [{ from, to }] days that protect the streak; `to` is null while a break is open.
+  pauses               Json                   @default("[]")
   createdAt            DateTime               @default(now())
   updatedAt            DateTime               @updatedAt
   user                 User                   @relation(fields: [userId], references: [id], onDelete: Cascade)

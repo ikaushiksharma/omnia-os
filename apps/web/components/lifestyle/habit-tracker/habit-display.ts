@@ -131,6 +131,11 @@ export function streakLabel(streak: Streak): string {
   return `${streak.length}-${unit} streak`
 }
 
+/** The break a habit is on, or has planned next. */
+export function activePause(habit: Pick<Habit, 'pauses'>, today: DayKey) {
+  return habit.pauses.find((p) => p.to === null || p.to >= today)
+}
+
 export function formatRate(rate: number | null | undefined): string {
   return rate == null ? '-' : `${Math.round(rate * 100)}%`
 }

@@ -20175,6 +20175,7 @@ export namespace Prisma {
     position: number | null
     archivedAt: Date | null
     presetKey: string | null
+    category: string | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -20196,6 +20197,7 @@ export namespace Prisma {
     position: number | null
     archivedAt: Date | null
     presetKey: string | null
+    category: string | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -20218,6 +20220,8 @@ export namespace Prisma {
     position: number
     archivedAt: number
     presetKey: number
+    category: number
+    pauses: number
     createdAt: number
     updatedAt: number
     _all: number
@@ -20253,6 +20257,7 @@ export namespace Prisma {
     position?: true
     archivedAt?: true
     presetKey?: true
+    category?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -20274,6 +20279,7 @@ export namespace Prisma {
     position?: true
     archivedAt?: true
     presetKey?: true
+    category?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -20296,6 +20302,8 @@ export namespace Prisma {
     position?: true
     archivedAt?: true
     presetKey?: true
+    category?: true
+    pauses?: true
     createdAt?: true
     updatedAt?: true
     _all?: true
@@ -20405,6 +20413,8 @@ export namespace Prisma {
     position: number
     archivedAt: Date | null
     presetKey: string | null
+    category: string | null
+    pauses: JsonValue
     createdAt: Date
     updatedAt: Date
     _count: HabitCountAggregateOutputType | null
@@ -20446,6 +20456,8 @@ export namespace Prisma {
     position?: boolean
     archivedAt?: boolean
     presetKey?: boolean
+    category?: boolean
+    pauses?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     user?: boolean | UserDefaultArgs<ExtArgs>
@@ -20472,6 +20484,8 @@ export namespace Prisma {
     position?: boolean
     archivedAt?: boolean
     presetKey?: boolean
+    category?: boolean
+    pauses?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     user?: boolean | UserDefaultArgs<ExtArgs>
@@ -20495,6 +20509,8 @@ export namespace Prisma {
     position?: boolean
     archivedAt?: boolean
     presetKey?: boolean
+    category?: boolean
+    pauses?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     user?: boolean | UserDefaultArgs<ExtArgs>
@@ -20518,11 +20534,13 @@ export namespace Prisma {
     position?: boolean
     archivedAt?: boolean
     presetKey?: boolean
+    category?: boolean
+    pauses?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type HabitOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "name" | "description" | "icon" | "color" | "type" | "targetValue" | "unit" | "stepValue" | "frequencyType" | "frequencyValues" | "timeOfDay" | "startDate" | "position" | "archivedAt" | "presetKey" | "createdAt" | "updatedAt", ExtArgs["result"]["habit"]>
+  export type HabitOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "name" | "description" | "icon" | "color" | "type" | "targetValue" | "unit" | "stepValue" | "frequencyType" | "frequencyValues" | "timeOfDay" | "startDate" | "position" | "archivedAt" | "presetKey" | "category" | "pauses" | "createdAt" | "updatedAt", ExtArgs["result"]["habit"]>
   export type HabitInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     user?: boolean | UserDefaultArgs<ExtArgs>
     logs?: boolean | Habit$logsArgs<ExtArgs>
@@ -20573,6 +20591,14 @@ export namespace Prisma {
       position: number
       archivedAt: Date | null
       presetKey: string | null
+      /**
+       * Free text the user groups and filters by, e.g. "Health".
+       */
+      category: string | null
+      /**
+       * [{ from, to }] days that protect the streak; `to` is null while a break is open.
+       */
+      pauses: Prisma.JsonValue
       createdAt: Date
       updatedAt: Date
     }, ExtArgs["result"]["habit"]>
@@ -21018,6 +21044,8 @@ export namespace Prisma {
     readonly position: FieldRef<"Habit", 'Int'>
     readonly archivedAt: FieldRef<"Habit", 'DateTime'>
     readonly presetKey: FieldRef<"Habit", 'String'>
+    readonly category: FieldRef<"Habit", 'String'>
+    readonly pauses: FieldRef<"Habit", 'Json'>
     readonly createdAt: FieldRef<"Habit", 'DateTime'>
     readonly updatedAt: FieldRef<"Habit", 'DateTime'>
   }
@@ -29652,6 +29680,8 @@ export namespace Prisma {
     position: 'position',
     archivedAt: 'archivedAt',
     presetKey: 'presetKey',
+    category: 'category',
+    pauses: 'pauses',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
   };
@@ -31279,6 +31309,8 @@ export namespace Prisma {
     position?: IntFilter<"Habit"> | number
     archivedAt?: DateTimeNullableFilter<"Habit"> | Date | string | null
     presetKey?: StringNullableFilter<"Habit"> | string | null
+    category?: StringNullableFilter<"Habit"> | string | null
+    pauses?: JsonFilter<"Habit">
     createdAt?: DateTimeFilter<"Habit"> | Date | string
     updatedAt?: DateTimeFilter<"Habit"> | Date | string
     user?: XOR<UserScalarRelationFilter, UserWhereInput>
@@ -31304,6 +31336,8 @@ export namespace Prisma {
     position?: SortOrder
     archivedAt?: SortOrderInput | SortOrder
     presetKey?: SortOrderInput | SortOrder
+    category?: SortOrderInput | SortOrder
+    pauses?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     user?: UserOrderByWithRelationInput
@@ -31332,6 +31366,8 @@ export namespace Prisma {
     position?: IntFilter<"Habit"> | number
     archivedAt?: DateTimeNullableFilter<"Habit"> | Date | string | null
     presetKey?: StringNullableFilter<"Habit"> | string | null
+    category?: StringNullableFilter<"Habit"> | string | null
+    pauses?: JsonFilter<"Habit">
     createdAt?: DateTimeFilter<"Habit"> | Date | string
     updatedAt?: DateTimeFilter<"Habit"> | Date | string
     user?: XOR<UserScalarRelationFilter, UserWhereInput>
@@ -31357,6 +31393,8 @@ export namespace Prisma {
     position?: SortOrder
     archivedAt?: SortOrderInput | SortOrder
     presetKey?: SortOrderInput | SortOrder
+    category?: SortOrderInput | SortOrder
+    pauses?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     _count?: HabitCountOrderByAggregateInput
@@ -31387,6 +31425,8 @@ export namespace Prisma {
     position?: IntWithAggregatesFilter<"Habit"> | number
     archivedAt?: DateTimeNullableWithAggregatesFilter<"Habit"> | Date | string | null
     presetKey?: StringNullableWithAggregatesFilter<"Habit"> | string | null
+    category?: StringNullableWithAggregatesFilter<"Habit"> | string | null
+    pauses?: JsonWithAggregatesFilter<"Habit">
     createdAt?: DateTimeWithAggregatesFilter<"Habit"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"Habit"> | Date | string
   }
@@ -33366,6 +33406,8 @@ export namespace Prisma {
     position?: number
     archivedAt?: Date | string | null
     presetKey?: string | null
+    category?: string | null
+    pauses?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
     user: UserCreateNestedOneWithoutHabitsInput
@@ -33391,6 +33433,8 @@ export namespace Prisma {
     position?: number
     archivedAt?: Date | string | null
     presetKey?: string | null
+    category?: string | null
+    pauses?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
     logs?: HabitLogUncheckedCreateNestedManyWithoutHabitInput
@@ -33414,6 +33458,8 @@ export namespace Prisma {
     position?: IntFieldUpdateOperationsInput | number
     archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     presetKey?: NullableStringFieldUpdateOperationsInput | string | null
+    category?: NullableStringFieldUpdateOperationsInput | string | null
+    pauses?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     user?: UserUpdateOneRequiredWithoutHabitsNestedInput
@@ -33439,6 +33485,8 @@ export namespace Prisma {
     position?: IntFieldUpdateOperationsInput | number
     archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     presetKey?: NullableStringFieldUpdateOperationsInput | string | null
+    category?: NullableStringFieldUpdateOperationsInput | string | null
+    pauses?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     logs?: HabitLogUncheckedUpdateManyWithoutHabitNestedInput
@@ -33463,6 +33511,8 @@ export namespace Prisma {
     position?: number
     archivedAt?: Date | string | null
     presetKey?: string | null
+    category?: string | null
+    pauses?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -33484,6 +33534,8 @@ export namespace Prisma {
     position?: IntFieldUpdateOperationsInput | number
     archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     presetKey?: NullableStringFieldUpdateOperationsInput | string | null
+    category?: NullableStringFieldUpdateOperationsInput | string | null
+    pauses?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -33506,6 +33558,8 @@ export namespace Prisma {
     position?: IntFieldUpdateOperationsInput | number
     archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     presetKey?: NullableStringFieldUpdateOperationsInput | string | null
+    category?: NullableStringFieldUpdateOperationsInput | string | null
+    pauses?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -35305,6 +35359,8 @@ export namespace Prisma {
     position?: SortOrder
     archivedAt?: SortOrder
     presetKey?: SortOrder
+    category?: SortOrder
+    pauses?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -35332,6 +35388,7 @@ export namespace Prisma {
     position?: SortOrder
     archivedAt?: SortOrder
     presetKey?: SortOrder
+    category?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -35353,6 +35410,7 @@ export namespace Prisma {
     position?: SortOrder
     archivedAt?: SortOrder
     presetKey?: SortOrder
+    category?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -37934,6 +37992,8 @@ export namespace Prisma {
     position?: number
     archivedAt?: Date | string | null
     presetKey?: string | null
+    category?: string | null
+    pauses?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
     logs?: HabitLogCreateNestedManyWithoutHabitInput
@@ -37957,6 +38017,8 @@ export namespace Prisma {
     position?: number
     archivedAt?: Date | string | null
     presetKey?: string | null
+    category?: string | null
+    pauses?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
     logs?: HabitLogUncheckedCreateNestedManyWithoutHabitInput
@@ -38424,6 +38486,8 @@ export namespace Prisma {
     position?: IntFilter<"Habit"> | number
     archivedAt?: DateTimeNullableFilter<"Habit"> | Date | string | null
     presetKey?: StringNullableFilter<"Habit"> | string | null
+    category?: StringNullableFilter<"Habit"> | string | null
+    pauses?: JsonFilter<"Habit">
     createdAt?: DateTimeFilter<"Habit"> | Date | string
     updatedAt?: DateTimeFilter<"Habit"> | Date | string
   }
@@ -41103,6 +41167,8 @@ export namespace Prisma {
     position?: number
     archivedAt?: Date | string | null
     presetKey?: string | null
+    category?: string | null
+    pauses?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
     user: UserCreateNestedOneWithoutHabitsInput
@@ -41127,6 +41193,8 @@ export namespace Prisma {
     position?: number
     archivedAt?: Date | string | null
     presetKey?: string | null
+    category?: string | null
+    pauses?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
     notificationSettings?: NotificationSettingsUncheckedCreateNestedManyWithoutHabitInput
@@ -41222,6 +41290,8 @@ export namespace Prisma {
     position?: IntFieldUpdateOperationsInput | number
     archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     presetKey?: NullableStringFieldUpdateOperationsInput | string | null
+    category?: NullableStringFieldUpdateOperationsInput | string | null
+    pauses?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     user?: UserUpdateOneRequiredWithoutHabitsNestedInput
@@ -41246,6 +41316,8 @@ export namespace Prisma {
     position?: IntFieldUpdateOperationsInput | number
     archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     presetKey?: NullableStringFieldUpdateOperationsInput | string | null
+    category?: NullableStringFieldUpdateOperationsInput | string | null
+    pauses?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     notificationSettings?: NotificationSettingsUncheckedUpdateManyWithoutHabitNestedInput
@@ -41388,6 +41460,8 @@ export namespace Prisma {
     position?: number
     archivedAt?: Date | string | null
     presetKey?: string | null
+    category?: string | null
+    pauses?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
     user: UserCreateNestedOneWithoutHabitsInput
@@ -41412,6 +41486,8 @@ export namespace Prisma {
     position?: number
     archivedAt?: Date | string | null
     presetKey?: string | null
+    category?: string | null
+    pauses?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
     logs?: HabitLogUncheckedCreateNestedManyWithoutHabitInput
@@ -41513,6 +41589,8 @@ export namespace Prisma {
     position?: IntFieldUpdateOperationsInput | number
     archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     presetKey?: NullableStringFieldUpdateOperationsInput | string | null
+    category?: NullableStringFieldUpdateOperationsInput | string | null
+    pauses?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     user?: UserUpdateOneRequiredWithoutHabitsNestedInput
@@ -41537,6 +41615,8 @@ export namespace Prisma {
     position?: IntFieldUpdateOperationsInput | number
     archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     presetKey?: NullableStringFieldUpdateOperationsInput | string | null
+    category?: NullableStringFieldUpdateOperationsInput | string | null
+    pauses?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     logs?: HabitLogUncheckedUpdateManyWithoutHabitNestedInput
@@ -42293,6 +42373,8 @@ export namespace Prisma {
     position?: number
     archivedAt?: Date | string | null
     presetKey?: string | null
+    category?: string | null
+    pauses?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -42562,6 +42644,8 @@ export namespace Prisma {
     position?: IntFieldUpdateOperationsInput | number
     archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     presetKey?: NullableStringFieldUpdateOperationsInput | string | null
+    category?: NullableStringFieldUpdateOperationsInput | string | null
+    pauses?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     logs?: HabitLogUpdateManyWithoutHabitNestedInput
@@ -42585,6 +42669,8 @@ export namespace Prisma {
     position?: IntFieldUpdateOperationsInput | number
     archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     presetKey?: NullableStringFieldUpdateOperationsInput | string | null
+    category?: NullableStringFieldUpdateOperationsInput | string | null
+    pauses?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     logs?: HabitLogUncheckedUpdateManyWithoutHabitNestedInput
@@ -42608,6 +42694,8 @@ export namespace Prisma {
     position?: IntFieldUpdateOperationsInput | number
     archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     presetKey?: NullableStringFieldUpdateOperationsInput | string | null
+    category?: NullableStringFieldUpdateOperationsInput | string | null
+    pauses?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }

@@ -18,13 +18,15 @@ import {
 import {
   type DayKey,
   deriveLogStatus,
+  isMilestone,
   isSatisfied,
+  nextMilestone,
   outcomeOn,
   type WeeklyProgress
 } from '@repo/core'
 import { type QueryClient, useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
-import { isItemDone } from './habit-display'
+import { isItemDone, streakLabel } from './habit-display'
 import { dashboardKey, habitKeys } from './habits-keys'
 
 export function errorMessage(err: unknown, fallback: string): string {
@@ -142,8 +144,7 @@ function applyLog(
         ...data.habits,
         items,
         dueToday: summary.total,
-        completedToday: summary.done,
-        completionRate: summary.total ? Math.round((summary.done / summary.total) * 100) : 0
+        completedToday: summary.done
       }
     }
   })
@@ -229,6 +230,13 @@ export function useHabitLog(habit: Habit) {
     onSuccess: (result, { date }, ctx) => {
       if (ctx && latestWrite.get(ctx.key) !== ctx.seq) return
       applyLog(qc, habit, date, result.log, result)
+      const justDone =
+        result.outcome === 'completed' && !isSatisfied(habit, ctx?.previous ?? undefined)
+      if (justDone && isMilestone(result.streak)) {
+        toast.success(`${habit.icon ?? '🎉'} ${streakLabel(result.streak)}`, {
+          description: `${habit.name}. Next goal: ${nextMilestone(result.streak)} ${result.streak.unit}.`
+        })
+      }
     },
     onSettled: (_data, _err, _vars, ctx) => {
       void qc.invalidateQueries({ queryKey: habitKeys.statsFor(habit.id) })
@@ -338,6 +346,26 @@ export function useDeleteHabit() {
     },
     onSettled: () => invalidateHabits(qc)
   })
+}
+
+/** Breaks. The server works out streaks and lists again, so everything is refetched. */
+export function usePauseHabits() {
+  const qc = useQueryClient()
+  const resume = useMutation({
+    mutationFn: habitsApi.resume,
+    onSuccess: () => toast.success('Welcome back'),
+    onError: (err) => toast.error(errorMessage(err, 'Could not end the break')),
+    onSettled: () => invalidateHabits(qc)
+  })
+  const pause = useMutation({
+    mutationFn: ({ ids, from, to }: { ids: string[]; from: DayKey; to?: DayKey }) =>
+      habitsApi.pause(ids, from, to),
+    onSuccess: (_habits, { ids }) =>
+      toast.success(ids.length === 1 ? 'Habit paused' : 'Enjoy your break'),
+    onError: (err) => toast.error(errorMessage(err, 'Could not start the break')),
+    onSettled: () => invalidateHabits(qc)
+  })
+  return { pause, resume }
 }
 
 export function useReorderHabits() {

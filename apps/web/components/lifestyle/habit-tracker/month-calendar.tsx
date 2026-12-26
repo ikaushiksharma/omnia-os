@@ -21,6 +21,11 @@ import { type LogAction, useHabitLog } from './use-habit-actions'
 
 const WEEKDAY_HEADERS = [1, 2, 3, 4, 5, 6, 0]
 
+/** A soft wash of a status colour, so a month of days doesn't shout. */
+function tint(color: string | undefined, percent: number) {
+  return `color-mix(in srgb, ${color} ${percent}%, transparent)`
+}
+
 function DayEditor({
   habit,
   date,
@@ -151,12 +156,14 @@ export function MonthCalendar({
           const meta = outcome ? OUTCOME_META[outcome] : null
           const n = dayKeyToLocalDate(d).getDate()
           const filled = outcome === 'completed' || outcome === 'missed'
+          const color = meta?.color
           const cell = (
             <span
               className={cn(
                 'relative flex aspect-square w-full items-center justify-center rounded-lg border text-xs tabular-nums transition-colors',
                 !inMonth && 'opacity-0',
-                filled ? 'border-transparent text-white' : 'border-border',
+                filled ? 'border-transparent font-medium' : 'border-border',
+                outcome === 'missed' && 'text-muted-foreground',
                 outcome === 'partial' && 'border-2 border-[var(--viz-warning)]',
                 outcome === 'skipped' &&
                   'border-dashed border-[var(--viz-muted)] text-muted-foreground',
@@ -164,14 +171,28 @@ export function MonthCalendar({
                   'border-transparent text-muted-foreground/60',
                 d === today && 'ring-2 ring-primary ring-offset-1 ring-offset-background'
               )}
-              style={filled ? { backgroundColor: meta?.color } : undefined}
+              style={
+                filled
+                  ? { backgroundColor: tint(color, outcome === 'completed' ? 22 : 10) }
+                  : undefined
+              }
             >
               {n}
               {outcome === 'completed' && (
-                <Check className="absolute top-0.5 right-0.5 size-3" strokeWidth={3} aria-hidden />
+                <Check
+                  className="absolute top-0.5 right-0.5 size-3"
+                  style={{ color }}
+                  strokeWidth={3}
+                  aria-hidden
+                />
               )}
               {outcome === 'missed' && (
-                <X className="absolute top-0.5 right-0.5 size-3" strokeWidth={3} aria-hidden />
+                <X
+                  className="absolute top-0.5 right-0.5 size-3"
+                  style={{ color }}
+                  strokeWidth={3}
+                  aria-hidden
+                />
               )}
             </span>
           )
@@ -207,12 +228,14 @@ export function MonthCalendar({
                 'size-2.5 rounded-sm',
                 o === 'partial' && 'border-2 border-[var(--viz-warning)]',
                 o === 'skipped' && 'border border-dashed border-[var(--viz-muted)]',
-                (o === 'completed' || o === 'missed') &&
-                  'flex size-3.5 items-center justify-center text-white'
+                (o === 'completed' || o === 'missed') && 'flex size-3.5 items-center justify-center'
               )}
               style={
                 o === 'completed' || o === 'missed'
-                  ? { backgroundColor: OUTCOME_META[o].color }
+                  ? {
+                      backgroundColor: tint(OUTCOME_META[o].color, 22),
+                      color: OUTCOME_META[o].color
+                    }
                   : undefined
               }
               aria-hidden

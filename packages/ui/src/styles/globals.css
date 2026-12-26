@@ -94,7 +94,7 @@
   --viz-seq-4: #1c5cab;
 
   /* Status — reserved, never reused as a series colour. Always icon + label. */
-  --viz-good: #0ca30c;
+  --viz-good: #178058;
   --viz-warning: #fab219;
   --viz-serious: #ec835a;
   --viz-critical: #d03b3b;
@@ -186,7 +186,7 @@
   --viz-seq-3: #3987e5;
   --viz-seq-4: #86b6ef;
 
-  --viz-good: #0ca30c;
+  --viz-good: #219c70;
   --viz-warning: #fab219;
   --viz-serious: #ec835a;
   --viz-critical: #d03b3b;

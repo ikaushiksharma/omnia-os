@@ -12,27 +12,27 @@ directory is `packages/ui/src/components`; global tokens and interaction rules a
 headings, actions and body content share the same edges. Keep Geist, semantic theme tokens,
 the existing theme presets and the validated visualization palette.
 
-Solid surfaces are the default. The optional ambient appearance remains available and
-stored preferences still apply. Use rounded controls, larger panel corners, hairline
+Solid surfaces are the default. The optional ambient appearance remains available as a
+still picture (animating it slowed scrolling) and stored preferences still apply. Use rounded controls, larger panel corners, hairline
 borders and a small shadow to communicate elevation. Avoid adding glass, movement or
 extra colors to individual features without a functional reason.
 
 ## Review and implementation
 
-| Before | After | Why |
-| --- | --- | --- |
-| Inertial scrolling across the workspace | Native scrolling | Wheel, trackpad, keyboard and virtualized content respond directly. |
-| Animated search and command palette | Instant opening and closing | A frequently used tool should never make the user wait. |
-| 500ms sheet entrance | 300ms entrance, 200ms exit | Opening explains location; closing gets out of the way. |
-| Immediate tooltips | 350ms first delay; adjacent tooltips skip delay and entrance animation | Avoids accidental hints while keeping toolbar exploration fast. |
-| `transition-all` on tabs and switches | Explicit color, shadow and transform transitions | Prevents unrelated layout changes from animating. |
-| Dense navigation and inconsistent panels | 40px desktop navigation rows and consistent panel corners | Makes the app easier to scan without sacrificing space. |
-| Metric tiles lift on hover | Quiet surface and outline changes | Frequently used data controls should feel stable. |
-| Charts tween whenever the metric changes | Updated data appears immediately | Data exploration is functional, not decorative. |
-| Notes and Email split at 768px beside the app sidebar | Split at 1024px; Notes folder pane appears at 1280px | Preserves usable reading and editing widths. |
-| Small touch controls | 44px shared touch targets and 16px inputs | Improves accuracy and prevents iOS input zoom. |
-| Hidden mobile navigation close control | Visible close control, Escape, overlay dismissal | Provides an obvious way back. |
-| Dialog title outside its content in `CommandDialog` | Title and description inside the dialog | Gives the dialog a reliable accessible name. |
+| Before                                                | After                                                                  | Why                                                                 |
+| ----------------------------------------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Inertial scrolling across the workspace               | Native scrolling                                                       | Wheel, trackpad, keyboard and virtualized content respond directly. |
+| Animated search and command palette                   | Instant opening and closing                                            | A frequently used tool should never make the user wait.             |
+| 500ms sheet entrance                                  | 300ms entrance, 200ms exit                                             | Opening explains location; closing gets out of the way.             |
+| Immediate tooltips                                    | 350ms first delay; adjacent tooltips skip delay and entrance animation | Avoids accidental hints while keeping toolbar exploration fast.     |
+| `transition-all` on tabs and switches                 | Explicit color, shadow and transform transitions                       | Prevents unrelated layout changes from animating.                   |
+| Dense navigation and inconsistent panels              | 40px desktop navigation rows and consistent panel corners              | Makes the app easier to scan without sacrificing space.             |
+| Metric tiles lift on hover                            | Quiet surface and outline changes                                      | Frequently used data controls should feel stable.                   |
+| Charts tween whenever the metric changes              | Updated data appears immediately                                       | Data exploration is functional, not decorative.                     |
+| Notes and Email split at 768px beside the app sidebar | Split at 1024px; Notes folder pane appears at 1280px                   | Preserves usable reading and editing widths.                        |
+| Small touch controls                                  | 44px shared touch targets and 16px inputs                              | Improves accuracy and prevents iOS input zoom.                      |
+| Hidden mobile navigation close control                | Visible close control, Escape, overlay dismissal                       | Provides an obvious way back.                                       |
+| Dialog title outside its content in `CommandDialog`   | Title and description inside the dialog                                | Gives the dialog a reliable accessible name.                        |
 
 ## Interaction contract
 

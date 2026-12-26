@@ -333,6 +333,8 @@ exports.Prisma.HabitScalarFieldEnum = {
   position: 'position',
   archivedAt: 'archivedAt',
   presetKey: 'presetKey',
+  category: 'category',
+  pauses: 'pauses',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };

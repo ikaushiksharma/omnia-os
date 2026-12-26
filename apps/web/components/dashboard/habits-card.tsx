@@ -13,59 +13,11 @@ import {
   isItemDone,
   streakLabel
 } from '@/components/lifestyle/habit-tracker/habit-display'
-import { HabitIcon } from '@/components/lifestyle/habit-tracker/habit-row'
+import { HabitIcon } from '@/components/lifestyle/habit-tracker/habit-icon'
 import { NumericStepper } from '@/components/lifestyle/habit-tracker/numeric-stepper'
+import { ProgressRing } from '@/components/lifestyle/habit-tracker/progress-ring'
 import { type LogAction, useHabitLog } from '@/components/lifestyle/habit-tracker/use-habit-actions'
 import { CardError, CardHead, DashCard, EmptyState, STATUS_COLOR } from './shared'
-
-/** A ring meter: one ratio against a limit, track is a lighter step of the fill. */
-function RingMeter({
-  value,
-  max,
-  size = 56,
-  color = 'var(--viz-3)'
-}: {
-  value: number
-  max: number
-  size?: number
-  color?: string
-}) {
-  const stroke = 6
-  const radius = (size - stroke) / 2
-  const circumference = 2 * Math.PI * radius
-  const ratio = max > 0 ? Math.min(1, value / max) : 0
-
-  return (
-    <div className="relative shrink-0" style={{ width: size, height: size }}>
-      <svg width={size} height={size} className="-rotate-90" aria-hidden>
-        <title>Habit completion</title>
-        <circle
-          cx={size / 2}
-          cy={size / 2}
-          r={radius}
-          fill="none"
-          stroke="var(--viz-seq-0)"
-          strokeWidth={stroke}
-        />
-        <circle
-          cx={size / 2}
-          cy={size / 2}
-          r={radius}
-          fill="none"
-          stroke={color}
-          strokeWidth={stroke}
-          strokeLinecap="round"
-          strokeDasharray={circumference}
-          strokeDashoffset={circumference * (1 - ratio)}
-          className=""
-        />
-      </svg>
-      <span className="absolute inset-0 flex items-center justify-center font-semibold text-xs tabular-nums">
-        {value}/{max}
-      </span>
-    </div>
-  )
-}
 
 function HabitRow({ item, date }: { item: HabitDayItem; date: string }) {
   const { habit, outcome, streak, log } = item
@@ -188,7 +140,15 @@ export function HabitsCard({
       ) : (
         <>
           <div className="flex items-center gap-4 px-5 pb-3">
-            <RingMeter value={habits?.completedToday ?? 0} max={habits?.dueToday ?? 0} />
+            <ProgressRing
+              ratio={habits?.dueToday ? habits.completedToday / habits.dueToday : 0}
+              size={56}
+              stroke={6}
+            >
+              <span className="text-xs font-semibold tabular-nums">
+                {habits?.completedToday ?? 0}/{habits?.dueToday ?? 0}
+              </span>
+            </ProgressRing>
             <p className="text-muted-foreground text-xs">
               {habits && habits.completedToday >= habits.dueToday
                 ? 'Every habit logged today. Nice.'

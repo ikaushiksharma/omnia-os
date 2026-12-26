@@ -98,12 +98,7 @@ export function DateStrip({
               >
                 {date.toLocaleDateString(undefined, { weekday: 'narrow' })}
               </span>
-              <ProgressRing
-                ratio={ratio}
-                size={34}
-                stroke={3}
-                color={ratio >= 1 ? 'var(--viz-good)' : 'var(--viz-3)'}
-              >
+              <ProgressRing ratio={ratio} size={34} stroke={3}>
                 <span className={cn('text-xs tabular-nums', isSelected && 'font-semibold')}>
                   {date.getDate()}
                 </span>

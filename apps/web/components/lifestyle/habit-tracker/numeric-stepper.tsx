@@ -65,11 +65,13 @@ export function NumericStepper({
         <PopoverTrigger asChild>
           <button
             type="button"
-            className="rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring"
             aria-label={`${habit.name}: ${formatAmount(value)} of ${formatAmount(target, habit.unit)}. Enter an amount`}
           >
             <ProgressRing
               ratio={value / target}
+              size={compact ? 36 : 44}
+              stroke={compact ? 3 : 4}
               color={done ? 'var(--viz-good)' : 'var(--viz-warning)'}
             >
               <span className="font-semibold text-xs tabular-nums leading-none">

@@ -28,7 +28,7 @@ import {
 } from 'recharts'
 import { CardHead, DashCard, DeltaPill, formatDayLabel } from '@/components/dashboard/shared'
 import { formatRate, habitColor, streakLabel } from '../habit-display'
-import { HabitIcon } from '../habit-row'
+import { HabitIcon } from '../habit-icon'
 import { habitKeys } from '../habits-keys'
 import { LoadError } from '../today-list'
 import { Heatmap } from './heatmap'
@@ -140,8 +140,8 @@ function TrendCard({ data, range }: { data: HabitAnalyticsOverview; range: Range
             <AreaChart data={series} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
               <defs>
                 <linearGradient id="habit-rate-fill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="var(--viz-3)" stopOpacity={0.25} />
-                  <stop offset="100%" stopColor="var(--viz-3)" stopOpacity={0.02} />
+                  <stop offset="0%" stopColor="var(--viz-good)" stopOpacity={0.25} />
+                  <stop offset="100%" stopColor="var(--viz-good)" stopOpacity={0.02} />
                 </linearGradient>
               </defs>
               <CartesianGrid vertical={false} stroke="var(--border)" />
@@ -184,7 +184,7 @@ function TrendCard({ data, range }: { data: HabitAnalyticsOverview; range: Range
               <Area
                 type="monotone"
                 dataKey="pct"
-                stroke="var(--viz-3)"
+                stroke="var(--viz-good)"
                 strokeWidth={2}
                 fill="url(#habit-rate-fill)"
                 connectNulls={false}
@@ -211,7 +211,7 @@ function Bars({
           <span className="truncate text-muted-foreground">{r.label}</span>
           <span className="h-2 overflow-hidden rounded-full bg-foreground/10" title={r.detail}>
             <span
-              className="block h-full rounded-full bg-[var(--viz-3)]"
+              className="block h-full rounded-full bg-[var(--viz-good)]"
               style={{ width: `${Math.round((r.rate ?? 0) * 100)}%` }}
             />
           </span>
@@ -312,76 +312,84 @@ export function AnalyticsTab({ today }: { today: DayKey }) {
         />
       </div>
 
-      <InsightCard today={today} />
-      <TrendCard data={d} range={range} />
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <TrendCard data={d} range={range} />
+        <InsightCard today={today} />
+      </div>
 
-      <DashCard>
-        <CardHead title="Habits" description="Completion over this range, with streaks" />
-        <ul className="grid gap-1 px-3 pb-4">
-          {habitsByRate.map((h) => (
-            <li key={h.habitId}>
-              <Link
-                href={`/lifestyle/habit-tracker/${h.habitId}`}
-                prefetch
-                className="flex items-center gap-3 rounded-xl px-2 py-2 outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <HabitIcon habit={h} className="size-8 text-base" />
-                <span className="grid min-w-0 flex-1 gap-1">
-                  <span className="flex items-baseline justify-between gap-2 text-sm">
-                    <span className="truncate">{h.name}</span>
-                    <span className="shrink-0 font-medium tabular-nums">{formatRate(h.rate)}</span>
-                  </span>
-                  <span className="h-1.5 overflow-hidden rounded-full bg-foreground/10">
-                    <span
-                      className={cn('block h-full rounded-full', habitColor(h).bar)}
-                      style={{ width: `${Math.round((h.rate ?? 0) * 100)}%` }}
-                    />
-                  </span>
-                  <span className="text-xs text-muted-foreground">
-                    {h.completed}/{h.due} · {streakLabel(h.currentStreak)} · best{' '}
-                    {h.longestStreak.length}
-                  </span>
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </DashCard>
-
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid items-start gap-4 lg:grid-cols-2">
         <DashCard>
-          <CardHead title="By weekday" description="Which days hold up best" />
-          <div className="px-5 pb-5">
-            <Bars
-              rows={[1, 2, 3, 4, 5, 6, 0].map((wd) => {
-                const w = d.weekdays.find((x) => x.weekday === wd)!
-                return {
-                  key: String(wd),
-                  label: WEEKDAY_SHORT[wd] ?? '',
-                  rate: w.rate,
-                  detail: `${w.completed} of ${w.due}`
-                }
-              })}
-            />
-          </div>
+          <CardHead title="Habits" description="Completion over this range, with streaks" />
+          <ul className="grid gap-1 px-3 pb-4">
+            {habitsByRate.map((h) => (
+              <li key={h.habitId}>
+                <Link
+                  href={`/lifestyle/habit-tracker/${h.habitId}`}
+                  prefetch
+                  className="flex items-center gap-3 rounded-xl px-2 py-2 outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <HabitIcon habit={h} className="size-8 text-base" />
+                  <span className="grid min-w-0 flex-1 gap-1">
+                    <span className="flex items-baseline justify-between gap-2 text-sm">
+                      <span className="truncate">{h.name}</span>
+                      <span className="shrink-0 font-medium tabular-nums">
+                        {formatRate(h.rate)}
+                      </span>
+                    </span>
+                    <span className="h-1.5 overflow-hidden rounded-full bg-foreground/10">
+                      <span
+                        className={cn('block h-full rounded-full', habitColor(h).bar)}
+                        style={{ width: `${Math.round((h.rate ?? 0) * 100)}%` }}
+                      />
+                    </span>
+                    <span className="text-xs text-muted-foreground">
+                      {h.completed}/{h.due} · {streakLabel(h.currentStreak)} · best{' '}
+                      {h.longestStreak.length}
+                    </span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </DashCard>
-        <DashCard>
-          <CardHead title="By time of day" />
-          <div className="px-5 pb-5">
-            {d.timeOfDay.length === 0 ? (
-              <p className="text-xs text-muted-foreground">No scheduled check-ins in this range.</p>
-            ) : (
+
+        <div className="grid gap-4">
+          <DashCard>
+            <CardHead title="By weekday" description="Which days hold up best" />
+            <div className="px-5 pb-5">
               <Bars
-                rows={d.timeOfDay.map((t) => ({
-                  key: t.timeOfDay,
-                  label: HABIT_TIME_OF_DAY_LABELS[t.timeOfDay],
-                  rate: t.rate,
-                  detail: `${t.completed} of ${t.due}`
-                }))}
+                rows={[1, 2, 3, 4, 5, 6, 0].map((wd) => {
+                  const w = d.weekdays.find((x) => x.weekday === wd)!
+                  return {
+                    key: String(wd),
+                    label: WEEKDAY_SHORT[wd] ?? '',
+                    rate: w.rate,
+                    detail: `${w.completed} of ${w.due}`
+                  }
+                })}
               />
-            )}
-          </div>
-        </DashCard>
+            </div>
+          </DashCard>
+          <DashCard>
+            <CardHead title="By time of day" />
+            <div className="px-5 pb-5">
+              {d.timeOfDay.length === 0 ? (
+                <p className="text-xs text-muted-foreground">
+                  No scheduled check-ins in this range.
+                </p>
+              ) : (
+                <Bars
+                  rows={d.timeOfDay.map((t) => ({
+                    key: t.timeOfDay,
+                    label: HABIT_TIME_OF_DAY_LABELS[t.timeOfDay],
+                    rate: t.rate,
+                    detail: `${t.completed} of ${t.due}`
+                  }))}
+                />
+              )}
+            </div>
+          </DashCard>
+        </div>
       </div>
 
       <DashCard>

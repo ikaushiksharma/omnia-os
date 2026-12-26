@@ -14,68 +14,25 @@ import {
   ChevronRight,
   ListChecks,
   Plus,
-  Settings2
+  Settings2,
+  TreePalm
 } from 'lucide-react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useState } from 'react'
 import { useToday } from '@/lib/hooks/use-today'
 import { AnalyticsTab } from './analytics/analytics-tab'
-import { DateStrip } from './date-strip'
-import { dayLabel } from './habit-display'
 import { HabitSheet } from './habit-sheet'
+import { HabitTrackerSkeleton } from './habit-tracker-skeleton'
 import { ManageHabitsSheet } from './manage-habits-sheet'
+import { PauseDialog } from './pause-dialog'
 import { ReminderSettingsDialog } from './reminder-settings-dialog'
-import { LoadError, TodayList, TodayListSkeleton } from './today-list'
-import { useHabitDay, useWeekData } from './use-habit-queries'
+import { LoadError } from './today-list'
+import { TodayTab } from './today-tab'
+import { useHabitList, useWeekData } from './use-habit-queries'
 import { WeekGrid } from './week-grid'
 
 const TABS = ['today', 'week', 'insights'] as const
 type Tab = (typeof TABS)[number]
-
-function TodayTab({
-  today,
-  date,
-  onSelect,
-  onEdit,
-  onCreate
-}: {
-  today: DayKey
-  date: DayKey
-  onSelect: (d: DayKey) => void
-  onEdit: (h: Habit) => void
-  onCreate: () => void
-}) {
-  const week = useWeekData(startOfWeekKey(date))
-  const day = useHabitDay(date, today)
-  const hasHabits = week.habits.isPending || (week.habits.data?.length ?? 0) > 0
-
-  return (
-    <div className="grid gap-4">
-      <DateStrip
-        selected={date}
-        today={today}
-        onSelect={onSelect}
-        habits={week.habits.data}
-        logs={week.grouped}
-      />
-      {date !== today && (
-        <div className="flex items-center justify-between gap-2 rounded-lg border bg-muted px-3 py-2 text-sm">
-          <span>Editing {dayLabel(date, today)}</span>
-          <Button variant="ghost" size="sm" onClick={() => onSelect(today)}>
-            Back to today
-          </Button>
-        </div>
-      )}
-      {day.isPending ? (
-        <TodayListSkeleton />
-      ) : day.isError || !day.data ? (
-        <LoadError what="your habits" onRetry={() => day.refetch()} />
-      ) : (
-        <TodayList day={day.data} hasHabits={hasHabits} onEdit={onEdit} onCreate={onCreate} />
-      )}
-    </div>
-  )
-}
 
 function WeekTab({ today, onCreate }: { today: DayKey; onCreate: () => void }) {
   const [weekStart, setWeekStart] = useState(() => startOfWeekKey(today))
@@ -159,6 +116,8 @@ export function HabitTrackerView() {
     habit: null
   })
   const [manageOpen, setManageOpen] = useState(false)
+  const [pauseOpen, setPauseOpen] = useState(false)
+  const { data: activeHabits = [] } = useHabitList()
 
   const setTab = (next: string) => {
     const search = new URLSearchParams(params.toString())
@@ -173,19 +132,11 @@ export function HabitTrackerView() {
     setSheet({ open: true, habit })
   }
 
-  if (!today) {
-    return (
-      <div className="mx-auto grid w-full max-w-3xl gap-4 px-4 py-6 sm:px-6">
-        <Skeleton className="h-10 w-48" />
-        <Skeleton className="h-10 w-full" />
-        <TodayListSkeleton />
-      </div>
-    )
-  }
+  if (!today) return <HabitTrackerSkeleton />
   const date = selected && selected <= today ? selected : today
 
   return (
-    <div className="mx-auto w-full max-w-3xl pb-24">
+    <div className="pb-24">
       <PageHeader
         title="Habits"
         description={dayKeyToLocalDate(today).toLocaleDateString(undefined, {
@@ -196,6 +147,16 @@ export function HabitTrackerView() {
         actions={
           <>
             <ReminderSettingsDialog />
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={() => setPauseOpen(true)}
+              disabled={activeHabits.length === 0}
+              aria-label="Take a break from all habits"
+              title="Take a break"
+            >
+              <TreePalm />
+            </Button>
             <Button
               variant="outline"
               size="icon"
@@ -257,6 +218,12 @@ export function HabitTrackerView() {
         onOpenChange={(open) => setSheet((s) => ({ ...s, open }))}
         habit={sheet.habit}
         today={today}
+      />
+      <PauseDialog
+        habits={activeHabits}
+        today={today}
+        open={pauseOpen}
+        onOpenChange={setPauseOpen}
       />
       <ManageHabitsSheet open={manageOpen} onOpenChange={setManageOpen} onEdit={openEdit} />
     </div>

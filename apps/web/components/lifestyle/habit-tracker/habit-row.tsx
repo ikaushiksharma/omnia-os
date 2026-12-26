@@ -1,7 +1,7 @@
 'use client'
 
 import type { Habit, HabitDayItem } from '@repo/api-client'
-import type { DayKey } from '@repo/core'
+import { type DayKey, habitUnitsPerMinute } from '@repo/core'
 import { Button } from '@repo/ui/components/button'
 import {
   DropdownMenu,
@@ -18,51 +18,23 @@ import {
   Flame,
   History,
   MoreHorizontal,
+  Pause,
   Pencil,
   SkipForward,
   StickyNote,
+  Timer,
   X
 } from 'lucide-react'
 import Link from 'next/link'
 import { useState } from 'react'
+import { useFocus } from '@/components/productivity/focus/focus-provider'
 import { HabitCheck } from './habit-check'
-import {
-  dayLabel,
-  formatAmount,
-  frequencyLabel,
-  habitColor,
-  isItemDone,
-  streakLabel
-} from './habit-display'
+import { dayLabel, formatAmount, frequencyLabel, isItemDone, streakLabel } from './habit-display'
+import { HabitIcon } from './habit-icon'
 import { HabitNoteDialog } from './habit-note-dialog'
 import { NumericStepper } from './numeric-stepper'
+import { PauseDialog } from './pause-dialog'
 import { type LogAction, useArchiveHabit, useHabitLog } from './use-habit-actions'
-
-export function HabitIcon({
-  habit,
-  className
-}: {
-  habit: Pick<Habit, 'icon' | 'name' | 'color'>
-  className?: string
-}) {
-  const color = habitColor(habit)
-  return (
-    <span
-      className={cn(
-        'flex size-10 shrink-0 items-center justify-center rounded-xl text-lg',
-        color.soft,
-        className
-      )}
-      aria-hidden
-    >
-      {habit.icon || (
-        <span className={cn('font-semibold text-sm', color.text)}>
-          {habit.name.slice(0, 1).toUpperCase()}
-        </span>
-      )}
-    </span>
-  )
-}
 
 function Meta({ item }: { item: HabitDayItem }) {
   const { habit, weekly, log } = item
@@ -100,6 +72,9 @@ export function HabitRow({
   const logMutation = useHabitLog(habit)
   const { archive } = useArchiveHabit()
   const [noteOpen, setNoteOpen] = useState(false)
+  const [pauseOpen, setPauseOpen] = useState(false)
+  const { start } = useFocus()
+  const canFocus = habit.type === 'boolean' || habitUnitsPerMinute(habit.unit) !== null
   const write = (action: LogAction) => logMutation.mutate({ date, today, action })
   const day = dayLabel(date, today).toLowerCase()
   const done = isItemDone(item)
@@ -107,7 +82,7 @@ export function HabitRow({
   return (
     <li
       className={cn(
-        'flex items-center gap-2 rounded-xl border bg-card py-2 pr-1.5 pl-2 transition-colors sm:gap-3 sm:pl-3',
+        'flex min-h-16 items-center gap-2 rounded-xl border bg-card py-1.5 pr-1.5 pl-2 transition-colors sm:gap-3 sm:pl-3',
         done && 'bg-[color-mix(in_srgb,var(--viz-good)_7%,var(--card))]'
       )}
     >
@@ -127,7 +102,7 @@ export function HabitRow({
 
       {streak.length > 0 && (
         <span
-          className="hidden shrink-0 items-center gap-0.5 font-medium text-xs tabular-nums sm:flex"
+          className="flex shrink-0 items-center gap-0.5 font-medium text-xs tabular-nums"
           style={{ color: 'var(--viz-warning)' }}
           title={streakLabel(streak)}
         >
@@ -188,6 +163,13 @@ export function HabitRow({
               <X /> Mark missed
             </DropdownMenuItem>
           )}
+          {canFocus && date === today && (
+            <DropdownMenuItem
+              onSelect={() => start('work', { type: 'habit', id: habit.id, title: habit.name })}
+            >
+              <Timer /> Start focus
+            </DropdownMenuItem>
+          )}
           <DropdownMenuItem onSelect={() => setNoteOpen(true)}>
             <StickyNote /> {log?.note ? 'Edit note' : 'Add note'}
           </DropdownMenuItem>
@@ -205,12 +187,16 @@ export function HabitRow({
           <DropdownMenuItem onSelect={() => onEdit(habit)}>
             <Pencil /> Edit habit
           </DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => setPauseOpen(true)}>
+            <Pause /> Pause…
+          </DropdownMenuItem>
           <DropdownMenuItem onSelect={() => archive.mutate(habit)}>
             <Archive /> Archive
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
 
+      <PauseDialog habits={[habit]} today={today} open={pauseOpen} onOpenChange={setPauseOpen} />
       <HabitNoteDialog
         habit={habit}
         log={log}

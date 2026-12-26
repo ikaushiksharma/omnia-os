@@ -12,14 +12,15 @@ import {
 } from '@nestjs/common'
 import { Session, type UserSession } from '@thallesp/nestjs-better-auth'
 import { CreateHabitDto } from './dto/create-habit.dto'
+import { HabitIdsDto } from './dto/habit-ids.dto'
 import {
   DayQueryDto,
   ListHabitsQueryDto,
   LogsQueryDto,
   RangeQueryDto
 } from './dto/habit-queries.dto'
+import { PauseHabitsDto } from './dto/pause-habits.dto'
 import { UpsertReminderDto } from './dto/reminder.dto'
-import { ReorderHabitsDto } from './dto/reorder-habits.dto'
 import { UpdateHabitDto } from './dto/update-habit.dto'
 import { UpsertLogDto } from './dto/upsert-log.dto'
 import { HabitLogsService } from './habit-logs.service'
@@ -27,8 +28,8 @@ import { HabitRemindersService } from './habit-reminders.service'
 import { HabitsService } from './habits.service'
 
 /**
- * Static segments (`day`, `logs`, `reminders`, `reorder`) are declared before `:id` so they are
- * never captured as an id.
+ * Static segments (`day`, `logs`, `reminders`, `reorder`, `pause`, `resume`) are declared before
+ * `:id` so they are never captured as an id.
  */
 @Controller('lifestyle/habits')
 export class HabitsController {
@@ -69,8 +70,18 @@ export class HabitsController {
   }
 
   @Patch('reorder')
-  reorder(@Session() session: UserSession, @Body() dto: ReorderHabitsDto) {
+  reorder(@Session() session: UserSession, @Body() dto: HabitIdsDto) {
     return this.habits.reorder(session.user.id, dto.ids)
+  }
+
+  @Patch('pause')
+  pause(@Session() session: UserSession, @Body() dto: PauseHabitsDto) {
+    return this.habits.pause(session.user.id, dto)
+  }
+
+  @Patch('resume')
+  resume(@Session() session: UserSession, @Body() dto: HabitIdsDto) {
+    return this.habits.resume(session.user.id, dto.ids)
   }
 
   @Get(':id')

@@ -33,7 +33,7 @@ import { Archive, ArchiveRestore, GripVertical, Pencil, Trash2 } from 'lucide-re
 import { useState } from 'react'
 import { DeleteHabitDialog } from './delete-habit-dialog'
 import { frequencyLabel } from './habit-display'
-import { HabitIcon } from './habit-row'
+import { HabitIcon } from './habit-icon'
 import { useArchiveHabit, useReorderHabits } from './use-habit-actions'
 import { useHabitList } from './use-habit-queries'
 
