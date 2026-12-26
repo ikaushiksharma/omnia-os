@@ -1,73 +1,112 @@
-import { Injectable, NotFoundException } from '@nestjs/common'
-import { endOfDay, format, startOfDay } from 'date-fns'
+import { Injectable } from '@nestjs/common'
+import { addDaysKey, eachDayKey } from '@repo/core'
+import { ClockService } from '../../common/clock/clock.service'
 import { PrismaService } from '../../common/prisma/prisma.service'
-
-export type SessionType = 'work' | 'short_break' | 'long_break'
+import { dayStartIn, todayFor } from '../../common/utils/dates'
+import { HabitLogsService } from '../../lifestyle/habits/habit-logs.service'
+import type { LogFocusDto } from './focus.dto'
 
 @Injectable()
 export class FocusService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly clock: ClockService,
+    private readonly habitLogs: HabitLogsService
+  ) {}
 
-  async startSession(userId: string, sessionType: SessionType = 'work', taskId?: string) {
-    if (taskId) {
-      const task = await this.prisma.task.findFirst({
-        where: { id: taskId, userId },
-        select: { id: true }
+  async logSession(userId: string, dto: LogFocusDto) {
+    // The task or habit may have been deleted while the timer ran. The time still counts.
+    const owned = (id: string) => ({ where: { id, userId }, select: { id: true } })
+    const [task, habit] = await Promise.all([
+      dto.taskId ? this.prisma.task.findFirst(owned(dto.taskId)) : null,
+      dto.habitId ? this.prisma.habit.findFirst(owned(dto.habitId)) : null
+    ])
+
+    const { count } = await this.prisma.focusSession.createMany({
+      data: [
+        {
+          id: dto.id,
+          userId,
+          taskId: task?.id,
+          habitId: habit?.id,
+          startedAt: new Date(dto.startedAt),
+          endedAt: new Date(dto.endedAt),
+          durationSeconds: dto.durationSeconds,
+          completed: dto.completed
+        }
+      ],
+      skipDuplicates: true
+    })
+
+    // Only the first save of a session may add to the habit.
+    if (count === 1 && habit) {
+      await this.habitLogs.addFocusTime(userId, habit.id, dto.today, {
+        minutes: Math.round(dto.durationSeconds / 60),
+        completed: dto.completed
       })
-      if (!task) throw new NotFoundException('Task not found')
     }
-    return this.prisma.focusSession.create({
-      data: {
-        userId,
-        sessionType,
-        taskId: taskId ?? null,
-        startedAt: new Date()
-      }
-    })
+    return { saved: count === 1 }
   }
 
-  async endSession(userId: string, sessionId: string) {
-    const session = await this.prisma.focusSession.findFirst({
-      where: { id: sessionId, userId }
-    })
-    if (!session) throw new NotFoundException('Focus session not found')
+  async getOverview(userId: string, clientToday?: string) {
+    const today = await this.clock.resolveToday(userId, clientToday)
+    const tz = await this.clock.timezoneOf(userId)
+    const weekStart = addDaysKey(today, -6)
 
-    const endedAt = new Date()
-    const durationSeconds = Math.round((endedAt.getTime() - session.startedAt.getTime()) / 1000)
-
-    return this.prisma.focusSession.update({
-      where: { id: sessionId },
-      data: { endedAt, durationSeconds }
-    })
-  }
-
-  async getHistory(userId: string, limit = 20) {
-    return this.prisma.focusSession.findMany({
-      where: { userId },
-      orderBy: { startedAt: 'desc' },
-      take: limit
-    })
-  }
-
-  async getDailyStats(userId: string) {
-    const now = new Date()
     const sessions = await this.prisma.focusSession.findMany({
       where: {
         userId,
-        startedAt: { gte: startOfDay(now), lte: endOfDay(now) },
         sessionType: 'work',
-        durationSeconds: { not: null }
-      }
+        durationSeconds: { gt: 0 },
+        startedAt: { gte: dayStartIn(tz, weekStart) }
+      },
+      orderBy: { startedAt: 'desc' }
     })
+    const [tasks, habits] = await Promise.all([
+      this.prisma.task.findMany({
+        where: { userId, id: { in: sessions.flatMap((s) => s.taskId ?? []) } },
+        select: { id: true, title: true }
+      }),
+      this.prisma.habit.findMany({
+        where: { userId, id: { in: sessions.flatMap((s) => s.habitId ?? []) } },
+        select: { id: true, name: true }
+      })
+    ])
+    const titles = new Map([
+      ...tasks.map((t) => [t.id, t.title] as const),
+      ...habits.map((h) => [h.id, h.name] as const)
+    ])
 
-    const totalSeconds = sessions.reduce((s, sess) => s + (sess.durationSeconds ?? 0), 0)
-    const completedPomodoros = sessions.filter((s) => (s.durationSeconds ?? 0) >= 25 * 60).length
+    const week = new Map(eachDayKey(weekStart, today).map((date) => [date, 0]))
+    const byTarget = new Map<string, number>()
+    let completedToday = 0
+    for (const s of sessions) {
+      const day = todayFor(tz, s.startedAt)
+      const seconds = s.durationSeconds ?? 0
+      week.set(day, (week.get(day) ?? 0) + seconds)
+      if (day === today && s.completed) completedToday++
+      const target = s.taskId ?? s.habitId
+      if (target && titles.has(target)) {
+        byTarget.set(target, (byTarget.get(target) ?? 0) + seconds)
+      }
+    }
 
     return {
-      date: format(now, 'yyyy-MM-dd'),
-      totalFocusSeconds: totalSeconds,
-      completedPomodoros,
-      sessionCount: sessions.length
+      today,
+      todaySeconds: week.get(today) ?? 0,
+      completedToday,
+      week: [...week].map(([date, seconds]) => ({ date, seconds })),
+      sessions: sessions.slice(0, 20).map((s) => ({
+        id: s.id,
+        startedAt: s.startedAt.toISOString(),
+        durationSeconds: s.durationSeconds ?? 0,
+        completed: s.completed,
+        title: titles.get(s.taskId ?? s.habitId ?? '') ?? null
+      })),
+      byTarget: [...byTarget]
+        .map(([id, seconds]) => ({ id, title: titles.get(id) ?? '', seconds }))
+        .sort((a, b) => b.seconds - a.seconds)
+        .slice(0, 6)
     }
   }
 }

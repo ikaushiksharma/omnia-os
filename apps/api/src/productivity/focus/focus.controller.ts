@@ -1,33 +1,20 @@
-import { Body, Controller, Get, Param, Post, Query } from '@nestjs/common'
+import { Body, Controller, Get, Post, Query } from '@nestjs/common'
 import { Session, type UserSession } from '@thallesp/nestjs-better-auth'
-import { clampInt } from '../../common/utils/numbers'
-import { FocusService, type SessionType } from './focus.service'
+import { LogFocusDto } from './focus.dto'
+import { FocusService } from './focus.service'
 
 @Controller('productivity/focus')
 export class FocusController {
   constructor(private readonly focusService: FocusService) {}
 
-  @Post('start')
-  startSession(
-    @Session() session: UserSession,
-    @Body('sessionType') sessionType: SessionType,
-    @Body('taskId') taskId?: string
-  ) {
-    return this.focusService.startSession(session.user.id, sessionType, taskId)
+  @Post('sessions')
+  logSession(@Session() session: UserSession, @Body() dto: LogFocusDto) {
+    return this.focusService.logSession(session.user.id, dto)
   }
 
-  @Post(':id/end')
-  endSession(@Session() session: UserSession, @Param('id') id: string) {
-    return this.focusService.endSession(session.user.id, id)
-  }
-
-  @Get('history')
-  getHistory(@Session() session: UserSession, @Query('limit') limit?: string) {
-    return this.focusService.getHistory(session.user.id, clampInt(limit, 1, 100, 20))
-  }
-
-  @Get('daily-stats')
-  getDailyStats(@Session() session: UserSession) {
-    return this.focusService.getDailyStats(session.user.id)
+  /** Today, the last seven days, recent sessions and time per task. */
+  @Get()
+  getOverview(@Session() session: UserSession, @Query('today') today?: string) {
+    return this.focusService.getOverview(session.user.id, today)
   }
 }

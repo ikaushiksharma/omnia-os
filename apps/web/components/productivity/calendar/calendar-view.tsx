@@ -1,21 +1,18 @@
 'use client'
 
-import { calendarApi, tasksApi } from '@repo/api-client'
+import { calendarApi } from '@repo/api-client'
 import { Button } from '@repo/ui/components/button'
 import { cn } from '@repo/ui/lib/utils'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { RefreshCw } from 'lucide-react'
 import { toast } from 'sonner'
 import { ProductivityCalendar } from '@/components/productivity/calendar'
+import { useOpenTasks } from '@/components/productivity/todo/use-tasks'
 
 export function CalendarView() {
   const queryClient = useQueryClient()
 
-  const tasksQuery = useQuery({
-    queryKey: ['calendar-tasks'],
-    queryFn: () => tasksApi.getCalendarTasks(),
-    staleTime: 30_000
-  })
+  const tasksQuery = useOpenTasks()
 
   const eventsQuery = useQuery({
     queryKey: ['calendar-google-events'],

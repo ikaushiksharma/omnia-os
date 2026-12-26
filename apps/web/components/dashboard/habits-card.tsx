@@ -77,6 +77,7 @@ function HabitRow({ item, date }: { item: HabitDayItem; date: string }) {
     <li className="flex items-center gap-2.5 rounded-lg px-2 py-1.5 transition-colors hover:bg-muted">
       <Link
         href={`/lifestyle/habit-tracker/${habit.id}`}
+        prefetch
         className="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <HabitIcon habit={habit} className="size-8 text-base" />
@@ -146,7 +147,7 @@ export function HabitsCard({
   const items = habits?.items ?? []
 
   return (
-    <DashCard className="min-h-[300px]">
+    <DashCard>
       <CardHead
         title="Habits today"
         description={

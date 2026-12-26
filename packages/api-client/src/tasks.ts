@@ -9,6 +9,12 @@ export interface RecurrenceRule {
   dayOfMonth?: number
 }
 
+export interface Subtask {
+  id: string
+  title: string
+  done: boolean
+}
+
 export interface Task {
   id: string
   projectId: string
@@ -19,7 +25,11 @@ export interface Task {
   notes: string | null
   priority: 'urgent' | 'high' | 'medium' | 'low'
   dueDate: string | null
+  /** "HH:mm" on the due day. */
+  dueTime: string | null
   position: number
+  dayOrder: number
+  subtasks: Subtask[]
   labels: string[]
   createdAt: string
   updatedAt: string
@@ -35,12 +45,8 @@ export interface Task {
 }
 
 export interface TaskWithProject extends Task {
-  project: { id: string; name: string; color: string }
-}
-
-/** A task enriched with project + column info, returned by the calendar endpoint. */
-export interface CalendarTask extends Task {
-  project: { id: string; name: string; color: string }
+  /** Personal tasks belong to the hidden inbox project. */
+  project: { id: string; name: string; color: string; isInbox: boolean }
   column: { name: string }
 }
 
@@ -116,9 +122,12 @@ export interface CreateTaskInput {
 }
 
 export interface UpdateTaskInput {
+  projectId?: string
+  dueTime?: string | null
+  subtasks?: Subtask[]
   title?: string
   description?: string
-  priority?: string
+  priority?: Task['priority']
   dueDate?: string | null
   labels?: string[]
   notes?: string | null
@@ -137,7 +146,11 @@ export interface MoveTaskInput {
 
 export interface CreateQuickTaskInput {
   title: string
+  priority?: Task['priority']
+  dueTime?: string
+  labels?: string[]
   dueDate?: string
+  myDayDate?: string
   isUrgent?: boolean
   isImportant?: boolean
 }
@@ -211,17 +224,12 @@ export const tasksApi = {
       method: 'DELETE'
     }),
 
-  // ── My Day ────────────────────────────────────────────────────────────────
+  // ── To-do ─────────────────────────────────────────────────────────────────
 
-  getMyDay: () => apiFetch<TaskWithProject[]>('/productivity/todo/my-day'),
+  /** Every open task, personal ones included. All to-do views are filters over this list. */
+  getOpenTasks: () => apiFetch<TaskWithProject[]>('/productivity/todo/open'),
 
-  getMyDaySuggestions: () => apiFetch<TaskWithProject[]>('/productivity/todo/my-day/suggestions'),
-
-  // ── Eisenhower Matrix ─────────────────────────────────────────────────────
-
-  getEisenhowerTasks: () => apiFetch<TaskWithProject[]>('/productivity/todo/matrix'),
-
-  // ── Inbox / quick tasks ───────────────────────────────────────────────────
+  getCompletedTasks: () => apiFetch<TaskWithProject[]>('/productivity/todo/completed'),
 
   createQuickTask: (input: CreateQuickTaskInput) =>
     apiFetch<TaskWithProject>('/productivity/todo/tasks', {
@@ -229,17 +237,9 @@ export const tasksApi = {
       body: JSON.stringify(input)
     }),
 
-  getInboxTasks: () => apiFetch<TaskWithProject[]>('/productivity/todo/tasks'),
-
-  getCompletedTasks: () => apiFetch<TaskWithProject[]>('/productivity/todo/completed'),
-
-  // ── Backlog ──────────────────────────────────────────────────────────────
-
-  /** Returns all uncompleted tasks across all non-inbox projects. */
-  getBacklogTasks: () => apiFetch<TaskWithProject[]>('/productivity/todo/backlog'),
-
-  // ── Calendar ─────────────────────────────────────────────────────────────
-
-  /** Returns all non-completed tasks with a due date, enriched for calendar rendering. */
-  getCalendarTasks: () => apiFetch<CalendarTask[]>('/productivity/todo/calendar')
+  orderMyDay: (taskIds: string[]) =>
+    apiFetch('/productivity/todo/my-day/order', {
+      method: 'POST',
+      body: JSON.stringify({ taskIds })
+    })
 }

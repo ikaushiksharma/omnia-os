@@ -110,7 +110,10 @@ export class CalendarService {
     return this.prisma.calendarEvent.findMany({
       where: {
         userId,
-        startTime: { gte: now, lte: twoWeeksOut }
+        // Due tasks sent to Google come back as events, and the calendar already shows the tasks.
+        isTask: false,
+        // From yesterday, so today's all-day events are included.
+        startTime: { gte: addDays(now, -1), lte: twoWeeksOut }
       },
       orderBy: { startTime: 'asc' }
     })

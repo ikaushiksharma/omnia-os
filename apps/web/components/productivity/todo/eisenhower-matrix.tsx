@@ -4,7 +4,6 @@ import {
   DndContext,
   type DragEndEvent,
   DragOverlay,
-  type DragStartEvent,
   KeyboardSensor,
   PointerSensor,
   useDraggable,
@@ -13,7 +12,7 @@ import {
   useSensors
 } from '@dnd-kit/core'
 import { CSS } from '@dnd-kit/utilities'
-import { type TaskWithProject, tasksApi } from '@repo/api-client'
+import type { TaskWithProject } from '@repo/api-client'
 import { Button } from '@repo/ui/components/button'
 import {
   DropdownMenu,
@@ -34,12 +33,13 @@ import {
 import { Skeleton } from '@repo/ui/components/skeleton'
 import { ErrorState } from '@repo/ui/components/state'
 import { cn } from '@repo/ui/lib/utils'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { AlertCircle, Archive, Calendar, MoreHorizontal, Pencil, Users } from 'lucide-react'
-import { useCallback, useState } from 'react'
-import { toast } from 'sonner'
+import { useState } from 'react'
+import { useToday } from '@/lib/hooks/use-today'
 import { QuickAddBar } from './quick-add-bar'
-import { TaskEditSheet } from './task-edit-sheet'
+import { useTaskList } from './task-list-context'
+import { DueBadge } from './task-row'
+import { isUnsaved, useOpenTasks, useSaveTasks } from './use-tasks'
 
 // ── Quadrant config ───────────────────────────────────────────────────────────
 
@@ -112,77 +112,74 @@ function DraggableTaskCard({
   isDragging?: boolean
   onMove: MoveFn
 }) {
-  const { attributes, listeners, setNodeRef, transform } = useDraggable({ id: task.id })
-  const [editOpen, setEditOpen] = useState(false)
+  const { attributes, listeners, setNodeRef, transform } = useDraggable({
+    id: task.id,
+    disabled: isUnsaved(task)
+  })
+  const { openTask } = useTaskList()
+  const today = useToday()
   const current = quadrantOf(task)
 
   const style = transform ? { transform: CSS.Translate.toString(transform) } : undefined
 
   return (
-    <>
-      <div
-        ref={setNodeRef}
-        style={style}
-        {...listeners}
-        {...attributes}
-        className={cn(
-          'group flex cursor-grab items-start gap-2 rounded-lg border bg-card py-2 pr-1 pl-3 text-left select-none active:cursor-grabbing',
-          'transition-colors hover:border-input focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none',
-          isDragging && 'opacity-40'
-        )}
-      >
-        <div className="min-w-0 flex-1">
-          <p className="line-clamp-2 text-sm leading-snug font-medium">{task.title}</p>
-          <div className="mt-1 flex items-center gap-1.5">
-            <span
-              className="size-1.5 shrink-0 rounded-full"
-              style={{ backgroundColor: task.project.color }}
-              aria-hidden
-            />
-            <span className="truncate text-xs text-muted-foreground">{task.project.name}</span>
-            {task.dueDate && (
-              <span className="ml-auto shrink-0 text-xs text-muted-foreground tabular-nums">
-                {new Date(task.dueDate).toLocaleDateString([], { month: 'short', day: 'numeric' })}
-              </span>
-            )}
-          </div>
+    <div
+      ref={setNodeRef}
+      style={style}
+      {...listeners}
+      {...attributes}
+      className={cn(
+        'group flex cursor-grab items-start gap-2 rounded-lg border bg-card py-2 pr-1 pl-3 text-left select-none active:cursor-grabbing',
+        'transition-colors hover:border-input focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none',
+        isDragging && 'opacity-40'
+      )}
+    >
+      <div className="min-w-0 flex-1">
+        <p className="line-clamp-2 text-sm leading-snug font-medium">{task.title}</p>
+        <div className="mt-1 flex items-center gap-1.5">
+          <span
+            className="size-1.5 shrink-0 rounded-full"
+            style={{ backgroundColor: task.project.color }}
+            aria-hidden
+          />
+          <span className="truncate text-xs text-muted-foreground">{task.project.name}</span>
+          {today && <DueBadge task={task} today={today} />}
         </div>
-
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button
-              variant="ghost"
-              size="icon-xs"
-              aria-label={`Actions for ${task.title}`}
-              onPointerDown={(e) => e.stopPropagation()}
-              onKeyDown={(e) => e.stopPropagation()}
-              className="shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 data-[state=open]:opacity-100 [@media(hover:none)]:opacity-100"
-            >
-              <MoreHorizontal />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-48">
-            <DropdownMenuItem onSelect={() => setEditOpen(true)}>
-              <Pencil />
-              Edit task
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuLabel className="text-xs text-muted-foreground">Move to</DropdownMenuLabel>
-            {QUADRANTS.map((q) => (
-              <DropdownMenuItem
-                key={q.id}
-                disabled={q.id === current?.id}
-                onSelect={() => onMove(task, q)}
-              >
-                <q.Icon style={{ color: q.color }} />
-                {q.label}
-              </DropdownMenuItem>
-            ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
       </div>
-      <TaskEditSheet task={task} open={editOpen} onOpenChange={setEditOpen} />
-    </>
+
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button
+            variant="ghost"
+            size="icon-xs"
+            aria-label={`Actions for ${task.title}`}
+            onPointerDown={(e) => e.stopPropagation()}
+            onKeyDown={(e) => e.stopPropagation()}
+            className="shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 data-[state=open]:opacity-100 [@media(hover:none)]:opacity-100"
+          >
+            <MoreHorizontal />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-48">
+          <DropdownMenuItem onSelect={() => openTask(task.id)}>
+            <Pencil />
+            Edit task
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuLabel className="text-xs text-muted-foreground">Move to</DropdownMenuLabel>
+          {QUADRANTS.map((q) => (
+            <DropdownMenuItem
+              key={q.id}
+              disabled={q.id === current?.id}
+              onSelect={() => onMove(task, q)}
+            >
+              <q.Icon style={{ color: q.color }} />
+              {q.label}
+            </DropdownMenuItem>
+          ))}
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
   )
 }
 
@@ -265,7 +262,6 @@ function QuadrantPanel({
 // ── Main view ─────────────────────────────────────────────────────────────────
 
 export function EisenhowerMatrix() {
-  const qc = useQueryClient()
   const [activeId, setActiveId] = useState<string | null>(null)
   const [addTo, setAddTo] = useState<QuadrantId>('do-first')
 
@@ -274,73 +270,27 @@ export function EisenhowerMatrix() {
     useSensor(KeyboardSensor)
   )
 
-  const {
-    data: tasks = [],
-    isLoading,
-    isError,
-    refetch
-  } = useQuery({
-    queryKey: ['eisenhower'],
-    queryFn: tasksApi.getEisenhowerTasks
-  })
-
-  const updateMatrix = useMutation({
-    mutationFn: ({
-      task,
-      isUrgent,
-      isImportant
-    }: {
-      task: TaskWithProject
-      isUrgent: boolean
-      isImportant: boolean
-    }) => tasksApi.updateTask(task.projectId, task.id, { isUrgent, isImportant }),
-    onMutate: async ({ task, isUrgent, isImportant }) => {
-      await qc.cancelQueries({ queryKey: ['eisenhower'] })
-      const prev = qc.getQueryData<TaskWithProject[]>(['eisenhower'])
-      qc.setQueryData<TaskWithProject[]>(['eisenhower'], (old = []) =>
-        old.map((t) => (t.id === task.id ? { ...t, isUrgent, isImportant } : t))
-      )
-      return { prev }
-    },
-    onError: (_err, _vars, ctx) => {
-      if (ctx?.prev) qc.setQueryData(['eisenhower'], ctx.prev)
-      toast.error("Couldn't move the task. Try again.")
-    },
-    onSettled: () => qc.invalidateQueries({ queryKey: ['eisenhower'] })
-  })
-
-  const moveTask = useCallback<MoveFn>(
-    (task, quadrant) => {
-      if (task.isUrgent === quadrant.isUrgent && task.isImportant === quadrant.isImportant) return
-      updateMatrix.mutate({ task, isUrgent: quadrant.isUrgent, isImportant: quadrant.isImportant })
-    },
-    [updateMatrix]
-  )
-
+  const { data: tasks = [], isLoading, isError, refetch } = useOpenTasks()
+  const save = useSaveTasks()
   const activeTask = activeId ? tasks.find((t) => t.id === activeId) : null
 
-  const handleDragStart = useCallback((e: DragStartEvent) => {
-    setActiveId(String(e.active.id))
-  }, [])
+  const moveTask: MoveFn = (task, { isUrgent, isImportant }) => {
+    if (task.isUrgent === isUrgent && task.isImportant === isImportant) return
+    save.mutate({ tasks: [task], data: { isUrgent, isImportant } })
+  }
 
-  const handleDragEnd = useCallback(
-    (e: DragEndEvent) => {
-      setActiveId(null)
-      const { active, over } = e
-      if (!over) return
-      const task = tasks.find((t) => t.id === active.id)
-      const quadrant = QUADRANTS.find((q) => q.id === over.id)
-      if (task && quadrant) moveTask(task, quadrant)
-    },
-    [tasks, moveTask]
-  )
+  function handleDragEnd({ active, over }: DragEndEvent) {
+    setActiveId(null)
+    const task = tasks.find((t) => t.id === active.id)
+    const quadrant = QUADRANTS.find((q) => q.id === over?.id)
+    if (task && quadrant) moveTask(task, quadrant)
+  }
 
   const addQuadrant = QUADRANTS.find((q) => q.id === addTo) ?? QUADRANTS[0]
 
   return (
     <div className={cn('flex flex-col gap-4 pb-8', pageGutter)}>
       <QuickAddBar
-        placeholder="Add a personal task"
         defaults={{ isUrgent: addQuadrant?.isUrgent, isImportant: addQuadrant?.isImportant }}
         accessory={
           <Select value={addTo} onValueChange={(v) => setAddTo(v as QuadrantId)}>
@@ -371,7 +321,11 @@ export function EisenhowerMatrix() {
           className="rounded-xl border"
         />
       ) : (
-        <DndContext sensors={sensors} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
+        <DndContext
+          sensors={sensors}
+          onDragStart={(e) => setActiveId(String(e.active.id))}
+          onDragEnd={handleDragEnd}
+        >
           <div className="grid gap-3 sm:grid-cols-2">
             {QUADRANTS.map((q) => (
               <QuadrantPanel

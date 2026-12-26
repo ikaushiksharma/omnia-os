@@ -1,6 +1,18 @@
 'use client'
 
-import type { CalendarEvent, CalendarTask } from '@repo/api-client'
+import {
+  DndContext,
+  type DragEndEvent,
+  DragOverlay,
+  PointerSensor,
+  pointerWithin,
+  useDraggable,
+  useDroppable,
+  useSensor,
+  useSensors
+} from '@dnd-kit/core'
+import type { CalendarEvent, TaskWithProject } from '@repo/api-client'
+import { type DayKey, dayKeyToLocalDate, dueDay, isOverdue, toDayKey } from '@repo/core'
 import { Button } from '@repo/ui/components/button'
 import { Label } from '@repo/ui/components/label'
 import { PageHeader, pageGutter } from '@repo/ui/components/page-header'
@@ -24,9 +36,12 @@ import { cn } from '@repo/ui/lib/utils'
 import { AlertCircle, CalendarDays, ChevronLeft, ChevronRight, FolderOpen } from 'lucide-react'
 import Link from 'next/link'
 import type * as React from 'react'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { PriorityBadge } from '@/components/productivity/todo/priority'
-import { TaskEditSheet } from '@/components/productivity/todo/task-edit-sheet'
+import { TaskSheet } from '@/components/productivity/todo/task-sheet'
+import { byDue, timeLabel } from '@/components/productivity/todo/task-views'
+import { isUnsaved, useSaveTasks } from '@/components/productivity/todo/use-tasks'
+import { useToday } from '@/lib/hooks/use-today'
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -49,12 +64,13 @@ const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 const CELL_LIMIT = 3
 const EVENT_COLOR = 'var(--primary)'
 
-function isSameDay(a: Date, b: Date) {
-  return (
-    a.getFullYear() === b.getFullYear() &&
-    a.getMonth() === b.getMonth() &&
-    a.getDate() === b.getDate()
-  )
+function groupBy<T>(items: T[], keyOf: (item: T) => DayKey): Map<DayKey, T[]> {
+  const groups = new Map<DayKey, T[]>()
+  for (const item of items) {
+    const key = keyOf(item)
+    groups.set(key, [...(groups.get(key) ?? []), item])
+  }
+  return groups
 }
 
 function plural(n: number, word: string) {
@@ -86,9 +102,9 @@ function DayDetail({
   events,
   onOpenTask
 }: {
-  tasks: CalendarTask[]
+  tasks: TaskWithProject[]
   events: CalendarEvent[]
-  onOpenTask: (task: CalendarTask) => void
+  onOpenTask: (task: TaskWithProject) => void
 }) {
   if (tasks.length === 0 && events.length === 0) {
     return <EmptyState compact icon={CalendarDays} title="Nothing on this day" />
@@ -138,26 +154,31 @@ function DayDetail({
                         aria-hidden
                       />
                       <span className="truncate">
-                        {task.project.name} · {task.column.name}
+                        {task.dueTime && `${timeLabel(task.dueTime)} · `}
+                        {task.project.name}
+                        {!task.project.isInbox && ` · ${task.column.name}`}
                       </span>
                     </span>
                     <PriorityBadge priority={task.priority} />
                   </div>
                 </button>
-                <Button
-                  asChild
-                  variant="ghost"
-                  size="icon-sm"
-                  className="m-1 shrink-0 text-muted-foreground"
-                >
-                  <Link
-                    href={`/productivity/projects/${task.project.id}`}
-                    aria-label={`Open project ${task.project.name}`}
-                    title="Open project"
+                {!task.project.isInbox && (
+                  <Button
+                    asChild
+                    variant="ghost"
+                    size="icon-sm"
+                    className="m-1 shrink-0 text-muted-foreground"
                   >
-                    <FolderOpen />
-                  </Link>
-                </Button>
+                    <Link
+                      href={`/productivity/projects/${task.project.id}`}
+                      prefetch
+                      aria-label={`Open project ${task.project.name}`}
+                      title="Open project"
+                    >
+                      <FolderOpen />
+                    </Link>
+                  </Button>
+                )}
               </li>
             ))}
           </ul>
@@ -167,12 +188,133 @@ function DayDetail({
   )
 }
 
+// ── Day cell ──────────────────────────────────────────────────────────────────
+
+function TaskChip({ task, onOpen }: { task: TaskWithProject; onOpen: () => void }) {
+  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
+    id: task.id,
+    disabled: isUnsaved(task)
+  })
+  return (
+    <button
+      ref={setNodeRef}
+      type="button"
+      {...attributes}
+      {...listeners}
+      onClick={onOpen}
+      title={task.title}
+      className={cn(
+        'pointer-events-auto flex w-full min-w-0 items-center gap-1 rounded bg-muted px-1 py-px text-left text-xs outline-none hover:bg-foreground/10 focus-visible:ring-2 focus-visible:ring-ring/50',
+        isDragging && 'opacity-40'
+      )}
+    >
+      <span
+        className="size-1.5 shrink-0 rounded-full"
+        style={{ background: task.project.color }}
+        aria-hidden
+      />
+      <span className="truncate">{task.title}</span>
+    </button>
+  )
+}
+
+function DayCell({
+  day,
+  today,
+  tasks,
+  events,
+  selected,
+  onSelect,
+  onOpenTask
+}: {
+  day: DayKey
+  today: DayKey | null
+  tasks: TaskWithProject[]
+  events: CalendarEvent[]
+  selected: boolean
+  onSelect: () => void
+  onOpenTask: (task: TaskWithProject) => void
+}) {
+  const { setNodeRef, isOver } = useDroppable({ id: day })
+  const isToday = day === today
+  const isPast = !!today && day < today
+  const shownTasks = tasks.slice(0, CELL_LIMIT)
+  const shownEvents = events.slice(0, CELL_LIMIT - shownTasks.length)
+  const hidden = tasks.length + events.length - shownTasks.length - shownEvents.length
+  const dots = [
+    ...tasks.map((t) => ({ id: t.id, color: t.project.color })),
+    ...events.map((e) => ({ id: e.id, color: EVENT_COLOR }))
+  ]
+
+  return (
+    <div
+      ref={setNodeRef}
+      className={cn(
+        'relative min-h-12 min-w-0 rounded-lg border bg-card transition-colors md:min-h-28',
+        isPast && 'bg-surface-sunken',
+        !selected && isPast && tasks.length > 0 && 'border-destructive/50',
+        selected && 'border-primary ring-1 ring-primary',
+        isOver && 'border-primary/60 bg-primary/5'
+      )}
+    >
+      {/* Covers the cell, so a click anywhere but a task picks the day. */}
+      <button
+        type="button"
+        onClick={onSelect}
+        aria-pressed={selected}
+        aria-label={`${dayKeyToLocalDate(day).toLocaleDateString(undefined, {
+          weekday: 'long',
+          month: 'long',
+          day: 'numeric'
+        })}, ${plural(tasks.length, 'task')}, ${plural(events.length, 'event')}`}
+        className="absolute inset-0 rounded-lg outline-none hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring/50"
+      />
+      <div className="pointer-events-none relative flex flex-col items-center gap-1 p-1 md:items-stretch md:p-1.5">
+        <span
+          className={cn(
+            'flex size-6 items-center justify-center rounded-full text-xs font-medium tabular-nums',
+            isToday ? 'bg-primary text-primary-foreground' : 'text-muted-foreground'
+          )}
+          aria-hidden
+        >
+          {Number(day.slice(8))}
+        </span>
+        <span className="flex flex-wrap justify-center gap-0.5 md:hidden" aria-hidden>
+          {dots.slice(0, 4).map((dot) => (
+            <span
+              key={dot.id}
+              className="size-1.5 rounded-full"
+              style={{ background: dot.color }}
+            />
+          ))}
+        </span>
+        <div className="hidden min-w-0 flex-col gap-0.5 md:flex">
+          {shownTasks.map((task) => (
+            <TaskChip key={task.id} task={task} onOpen={() => onOpenTask(task)} />
+          ))}
+          {shownEvents.map((event) => (
+            <span
+              key={event.id}
+              className="flex min-w-0 items-center gap-1 px-1 py-px text-xs text-muted-foreground"
+              aria-hidden
+            >
+              <span
+                className="size-1.5 shrink-0 rounded-full"
+                style={{ background: EVENT_COLOR }}
+              />
+              <span className="truncate">{event.title}</span>
+            </span>
+          ))}
+          {hidden > 0 && <span className="px-1 text-xs text-muted-foreground">+{hidden} more</span>}
+        </div>
+      </div>
+    </div>
+  )
+}
+
 // ── Main Component ────────────────────────────────────────────────────────────
 
-/**
- * Month calendar. Receives tasks that are already filtered (non-completed, have dueDate)
- * by the API, plus synced Google events.
- */
+/** Month calendar of open tasks by due date, with synced Google events. Drag a task to move it. */
 export function ProductivityCalendar({
   tasks,
   googleEvents = [],
@@ -183,7 +325,7 @@ export function ProductivityCalendar({
   onRetryEvents,
   headerActions
 }: {
-  tasks: CalendarTask[]
+  tasks: TaskWithProject[]
   googleEvents?: CalendarEvent[]
   loading?: boolean
   tasksError?: boolean
@@ -192,37 +334,34 @@ export function ProductivityCalendar({
   onRetryEvents?: () => void
   headerActions?: React.ReactNode
 }) {
-  const today = new Date()
-  const [year, setYear] = useState(today.getFullYear())
-  const [month, setMonth] = useState(today.getMonth())
-  const [selected, setSelected] = useState<Date | null>(null)
+  const today = useToday()
+  const save = useSaveTasks()
+  const [now] = useState(() => new Date())
+  const [year, setYear] = useState(now.getFullYear())
+  const [month, setMonth] = useState(now.getMonth())
+  const [selected, setSelected] = useState<DayKey | null>(null)
   const [filterProjectId, setFilterProjectId] = useState<string>('all')
-  const [editTask, setEditTask] = useState<CalendarTask | null>(null)
-  const [editOpen, setEditOpen] = useState(false)
+  const [openId, setOpenId] = useState<string | null>(null)
+  const [dragId, setDragId] = useState<string | null>(null)
   const isWide = useMinWidth(1024)
+  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }))
 
-  const projects = useMemo(() => {
-    const map = new Map<string, { id: string; name: string; color: string }>()
-    for (const t of tasks) {
-      if (!map.has(t.project.id)) map.set(t.project.id, t.project)
-    }
-    return Array.from(map.values())
-  }, [tasks])
+  const projects = [...new Map(tasks.map((t) => [t.project.id, t.project])).values()]
+  const datedTasks = tasks
+    .filter((t) => t.dueDate && (filterProjectId === 'all' || t.project.id === filterProjectId))
+    .sort(byDue)
+  const tasksByDay = groupBy(datedTasks, (t) => dueDay(t.dueDate as string))
+  const eventsByDay = groupBy(
+    [...googleEvents].sort((a, b) => a.startTime.localeCompare(b.startTime)),
+    // An all-day event is stored as midnight UTC of its day, like a due date.
+    (e) => (e.allDay ? e.startTime.slice(0, 10) : toDayKey(new Date(e.startTime)))
+  )
 
-  const filteredTasks = useMemo(() => {
-    const withDue = tasks.filter((t) => t.dueDate)
-    if (filterProjectId === 'all') return withDue
-    return withDue.filter((t) => t.project.id === filterProjectId)
-  }, [tasks, filterProjectId])
-
-  function tasksOn(date: Date) {
-    return filteredTasks.filter((t) => t.dueDate && isSameDay(new Date(t.dueDate), date))
-  }
-
-  function eventsOn(date: Date) {
-    return googleEvents
-      .filter((e) => isSameDay(new Date(e.startTime), date))
-      .sort((a, b) => a.startTime.localeCompare(b.startTime))
+  function onDragEnd({ active, over }: DragEndEvent) {
+    setDragId(null)
+    const task = tasks.find((t) => t.id === active.id)
+    if (!task?.dueDate || !over || over.id === dueDay(task.dueDate)) return
+    save.mutate({ tasks: [task], data: { dueDate: String(over.id) } })
   }
 
   function prevMonth() {
@@ -239,29 +378,27 @@ export function ProductivityCalendar({
     } else setMonth((m) => m + 1)
   }
 
-  function openTask(task: CalendarTask) {
-    setEditTask(task)
-    setEditOpen(true)
-  }
-
   const daysInMonth = new Date(year, month + 1, 0).getDate()
   const firstDay = new Date(year, month, 1).getDay()
   const totalCells = Math.ceil((firstDay + daysInMonth) / 7) * 7
 
-  const selectedTasks = selected ? tasksOn(selected) : []
-  const selectedEvents = selected ? eventsOn(selected) : []
-  const selectedLabel = selected?.toLocaleDateString(undefined, {
-    weekday: 'long',
-    month: 'long',
-    day: 'numeric'
-  })
+  const selectedTasks = (selected && tasksByDay.get(selected)) || []
+  const selectedEvents = (selected && eventsByDay.get(selected)) || []
+  const selectedLabel =
+    selected &&
+    dayKeyToLocalDate(selected).toLocaleDateString(undefined, {
+      weekday: 'long',
+      month: 'long',
+      day: 'numeric'
+    })
   const selectedSummary = `${plural(selectedTasks.length, 'task')} due, ${plural(selectedEvents.length, 'event')}`
 
-  const overdueCount = filteredTasks.filter(
-    (t) => t.dueDate && new Date(t.dueDate) < today && !isSameDay(new Date(t.dueDate), today)
-  ).length
+  const overdueCount = today ? datedTasks.filter((t) => isOverdue(t, today)).length : 0
+  const dragged = tasks.find((t) => t.id === dragId)
 
-  const detail = <DayDetail tasks={selectedTasks} events={selectedEvents} onOpenTask={openTask} />
+  const detail = (
+    <DayDetail tasks={selectedTasks} events={selectedEvents} onOpenTask={(t) => setOpenId(t.id)} />
+  )
 
   return (
     <div className="flex min-h-full flex-col">
@@ -301,8 +438,9 @@ export function ProductivityCalendar({
                 variant="outline"
                 size="sm"
                 onClick={() => {
-                  setYear(today.getFullYear())
-                  setMonth(today.getMonth())
+                  const date = new Date()
+                  setYear(date.getFullYear())
+                  setMonth(date.getMonth())
                 }}
               >
                 Today
@@ -368,111 +506,55 @@ export function ProductivityCalendar({
                 ))}
               </div>
 
-              <div className="grid grid-cols-7 gap-1">
-                {Array.from({ length: totalCells }).map((_cell, i) => {
-                  const dayNum = i - firstDay + 1
-                  const isValid = dayNum >= 1 && dayNum <= daysInMonth
-                  if (!isValid || loading) {
-                    return loading && isValid ? (
-                      <Skeleton
-                        key={`day-${year}-${month}-${dayNum}`}
-                        className="min-h-12 rounded-lg md:min-h-24"
-                      />
-                    ) : (
-                      <div
-                        // biome-ignore lint/suspicious/noArrayIndexKey: padding cells have no identity
-                        key={`blank-${i}`}
-                        aria-hidden
+              <DndContext
+                sensors={sensors}
+                collisionDetection={pointerWithin}
+                onDragStart={(e) => setDragId(String(e.active.id))}
+                onDragCancel={() => setDragId(null)}
+                onDragEnd={onDragEnd}
+              >
+                <div className="grid grid-cols-7 gap-1">
+                  {Array.from({ length: totalCells }).map((_cell, i) => {
+                    const dayNum = i - firstDay + 1
+                    const isValid = dayNum >= 1 && dayNum <= daysInMonth
+                    if (!isValid || loading) {
+                      return loading && isValid ? (
+                        <Skeleton
+                          key={`day-${year}-${month}-${dayNum}`}
+                          className="min-h-12 rounded-lg md:min-h-28"
+                        />
+                      ) : (
+                        <div
+                          // biome-ignore lint/suspicious/noArrayIndexKey: padding cells have no identity
+                          key={`blank-${i}`}
+                          aria-hidden
+                        />
+                      )
+                    }
+
+                    const day = toDayKey(new Date(year, month, dayNum))
+                    return (
+                      <DayCell
+                        key={day}
+                        day={day}
+                        today={today}
+                        tasks={tasksByDay.get(day) ?? []}
+                        events={eventsByDay.get(day) ?? []}
+                        selected={day === selected}
+                        onSelect={() => setSelected(day === selected ? null : day)}
+                        onOpenTask={(t) => setOpenId(t.id)}
                       />
                     )
-                  }
-
-                  const date = new Date(year, month, dayNum)
-                  const isToday = isSameDay(date, today)
-                  const isSelected = selected ? isSameDay(date, selected) : false
-                  const dayTasks = tasksOn(date)
-                  const dayEvents = eventsOn(date)
-                  const isPast = date < today && !isToday
-                  const items = [
-                    ...dayTasks.map((t) => ({
-                      id: `t-${t.id}`,
-                      title: t.title,
-                      color: t.project.color
-                    })),
-                    ...dayEvents.map((e) => ({
-                      id: `e-${e.id}`,
-                      title: e.title,
-                      color: EVENT_COLOR
-                    }))
-                  ]
-                  const hidden = items.length - CELL_LIMIT
-
-                  return (
-                    <button
-                      key={`day-${year}-${month}-${dayNum}`}
-                      type="button"
-                      onClick={() => setSelected(isSelected ? null : date)}
-                      aria-pressed={isSelected}
-                      aria-label={`${date.toLocaleDateString(undefined, {
-                        weekday: 'long',
-                        month: 'long',
-                        day: 'numeric'
-                      })}, ${plural(dayTasks.length, 'task')}, ${plural(dayEvents.length, 'event')}`}
-                      className={cn(
-                        'flex min-h-12 min-w-0 flex-col items-center gap-1 rounded-lg border bg-card p-1 text-left transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none md:min-h-24 md:items-stretch md:p-1.5',
-                        isSelected && 'border-primary ring-1 ring-primary',
-                        !isSelected && isPast && dayTasks.length > 0 && 'border-destructive/50',
-                        isPast && 'bg-surface-sunken'
-                      )}
-                    >
-                      <span
-                        className={cn(
-                          'flex size-6 items-center justify-center rounded-full text-xs font-medium tabular-nums',
-                          isToday && 'bg-primary text-primary-foreground',
-                          !isToday && 'text-muted-foreground'
-                        )}
-                      >
-                        {dayNum}
-                      </span>
-
-                      {/* Small screens: dots only */}
-                      {items.length > 0 && (
-                        <span
-                          className="flex flex-wrap justify-center gap-0.5 md:hidden"
-                          aria-hidden
-                        >
-                          {items.slice(0, 4).map((item) => (
-                            <span
-                              key={item.id}
-                              className="size-1.5 rounded-full"
-                              style={{ background: item.color }}
-                            />
-                          ))}
-                        </span>
-                      )}
-
-                      {/* Wider screens: titles */}
-                      <span className="hidden w-full min-w-0 flex-col gap-0.5 md:flex" aria-hidden>
-                        {items.slice(0, CELL_LIMIT).map((item) => (
-                          <span
-                            key={item.id}
-                            className="flex min-w-0 items-center gap-1 rounded bg-muted px-1 py-px text-xs"
-                          >
-                            <span
-                              className="size-1.5 shrink-0 rounded-full"
-                              style={{ background: item.color }}
-                            />
-                            <span className="truncate">{item.title}</span>
-                          </span>
-                        ))}
-                        {hidden > 0 && (
-                          <span className="px-1 text-xs text-muted-foreground">+{hidden} more</span>
-                        )}
-                      </span>
-                    </button>
-                  )
-                })}
-              </div>
+                  })}
+                </div>
+                <DragOverlay>
+                  {dragged && (
+                    <span className="block truncate rounded border bg-card px-1.5 py-0.5 text-xs shadow-lg">
+                      {dragged.title}
+                    </span>
+                  )}
+                </DragOverlay>
+              </DndContext>
             </>
           )}
         </div>
@@ -515,7 +597,7 @@ export function ProductivityCalendar({
         </SheetContent>
       </Sheet>
 
-      {editTask && <TaskEditSheet task={editTask} open={editOpen} onOpenChange={setEditOpen} />}
+      <TaskSheet task={tasks.find((t) => t.id === openId)} onClose={() => setOpenId(null)} />
     </div>
   )
 }

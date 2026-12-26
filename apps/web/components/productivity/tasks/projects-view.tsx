@@ -181,6 +181,7 @@ const ProjectCard = React.memo(function ProjectCard({ project }: { project: Proj
           <h2 className="truncate text-sm font-semibold">
             <Link
               href={`/productivity/projects/${project.id}`}
+              prefetch
               className="outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-2 focus-visible:after:ring-ring"
             >
               {project.name}

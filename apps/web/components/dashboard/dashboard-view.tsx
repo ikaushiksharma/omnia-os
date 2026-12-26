@@ -1,175 +1,106 @@
 'use client'
 
-import type { ActivityMetric } from '@repo/api-client'
 import { dashboardApi } from '@repo/api-client'
 import { PageHeader, pageGutter } from '@repo/ui/components/page-header'
+import { Skeleton } from '@repo/ui/components/skeleton'
+import { cn } from '@repo/ui/lib/utils'
 import { useQuery } from '@tanstack/react-query'
-import { useMemo, useState } from 'react'
+import dynamic from 'next/dynamic'
+import type { ReactNode } from 'react'
 import { useSession } from '@/lib/auth-client'
+import { useStored } from '@/lib/hooks/use-stored'
 import { useToday } from '@/lib/hooks/use-today'
 import { ActivityHeatmap } from './activity-heatmap'
-import { AgendaCard } from './agenda-card'
+import { Briefing } from './briefing'
+import { CustomizeSheet } from './customize-sheet'
 import { FocusCard } from './focus-card'
 import { HabitsCard } from './habits-card'
-import { DashboardHero, useGreeting } from './hero'
+import { cardsIn, DEFAULT_LAYOUT } from './home-layout'
 import { LibraryCard } from './library-card'
-import { MetricTiles } from './metric-tiles'
 import { NotesCard } from './notes-card'
 import { ProjectsCard } from './projects-card'
 import { TasksCard } from './tasks-card'
-import { type RangeDays, TrendChart } from './trend-chart'
+import { TodayCard } from './today-card'
 
-const DEFAULT_RANGE: RangeDays = 30
+// The chart library is the heaviest code on Home, so it loads after everything else.
+const Trends = dynamic(() => import('./trends').then((m) => m.Trends), {
+  ssr: false,
+  loading: () => <Skeleton className="h-[30rem] rounded-2xl" />
+})
+
+const RANGE_DAYS = 30
+
+function greetingFor(hour: number) {
+  if (hour < 12) return 'Good morning'
+  if (hour < 18) return 'Good afternoon'
+  return 'Good evening'
+}
 
 export function DashboardView() {
   const { data: session } = useSession()
-  const firstName = useMemo(
-    () => session?.user?.name?.split(' ')[0] ?? 'there',
-    [session?.user?.name]
-  )
-
-  const [range, setRange] = useState<RangeDays>(DEFAULT_RANGE)
-  const [metric, setMetric] = useState<ActivityMetric>('tasksCompleted')
-
-  // The full payload is fetched once at the default range; changing the range
-  // only refetches the series slice, so the rest of the page never flickers.
-  // `today` keys the payload so a cached yesterday's habits never show as today's.
+  // Null until the browser takes over: the server's date and hour are not the user's.
   const today = useToday()
-  const greeting = useGreeting()
-  const { data, isLoading, isError, refetch } = useQuery({
-    queryKey: ['dashboard', DEFAULT_RANGE, today],
-    queryFn: () => dashboardApi.getDashboardData(DEFAULT_RANGE, today ?? undefined),
-    enabled: Boolean(today)
+  const [layout, setLayout] = useStored('omnia:home', DEFAULT_LAYOUT)
+  const { data, isError, refetch } = useQuery({
+    queryKey: ['dashboard', RANGE_DAYS, today],
+    queryFn: () => dashboardApi.getDashboardData(RANGE_DAYS, today ?? undefined),
+    enabled: today !== null
   })
 
-  const {
-    data: activity,
-    isFetching: activityFetching,
-    isError: activityIsError,
-    refetch: refetchActivity
-  } = useQuery({
-    queryKey: ['dashboard-activity', range],
-    queryFn: () => dashboardApi.getActivity(range),
-    enabled: range !== DEFAULT_RANGE,
-    staleTime: 60_000
-  })
+  const state = { loading: !data && !isError, error: isError && !data, onRetry: () => refetch() }
+  const cards: Record<string, ReactNode> = {
+    today: <TodayCard events={data?.events ?? []} />,
+    trends: <Trends data={data} today={today} {...state} />,
+    activity: <ActivityHeatmap days={data?.heatmap ?? []} streak={data?.streak} {...state} />,
+    projects: <ProjectsCard projects={data?.projects ?? []} {...state} />,
+    notes: <NotesCard notes={data?.notes} {...state} />,
+    habits: <HabitsCard habits={data?.habits} {...state} />,
+    focus: <FocusCard data={data} {...state} />,
+    tasks: <TasksCard />,
+    library: <LibraryCard data={data} {...state} />
+  }
+  const now = new Date()
+  const firstName = session?.user?.name?.split(' ')[0]
 
-  const {
-    data: briefing,
-    isLoading: briefingLoading,
-    isError: briefingError,
-    refetch: refetchBriefing
-  } = useQuery({
-    queryKey: ['briefing', new Date().toDateString()],
-    queryFn: dashboardApi.getBriefing,
-    staleTime: 5 * 60_000
-  })
-
-  const series = range === DEFAULT_RANGE ? (data?.series ?? []) : (activity?.series ?? [])
-  const trends = range === DEFAULT_RANGE ? data?.trends : activity?.trends
-  const seriesLoading = range === DEFAULT_RANGE ? isLoading : activityFetching && !activity
-
-  // Only treat a failure as an error while there is nothing cached to show.
-  const error = isError && !data
-  const retry = () => void refetch()
-  const seriesError = range === DEFAULT_RANGE ? error : activityIsError && !activity
-  const retrySeries = range === DEFAULT_RANGE ? retry : () => void refetchActivity()
-
-  const periodLabel = `previous ${range} days`
+  // On small screens the columns dissolve into one list that takes turns between them.
+  const column = (name: 'main' | 'side') =>
+    cardsIn(name, layout).map((card, index) => {
+      if (layout.hidden.includes(card.id)) return null
+      return (
+        <div
+          key={card.id}
+          style={{ order: index * 2 + (name === 'side' ? 1 : 0) }}
+          className={cn('min-w-0', name === 'main' && !card.half && 'xl:col-span-2')}
+        >
+          {cards[card.id]}
+        </div>
+      )
+    })
 
   return (
     <div className="mx-auto w-full max-w-[1600px] pb-10">
       <PageHeader
         title={
-          greeting ? (
-            `${greeting.greeting}, ${firstName}`
+          today ? (
+            `${greetingFor(now.getHours())}${firstName ? `, ${firstName}` : ''}`
           ) : (
-            <>
-              <span className="sr-only">Dashboard</span>
-              <span
-                aria-hidden
-                className="inline-block h-7 w-56 max-w-full animate-pulse rounded-md bg-muted align-middle"
-              />
-            </>
+            <span className="inline-block h-8 w-56 max-w-full rounded-md bg-muted align-middle">
+              <span className="sr-only">Home</span>
+            </span>
           )
         }
-        description={greeting?.dateLabel ?? '\u00a0'}
+        description={
+          today
+            ? now.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })
+            : '\u00a0'
+        }
+        actions={<CustomizeSheet layout={layout} onChange={setLayout} />}
       />
-
-      <div className={`flex flex-col gap-4 ${pageGutter}`}>
-        <DashboardHero
-          data={data}
-          briefing={briefing}
-          briefingLoading={briefingLoading}
-          briefingError={briefingError && !briefing}
-          onRetryBriefing={() => void refetchBriefing()}
-          loading={isLoading || !today}
-          error={error}
-          onRetry={retry}
-        />
-
-        <MetricTiles
-          series={series}
-          trends={trends}
-          selected={metric}
-          onSelect={setMetric}
-          periodLabel={periodLabel}
-          loading={seriesLoading}
-          error={seriesError}
-        />
-
-        <div className="grid gap-4 xl:grid-cols-3">
-          <div className="flex min-w-0 flex-col gap-4 xl:col-span-2">
-            <TrendChart
-              series={series}
-              metric={metric}
-              range={range}
-              onRangeChange={setRange}
-              loading={seriesLoading}
-              error={seriesError}
-              onRetry={retrySeries}
-            />
-            <ActivityHeatmap
-              days={data?.heatmap ?? []}
-              loading={isLoading || !today}
-              error={error}
-              onRetry={retry}
-            />
-          </div>
-
-          <AgendaCard
-            agenda={data?.agenda ?? []}
-            loading={isLoading || !today}
-            error={error}
-            onRetry={retry}
-          />
-        </div>
-
-        <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
-          <FocusCard data={data} loading={isLoading || !today} error={error} onRetry={retry} />
-          <HabitsCard
-            habits={data?.habits}
-            loading={isLoading || !today}
-            error={error}
-            onRetry={retry}
-          />
-          <TasksCard data={data} loading={isLoading || !today} error={error} onRetry={retry} />
-        </div>
-
-        <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
-          <ProjectsCard
-            projects={data?.projects ?? []}
-            loading={isLoading || !today}
-            error={error}
-            onRetry={retry}
-          />
-          <NotesCard
-            notes={data?.notes}
-            loading={isLoading || !today}
-            error={error}
-            onRetry={retry}
-          />
-          <LibraryCard data={data} loading={isLoading || !today} error={error} onRetry={retry} />
+      <div className={cn('space-y-4', pageGutter)}>
+        <Briefing today={today} />
+        <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+          <div className="contents items-start gap-4 xl:grid xl:grid-cols-2">{column('main')}</div>
+          <div className="contents gap-4 xl:grid">{column('side')}</div>
         </div>
       </div>
     </div>

@@ -1,38 +1,42 @@
 import { apiFetch } from './client'
 
-export type SessionType = 'work' | 'short_break' | 'long_break'
-
-export interface FocusSession {
+export interface LogFocusInput {
+  /** Saving the same id twice changes nothing. */
   id: string
-  userId: string
-  taskId?: string | null
   startedAt: string
-  endedAt?: string | null
-  durationSeconds?: number | null
-  sessionType: SessionType
-  createdAt: string
-  updatedAt: string
+  endedAt: string
+  /** Time the timer ran, without pauses. */
+  durationSeconds: number
+  completed: boolean
+  taskId?: string
+  habitId?: string
+  today: string
 }
 
-export interface DailyFocusStats {
-  date: string
-  totalFocusSeconds: number
-  completedPomodoros: number
-  sessionCount: number
+export interface FocusOverview {
+  today: string
+  todaySeconds: number
+  completedToday: number
+  /** The last seven days, oldest first. */
+  week: { date: string; seconds: number }[]
+  sessions: {
+    id: string
+    startedAt: string
+    durationSeconds: number
+    completed: boolean
+    /** What it was spent on, when that was set and still exists. */
+    title: string | null
+  }[]
+  /** Time per task or habit over the same seven days, most first. */
+  byTarget: { id: string; title: string; seconds: number }[]
 }
 
 export const focusApi = {
-  start: (sessionType: SessionType = 'work', taskId?: string) =>
-    apiFetch<FocusSession>('/productivity/focus/start', {
+  logSession: (input: LogFocusInput) =>
+    apiFetch<{ saved: boolean }>('/productivity/focus/sessions', {
       method: 'POST',
-      body: JSON.stringify({ sessionType, taskId })
+      body: JSON.stringify(input)
     }),
 
-  end: (sessionId: string) =>
-    apiFetch<FocusSession>(`/productivity/focus/${sessionId}/end`, { method: 'POST' }),
-
-  getHistory: (limit?: number) =>
-    apiFetch<FocusSession[]>(`/productivity/focus/history${limit ? `?limit=${limit}` : ''}`),
-
-  getDailyStats: () => apiFetch<DailyFocusStats>('/productivity/focus/daily-stats')
+  getOverview: (today: string) => apiFetch<FocusOverview>(`/productivity/focus?today=${today}`)
 }

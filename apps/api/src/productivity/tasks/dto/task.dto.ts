@@ -1,16 +1,17 @@
+import { Type } from 'class-transformer'
 import {
+  ArrayMaxSize,
   IsArray,
   IsBoolean,
   IsDateString,
   IsIn,
   IsInt,
   IsNumber,
-  IsObject,
   IsOptional,
   IsString,
+  Matches,
   ValidateNested
 } from 'class-validator'
-import { Type } from 'class-transformer'
 
 export class RecurrenceRuleDto {
   @IsIn(['daily', 'weekly', 'monthly'])
@@ -29,13 +30,45 @@ export class RecurrenceRuleDto {
   dayOfMonth?: number
 }
 
+const TIME = /^([01]\d|2[0-3]):[0-5]\d$/
+const PRIORITIES = ['urgent', 'high', 'medium', 'low']
+
+export class SubtaskDto {
+  @IsString()
+  id: string
+
+  @IsString()
+  title: string
+
+  @IsBoolean()
+  done: boolean
+}
+
 export class CreateQuickTaskDto {
   @IsString()
   title: string
 
+  @IsIn(PRIORITIES)
+  @IsOptional()
+  priority?: string
+
+  @Matches(TIME)
+  @IsOptional()
+  dueTime?: string
+
+  @IsArray()
+  @IsString({ each: true })
+  @IsOptional()
+  labels?: string[]
+
   @IsDateString()
   @IsOptional()
   dueDate?: string
+
+  /** Set to plan the task for My Day. */
+  @IsDateString()
+  @IsOptional()
+  myDayDate?: string
 
   @IsBoolean()
   @IsOptional()
@@ -122,6 +155,22 @@ export class CreateTaskDto {
 }
 
 export class UpdateTaskDto {
+  /** Moves the task to the first open column of another project. */
+  @IsString()
+  @IsOptional()
+  projectId?: string
+
+  @Matches(TIME)
+  @IsOptional()
+  dueTime?: string | null
+
+  @IsArray()
+  @ArrayMaxSize(100)
+  @ValidateNested({ each: true })
+  @Type(() => SubtaskDto)
+  @IsOptional()
+  subtasks?: SubtaskDto[]
+
   @IsString()
   @IsOptional()
   title?: string
@@ -181,4 +230,11 @@ export class MoveTaskDto {
 
   @IsNumber()
   position: number
+}
+
+export class OrderMyDayDto {
+  @IsArray()
+  @ArrayMaxSize(500)
+  @IsString({ each: true })
+  taskIds: string[]
 }

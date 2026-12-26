@@ -325,6 +325,7 @@ function HabitCard({ ref: r, onNavigate }: { ref: SearchReference; onNavigate: (
   return (
     <Link
       href={`/lifestyle/habit-tracker/${r.id}`}
+      prefetch
       onClick={onNavigate}
       className={cn(cardClass, 'flex-col gap-2')}
     >

@@ -49,7 +49,7 @@ export interface MetricConfig {
 export const METRICS: Record<ActivityMetric, MetricConfig> = {
   tasksCompleted: {
     key: 'tasksCompleted',
-    label: 'Tasks completed',
+    label: 'Tasks done',
     unit: 'tasks',
     icon: CheckCircle2,
     color: 'var(--viz-1)',

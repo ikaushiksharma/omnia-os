@@ -1,9 +1,9 @@
 import { GoogleGenerativeAI } from '@google/generative-ai'
 import { Injectable, Logger } from '@nestjs/common'
-import { endOfDay, startOfDay } from 'date-fns'
+import { addDaysKey } from '@repo/core'
 import { ClockService } from '../common/clock/clock.service'
 import { PrismaService } from '../common/prisma/prisma.service'
-import { localHourFor } from '../common/utils/dates'
+import { dayStartIn, localHourFor, todayFor } from '../common/utils/dates'
 import { HabitsService } from '../lifestyle/habits/habits.service'
 
 export interface DailyBriefing {
@@ -28,6 +28,8 @@ export class BriefingService {
     const now = new Date()
     const timezone = await this.clock.timezoneOf(userId)
 
+    const today = todayFor(timezone, now)
+
     const [urgentTasks, habitDay, urgentEmails, user] = await Promise.all([
       this.prisma.task.findMany({
         where: {
@@ -35,8 +37,14 @@ export class BriefingService {
           completedAt: null,
           OR: [
             { isUrgent: true },
-            { dueDate: { lte: endOfDay(now) } },
-            { myDayDate: startOfDay(now) }
+            // Due dates are midnight UTC of their day, whatever the user's zone.
+            { dueDate: { lte: new Date(today) } },
+            {
+              myDayDate: {
+                gte: dayStartIn(timezone, today),
+                lt: dayStartIn(timezone, addDaysKey(today, 1))
+              }
+            }
           ]
         },
         orderBy: [{ isUrgent: 'desc' }, { dueDate: 'asc' }],
@@ -93,9 +101,10 @@ export class BriefingService {
     const apiKey = process.env.GEMINI_API_KEY
     if (!apiKey) {
       const parts: string[] = []
-      if (tasks.length) parts.push(`${tasks.length} task(s) need attention`)
-      if (habits.length) parts.push(`${habits.length} habit(s) pending`)
-      if (emails.length) parts.push(`${emails.length} urgent email(s) unread`)
+      const count = (n: number, noun: string) => `${n} ${noun}${n === 1 ? '' : 's'}`
+      if (tasks.length) parts.push(`${count(tasks.length, 'task')} to look at first`)
+      if (habits.length) parts.push(`${count(habits.length, 'habit')} left today`)
+      if (emails.length) parts.push(`${count(emails.length, 'urgent email')} unread`)
       return parts.length ? `${parts.join('. ')}.` : 'You are all caught up!'
     }
 

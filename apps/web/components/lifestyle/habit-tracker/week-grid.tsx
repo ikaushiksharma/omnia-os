@@ -139,6 +139,7 @@ function WeekRow({
       <th scope="row" className="sticky left-0 z-10 bg-card py-2 pr-2 pl-3 text-left font-normal">
         <Link
           href={`/lifestyle/habit-tracker/${habit.id}`}
+          prefetch
           className="flex min-w-0 items-center gap-2 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <HabitIcon habit={habit} className="size-8 text-base" />

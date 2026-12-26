@@ -1,6 +1,7 @@
 'use client'
 
-import { type Project, type Task, tasksApi } from '@repo/api-client'
+import type { Project, Task } from '@repo/api-client'
+import { dueDay, isOverdue } from '@repo/core'
 import { Button } from '@repo/ui/components/button'
 import {
   Select,
@@ -12,13 +13,14 @@ import {
 import { EmptyState } from '@repo/ui/components/state'
 import { Toggle } from '@repo/ui/components/toggle'
 import { cn } from '@repo/ui/lib/utils'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { ChevronDown, ChevronRight, ListTodo, Trash2 } from 'lucide-react'
 import { useState } from 'react'
-import { toast } from 'sonner'
+import { PRIORITIES, PriorityBadge, priorityMeta } from '@/components/productivity/todo/priority'
+import { TaskSheet } from '@/components/productivity/todo/task-sheet'
+import { byDue, dayLabel } from '@/components/productivity/todo/task-views'
+import { useDeleteTasks } from '@/components/productivity/todo/use-tasks'
+import { useToday } from '@/lib/hooks/use-today'
 import { ConfirmDialog } from './confirm-dialog'
-import { PRIORITIES, PriorityBadge, priorityMeta } from './priority'
-import { TaskDetailModal } from './task-detail-modal'
 
 type SortKey = 'priority' | 'dueDate' | 'title' | 'column'
 
@@ -29,22 +31,12 @@ const SORT_LABELS: Record<SortKey, string> = {
   title: 'Title'
 }
 
-const PRIORITY_ORDER = { urgent: 0, high: 1, medium: 2, low: 3 }
-
 function sortTasks(tasks: Task[], sort: SortKey, project: Project): Task[] {
   return [...tasks].sort((a, b) => {
     if (sort === 'priority') {
-      return (
-        (PRIORITY_ORDER[a.priority as keyof typeof PRIORITY_ORDER] ?? 2) -
-        (PRIORITY_ORDER[b.priority as keyof typeof PRIORITY_ORDER] ?? 2)
-      )
+      return PRIORITIES.indexOf(a.priority) - PRIORITIES.indexOf(b.priority)
     }
-    if (sort === 'dueDate') {
-      if (!a.dueDate && !b.dueDate) return 0
-      if (!a.dueDate) return 1
-      if (!b.dueDate) return -1
-      return new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime()
-    }
+    if (sort === 'dueDate') return byDue(a, b)
     if (sort === 'column') {
       const colA = project.columns.findIndex((c) => c.id === a.columnId)
       const colB = project.columns.findIndex((c) => c.id === b.columnId)
@@ -54,32 +46,12 @@ function sortTasks(tasks: Task[], sort: SortKey, project: Project): Task[] {
   })
 }
 
-function TaskRow({
-  task,
-  project,
-  onDeleted,
-  onOpen
-}: {
-  task: Task
-  project: Project
-  onDeleted: (taskId: string) => void
-  onOpen: () => void
-}) {
-  const qc = useQueryClient()
+function TaskRow({ task, project, onOpen }: { task: Task; project: Project; onOpen: () => void }) {
+  const today = useToday()
+  const remove = useDeleteTasks()
   const [confirmOpen, setConfirmOpen] = useState(false)
   const col = project.columns.find((c) => c.id === task.columnId)
-  const isOverdue = !!task.dueDate && new Date(task.dueDate) < new Date()
-
-  const deleteMutation = useMutation({
-    mutationFn: () => tasksApi.deleteTask(project.id, task.id),
-    onSuccess: () => {
-      onDeleted(task.id)
-      qc.invalidateQueries({ queryKey: ['my-day'] })
-      qc.invalidateQueries({ queryKey: ['eisenhower'] })
-      qc.invalidateQueries({ queryKey: ['inbox-tasks'] })
-    },
-    onError: () => toast.error("Couldn't delete the task")
-  })
+  const overdue = !!today && isOverdue(task, today)
 
   return (
     <div className="group relative flex border-b transition-colors last:border-b-0 hover:bg-muted">
@@ -105,17 +77,14 @@ function TaskRow({
 
         <span
           className={cn(
-            'w-16 shrink-0 text-right text-xs tabular-nums',
-            isOverdue ? 'text-destructive' : 'text-muted-foreground'
+            'w-24 shrink-0 text-right text-xs tabular-nums',
+            overdue ? 'text-destructive' : 'text-muted-foreground'
           )}
         >
-          {task.dueDate ? (
+          {task.dueDate && today ? (
             <>
-              {isOverdue && <span className="sr-only">Overdue, </span>}
-              {new Date(task.dueDate).toLocaleDateString(undefined, {
-                month: 'short',
-                day: 'numeric'
-              })}
+              {overdue && <span className="sr-only">Overdue, </span>}
+              {dayLabel(dueDay(task.dueDate), today)}
             </>
           ) : (
             <span aria-hidden>-</span>
@@ -140,7 +109,6 @@ function TaskRow({
           size="icon-xs"
           aria-label={`Delete ${task.title}`}
           onClick={() => setConfirmOpen(true)}
-          disabled={deleteMutation.isPending}
           className="text-muted-foreground opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 hover:text-destructive [@media(hover:none)]:opacity-100"
         >
           <Trash2 />
@@ -153,19 +121,13 @@ function TaskRow({
         title="Delete this task?"
         description={`"${task.title}" will be deleted. This can't be undone.`}
         confirmLabel="Delete task"
-        onConfirm={() => deleteMutation.mutate()}
+        onConfirm={() => remove.mutate([task])}
       />
     </div>
   )
 }
 
-export function TaskListView({
-  project,
-  onTaskDeleted
-}: {
-  project: Project
-  onTaskDeleted: (taskId: string) => void
-}) {
+export function TaskListView({ project }: { project: Project }) {
   const [sort, setSort] = useState<SortKey>('column')
   const [priorityFilter, setPriorityFilter] = useState<string>('all')
   const [groupByColumn, setGroupByColumn] = useState(true)
@@ -240,7 +202,7 @@ export function TaskListView({
               <span className="hidden w-24 shrink-0 sm:block">Column</span>
               <span className="flex-1">Title</span>
               <span className="w-20 shrink-0 text-right">Priority</span>
-              <span className="w-16 shrink-0 text-right">Due</span>
+              <span className="w-24 shrink-0 text-right">Due</span>
               <span className="hidden w-32 shrink-0 md:block">Labels</span>
               <span className="w-8 shrink-0" />
             </div>
@@ -259,7 +221,6 @@ export function TaskListView({
                       col={col}
                       tasks={tasks}
                       project={project}
-                      onTaskDeleted={onTaskDeleted}
                       onOpenTask={(id) => setOpenTaskId(id)}
                     />
                   )
@@ -269,7 +230,6 @@ export function TaskListView({
                     key={task.id}
                     task={task}
                     project={project}
-                    onDeleted={onTaskDeleted}
                     onOpen={() => setOpenTaskId(task.id)}
                   />
                 ))}
@@ -277,18 +237,10 @@ export function TaskListView({
         )}
       </div>
 
-      {openTaskId && (
-        <TaskDetailModal
-          taskId={openTaskId}
-          project={project}
-          onClose={() => setOpenTaskId(null)}
-          onDeleted={(taskId) => {
-            onTaskDeleted(taskId)
-            setOpenTaskId(null)
-          }}
-          onUpdated={() => {}}
-        />
-      )}
+      <TaskSheet
+        task={openTaskId ? allTasks.find((t) => t.id === openTaskId) : null}
+        onClose={() => setOpenTaskId(null)}
+      />
     </div>
   )
 }
@@ -297,13 +249,11 @@ function ColumnGroup({
   col,
   tasks,
   project,
-  onTaskDeleted,
   onOpenTask
 }: {
   col: { id: string; name: string; color: string | null }
   tasks: Task[]
   project: Project
-  onTaskDeleted: (taskId: string) => void
   onOpenTask: (taskId: string) => void
 }) {
   const [open, setOpen] = useState(true)
@@ -330,13 +280,7 @@ function ColumnGroup({
       </button>
       {open &&
         tasks.map((task) => (
-          <TaskRow
-            key={task.id}
-            task={task}
-            project={project}
-            onDeleted={onTaskDeleted}
-            onOpen={() => onOpenTask(task.id)}
-          />
+          <TaskRow key={task.id} task={task} project={project} onOpen={() => onOpenTask(task.id)} />
         ))}
     </div>
   )

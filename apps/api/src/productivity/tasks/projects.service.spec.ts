@@ -1,4 +1,4 @@
-import { NotFoundException } from '@nestjs/common'
+import { ForbiddenException, NotFoundException } from '@nestjs/common'
 import { ProjectsService } from './projects.service'
 
 const DONE = 'done'
@@ -18,11 +18,17 @@ function setup(existing: Record<string, unknown> = {}, openInSeries: unknown = n
     isRecurring: true,
     recurrenceRule: { type: 'daily', interval: 1 },
     recurrenceParentId: 't1',
+    subtasks: [{ id: 's1', title: 'Balcony', done: true }],
     column: { isCompleted: false },
     ...existing
   }
   const prisma = {
-    project: { findFirst: jest.fn().mockResolvedValue({ userId: 'u1' }) },
+    project: {
+      findFirst: jest.fn(({ where }) =>
+        Promise.resolve({ userId: where.id === 'theirs' ? 'u2' : 'u1' })
+      ),
+      deleteMany: jest.fn().mockResolvedValue({ count: 0 })
+    },
     column: {
       findFirst: jest.fn(({ where }) => {
         if (where.id) return Promise.resolve(where.id === DONE ? { isCompleted: true } : null)
@@ -40,7 +46,9 @@ function setup(existing: Record<string, unknown> = {}, openInSeries: unknown = n
     }
   }
   const calendar = { pushTaskToCalendar: jest.fn() }
-  return { prisma, service: new ProjectsService(prisma as never, calendar as never) }
+  const clock = { todayOf: jest.fn().mockResolvedValue('2026-05-04') }
+  const service = new ProjectsService(prisma as never, calendar as never, clock as never)
+  return { prisma, service }
 }
 
 describe('ProjectsService', () => {
@@ -59,7 +67,8 @@ describe('ProjectsService', () => {
     expect(prisma.task.create.mock.calls[0]![0].data).toMatchObject({
       columnId: 'doing',
       recurrenceParentId: 't1',
-      dueDate: new Date('2026-05-05T10:00:00Z')
+      dueDate: new Date('2026-05-05T10:00:00Z'),
+      subtasks: [{ id: 's1', title: 'Balcony', done: false }]
     })
   })
 
@@ -79,5 +88,29 @@ describe('ProjectsService', () => {
     const { service, prisma } = setup({ completedAt: now, column: { isCompleted: true } })
     await service.updateTask('u1', 'p1', 't2', { completedAt: null })
     expect(prisma.task.update.mock.calls[0]![0].data).toEqual({ completedAt: null, columnId: TODO })
+  })
+
+  it("counts from the day it was done, in the user's zone, when it had no due date", async () => {
+    const { service, prisma } = setup({ dueDate: null })
+    await service.updateTask('u1', 'p1', 't2', { completedAt: now.toISOString() })
+    expect(prisma.task.create.mock.calls[0]![0].data.dueDate).toEqual(new Date('2026-05-05'))
+  })
+
+  it("moves a task to another project, but never to someone else's", async () => {
+    const { service, prisma } = setup()
+    await service.updateTask('u1', 'p1', 't2', { projectId: 'p2' })
+    expect(prisma.task.update.mock.calls[0]![0].data).toMatchObject({
+      projectId: 'p2',
+      columnId: TODO
+    })
+    await expect(service.updateTask('u1', 'p1', 't2', { projectId: 'theirs' })).rejects.toThrow(
+      ForbiddenException
+    )
+  })
+
+  it('refuses to delete the inbox', async () => {
+    const { service, prisma } = setup()
+    await expect(service.removeProject('u1', 'inbox')).rejects.toThrow(ForbiddenException)
+    expect(prisma.project.deleteMany.mock.calls[0]![0].where.isInbox).toBe(false)
   })
 })

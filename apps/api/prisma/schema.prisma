@@ -284,6 +284,8 @@ model Project {
   name        String
   description String?
   color       String   @default("#6366f1")
+  /// Holds personal tasks. Hidden from the projects list and never deletable.
+  isInbox     Boolean  @default(false)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
   columns     Column[]
@@ -317,7 +319,13 @@ model Task {
   description         String?
   priority            String    @default("medium")
   dueDate             DateTime?
+  /// "HH:mm" on the due day, in the user's own zone.
+  dueTime             String?
   position            Int
+  /// Place in My Day. `position` is the place in a board column.
+  dayOrder            Int       @default(0)
+  /// [{ id, title, done }]
+  subtasks            Json      @default("[]")
   labels              String[]  @default([])
   createdAt           DateTime  @default(now())
   updatedAt           DateTime  @updatedAt
@@ -465,10 +473,13 @@ model FocusSession {
   id              String    @id @default(cuid())
   userId          String
   taskId          String?
+  habitId         String?
   startedAt       DateTime  @default(now())
   endedAt         DateTime?
   durationSeconds Int?
-  sessionType     String    @default("work") // work | short_break | long_break
+  sessionType     String    @default("work") // Breaks are no longer saved; old rows may hold them.
+  /// Ran to the end, rather than stopped early.
+  completed       Boolean   @default(false)
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
   user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)

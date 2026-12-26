@@ -1,8 +1,6 @@
 import { apiFetch } from './client'
 import type { HabitDayItem } from './habits'
 
-export type TaskPriority = 'urgent' | 'high' | 'medium' | 'low'
-
 /** One metric that the trend chart and the KPI tiles can both plot. */
 export type ActivityMetric = 'tasksCompleted' | 'focusMinutes' | 'habitsCompleted' | 'notesTouched'
 
@@ -36,17 +34,13 @@ export interface HeatmapDay {
   }
 }
 
-export interface AgendaEntry {
-  kind: 'event' | 'task'
+export interface DashboardEvent {
   id: string
   title: string
   startTime: string
-  endTime: string | null
+  endTime: string
   allDay: boolean
   color: string | null
-  priority: string | null
-  projectId: string | null
-  projectName: string | null
 }
 
 export interface DashboardProject {
@@ -62,49 +56,22 @@ export interface DashboardProject {
 export interface DashboardData {
   range: { days: number; from: string; to: string }
 
-  stats: {
-    notesCount: number
-    openTasksCount: number
-    completedTasksCount: number
-    projectsCount: number
-    totalProjectTasks: number
-    watchlistCount: number
-    habitsCount: number
-    unreadEmailsCount: number
-  }
-
-  tasks: {
-    total: number
-    open: number
-    completed: number
-    urgent: number
-    overdue: number
-    dueToday: number
-    completedToday: number
-    completionRate: number
-    priorityBreakdown: Array<{ priority: TaskPriority; count: number }>
-    eisenhower: { do: number; schedule: number; delegate: number; eliminate: number }
-  }
-
   projects: DashboardProject[]
-  agenda: AgendaEntry[]
+  /** Today's calendar events. */
+  events: DashboardEvent[]
 
   habits: {
     /** The day the habit feed is for — the browser's today when it was sent. */
     date: string
-    total: number
     dueToday: number
     completedToday: number
-    completionRate: number
     items: HabitDayItem[]
   }
 
   focus: {
     todayMinutes: number
-    todaySessions: number
-    todayPomodoros: number
+    completedToday: number
     weekMinutes: number
-    dailyGoalMinutes: number
     last7Days: Array<{ date: string; minutes: number }>
   }
 
@@ -145,6 +112,7 @@ export const dashboardApi = {
   /** `today` is the browser's date so the habits block matches the Habit Tracker exactly. */
   getDashboardData: (days = 30, today?: string) =>
     apiFetch<DashboardData>(`/dashboard?days=${days}${today ? `&today=${today}` : ''}`),
-  getActivity: (days = 30) => apiFetch<ActivityResponse>(`/dashboard/activity?days=${days}`),
+  getActivity: (days: number, today: string) =>
+    apiFetch<ActivityResponse>(`/dashboard/activity?days=${days}&today=${today}`),
   getBriefing: () => apiFetch<DailyBriefing>('/dashboard/briefing')
 }

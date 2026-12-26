@@ -322,6 +322,7 @@ export function AnalyticsTab({ today }: { today: DayKey }) {
             <li key={h.habitId}>
               <Link
                 href={`/lifestyle/habit-tracker/${h.habitId}`}
+                prefetch
                 className="flex items-center gap-3 rounded-xl px-2 py-2 outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <HabitIcon habit={h} className="size-8 text-base" />

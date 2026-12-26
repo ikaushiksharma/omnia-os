@@ -113,6 +113,7 @@ export function HabitRow({
     >
       <Link
         href={`/lifestyle/habit-tracker/${habit.id}`}
+        prefetch
         className="flex min-w-0 flex-1 items-center gap-3 rounded-lg py-1 outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <HabitIcon habit={habit} />
@@ -197,7 +198,7 @@ export function HabitRow({
           )}
           <DropdownMenuSeparator />
           <DropdownMenuItem asChild>
-            <Link href={`/lifestyle/habit-tracker/${habit.id}`}>
+            <Link href={`/lifestyle/habit-tracker/${habit.id}`} prefetch>
               <History /> History & stats
             </Link>
           </DropdownMenuItem>

@@ -180,7 +180,6 @@ function AddColumnInline({
 }
 
 function ProjectDetailInner({ project }: { project: Project }) {
-  const qc = useQueryClient()
   const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
@@ -194,10 +193,6 @@ function ProjectDetailInner({ project }: { project: Project }) {
     else params.set('view', next)
     const qs = params.toString()
     router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false })
-  }
-
-  function handleTaskDeleted(_taskId: string) {
-    qc.invalidateQueries({ queryKey: ['project', project.id] })
   }
 
   return (
@@ -253,7 +248,7 @@ function ProjectDetailInner({ project }: { project: Project }) {
         />
       </TabsContent>
       <TabsContent value="list" className="min-h-0 flex-1">
-        <TaskListView project={project} onTaskDeleted={handleTaskDeleted} />
+        <TaskListView project={project} />
       </TabsContent>
     </Tabs>
   )

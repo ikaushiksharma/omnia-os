@@ -8,6 +8,7 @@ import {
   diffDaysKey,
   HABIT_LOG_RANGE_MAX_DAYS,
   type HabitSchedule,
+  habitUnitsPerMinute,
   indexLogs,
   isDayKey,
   type LogIndex,
@@ -164,6 +165,28 @@ export class HabitLogsService {
       })
     }
     return this.result(userId, habit.id, schedule, date, clientToday)
+  }
+
+  /** Counts a focus session towards a habit: minutes or hours add up, a yes/no habit is done. */
+  async addFocusTime(
+    userId: string,
+    habitId: string,
+    date: DayKey,
+    { minutes, completed }: { minutes: number; completed: boolean }
+  ) {
+    const habit = await this.ownedHabit(userId, habitId)
+    if (habit.type !== 'numeric') {
+      if (completed) await this.upsert(userId, habitId, date, { status: 'completed' })
+      return
+    }
+    const perMinute = habitUnitsPerMinute(habit.unit)
+    if (!perMinute) return
+    const log = await this.prisma.habitLog.findUnique({
+      where: { habitId_date: { habitId, date } },
+      select: { value: true }
+    })
+    const value = Math.round(((log?.value ?? 0) + minutes * perMinute) * 100) / 100
+    await this.upsert(userId, habitId, date, { value })
   }
 
   async remove(

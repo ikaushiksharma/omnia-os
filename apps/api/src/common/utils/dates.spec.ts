@@ -1,4 +1,4 @@
-import { isValidTimeZone, localHourFor, resolveTimeZone, todayFor } from './dates'
+import { dayStartIn, isValidTimeZone, localHourFor, resolveTimeZone, todayFor } from './dates'
 
 describe('todayFor / localHourFor', () => {
   // 2026-03-08T06:30Z — the US spring-forward morning.
@@ -23,5 +23,24 @@ describe('todayFor / localHourFor', () => {
     expect(isValidTimeZone(undefined)).toBe(false)
     expect(resolveTimeZone(null)).toBe('UTC')
     expect(todayFor('Mars/Olympus', instant)).toBe('2026-03-08')
+  })
+})
+
+describe('dayStartIn', () => {
+  it('gives the instant the day begins in the zone', () => {
+    expect(dayStartIn('Asia/Kolkata', '2026-12-26').toISOString()).toBe('2026-12-25T18:30:00.000Z')
+    expect(dayStartIn('UTC', '2026-12-26').toISOString()).toBe('2026-12-26T00:00:00.000Z')
+  })
+
+  it('is right on both daylight-saving changeover days', () => {
+    expect(dayStartIn('America/New_York', '2026-03-08').toISOString()).toBe(
+      '2026-03-08T05:00:00.000Z'
+    )
+    expect(dayStartIn('America/New_York', '2026-03-09').toISOString()).toBe(
+      '2026-03-09T04:00:00.000Z'
+    )
+    expect(dayStartIn('America/New_York', '2026-11-01').toISOString()).toBe(
+      '2026-11-01T04:00:00.000Z'
+    )
   })
 })

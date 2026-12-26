@@ -1,537 +1,362 @@
 'use client'
 
-import { type TaskWithProject, tasksApi, type UpdateTaskInput } from '@repo/api-client'
+import { closestCenter, DndContext, type DragEndEvent } from '@dnd-kit/core'
+import {
+  arrayMove,
+  SortableContext,
+  useSortable,
+  verticalListSortingStrategy
+} from '@dnd-kit/sortable'
+import { CSS } from '@dnd-kit/utilities'
+import type { TaskWithProject } from '@repo/api-client'
+import { type DayKey, toDayKey } from '@repo/core'
 import { Button } from '@repo/ui/components/button'
+import { Input } from '@repo/ui/components/input'
 import { pageGutter } from '@repo/ui/components/page-header'
 import { EmptyState, ErrorState, LoadingRows } from '@repo/ui/components/state'
 import { cn } from '@repo/ui/lib/utils'
-import { type QueryKey, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
-  CalendarClock,
-  Check,
   CheckCircle2,
   ChevronRight,
+  GripVertical,
+  History,
   Inbox,
-  Pencil,
   Plus,
   RotateCcw,
-  Sparkles,
-  Sun,
-  X
+  Search,
+  Sun
 } from 'lucide-react'
-import { useEffect, useState } from 'react'
-import { toast } from 'sonner'
-import { PriorityBadge, priorityColor } from './priority'
+import { type ElementType, type ReactNode, useState } from 'react'
+import { Meter } from '@/components/dashboard/shared'
+import { useSortSensors } from '@/lib/hooks/use-sort-sensors'
+import { useToday } from '@/lib/hooks/use-today'
 import { QuickAddBar } from './quick-add-bar'
-import { TaskEditSheet } from './task-edit-sheet'
+import { DueBadge, TaskRow } from './task-row'
+import { splitDay } from './task-views'
+import {
+  isUnsaved,
+  useCompletedTasks,
+  useOpenTasks,
+  useOrderMyDay,
+  useSaveTasks
+} from './use-tasks'
 
-const ROW =
-  'group flex items-center gap-3 rounded-lg border bg-card px-3 py-2.5 transition-colors hover:border-input'
-const ROW_ACTIONS =
-  'flex shrink-0 items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100'
-
-// ── Midnight invalidation hook ────────────────────────────────────────────────
-
-function useMyDayMidnightReset() {
-  const queryClient = useQueryClient()
-  useEffect(() => {
-    const now = new Date()
-    const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1)
-    const ms = midnight.getTime() - now.getTime()
-    const timer = setTimeout(() => {
-      queryClient.invalidateQueries({ queryKey: ['my-day'] })
-      queryClient.invalidateQueries({ queryKey: ['my-day-suggestions'] })
-    }, ms)
-    return () => clearTimeout(timer)
-  }, [queryClient])
-}
-
-// ── Mutations ─────────────────────────────────────────────────────────────────
-
-/**
- * Updates a task and optimistically drops it from the given lists. Rolls the lists back
- * and toasts on failure; refetches everything that could have changed afterwards.
- */
-function useTaskUpdate(
-  task: TaskWithProject,
-  {
-    removeFrom = [],
-    invalidate,
-    errorMessage
-  }: { removeFrom?: QueryKey[]; invalidate: QueryKey[]; errorMessage: string }
-) {
-  const qc = useQueryClient()
-  return useMutation({
-    mutationFn: (data: UpdateTaskInput) => tasksApi.updateTask(task.projectId, task.id, data),
-    onMutate: async () => {
-      await Promise.all(removeFrom.map((queryKey) => qc.cancelQueries({ queryKey })))
-      const snapshots = removeFrom.map(
-        (queryKey) => [queryKey, qc.getQueryData<TaskWithProject[]>(queryKey)] as const
-      )
-      for (const queryKey of removeFrom) {
-        qc.setQueryData<TaskWithProject[]>(queryKey, (old) => old?.filter((t) => t.id !== task.id))
-      }
-      return { snapshots }
-    },
-    onError: (_err, _vars, ctx) => {
-      for (const [queryKey, data] of ctx?.snapshots ?? []) qc.setQueryData(queryKey, data)
-      toast.error(errorMessage)
-    },
-    onSettled: () => {
-      for (const queryKey of invalidate) qc.invalidateQueries({ queryKey })
-    }
-  })
-}
-
-const AFTER_COMPLETE: QueryKey[] = [
-  ['my-day'],
-  ['my-day-suggestions'],
-  ['inbox-tasks'],
-  ['eisenhower'],
-  ['completed-tasks'],
-  ['calendar-tasks']
-]
-
-function useCompleteTask(task: TaskWithProject) {
-  const qc = useQueryClient()
-  const mutation = useTaskUpdate(task, {
-    removeFrom: [['my-day'], ['inbox-tasks']],
-    invalidate: [...AFTER_COMPLETE, ['project', task.projectId]],
-    errorMessage: "Couldn't complete the task. Try again."
-  })
-
-  return {
-    isPending: mutation.isPending,
-    complete: () =>
-      mutation.mutate(
-        { completedAt: new Date().toISOString() },
-        {
-          onSuccess: () =>
-            toast.success('Task completed', {
-              action: {
-                label: 'Undo',
-                onClick: () => {
-                  tasksApi
-                    .updateTask(task.projectId, task.id, { completedAt: null })
-                    .catch(() => toast.error("Couldn't undo. Reopen it from Completed."))
-                    .finally(() => {
-                      for (const queryKey of AFTER_COMPLETE) qc.invalidateQueries({ queryKey })
-                    })
-                }
-              }
-            })
-        }
-      )
-  }
-}
-
-// ── Shared row parts ──────────────────────────────────────────────────────────
-
-function CompleteToggle({
-  task,
-  onComplete,
-  pending,
-  tinted
+function Section({
+  icon: Icon,
+  title,
+  action,
+  children
 }: {
-  task: TaskWithProject
-  onComplete: () => void
-  pending: boolean
-  tinted?: boolean
+  icon: ElementType
+  title: ReactNode
+  action?: ReactNode
+  children: ReactNode
 }) {
   return (
-    <button
-      type="button"
-      onClick={onComplete}
-      disabled={pending}
-      aria-label={`Complete ${task.title}`}
-      className="group/check -m-1 flex size-7 shrink-0 items-center justify-center rounded-full focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
-    >
-      <span
-        className={cn(
-          'flex size-[18px] items-center justify-center rounded-full border-[1.5px] transition-colors',
-          pending ? 'bg-current' : 'group-hover/check:bg-muted'
-        )}
-        style={{ color: tinted ? priorityColor(task.priority) : 'var(--muted-foreground)' }}
-      >
-        <Check
-          className={cn(
-            'size-3 transition-opacity',
-            pending
-              ? 'text-background opacity-100'
-              : 'text-foreground opacity-0 group-hover/check:opacity-60'
-          )}
-          strokeWidth={3}
-        />
-      </span>
-    </button>
+    <section className="space-y-2">
+      <div className="flex min-h-7 items-center justify-between gap-3">
+        <h2 className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+          <Icon className="size-3.5" aria-hidden />
+          {title}
+        </h2>
+        {action}
+      </div>
+      {children}
+    </section>
   )
 }
 
-function ProjectChip({ project }: { project: TaskWithProject['project'] }) {
+function SortableRow({ task, today }: { task: TaskWithProject; today: DayKey }) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    setActivatorNodeRef,
+    transform,
+    transition,
+    isDragging
+  } = useSortable({ id: task.id, disabled: isUnsaved(task) })
   return (
-    <span className="inline-flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
-      <span
-        className="size-1.5 shrink-0 rounded-full"
-        style={{ backgroundColor: project.color }}
-        aria-hidden
+    <li
+      ref={setNodeRef}
+      style={{ transform: CSS.Translate.toString(transform), transition }}
+      className={cn(isDragging && 'relative z-10 shadow-lg')}
+    >
+      <TaskRow
+        task={task}
+        today={today}
+        handle={
+          <button
+            type="button"
+            ref={setActivatorNodeRef}
+            {...attributes}
+            {...listeners}
+            aria-label={`Reorder ${task.title}`}
+            className="-ml-1.5 flex size-6 shrink-0 cursor-grab touch-none items-center justify-center rounded text-muted-foreground/60 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 active:cursor-grabbing"
+          >
+            <GripVertical className="size-3.5" />
+          </button>
+        }
       />
-      <span className="truncate">{project.name}</span>
-    </span>
+    </li>
   )
 }
 
-function formatShortDate(iso: string) {
-  return new Date(iso).toLocaleDateString([], { month: 'short', day: 'numeric' })
-}
+function PlannedList({ tasks, today }: { tasks: TaskWithProject[]; today: DayKey }) {
+  const sensors = useSortSensors()
+  const order = useOrderMyDay()
+  const ids = tasks.map((t) => t.id)
 
-// ── Suggestion chip ───────────────────────────────────────────────────────────
-
-function SuggestionChip({ task }: { task: TaskWithProject }) {
-  const commit = useTaskUpdate(task, {
-    removeFrom: [['my-day-suggestions']],
-    invalidate: [['my-day'], ['my-day-suggestions'], ['eisenhower']],
-    errorMessage: "Couldn't add the task to My Day. Try again."
-  })
+  function onDragEnd({ active, over }: DragEndEvent) {
+    if (!over || active.id === over.id) return
+    const next = arrayMove(ids, ids.indexOf(String(active.id)), ids.indexOf(String(over.id)))
+    order.mutate(next.filter((id) => !isUnsaved({ id })))
+  }
 
   return (
-    <Button
-      variant="outline"
-      size="xs"
-      onClick={() => commit.mutate({ myDayDate: new Date().toISOString() })}
-      disabled={commit.isPending}
-      aria-label={`Add ${task.title} to My Day`}
-      className="max-w-full"
-    >
-      <Plus />
-      <span className="truncate">{task.title}</span>
-    </Button>
-  )
-}
-
-// ── My Day task row ───────────────────────────────────────────────────────────
-
-function MyDayTaskRow({ task }: { task: TaskWithProject }) {
-  const [editOpen, setEditOpen] = useState(false)
-  const { complete, isPending } = useCompleteTask(task)
-
-  const remove = useTaskUpdate(task, {
-    removeFrom: [['my-day']],
-    invalidate: [['my-day'], ['my-day-suggestions'], ['inbox-tasks'], ['eisenhower']],
-    errorMessage: "Couldn't remove the task from My Day. Try again."
-  })
-
-  return (
-    <li className={ROW}>
-      <CompleteToggle task={task} onComplete={complete} pending={isPending} tinted />
-
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium">{task.title}</p>
-        <div className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5">
-          {task.project && <ProjectChip project={task.project} />}
-          {task.priority && <PriorityBadge priority={task.priority} />}
-          {task.isRecurring && (
-            <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-              <RotateCcw className="size-3" aria-hidden />
-              Repeats
-            </span>
-          )}
-          {task.labels.map((l) => (
-            <span
-              key={l}
-              className="rounded bg-muted px-1.5 py-px text-xs font-medium text-muted-foreground"
-            >
-              {l}
-            </span>
+    <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
+      <SortableContext items={ids} strategy={verticalListSortingStrategy}>
+        <ul className="flex flex-col gap-1.5">
+          {tasks.map((task) => (
+            <SortableRow key={task.id} task={task} today={today} />
           ))}
+        </ul>
+      </SortableContext>
+    </DndContext>
+  )
+}
+
+function CompletedList({ tasks }: { tasks: TaskWithProject[] }) {
+  const [open, setOpen] = useState(false)
+  const save = useSaveTasks()
+  if (tasks.length === 0) return null
+  return (
+    <section className="space-y-2">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        className="flex min-h-7 items-center gap-1.5 rounded text-xs font-medium text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+      >
+        <ChevronRight
+          className={cn('size-3.5 transition-transform', open && 'rotate-90')}
+          aria-hidden
+        />
+        Completed in the last 7 days
+        <span className="tabular-nums">({tasks.length})</span>
+      </button>
+      {open && (
+        <ul className="flex flex-col gap-1.5">
+          {tasks.map((task) => (
+            <li
+              key={task.id}
+              className="flex items-center gap-3 rounded-lg border bg-surface-sunken py-1.5 pr-2 pl-3"
+            >
+              <CheckCircle2 className="size-[18px] shrink-0 text-success" aria-hidden />
+              <span className="min-w-0 flex-1 truncate text-sm text-muted-foreground line-through">
+                {task.title}
+              </span>
+              <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
+                {task.completedAt &&
+                  new Date(task.completedAt).toLocaleString(undefined, {
+                    weekday: 'short',
+                    hour: 'numeric',
+                    minute: '2-digit'
+                  })}
+              </span>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                className="text-muted-foreground"
+                onClick={() => save.mutate({ tasks: [task], data: { completedAt: null } })}
+                aria-label={`Reopen ${task.title}`}
+                title="Reopen"
+              >
+                <RotateCcw />
+              </Button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  )
+}
+
+/** Everything not planned yet, soonest due first, one click away from today. */
+function PlanPanel({ tasks, today }: { tasks: TaskWithProject[]; today: DayKey }) {
+  const save = useSaveTasks()
+  const [search, setSearch] = useState('')
+  const query = search.trim().toLowerCase()
+  const shown = tasks.filter((t) => t.title.toLowerCase().includes(query))
+
+  return (
+    <section aria-label="Plan your day" className="rounded-xl border bg-card">
+      <div className="space-y-3 border-b p-4">
+        <div>
+          <h2 className="text-sm font-semibold">Plan your day</h2>
+          <p className="text-xs text-muted-foreground">Open tasks you haven't planned yet.</p>
+        </div>
+        <div className="relative">
+          <Search
+            className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+            aria-hidden
+          />
+          <Input
+            aria-label="Search tasks to plan"
+            placeholder="Search tasks"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="pl-9"
+          />
         </div>
       </div>
-
-      <div className={ROW_ACTIONS}>
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          onClick={() => setEditOpen(true)}
-          aria-label={`Edit ${task.title}`}
-          className="text-muted-foreground"
-        >
-          <Pencil />
-        </Button>
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          onClick={() => remove.mutate({ myDayDate: null })}
-          disabled={remove.isPending}
-          aria-label={`Remove ${task.title} from My Day`}
-          className="text-muted-foreground hover:text-destructive"
-        >
-          <X />
-        </Button>
-      </div>
-
-      <TaskEditSheet task={task} open={editOpen} onOpenChange={setEditOpen} />
-    </li>
-  )
-}
-
-// ── Inbox task row ────────────────────────────────────────────────────────────
-
-function InboxTaskRow({ task }: { task: TaskWithProject }) {
-  const [editOpen, setEditOpen] = useState(false)
-  const { complete, isPending } = useCompleteTask(task)
-
-  const commit = useTaskUpdate(task, {
-    removeFrom: [['inbox-tasks']],
-    invalidate: [['inbox-tasks'], ['my-day'], ['my-day-suggestions']],
-    errorMessage: "Couldn't add the task to My Day. Try again."
-  })
-
-  return (
-    <li className={ROW}>
-      <CompleteToggle task={task} onComplete={complete} pending={isPending} />
-
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-sm">{task.title}</p>
-        {(task.dueDate || task.priority) && (
-          <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5">
-            {task.dueDate && (
-              <span className="text-xs text-muted-foreground tabular-nums">
-                Due {formatShortDate(task.dueDate)}
-              </span>
-            )}
-            {task.priority && <PriorityBadge priority={task.priority} />}
-          </div>
-        )}
-      </div>
-
-      <div className={ROW_ACTIONS}>
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          onClick={() => setEditOpen(true)}
-          aria-label={`Edit ${task.title}`}
-          className="text-muted-foreground"
-        >
-          <Pencil />
-        </Button>
-        <Button
-          variant="outline"
-          size="xs"
-          onClick={() => commit.mutate({ myDayDate: new Date().toISOString() })}
-          disabled={commit.isPending}
-          aria-label={`Add ${task.title} to My Day`}
-        >
-          <Sun />
-          My Day
-        </Button>
-      </div>
-
-      <TaskEditSheet task={task} open={editOpen} onOpenChange={setEditOpen} />
-    </li>
-  )
-}
-
-// ── Completed task row ────────────────────────────────────────────────────────
-
-function CompletedTaskRow({ task }: { task: TaskWithProject }) {
-  const reopen = useTaskUpdate(task, {
-    removeFrom: [['completed-tasks']],
-    invalidate: [...AFTER_COMPLETE, ['project', task.projectId]],
-    errorMessage: "Couldn't reopen the task. Try again."
-  })
-
-  const completedTime = task.completedAt
-    ? new Date(task.completedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
-    : null
-
-  return (
-    <li className={cn(ROW, 'bg-surface-sunken')}>
-      <CheckCircle2 className="size-5 shrink-0 text-success" aria-hidden />
-
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-sm text-muted-foreground line-through">{task.title}</p>
-        {completedTime && (
-          <p className="mt-0.5 text-xs text-muted-foreground tabular-nums">
-            Completed at {completedTime}
-          </p>
-        )}
-      </div>
-
-      <div className={ROW_ACTIONS}>
-        <Button
-          variant="outline"
-          size="xs"
-          onClick={() => reopen.mutate({ completedAt: null })}
-          disabled={reopen.isPending}
-          aria-label={`Reopen ${task.title}`}
-        >
-          <RotateCcw />
-          Reopen
-        </Button>
-      </div>
-    </li>
-  )
-}
-
-// ── Section heading ───────────────────────────────────────────────────────────
-
-function SectionLabel({
-  icon: Icon,
-  children,
-  id
-}: {
-  icon: React.ElementType
-  children: React.ReactNode
-  id: string
-}) {
-  return (
-    <h2 id={id} className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-      <Icon className="size-3.5" aria-hidden />
-      {children}
-    </h2>
-  )
-}
-
-// ── Main view ─────────────────────────────────────────────────────────────────
-
-export function MyDayView({ onOpenBacklog }: { onOpenBacklog?: () => void }) {
-  useMyDayMidnightReset()
-  const [completedExpanded, setCompletedExpanded] = useState(false)
-
-  const {
-    data: tasks = [],
-    isLoading,
-    isError,
-    refetch
-  } = useQuery({
-    queryKey: ['my-day'],
-    queryFn: tasksApi.getMyDay
-  })
-
-  const { data: suggestions = [] } = useQuery({
-    queryKey: ['my-day-suggestions'],
-    queryFn: tasksApi.getMyDaySuggestions
-  })
-
-  const { data: inboxTasks = [] } = useQuery({
-    queryKey: ['inbox-tasks'],
-    queryFn: tasksApi.getInboxTasks
-  })
-
-  const { data: completedTasks = [] } = useQuery({
-    queryKey: ['completed-tasks'],
-    queryFn: tasksApi.getCompletedTasks
-  })
-
-  const today = new Date()
-  today.setHours(0, 0, 0, 0)
-  const myDayIds = new Set(tasks.map((t) => t.id))
-  // Personal tasks that aren't planned for today.
-  const otherInbox = inboxTasks.filter(
-    (t) => !myDayIds.has(t.id) && (!t.myDayDate || new Date(t.myDayDate) < today)
-  )
-
-  return (
-    <div className={cn('flex max-w-3xl flex-col gap-6 pb-10', pageGutter)}>
-      <QuickAddBar placeholder="Add a task for today" />
-
-      {suggestions.length > 0 && (
-        <section aria-labelledby="my-day-suggested" className="space-y-2">
-          <SectionLabel icon={Sparkles} id="my-day-suggested">
-            Due today, not planned yet
-          </SectionLabel>
-          <div className="flex flex-wrap gap-1.5">
-            {suggestions.map((t) => (
-              <SuggestionChip key={t.id} task={t} />
-            ))}
-          </div>
-        </section>
+      {shown.length === 0 ? (
+        <EmptyState
+          compact
+          icon={Inbox}
+          title={query ? 'No matching tasks' : 'Nothing left to plan'}
+        />
+      ) : (
+        <ul className="max-h-[60dvh] overflow-y-auto p-1.5">
+          {shown.map((task) => (
+            <li key={task.id}>
+              <button
+                type="button"
+                disabled={isUnsaved(task)}
+                onClick={() =>
+                  save.mutate({ tasks: [task], data: { myDayDate: new Date().toISOString() } })
+                }
+                aria-label={`Add ${task.title} to My Day`}
+                className="group flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left transition-colors outline-none hover:bg-muted focus-visible:bg-muted"
+              >
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm">{task.title}</span>
+                  <span className="mt-0.5 flex items-center gap-2 text-xs text-muted-foreground">
+                    <span
+                      className="size-1.5 shrink-0 rounded-full"
+                      style={{ backgroundColor: task.project.color }}
+                      aria-hidden
+                    />
+                    <span className="truncate">{task.project.name}</span>
+                    <DueBadge task={task} today={today} />
+                  </span>
+                </span>
+                <Plus
+                  className="size-4 shrink-0 text-muted-foreground group-hover:text-foreground"
+                  aria-hidden
+                />
+              </button>
+            </li>
+          ))}
+        </ul>
       )}
+    </section>
+  )
+}
 
-      {isLoading ? (
-        <LoadingRows rows={4} label="Loading today's tasks" />
-      ) : isError ? (
+export function MyDayView() {
+  const today = useToday()
+  const { data: open = [], isPending, isError, refetch } = useOpenTasks()
+  const { data: completed = [] } = useCompletedTasks()
+  const save = useSaveTasks()
+
+  if (isError && open.length === 0) {
+    return (
+      <div className={pageGutter}>
         <ErrorState
-          title="Couldn't load today's tasks"
+          title="Couldn't load your tasks"
           onRetry={() => refetch()}
           className="rounded-xl border"
         />
-      ) : (
-        <section aria-labelledby="my-day-today" className="space-y-2">
-          <div className="flex items-baseline justify-between gap-3">
-            <SectionLabel icon={Sun} id="my-day-today">
-              Today
-            </SectionLabel>
-            {tasks.length > 0 && (
-              <span className="text-xs text-muted-foreground tabular-nums">
-                {tasks.length} {tasks.length === 1 ? 'task' : 'tasks'} planned
-              </span>
-            )}
-          </div>
-          {tasks.length === 0 ? (
-            <EmptyState
-              compact
-              icon={CalendarClock}
-              title="Nothing planned for today"
-              description="Type above to add a task, or pull one in from your backlog."
-              action={
-                onOpenBacklog && (
-                  <Button variant="outline" size="sm" onClick={onOpenBacklog}>
-                    <Inbox />
-                    Add from backlog
+      </div>
+    )
+  }
+
+  const { planned, leftOver, toPlan } = splitDay(open, today ?? '')
+  const doneToday = completed.filter(
+    (t) => t.completedAt && toDayKey(new Date(t.completedAt)) === today
+  ).length
+  const total = planned.length + doneToday
+
+  return (
+    <div
+      className={cn(
+        'grid items-start gap-6 pb-10 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_23rem]',
+        pageGutter
+      )}
+    >
+      <div className="min-w-0 space-y-6">
+        <QuickAddBar planToday />
+        {isPending || !today ? (
+          <LoadingRows rows={5} label="Loading today's tasks" />
+        ) : (
+          <>
+            {leftOver.length > 0 && (
+              <Section
+                icon={History}
+                title={`Left over (${leftOver.length})`}
+                action={
+                  <Button
+                    variant="outline"
+                    size="xs"
+                    onClick={() =>
+                      save.mutate({
+                        tasks: leftOver,
+                        data: { myDayDate: new Date().toISOString() }
+                      })
+                    }
+                  >
+                    <Sun />
+                    Move all to today
                   </Button>
+                }
+              >
+                <ul className="flex flex-col gap-1.5">
+                  {leftOver.map((task) => (
+                    <li key={task.id}>
+                      <TaskRow task={task} today={today} />
+                    </li>
+                  ))}
+                </ul>
+              </Section>
+            )}
+            <Section
+              icon={Sun}
+              title="Today"
+              action={
+                total > 0 && (
+                  <span className="flex items-center gap-2 text-xs text-muted-foreground tabular-nums">
+                    {doneToday} of {total} done
+                    <Meter
+                      value={doneToday}
+                      max={total}
+                      color="var(--success)"
+                      className="h-1.5 w-20"
+                      label="Tasks done today"
+                    />
+                  </span>
                 )
               }
-              className="rounded-xl border border-dashed"
-            />
-          ) : (
-            <ul className="flex flex-col gap-1.5">
-              {tasks.map((task) => (
-                <MyDayTaskRow key={task.id} task={task} />
-              ))}
-            </ul>
-          )}
-        </section>
-      )}
-
-      {otherInbox.length > 0 && (
-        <section aria-labelledby="my-day-personal" className="space-y-2">
-          <SectionLabel icon={Inbox} id="my-day-personal">
-            Personal tasks
-          </SectionLabel>
-          <ul className="flex flex-col gap-1.5">
-            {otherInbox.map((task) => (
-              <InboxTaskRow key={task.id} task={task} />
-            ))}
-          </ul>
-        </section>
-      )}
-
-      {completedTasks.length > 0 && (
-        <section className="space-y-2">
-          <button
-            type="button"
-            onClick={() => setCompletedExpanded((v) => !v)}
-            aria-expanded={completedExpanded}
-            aria-controls="my-day-completed"
-            className="flex items-center gap-1.5 rounded text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
-          >
-            <ChevronRight
-              className={cn('size-3.5 transition-transform', completedExpanded && 'rotate-90')}
-              aria-hidden
-            />
-            Completed
-            <span className="tabular-nums">({completedTasks.length})</span>
-          </button>
-
-          {completedExpanded && (
-            <ul id="my-day-completed" className="flex flex-col gap-1.5">
-              {completedTasks.map((task) => (
-                <CompletedTaskRow key={task.id} task={task} />
-              ))}
-            </ul>
-          )}
-        </section>
-      )}
+            >
+              {planned.length > 0 ? (
+                <PlannedList tasks={planned} today={today} />
+              ) : (
+                <EmptyState
+                  compact
+                  icon={doneToday > 0 ? CheckCircle2 : Sun}
+                  title={doneToday > 0 ? 'All done for today' : 'Nothing planned for today'}
+                  description="Type above to add a task, or pick one from Plan your day."
+                  className="rounded-xl border border-dashed"
+                />
+              )}
+            </Section>
+          </>
+        )}
+        <CompletedList tasks={completed} />
+      </div>
+      <aside className="min-w-0 lg:sticky lg:top-4">
+        {today && !isPending && <PlanPanel tasks={toPlan} today={today} />}
+      </aside>
     </div>
   )
 }
