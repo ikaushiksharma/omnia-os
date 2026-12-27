@@ -54,6 +54,7 @@ import {
   Trash2
 } from 'lucide-react'
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { toast } from 'sonner'
 import { PRIORITIES, PriorityBadge, priorityMeta } from '@/components/productivity/todo/priority'
 import { TaskSheet } from '@/components/productivity/todo/task-sheet'
@@ -68,31 +69,11 @@ const revealOnHover =
 
 // ─── Task Card ────────────────────────────────────────────────────────────────
 
-export function TaskCard({
-  task,
-  overlay = false,
-  onDelete,
-  onOpen
-}: {
-  task: Task
-  overlay?: boolean
-  onDelete?: (task: Task) => void
-  onOpen?: () => void
-}) {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
-    id: task.id,
-    data: { type: 'task', task }
-  })
-
-  const style = {
-    transform: CSS.Transform.toString(transform),
-    transition
-  }
-
+function TaskCardContent({ task }: { task: Task }) {
   const today = useToday()
   const overdue = !!today && isOverdue(task, today)
 
-  const body = (
+  return (
     <>
       <p className="text-sm leading-snug font-medium">{task.title}</p>
       {task.description && (
@@ -119,16 +100,38 @@ export function TaskCard({
       </div>
     </>
   )
+}
+
+const taskCardClass =
+  'group relative rounded-lg border bg-card py-2.5 pr-8 pl-7 shadow-xs select-none'
+
+export function TaskCard({
+  task,
+  onDelete,
+  onOpen
+}: {
+  task: Task
+  onDelete?: (task: Task) => void
+  onOpen?: () => void
+}) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: task.id,
+    data: { type: 'task', task }
+  })
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition
+  }
 
   return (
     <div
       ref={setNodeRef}
       style={style}
       className={cn(
-        'group relative rounded-lg border bg-card py-2.5 pr-8 pl-7 shadow-xs select-none',
+        taskCardClass,
         onOpen && 'transition-colors hover:border-input',
-        isDragging && !overlay && 'opacity-40',
-        overlay && 'rotate-1 shadow-lg'
+        isDragging && 'opacity-40'
       )}
     >
       <button
@@ -150,10 +153,12 @@ export function TaskCard({
           onClick={onOpen}
           className="w-full space-y-1.5 rounded-sm text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          {body}
+          <TaskCardContent task={task} />
         </button>
       ) : (
-        <div className="space-y-1.5">{body}</div>
+        <div className="space-y-1.5">
+          <TaskCardContent task={task} />
+        </div>
       )}
 
       {onDelete && (
@@ -803,10 +808,12 @@ export function KanbanBoard({
         }
 
         if (sourceColId !== targetColId) {
-          const targetColTasks = boardState[targetColId] ?? []
+          const targetColTasks = (boardState[targetColId] ?? []).filter((t) => t.id !== active.id)
           const overIdx =
             overData?.type === 'task' ? targetColTasks.findIndex((t) => t.id === over.id) : -1
-          const position = overIdx >= 0 ? overIdx : targetColTasks.length
+          // The API inserts before a stored position. Positions may have gaps after earlier moves.
+          const position =
+            targetColTasks[overIdx]?.position ?? (targetColTasks.at(-1)?.position ?? -1) + 1
           moveTaskMutation.mutate({
             taskId: active.id as string,
             columnId: targetColId,
@@ -822,7 +829,7 @@ export function KanbanBoard({
             moveTaskMutation.mutate({
               taskId: active.id as string,
               columnId: targetColId,
-              position: newIdx
+              position: colTasks[newIdx]!.position + (oldIdx < newIdx ? 1 : 0)
             })
           }
         }
@@ -875,17 +882,25 @@ export function KanbanBoard({
           </SortableContext>
         </div>
 
-        <DragOverlay>
-          {activeType === 'task' && activeTask ? (
-            <TaskCard task={activeTask} overlay />
-          ) : activeType === 'column' && activeId ? (
-            <div className="flex h-14 w-72 items-center rounded-xl border bg-surface-sunken px-4 shadow-lg">
-              <span className="text-sm font-semibold">
-                {columns.find((c) => c.id === activeId)?.name}
-              </span>
-            </div>
-          ) : null}
-        </DragOverlay>
+        {/* Keep fixed coordinates relative to the viewport. Only the source registers with useSortable. */}
+        {typeof document !== 'undefined' &&
+          createPortal(
+            <DragOverlay>
+              {activeType === 'task' && activeTask ? (
+                <div aria-hidden className={cn(taskCardClass, 'space-y-1.5 shadow-lg')}>
+                  <GripVertical className="absolute top-[13px] left-[9px] size-3.5 text-muted-foreground" />
+                  <TaskCardContent task={activeTask} />
+                </div>
+              ) : activeType === 'column' && activeId ? (
+                <div className="flex h-14 w-72 items-center rounded-xl border bg-surface-sunken px-4 shadow-lg">
+                  <span className="text-sm font-semibold">
+                    {columns.find((c) => c.id === activeId)?.name}
+                  </span>
+                </div>
+              ) : null}
+            </DragOverlay>,
+            document.body
+          )}
       </DndContext>
 
       <TaskSheet

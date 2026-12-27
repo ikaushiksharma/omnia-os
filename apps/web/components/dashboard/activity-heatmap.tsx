@@ -225,7 +225,7 @@ export function ActivityHeatmap({
                               onMouseLeave={() => setHovered(null)}
                               onBlur={() => setHovered(null)}
                               aria-label={dayLabel(day)}
-                              className="aspect-square rounded-[3px] outline-none transition-transform duration-150 hover:scale-125 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-card motion-reduce:hover:scale-100"
+                              className="aspect-square rounded-[3px] outline-none transition-shadow duration-150 hover:ring-2 hover:ring-inset hover:ring-foreground/70 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
                               style={{ backgroundColor: LEVEL_COLORS[day.level] }}
                             />
                           )
