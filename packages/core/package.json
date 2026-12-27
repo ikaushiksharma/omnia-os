@@ -30,10 +30,10 @@
     "lint": "biome lint ."
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.4.13",
+    "@biomejs/biome": "^2.6.12",
     "@repo/typescript-config": "*",
-    "tsup": "^8.5.0",
+    "tsup": "^8.5.1",
     "typescript": "catalog:",
-    "vitest": "^3.2.4"
+    "vitest": "^3.2.7"
   }
 }

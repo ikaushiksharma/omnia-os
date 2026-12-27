@@ -75,7 +75,8 @@ export class CalendarService {
       const allDay = !ev.start?.dateTime
 
       await this.prisma.calendarEvent.upsert({
-        where: { googleEventId: ev.id },
+        // People invited to the same meeting all get the same Google event id.
+        where: { userId_googleEventId: { userId, googleEventId: ev.id } },
         update: {
           title: ev.summary ?? '(no title)',
           description: ev.description,

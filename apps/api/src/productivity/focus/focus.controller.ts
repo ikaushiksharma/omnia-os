@@ -1,5 +1,6 @@
 import { Body, Controller, Get, Param, Post, Query } from '@nestjs/common'
 import { Session, type UserSession } from '@thallesp/nestjs-better-auth'
+import { clampInt } from '../../common/utils/numbers'
 import { FocusService, type SessionType } from './focus.service'
 
 @Controller('productivity/focus')
@@ -22,7 +23,7 @@ export class FocusController {
 
   @Get('history')
   getHistory(@Session() session: UserSession, @Query('limit') limit?: string) {
-    return this.focusService.getHistory(session.user.id, limit ? parseInt(limit, 10) : 20)
+    return this.focusService.getHistory(session.user.id, clampInt(limit, 1, 100, 20))
   }
 
   @Get('daily-stats')

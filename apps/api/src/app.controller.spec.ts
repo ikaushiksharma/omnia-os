@@ -2,6 +2,9 @@ import { Test, TestingModule } from '@nestjs/testing'
 import { AppController } from './app.controller'
 import { AppService } from './app.service'
 
+// The package ships ES modules only, which Jest does not load.
+jest.mock('@thallesp/nestjs-better-auth', () => ({ AllowAnonymous: () => () => undefined }))
+
 describe('AppController', () => {
   let appController: AppController
 
@@ -15,8 +18,8 @@ describe('AppController', () => {
   })
 
   describe('root', () => {
-    it('should return "Hello World!"', () => {
-      expect(appController.getHello()).toBe('Hello World!')
+    it('answers with a greeting', () => {
+      expect(appController.getHello()).toBe('hello')
     })
   })
 })

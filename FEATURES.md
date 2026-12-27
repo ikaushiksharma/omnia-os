@@ -60,7 +60,8 @@ body parser disabled (required by Better Auth).
 
 - **Better Auth** mounted through `@thallesp/nestjs-better-auth` (`apps/api/src/auth/index.ts`).
 - **Providers**
-  - Email/username + password (`requireEmailVerification: false` — signup is social-first).
+  - Email/username + password (`requireEmailVerification: false` — sign-up is
+    social-only, so `disableSignUp` is set).
   - Google OAuth with `accessType: 'offline'` and extended scopes:
     `gmail.modify`, `gmail.send`, `calendar`, `calendar.events` — the same OAuth grant powers the
     Email and Calendar features.
@@ -152,12 +153,13 @@ greeting is time-of-day aware.
 Data model: `Project → Column → Task`, each with `position` for ordering; a column can be flagged
 `isCompleted` (moving a task there completes it). Tasks carry `priority`, `dueDate`, `labels[]`,
 `notes`, `isUrgent`, `isImportant`, `myDayDate`, `completedAt`, and recurrence fields.
-Ownership is enforced by `assertProjectOwner` / `assertColumnOwner` / `assertTaskOwner`.
+Ownership is enforced by `assertProjectOwner` / `assertColumnOwner` / `ownedTask`.
 
 **Recurring tasks** — `recurrenceRule` (JSON) is interpreted by
 `common/utils/recurrence.ts::calculateNextOccurrence`, supporting `daily | weekly | monthly` with an
 `interval`, `daysOfWeek[]`, and `dayOfMonth` (clamped to the month's last day). Completing a
-recurring task spawns the next instance, linked back via `recurrenceParentId`.
+recurring task opens the next instance in the column it was in, linked to the first task of the
+series via `recurrenceParentId`. A series has at most one open task.
 
 **Calendar push** — a task with a due date is mirrored into Google Calendar as a `[Task] …` all-day
 event through `CalendarService.pushTaskToCalendar` (upsert by `taskId`, failures logged not thrown).
@@ -241,7 +243,7 @@ transaction as the content write, so they can't disagree with the text.
 
 - `POST /sync` — pulls the next **14 days** from the user's `primary` Google Calendar
   (`singleEvents: true`, ordered by start) and upserts each into `CalendarEvent` keyed by
-  `googleEventId`. All-day events are detected by the absence of `start.dateTime`.
+  user and `googleEventId`, as everyone invited to a meeting shares its id. All-day events are detected by the absence of `start.dateTime`.
 - `GET /events` — cached events in the next 14 days.
 - OAuth tokens are read from the Better Auth `Account` row; the client's `tokens` event persists
   refreshed access tokens back to the DB automatically.

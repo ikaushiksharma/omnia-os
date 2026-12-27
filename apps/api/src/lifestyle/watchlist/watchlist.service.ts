@@ -407,11 +407,12 @@ export class WatchlistService {
     let targetWatchlistIds: string[]
 
     if (dto.watchlistIds && dto.watchlistIds.length > 0) {
+      const unique = [...new Set(dto.watchlistIds)]
       const owned = await this.prisma.watchlist.findMany({
-        where: { id: { in: dto.watchlistIds }, userId },
+        where: { id: { in: unique }, userId },
         select: { id: true }
       })
-      if (owned.length !== dto.watchlistIds.length) {
+      if (owned.length !== unique.length) {
         throw new ForbiddenException('One or more watchlists not found or not owned by you')
       }
       targetWatchlistIds = owned.map((w) => w.id)
@@ -742,6 +743,15 @@ export class WatchlistService {
         if (searchResult.results && searchResult.results.length > 0) {
           const item = searchResult.results[0]
 
+          const existing = await this.prisma.watchlistItem.findFirst({
+            where: { userId, tmdbId: item.id, mediaType: item.mediaType },
+            select: { id: true }
+          })
+          if (existing) {
+            result.alreadyExists.push(title)
+            continue
+          }
+
           await this.addToWatchlist(userId, {
             tmdbId: item.id,
             mediaType: item.mediaType as MediaType,
@@ -763,16 +773,12 @@ export class WatchlistService {
           result.failed.push(title)
         }
       } catch (error) {
-        if (error instanceof ConflictException) {
-          result.alreadyExists.push(title)
-        } else {
-          this.logger.error(`Failed to import "${title}"`, error)
-          result.failed.push(title)
-        }
+        this.logger.error(`Failed to import "${title}"`, error)
+        result.failed.push(title)
+      } finally {
+        // 250ms delay to avoid TMDB rate limits
+        await new Promise((resolve) => setTimeout(resolve, 250))
       }
-
-      // 250ms delay to avoid TMDB rate limits
-      await new Promise((resolve) => setTimeout(resolve, 250))
     }
 
     this.logger.log(

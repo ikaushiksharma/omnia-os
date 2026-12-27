@@ -9,6 +9,13 @@ export class FocusService {
   constructor(private readonly prisma: PrismaService) {}
 
   async startSession(userId: string, sessionType: SessionType = 'work', taskId?: string) {
+    if (taskId) {
+      const task = await this.prisma.task.findFirst({
+        where: { id: taskId, userId },
+        select: { id: true }
+      })
+      if (!task) throw new NotFoundException('Task not found')
+    }
     return this.prisma.focusSession.create({
       data: {
         userId,

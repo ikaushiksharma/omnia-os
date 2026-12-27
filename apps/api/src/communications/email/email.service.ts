@@ -4,6 +4,15 @@ import { AiTriageService } from './ai-triage.service'
 import type { SendEmailDto } from './dto/email.dto'
 import { GmailService } from './gmail.service'
 
+/** A line break would end the header and start a new one. */
+const singleLine = (value: string) => value.replace(/[\r\n]+/g, ' ')
+
+/** Mail headers are ASCII; anything else is sent as an RFC 2047 encoded word. */
+const encodeHeader = (value: string) => {
+  const line = singleLine(value)
+  return /^[\x20-\x7e]*$/.test(line) ? line : `=?UTF-8?B?${Buffer.from(line).toString('base64')}?=`
+}
+
 @Injectable()
 export class EmailService {
   private readonly logger = new Logger(EmailService.name)
@@ -147,8 +156,9 @@ export class EmailService {
 
     await Promise.all(
       results.map((r) =>
-        this.prisma.emailCache.update({
-          where: { messageId: r.messageId },
+        // The ids come back from the model, so one can be wrong: never touch other rows.
+        this.prisma.emailCache.updateMany({
+          where: { messageId: r.messageId, userId },
           data: {
             urgency: r.urgency,
             aiCategory: r.aiCategory,
@@ -204,7 +214,7 @@ export class EmailService {
       starred ? ['STARRED'] : [],
       starred ? [] : ['STARRED']
     )
-    this.prisma.emailCache.updateMany({
+    await this.prisma.emailCache.updateMany({
       where: { messageId, userId },
       data: { isStarred: starred }
     })
@@ -214,12 +224,13 @@ export class EmailService {
   private buildRaw(dto: SendEmailDto): string {
     const lines: string[] = []
     lines.push(`To: ${dto.to}`)
-    lines.push(`Subject: ${dto.subject}`)
+    lines.push(`Subject: ${encodeHeader(dto.subject)}`)
     lines.push('MIME-Version: 1.0')
     lines.push('Content-Type: text/html; charset=utf-8')
     if (dto.inReplyTo) {
-      lines.push(`In-Reply-To: ${dto.inReplyTo}`)
-      lines.push(`References: ${dto.inReplyTo}`)
+      const inReplyTo = singleLine(dto.inReplyTo)
+      lines.push(`In-Reply-To: ${inReplyTo}`)
+      lines.push(`References: ${inReplyTo}`)
     }
     lines.push('')
     lines.push(dto.body)

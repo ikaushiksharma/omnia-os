@@ -32,7 +32,10 @@ export class AiTriageService {
     }
 
     const genAI = new GoogleGenerativeAI(apiKey)
-    const model = genAI.getGenerativeModel({ model: 'gemini-3.8-flash' })
+    const model = genAI.getGenerativeModel({
+      model: 'gemini-3.8-flash',
+      generationConfig: { responseMimeType: 'application/json' }
+    })
 
     const prompt = `You are an email triage assistant. Categorize each of the following emails.
 
@@ -59,10 +62,7 @@ Return ONLY a valid JSON array. No markdown, no code fences, no extra text.`
 
     try {
       const result = await model.generateContent(prompt)
-      const text = result.response.text().trim()
-      console.log('BEFORE PARSE', text)
-      const parsed = JSON.parse(text) as TriageResult[]
-      return parsed
+      return JSON.parse(result.response.text()) as TriageResult[]
     } catch (err) {
       this.logger.error('AI triage failed, returning defaults', err)
       return emails.map((e) => ({
