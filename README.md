@@ -50,3 +50,16 @@ bun run lint
 bun run check-types
 bun run build
 ```
+
+## Releases
+
+Omnia OS uses one version for the web app and API. For a release, add one new
+`releases/vMAJOR.MINOR.PATCH.md` file in the pull request with user-facing changes,
+migration steps and compatibility notes. Use a patch for fixes, a minor for features
+and a major for breaking changes after 1.0. Before 1.0, call out breaking changes
+in the next minor release. Skip the file for routine merges.
+
+After checks pass and the change lands on `main`, the **Publish release** workflow
+uses the new file to publish a [GitHub release](https://github.com/ikaushiksharma/omnia-os/releases)
+and matching Git tag at that commit. Editing existing notes does not republish them.
+If publishing fails, check the Actions log and rerun the failed job. Never move a published tag.

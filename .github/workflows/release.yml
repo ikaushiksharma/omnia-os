@@ -1,0 +1,42 @@
+name: Publish release
+
+on:
+  push:
+    branches: [main]
+    paths: ['releases/v*.md']
+
+permissions:
+  contents: write
+
+concurrency: omnia-releases
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Publish newly added release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          notes=$(git diff --name-only --diff-filter=A "$BEFORE" "$GITHUB_SHA" -- 'releases/v*.md')
+          [[ -n "$notes" ]] || exit 0
+          if [[ ! "$notes" =~ ^releases/v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.md$ || ! -s "$notes" || -L "$notes" ]]; then
+            echo "::error::Add exactly one nonempty releases/vMAJOR.MINOR.PATCH.md file."
+            exit 1
+          fi
+          tag=$(basename "$notes" .md)
+          if git show-ref --verify --quiet "refs/tags/$tag"; then
+            [[ "$(git rev-parse "refs/tags/$tag^{commit}")" == "$GITHUB_SHA" ]] || {
+              echo "::error::$tag already belongs to another commit."
+              exit 1
+            }
+            if gh release view "$tag" >/dev/null; then exit 0; fi
+          fi
+          gh release create "$tag" --target "$GITHUB_SHA" --title "Omnia OS $tag" --notes-file "$notes"
