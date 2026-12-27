@@ -3,6 +3,7 @@
 import type { CreateHabitInput, Habit } from '@repo/api-client'
 import {
   type DayKey,
+  HABIT_CATEGORY_MAX,
   HABIT_COLORS,
   HABIT_DESCRIPTION_MAX,
   HABIT_NAME_MAX,
@@ -46,6 +47,7 @@ import { Loader2 } from 'lucide-react'
 import { useEffect, useId, useState } from 'react'
 import { formatReminder, HABIT_COLOR_CLASSES } from './habit-display'
 import { useCreateHabit, useUpdateHabit } from './use-habit-actions'
+import { useHabitList } from './use-habit-queries'
 
 const EMOJI = [
   '💧',
@@ -102,6 +104,7 @@ interface FormState {
   reminderOn: boolean
   reminderTime: string
   presetKey: string | null
+  category: string
 }
 
 function blank(today: DayKey): FormState {
@@ -121,7 +124,8 @@ function blank(today: DayKey): FormState {
     startDate: today,
     reminderOn: false,
     reminderTime: '20:00',
-    presetKey: null
+    presetKey: null,
+    category: ''
   }
 }
 
@@ -149,7 +153,8 @@ function fromHabit(h: Habit): FormState {
     startDate: h.startDate,
     reminderOn: Boolean(h.reminder?.isEnabled),
     reminderTime: h.reminder?.reminderTime ?? '20:00',
-    presetKey: h.presetKey
+    presetKey: h.presetKey,
+    category: h.category ?? ''
   }
 }
 
@@ -218,6 +223,7 @@ function toInput(f: FormState): CreateHabitInput {
     timeOfDay: f.timeOfDay,
     startDate: f.startDate,
     presetKey: f.presetKey,
+    category: f.category.trim() || null,
     reminder: f.reminderOn ? { reminderTime: f.reminderTime, isEnabled: true } : null
   }
 }
@@ -264,6 +270,8 @@ export function HabitSheet({
   const [errors, setErrors] = useState<FormErrors>({})
   const create = useCreateHabit()
   const update = useUpdateHabit()
+  const { data: habits = [] } = useHabitList()
+  const categories = [...new Set(habits.flatMap((h) => h.category ?? []))]
   const pending = create.isPending || update.isPending
 
   useEffect(() => {
@@ -574,6 +582,26 @@ export function HabitSheet({
               ))}
             </ToggleGroup>
           </fieldset>
+
+          <Field
+            label="Category (optional)"
+            htmlFor={`${id}-category`}
+            hint="Lets you filter your day, e.g. Health or Work."
+          >
+            <Input
+              id={`${id}-category`}
+              list={`${id}-categories`}
+              value={form.category}
+              maxLength={HABIT_CATEGORY_MAX}
+              onChange={(e) => set('category', e.target.value)}
+              autoComplete="off"
+            />
+            <datalist id={`${id}-categories`}>
+              {categories.map((name) => (
+                <option key={name} value={name} />
+              ))}
+            </datalist>
+          </Field>
 
           <Field
             label="Start date"

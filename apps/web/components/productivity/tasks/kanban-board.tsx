@@ -7,22 +7,18 @@ import {
   type DragEndEvent,
   type DragOverEvent,
   DragOverlay,
-  type DragStartEvent,
-  KeyboardSensor,
-  PointerSensor,
-  useSensor,
-  useSensors
+  type DragStartEvent
 } from '@dnd-kit/core'
 import {
   arrayMove,
   horizontalListSortingStrategy,
   SortableContext,
-  sortableKeyboardCoordinates,
   useSortable,
   verticalListSortingStrategy
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { type Column, type Project, type Task, tasksApi } from '@repo/api-client'
+import { dueDay, isOverdue } from '@repo/core'
 import { Button } from '@repo/ui/components/button'
 import {
   DropdownMenu,
@@ -58,32 +54,63 @@ import {
   Trash2
 } from 'lucide-react'
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { toast } from 'sonner'
+import { PRIORITIES, PriorityBadge, priorityMeta } from '@/components/productivity/todo/priority'
+import { TaskSheet } from '@/components/productivity/todo/task-sheet'
+import { dayLabel } from '@/components/productivity/todo/task-views'
+import { refreshTasks, useDeleteTasks } from '@/components/productivity/todo/use-tasks'
+import { useSortSensors } from '@/lib/hooks/use-sort-sensors'
+import { useToday } from '@/lib/hooks/use-today'
 import { ConfirmDialog } from './confirm-dialog'
-import { PRIORITIES, PriorityBadge, priorityMeta } from './priority'
-import { TaskDetailModal } from './task-detail-modal'
 
 const revealOnHover =
   'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100'
 
-function invalidateTaskViews(qc: ReturnType<typeof useQueryClient>) {
-  qc.invalidateQueries({ queryKey: ['my-day'] })
-  qc.invalidateQueries({ queryKey: ['my-day-suggestions'] })
-  qc.invalidateQueries({ queryKey: ['eisenhower'] })
-  qc.invalidateQueries({ queryKey: ['inbox-tasks'] })
+// ─── Task Card ────────────────────────────────────────────────────────────────
+
+function TaskCardContent({ task }: { task: Task }) {
+  const today = useToday()
+  const overdue = !!today && isOverdue(task, today)
+
+  return (
+    <>
+      <p className="text-sm leading-snug font-medium">{task.title}</p>
+      {task.description && (
+        <p className="line-clamp-2 text-xs text-muted-foreground">{task.description}</p>
+      )}
+      <div className="flex flex-wrap items-center gap-1.5">
+        <PriorityBadge priority={task.priority} />
+        {task.dueDate && today && (
+          <span
+            className={cn(
+              'rounded-md px-1.5 py-0.5 text-xs tabular-nums',
+              overdue ? 'bg-destructive/10 text-destructive' : 'bg-muted text-muted-foreground'
+            )}
+          >
+            {overdue && <span className="sr-only">Overdue, </span>}
+            {dayLabel(dueDay(task.dueDate), today)}
+          </span>
+        )}
+        {task.labels.map((l) => (
+          <span key={l} className="rounded-md bg-muted px-1.5 py-0.5 text-xs text-muted-foreground">
+            {l}
+          </span>
+        ))}
+      </div>
+    </>
+  )
 }
 
-// ─── Task Card ────────────────────────────────────────────────────────────────
+const taskCardClass =
+  'group relative rounded-lg border bg-card py-2.5 pr-8 pl-7 shadow-xs select-none'
 
 export function TaskCard({
   task,
-  overlay = false,
   onDelete,
   onOpen
 }: {
   task: Task
-  projectId?: string
-  overlay?: boolean
   onDelete?: (task: Task) => void
   onOpen?: () => void
 }) {
@@ -97,48 +124,14 @@ export function TaskCard({
     transition
   }
 
-  const isOverdue = !!task.dueDate && new Date(task.dueDate) < new Date()
-
-  const body = (
-    <>
-      <p className="text-sm leading-snug font-medium">{task.title}</p>
-      {task.description && (
-        <p className="line-clamp-2 text-xs text-muted-foreground">{task.description}</p>
-      )}
-      <div className="flex flex-wrap items-center gap-1.5">
-        <PriorityBadge priority={task.priority} />
-        {task.dueDate && (
-          <span
-            className={cn(
-              'rounded-md px-1.5 py-0.5 text-xs tabular-nums',
-              isOverdue ? 'bg-destructive/10 text-destructive' : 'bg-muted text-muted-foreground'
-            )}
-          >
-            {isOverdue && <span className="sr-only">Overdue, </span>}
-            {new Date(task.dueDate).toLocaleDateString(undefined, {
-              month: 'short',
-              day: 'numeric'
-            })}
-          </span>
-        )}
-        {task.labels.map((l) => (
-          <span key={l} className="rounded-md bg-muted px-1.5 py-0.5 text-xs text-muted-foreground">
-            {l}
-          </span>
-        ))}
-      </div>
-    </>
-  )
-
   return (
     <div
       ref={setNodeRef}
       style={style}
       className={cn(
-        'group relative rounded-lg border bg-card py-2.5 pr-8 pl-7 shadow-xs select-none',
+        taskCardClass,
         onOpen && 'transition-colors hover:border-input',
-        isDragging && !overlay && 'opacity-40',
-        overlay && 'rotate-1 shadow-lg'
+        isDragging && 'opacity-40'
       )}
     >
       <button
@@ -160,10 +153,12 @@ export function TaskCard({
           onClick={onOpen}
           className="w-full space-y-1.5 rounded-sm text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          {body}
+          <TaskCardContent task={task} />
         </button>
       ) : (
-        <div className="space-y-1.5">{body}</div>
+        <div className="space-y-1.5">
+          <TaskCardContent task={task} />
+        </div>
       )}
 
       {onDelete && (
@@ -306,14 +301,12 @@ function KanbanColumn({
   projectId,
   tasks,
   onTaskAdded,
-  onTaskDeleted,
   onOpenTask
 }: {
   column: Column
   projectId: string
   tasks: Task[]
   onTaskAdded: (colId: string, task: Task) => void
-  onTaskDeleted: (colId: string, taskId: string) => void
   onOpenTask: (taskId: string) => void
 }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
@@ -352,22 +345,12 @@ function KanbanColumn({
   const deleteColumnMutation = useMutation({
     mutationFn: () => tasksApi.deleteColumn(projectId, column.id),
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['project', projectId] })
-      qc.invalidateQueries({ queryKey: ['projects'] })
-      invalidateTaskViews(qc)
+      refreshTasks(qc)
     },
     onError: () => toast.error("Couldn't delete the column")
   })
 
-  const deleteTaskMutation = useMutation({
-    mutationFn: (taskId: string) => tasksApi.deleteTask(projectId, taskId),
-    onSuccess: (_, taskId) => {
-      onTaskDeleted(column.id, taskId)
-      qc.invalidateQueries({ queryKey: ['project', projectId] })
-      invalidateTaskViews(qc)
-    },
-    onError: () => toast.error("Couldn't delete the task")
-  })
+  const deleteTasks = useDeleteTasks()
 
   function saveEdit() {
     updateColumnMutation.mutate({
@@ -567,7 +550,6 @@ function KanbanColumn({
             <TaskCard
               key={task.id}
               task={task}
-              projectId={projectId}
               onDelete={setTaskToDelete}
               onOpen={() => onOpenTask(task.id)}
             />
@@ -614,7 +596,7 @@ function KanbanColumn({
         }
         confirmLabel="Delete task"
         onConfirm={() => {
-          if (taskToDelete) deleteTaskMutation.mutate(taskToDelete.id)
+          if (taskToDelete) deleteTasks.mutate([taskToDelete])
           setTaskToDelete(null)
         }}
       />
@@ -668,10 +650,7 @@ export function KanbanBoard({
     setBoardState(buildBoardState(project.columns))
   }, [project])
 
-  const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
-  )
+  const sensors = useSortSensors()
 
   const restore = useCallback((snapshot: Snapshot | null | undefined) => {
     if (!snapshot) return
@@ -694,10 +673,7 @@ export function KanbanBoard({
       restore(ctx?.snapshot)
       toast.error("Couldn't move the task")
     },
-    onSettled: () => {
-      qc.invalidateQueries({ queryKey: ['project', project.id] })
-      invalidateTaskViews(qc)
-    }
+    onSettled: () => refreshTasks(qc)
   })
 
   const reorderColumnsMutation = useMutation({
@@ -832,10 +808,12 @@ export function KanbanBoard({
         }
 
         if (sourceColId !== targetColId) {
-          const targetColTasks = boardState[targetColId] ?? []
+          const targetColTasks = (boardState[targetColId] ?? []).filter((t) => t.id !== active.id)
           const overIdx =
             overData?.type === 'task' ? targetColTasks.findIndex((t) => t.id === over.id) : -1
-          const position = overIdx >= 0 ? overIdx : targetColTasks.length
+          // The API inserts before a stored position. Positions may have gaps after earlier moves.
+          const position =
+            targetColTasks[overIdx]?.position ?? (targetColTasks.at(-1)?.position ?? -1) + 1
           moveTaskMutation.mutate({
             taskId: active.id as string,
             columnId: targetColId,
@@ -851,7 +829,7 @@ export function KanbanBoard({
             moveTaskMutation.mutate({
               taskId: active.id as string,
               columnId: targetColId,
-              position: newIdx
+              position: colTasks[newIdx]!.position + (oldIdx < newIdx ? 1 : 0)
             })
           }
         }
@@ -863,20 +841,9 @@ export function KanbanBoard({
   const handleTaskAdded = useCallback(
     (colId: string, task: Task) => {
       setBoardState((prev) => ({ ...prev, [colId]: [...(prev[colId] ?? []), task] }))
-      qc.invalidateQueries({ queryKey: ['project', project.id] })
+      refreshTasks(qc)
     },
-    [project.id, qc]
-  )
-
-  const handleTaskDeleted = useCallback(
-    (colId: string, taskId: string) => {
-      setBoardState((prev) => ({
-        ...prev,
-        [colId]: (prev[colId] ?? []).filter((t) => t.id !== taskId)
-      }))
-      if (openTaskId === taskId) setOpenTaskId(null)
-    },
-    [openTaskId]
+    [qc]
   )
 
   const handleColumnAdded = useCallback((col: Column) => {
@@ -909,59 +876,43 @@ export function KanbanBoard({
                 projectId={project.id}
                 tasks={boardState[col.id] ?? []}
                 onTaskAdded={handleTaskAdded}
-                onTaskDeleted={handleTaskDeleted}
                 onOpenTask={(id) => setOpenTaskId(id)}
               />
             ))}
           </SortableContext>
         </div>
 
-        <DragOverlay>
-          {activeType === 'task' && activeTask ? (
-            <TaskCard task={activeTask} projectId={project.id} overlay />
-          ) : activeType === 'column' && activeId ? (
-            <div className="flex h-14 w-72 items-center rounded-xl border bg-surface-sunken px-4 shadow-lg">
-              <span className="text-sm font-semibold">
-                {columns.find((c) => c.id === activeId)?.name}
-              </span>
-            </div>
-          ) : null}
-        </DragOverlay>
+        {/* Keep fixed coordinates relative to the viewport. Only the source registers with useSortable. */}
+        {typeof document !== 'undefined' &&
+          createPortal(
+            <DragOverlay>
+              {activeType === 'task' && activeTask ? (
+                <div aria-hidden className={cn(taskCardClass, 'space-y-1.5 shadow-lg')}>
+                  <GripVertical className="absolute top-[13px] left-[9px] size-3.5 text-muted-foreground" />
+                  <TaskCardContent task={activeTask} />
+                </div>
+              ) : activeType === 'column' && activeId ? (
+                <div className="flex h-14 w-72 items-center rounded-xl border bg-surface-sunken px-4 shadow-lg">
+                  <span className="text-sm font-semibold">
+                    {columns.find((c) => c.id === activeId)?.name}
+                  </span>
+                </div>
+              ) : null}
+            </DragOverlay>,
+            document.body
+          )}
       </DndContext>
 
-      {openTaskId && (
-        <TaskDetailModal
-          taskId={openTaskId}
-          project={project}
-          onClose={() => setOpenTaskId(null)}
-          onDeleted={(taskId) => {
-            const colId = Object.entries(boardState).find(([, tasks]) =>
-              tasks.some((t) => t.id === taskId)
-            )?.[0]
-            if (colId) handleTaskDeleted(colId, taskId)
-          }}
-          onUpdated={(updated) => {
-            setBoardState((prev) => {
-              const newState = { ...prev }
-              const currentColId = Object.entries(prev).find(([, tasks]) =>
-                tasks.some((t) => t.id === updated.id)
-              )?.[0]
-              for (const colId of Object.keys(newState)) {
-                newState[colId] = (newState[colId] ?? []).map((t) =>
-                  t.id === updated.id ? { ...t, ...updated } : t
-                )
-              }
-              if (currentColId && updated.columnId !== currentColId) {
-                for (const colId of Object.keys(newState)) {
-                  newState[colId] = (newState[colId] ?? []).filter((t) => t.id !== updated.id)
-                }
-                newState[updated.columnId] = [...(newState[updated.columnId] ?? []), updated]
-              }
-              return newState
-            })
-          }}
-        />
-      )}
+      <TaskSheet
+        task={
+          openTaskId
+            ? Object.values(boardState)
+                .flat()
+                .find((t) => t.id === openTaskId)
+            : null
+        }
+        onClose={() => setOpenTaskId(null)}
+      />
     </>
   )
 }

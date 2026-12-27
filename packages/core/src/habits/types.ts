@@ -1,5 +1,6 @@
 import type { DayKey } from '../dates/day-key'
 import type { HabitFrequency, HabitLogStatus, HabitType } from './constants'
+import type { HabitPause } from './pause'
 
 /** The subset of a habit the engine needs. Both the Prisma row and the API DTO map onto it. */
 export interface HabitSchedule {
@@ -11,6 +12,8 @@ export interface HabitSchedule {
   frequencyValues: number[] | number | null
   /** First day the habit is tracked. Days before it are neither due nor missed. */
   startDate: DayKey
+  /** Breaks that protect the streak. A paused day is not scheduled. */
+  pauses?: HabitPause[]
 }
 
 export interface HabitLogLike {
@@ -27,14 +30,7 @@ export interface HabitLogLike {
  * - `future`       — after today
  */
 export type DayOutcome =
-  | 'completed'
-  | 'partial'
-  | 'skipped'
-  | 'missed'
-  | 'pending'
-  | 'not_due'
-  | 'before_start'
-  | 'future'
+  'completed' | 'partial' | 'skipped' | 'missed' | 'pending' | 'not_due' | 'before_start' | 'future'
 
 export interface Streak {
   length: number

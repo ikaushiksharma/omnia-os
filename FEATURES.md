@@ -124,13 +124,13 @@ greeting is time-of-day aware.
 
 `components/dashboard/dashboard-view.tsx` composes:
 
-- `hero` — greeting + AI briefing text
-- `metric-tiles` — headline numbers with trend deltas
-- `trend-chart` — Recharts line/area series with a range selector; the default range comes from the
+- `briefing` — greeting line + AI briefing text
+- `today-card` — add, tick off and plan today's tasks and events; `tasks-card`, `habits-card`, `focus-card`
+- `trends` — `metric-tiles` with trend deltas and `trend-chart`; the default range comes from the
   single dashboard payload, other ranges lazily fetch `/dashboard/activity`
 - `activity-heatmap` — GitHub-style contribution grid
-- `agenda-card`, `tasks-card`, `habits-card`, `focus-card`, `projects-card`, `notes-card`,
-  `library-card`
+- `projects-card`, `notes-card`, `library-card`
+- `customize-sheet` — show, hide and reorder cards (kept in the browser)
 
 ---
 
@@ -172,31 +172,28 @@ event through `CalendarService.pushTaskToCalendar` (upsert by `taskId`, failures
 - `task-detail-modal.tsx` — priority, due date, labels, notes, recurrence.
 - `task-list-view.tsx` and `task-calendar-view.tsx` — alternate renderings of the same board.
 
-### 4.2 Todo — My Day, Inbox, Matrix, Backlog
+### 4.2 Todo — My Day, Upcoming, All, Matrix
 
 **Backend — `/api/productivity/todo`**
 
-| Route                        | Purpose                                            |
-| ---------------------------- | -------------------------------------------------- |
-| `GET /my-day`                | Tasks committed to today (`myDayDate`)             |
-| `GET /my-day/suggestions`    | Candidates worth pulling into today                |
-| `GET /matrix`                | Eisenhower buckets from `isUrgent` × `isImportant` |
-| `GET /backlog`               | Everything not scheduled                           |
-| `GET /calendar`              | Tasks with due dates, for calendar rendering       |
-| `GET /tasks` / `POST /tasks` | Inbox tasks / quick-add                            |
-| `GET /completed`             | Recently completed                                 |
+| Route                | Purpose                                                     |
+| -------------------- | ----------------------------------------------------------- |
+| `GET /open`          | Every open task; the web app builds all its views from this |
+| `GET /completed`     | Recently completed                                          |
+| `POST /tasks`        | Quick-add                                                   |
+| `POST /my-day/order` | Save the order of My Day                                    |
 
 Quick-add tasks land in a **hidden Inbox project** created on demand by `getOrCreateInbox`, so a
 user can capture a task without picking a board.
 
 **Frontend** — `/productivity/todo`
 
-- Tabbed shell: **My Day** and **Priority Matrix**.
-- `quick-add-bar.tsx` — one-line capture.
-- `my-day-view.tsx` — today's list with completion toggles.
-- `add-from-backlog-sheet.tsx` — pull suggestions/backlog into My Day.
+- Tabs: **My Day**, **Upcoming**, **All** and **Matrix**. One list of open tasks feeds all of them
+  (`use-tasks.ts`), so a change shows everywhere at once and rolls back if the save fails.
+- `quick-add-bar.tsx` — one line such as "Pay rent tomorrow 6pm high" (`parse-quick-add.ts`).
+- `my-day-view.tsx` — today's list, reorder by drag, move left-over tasks to today.
 - `eisenhower-matrix.tsx` — four-quadrant urgent/important grid.
-- `recurrence-picker.tsx`, `task-edit-sheet.tsx` — full task editing in a side sheet.
+- `task-row.tsx`, `task-sheet.tsx` — row actions, multi-select, subtasks, due time, recurrence.
 
 ### 4.3 Notes
 
@@ -255,15 +252,15 @@ due-dated tasks, plus a manual **Sync** button.
 
 **Backend — `/api/productivity/focus`**
 
-| Route              | Purpose                                                                                   |
-| ------------------ | ----------------------------------------------------------------------------------------- |
-| `POST /start`      | Start a session (`work` / `short_break` / `long_break`, optional `taskId`)                |
-| `POST /:id/end`    | End it; `durationSeconds` computed server-side                                            |
-| `GET /history`     | Recent sessions (`?limit=`)                                                               |
-| `GET /daily-stats` | Today's `totalFocusSeconds`, `completedPomodoros` (≥25 min work sessions), `sessionCount` |
+| Route            | Purpose                                                                          |
+| ---------------- | -------------------------------------------------------------------------------- |
+| `POST /sessions` | Save a finished session (its id makes a retry safe), optionally for a task/habit |
+| `GET /`          | Overview: today, the week, and time per task                                     |
 
-**Frontend** — `/productivity/focus`: `pomodoro-timer.tsx` with 25/5/15-minute presets, play / pause /
-stop, optional task association pulled from My Day, and daily stats that refetch every 60 s.
+**Frontend** — `/productivity/focus`. The timer runs in the browser (`focus-provider.tsx`), so it
+survives page changes and reloads and shows in the header of every page. Custom lengths, long break
+after four rounds, daily goal, sound and notification at the end, full screen, keyboard shortcuts.
+Focus on a habit measured in minutes or hours adds the time to that habit.
 
 ---
 
@@ -277,6 +274,8 @@ digest, reminders, AI search) and the web app, so every surface shows the same n
 `YYYY-MM-DD` day keys only (UTC arithmetic on date-only values — DST can't skip or repeat a day).
 Rules: `skipped` pauses a streak, `missed` / a past unlogged scheduled day breaks it, an unlogged
 today is `pending`; `times_per_week` habits streak in weeks and their target shrinks for skipped days.
+A paused day (`pause.ts`) counts as not scheduled, so a break never costs a streak. Streak goals are in
+`milestone.ts`.
 
 **Backend — `/api/lifestyle/habits`**
 
@@ -284,6 +283,7 @@ today is `pending`; `times_per_week` habits streak in weeks and their target shr
 | --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | `GET /`, `POST /`, `GET/PATCH/DELETE /:id`          | Habits (no logs embedded). Validated DTOs; `PATCH` can't touch ownership or bookkeeping fields             |
 | `PATCH /reorder`, `POST /:id/archive`, `/unarchive` | Ordering and archiving (history kept)                                                                      |
+| `PATCH /pause`, `PATCH /resume`                     | Start or end a break for one or many habits                                                                |
 | `GET /day?date=&today=`                             | The Today feed: habits listed that day with log, outcome, current streak and weekly progress               |
 | `GET /logs?from=&to=`                               | Logs for a range (≤ 400 days)                                                                              |
 | `PUT /:id/logs/:date`, `DELETE /:id/logs/:date`     | Log / unlog. Numeric status is derived (`partial` below target, `completed` at it); returns the new streak |
@@ -294,7 +294,8 @@ today is `pending`; `times_per_week` habits streak in weeks and their target shr
 and streaks, a daily trend, a 365-day heatmap with relative intensity, and weekday / time-of-day
 breakdowns; `/insight` returns a cached Gemini reflection on last week (deterministic fallback).
 
-Models: `Habit` (enums, icon, colour, unit, step, start date, position, `archivedAt`), `HabitLog`
+Models: `Habit` (enums, icon, colour, unit, step, start date, position, `category`,
+`pauses`, `archivedAt`), `HabitLog`
 (`date` stays a string with a format CHECK; status `completed | partial | skipped | missed`),
 `NotificationSettings` (unique per user/habit, `lastSentOn`), `HabitInsight`.
 
@@ -304,11 +305,12 @@ the client sends its date as `today`, which the server trusts within ±1 day (`c
 **Frontend** — `/lifestyle/habit-tracker` (Today · Week · Insights tabs) and `/lifestyle/habit-tracker/[habitId]`
 
 - Today: a week strip with per-day completion rings, grouped habits, 44 px check / numeric stepper,
-  per-habit menu (skip, missed, note, clear, edit, archive).
+  per-habit menu (focus, skip, missed, note, clear, edit, pause, archive). Filter by category, hide
+  done habits; a side panel shows breaks, the week and streaks with their next goal.
 - Week: habits × days grid, tap to backfill, arrow-key navigation.
 - Insights: tiles, AI weekly reflection, trend, per-habit rates, weekday and time-of-day bars, heatmap.
 - Create/edit sheet with starter presets, schedule, reminder; Manage sheet for drag reordering and
-  archived habits; detail page with a navigable month calendar and journal.
+  archived habits; detail page with a navigable month calendar, amounts per day and journal.
 - Optimistic writes (`use-habit-actions.ts`) patch every cached view, run in order per habit and roll
   back precisely on failure.
 
@@ -429,7 +431,8 @@ answering. Missing `GEMINI_API_KEY` returns a graceful "AI search is not configu
 category filter chips, a streaming-feel loading state, a markdown answer, and **rich reference
 cards** rendered per type — tasks show priority/due/labels and can be acted on inline, emails show
 sender and urgency, notes show tags, movies show posters and TMDB ratings (and can be added to the
-watchlist directly), habits show recent log status.
+watchlist directly), habits show recent log status. Before a question is asked it offers actions
+(`search-actions.tsx`): add what was typed as a task, start or pause focus, create a habit.
 
 ---
 
@@ -452,8 +455,9 @@ watchlist directly), habits show recent log status.
   today (scheduled, not done, not skipped, weekly target not met), at most once per local day
   (`lastSentOn`), with a **Mark done** action when a single habit is left.
 - Cron endpoints are `@AllowAnonymous()` (cron calls carry no session) and check the bearer secret,
-  failing closed when `CRON_SECRET` is unset. `apps/api/vercel.json` calls `/api/.../cron/hourly`
-  every hour.
+  failing closed when `CRON_SECRET` is unset. `.github/workflows/hourly-jobs.yml` calls
+  `/api/.../cron/hourly` every hour (repository secrets `API_URL` and `CRON_SECRET`), because Vercel's
+  free plan runs `apps/api/vercel.json` only once a day.
 
 **Scheduled jobs** (`CronService.handleHourly`): habit reminders; the daily briefing at the user's
 07:00; the weekly digest on Sunday at the user's 20:00; purging notes in the trash for 30 days.

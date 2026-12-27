@@ -1,4 +1,4 @@
-import type { HabitLogLike, HabitSchedule } from '@repo/core'
+import type { HabitLogLike, HabitPause, HabitSchedule } from '@repo/core'
 import type { Habit, HabitLog, NotificationSettings } from '../../generated/prisma/client'
 import type { HabitDto, HabitLogDto } from './habits.types'
 
@@ -12,14 +12,18 @@ export function parseFrequencyValues(raw: unknown): number[] | number | null {
 }
 
 export function toSchedule(
-  habit: Pick<Habit, 'type' | 'targetValue' | 'frequencyType' | 'frequencyValues' | 'startDate'>
+  habit: Pick<
+    Habit,
+    'type' | 'targetValue' | 'frequencyType' | 'frequencyValues' | 'startDate' | 'pauses'
+  >
 ): HabitSchedule {
   return {
     type: habit.type,
     targetValue: habit.targetValue,
     frequencyType: habit.frequencyType,
     frequencyValues: parseFrequencyValues(habit.frequencyValues),
-    startDate: habit.startDate
+    startDate: habit.startDate,
+    pauses: habit.pauses as unknown as HabitPause[]
   }
 }
 
@@ -46,6 +50,8 @@ export function toHabitDto(habit: HabitRow): HabitDto {
     position: habit.position,
     archivedAt: habit.archivedAt?.toISOString() ?? null,
     presetKey: habit.presetKey,
+    category: habit.category,
+    pauses: habit.pauses as unknown as HabitPause[],
     reminder: reminder
       ? { reminderTime: reminder.reminderTime, isEnabled: reminder.isEnabled }
       : null,

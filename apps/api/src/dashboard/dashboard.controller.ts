@@ -24,9 +24,10 @@ export class DashboardController {
   @Get('activity')
   getActivity(
     @Session() session: UserSession,
-    @Query('days', new DefaultValuePipe(30), ParseIntPipe) days: number
+    @Query('days', new DefaultValuePipe(30), ParseIntPipe) days: number,
+    @Query('today') today?: string
   ) {
-    return this.dashboardService.getActivity(session.user.id, days)
+    return this.dashboardService.getActivity(session.user.id, days, today)
   }
 
   @Get('briefing')

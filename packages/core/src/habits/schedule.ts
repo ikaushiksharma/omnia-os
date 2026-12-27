@@ -1,5 +1,6 @@
 import { type DayKey, eachDayKey, weekdayOf } from '../dates/day-key'
 import type { HabitLogStatus, UserLogStatus } from './constants'
+import { isPausedOn } from './pause'
 import type { DayOutcome, HabitLogLike, HabitSchedule } from './types'
 
 export type LogIndex = ReadonlyMap<DayKey, HabitLogLike>
@@ -38,7 +39,7 @@ export function timesPerWeek(habit: HabitSchedule): number {
  * weekly count is what matters, see `weeklyProgress`.
  */
 export function isDueOn(habit: HabitSchedule, date: DayKey): boolean {
-  if (date < habit.startDate) return false
+  if (date < habit.startDate || isPausedOn(habit, date)) return false
   if (habit.frequencyType === 'specific_days') {
     return scheduledWeekdays(habit).includes(weekdayOf(date))
   }

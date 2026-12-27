@@ -4,6 +4,7 @@ import type { HabitAnalyticsOverview } from '@repo/api-client'
 import { dayKeyToLocalDate, weekdayOf } from '@repo/core'
 import { cn } from '@repo/ui/lib/utils'
 import { type KeyboardEvent, useRef, useState } from 'react'
+import { monthLabels, scrollToNewest } from '@/lib/heatmap'
 
 const LEVEL_COLOR = [
   'var(--viz-seq-0)',
@@ -46,12 +47,7 @@ export function Heatmap({ cells }: { cells: HabitAnalyticsOverview['heatmap'] })
   const weeks: (typeof padded)[] = []
   for (let i = 0; i < padded.length; i += 7) weeks.push(padded.slice(i, i + 7))
 
-  const monthLabels = weeks.map((week, i) => {
-    const first = week.find((c) => c && dayKeyToLocalDate(c.date).getDate() <= 7)
-    if (!first) return ''
-    const label = dayKeyToLocalDate(first.date).toLocaleDateString(undefined, { month: 'short' })
-    return i === 0 || dayKeyToLocalDate(first.date).getDate() <= 7 ? label : ''
-  })
+  const months = new Map(monthLabels(weeks).map((m) => [m.week, m.label]))
   const activeDays = cells.filter((c) => c.completed > 0).length
   const perfectDays = cells.filter((c) => c.level === 4).length
   const current = active ?? padded.length - 1
@@ -73,26 +69,29 @@ export function Heatmap({ cells }: { cells: HabitAnalyticsOverview['heatmap'] })
 
   return (
     <figure className="grid gap-2">
-      <div className="overflow-x-auto pb-1">
+      <div ref={scrollToNewest} className="overflow-x-auto pb-1">
         {/* biome-ignore lint/a11y/useSemanticElements: a fieldset can't be a CSS grid container reliably */}
         <div
           ref={gridRef}
           role="group"
           aria-label="Daily completion over the last year. Use arrow keys to move between days"
           onKeyDown={onKeyDown}
-          className="inline-grid gap-1"
-          style={{ gridTemplateColumns: `auto repeat(${weeks.length}, 12px)` }}
+          className="grid min-w-max gap-1"
+          style={{ gridTemplateColumns: `auto repeat(${weeks.length}, minmax(12px, 1fr))` }}
         >
-          <span />
-          {monthLabels.map((m, i) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: columns are positional
-            <span key={i} className="h-4 text-xs leading-4 whitespace-nowrap text-muted-foreground">
-              {m}
+          <span className="sticky left-0 bg-card" />
+          {weeks.map((_, i) => (
+            <span
+              // biome-ignore lint/suspicious/noArrayIndexKey: columns are positional
+              key={i}
+              className="h-4 w-0 text-xs leading-4 whitespace-nowrap text-muted-foreground"
+            >
+              {months.get(i)}
             </span>
           ))}
           {[0, 1, 2, 3, 4, 5, 6].map((row) => (
             <div key={row} className="contents">
-              <span className="pr-1.5 text-xs leading-3 text-muted-foreground">
+              <span className="sticky left-0 flex items-center bg-card pr-1.5 text-xs leading-3 text-muted-foreground">
                 {row % 2 === 0 ? ['Mon', '', 'Wed', '', 'Fri', '', 'Sun'][row] : ''}
               </span>
               {weeks.map((week, col) => {
@@ -100,7 +99,7 @@ export function Heatmap({ cells }: { cells: HabitAnalyticsOverview['heatmap'] })
                 const index = col * 7 + row
                 if (!cell)
                   // biome-ignore lint/suspicious/noArrayIndexKey: grid cells are positional
-                  return <span key={col} className="size-3" />
+                  return <span key={col} />
                 return (
                   <button
                     // biome-ignore lint/suspicious/noArrayIndexKey: grid cells are positional
@@ -113,7 +112,7 @@ export function Heatmap({ cells }: { cells: HabitAnalyticsOverview['heatmap'] })
                     onClick={() => setActive(index)}
                     onFocus={() => setActive(index)}
                     className={cn(
-                      'size-3 rounded-[3px] outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                      'aspect-square rounded-[3px] outline-none focus-visible:ring-2 focus-visible:ring-ring',
                       index === active && 'ring-2 ring-foreground/60'
                     )}
                     style={{ backgroundColor: LEVEL_COLOR[cell.level] }}

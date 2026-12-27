@@ -35,7 +35,7 @@ export function NotesCard({
   const create = useCreateNote()
 
   return (
-    <DashCard className="min-h-[280px]">
+    <DashCard>
       <CardHead
         title="Recent notes"
         description={

@@ -41,6 +41,23 @@ export function todayFor(tz: string | null | undefined, now = new Date()): DayKe
   return `${p.year}-${p.month}-${p.day}`
 }
 
+function utcOffsetMs(tz: string, at: number): number {
+  const name = new Intl.DateTimeFormat('en-US', { timeZone: tz, timeZoneName: 'longOffset' })
+    .formatToParts(at)
+    .find((p) => p.type === 'timeZoneName')?.value
+  const m = /GMT([+-])(\d{2}):(\d{2})/.exec(name ?? '')
+  if (!m) return 0
+  return (m[1] === '-' ? -1 : 1) * (Number(m[2]) * 60 + Number(m[3])) * 60_000
+}
+
+/** The instant `day` begins in `tz`. */
+export function dayStartIn(tz: string | null | undefined, day: DayKey): Date {
+  const zone = resolveTimeZone(tz)
+  const utc = Date.parse(`${day}T00:00:00Z`)
+  // The second pass uses the offset at the found instant, which matters on DST changeover days.
+  return new Date(utc - utcOffsetMs(zone, utc - utcOffsetMs(zone, utc)))
+}
+
 /** The current local hour in `tz` as `HH:00`, the format reminder times are stored in. */
 export function localHourFor(tz: string | null | undefined, now = new Date()): string {
   const p = zonedParts(now, resolveTimeZone(tz))

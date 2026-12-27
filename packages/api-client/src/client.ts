@@ -5,6 +5,7 @@ import axios from 'axios'
 // This keeps everything same-origin in the browser (SameSite=Lax cookies work
 // without any CORS cookie workarounds).
 const API_BASE = '/api'
+export const SESSION_ENDED = 'omnia:session-ended'
 
 export class ApiError extends Error {
   constructor(
@@ -46,7 +47,9 @@ apiClient.interceptors.response.use(
   (error) => {
     if (error.response && error.response.status === 401) {
       if (typeof window !== 'undefined') {
-        window.location.href = '/auth/sign-in'
+        window.dispatchEvent(new Event(SESSION_ENDED))
+        const here = window.location.pathname + window.location.search
+        window.location.href = `/auth/sign-in?callbackURL=${encodeURIComponent(here)}`
       }
     }
     return Promise.reject(error)
@@ -58,7 +61,7 @@ export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> 
     const res = await apiClient.request<ApiResponseEnvelope<T>>({
       url: path,
       method: init?.method || 'GET',
-      headers: init?.headers as any,
+      headers: init?.headers ? Object.fromEntries(new Headers(init.headers)) : undefined,
       data: init?.body
     })
 

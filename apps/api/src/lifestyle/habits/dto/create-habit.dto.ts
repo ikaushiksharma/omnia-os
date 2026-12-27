@@ -1,4 +1,5 @@
 import {
+  HABIT_CATEGORY_MAX,
   HABIT_COLORS,
   HABIT_DESCRIPTION_MAX,
   HABIT_FREQUENCIES,
@@ -94,6 +95,11 @@ export class CreateHabitDto {
   @IsString()
   @MaxLength(40)
   presetKey?: string | null
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(HABIT_CATEGORY_MAX)
+  category?: string | null
 
   /** `null` removes the habit's reminder. */
   @IsOptional()

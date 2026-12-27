@@ -45,9 +45,8 @@ export function RecurrencePicker({ value, onChange }: RecurrencePickerProps) {
     setOpen(false)
   }
 
-  const rule = value ? describeRule(value) : 'Does not repeat'
-  const label = rule.charAt(0).toUpperCase() + rule.slice(1)
-  const unit = type === 'daily' ? 'day(s)' : type === 'weekly' ? 'week(s)' : 'month(s)'
+  const label = value ? describeRule(value) : 'Does not repeat'
+  const unit = `${type === 'daily' ? 'day' : type === 'weekly' ? 'week' : 'month'}${interval === 1 ? '' : 's'}`
 
   return (
     <div className="inline-flex items-center gap-1">
@@ -181,27 +180,17 @@ export function RecurrencePicker({ value, onChange }: RecurrencePickerProps) {
   )
 }
 
-function describeRule(rule: RecurrenceRule): string {
-  const { type, interval, daysOfWeek } = rule
-  const every = interval === 1 ? '' : `every ${interval} `
-  if (type === 'daily') return interval === 1 ? 'Daily' : `Every ${interval} days`
-  if (type === 'weekly') {
-    if (!daysOfWeek?.length) return interval === 1 ? 'Weekly' : `Every ${interval} weeks`
-    const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
-    const days = daysOfWeek.map((d: number) => dayNames[d]).join(', ')
-    return `${every}week on ${days}`
-  }
-  if (type === 'monthly') {
-    const day = rule.dayOfMonth
-    return `${every}month${day ? ` on the ${day}${ordinal(day)}` : 'ly'}`
-  }
-  return 'Recurring'
-}
+const pluralRules = new Intl.PluralRules('en', { type: 'ordinal' })
+const SUFFIX: Record<string, string> = { one: 'st', two: 'nd', few: 'rd', other: 'th' }
 
-function ordinal(n: number): string {
-  const s = ['th', 'st', 'nd', 'rd'] as const
-  const v = n % 100
-  const byTens = s[(((v - 20) % 10) + 4) % 4]
-  const byOnes = s[v]
-  return byTens ?? byOnes ?? 'th'
+export function describeRule({ type, interval, daysOfWeek, dayOfMonth }: RecurrenceRule): string {
+  const unit = type === 'daily' ? 'day' : type === 'weekly' ? 'week' : 'month'
+  const every = interval === 1 ? `Every ${unit}` : `Every ${interval} ${unit}s`
+  if (type === 'weekly' && daysOfWeek?.length) {
+    return `${every} on ${daysOfWeek.map((d) => DAY_NAMES[d]?.slice(0, 3)).join(', ')}`
+  }
+  if (type === 'monthly' && dayOfMonth) {
+    return `${every} on the ${dayOfMonth}${SUFFIX[pluralRules.select(dayOfMonth)]}`
+  }
+  return every
 }

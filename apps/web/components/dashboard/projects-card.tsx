@@ -21,7 +21,7 @@ export function ProjectsCard({
   const shown = projects.slice(0, 5)
 
   return (
-    <DashCard className="min-h-[280px]">
+    <DashCard>
       <CardHead
         title="Projects"
         description={
@@ -65,6 +65,7 @@ export function ProjectsCard({
             <li key={project.id}>
               <Link
                 href={`/productivity/projects/${project.id}`}
+                prefetch
                 className="block rounded-lg px-3 py-2.5 transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <div className="mb-2 flex items-center gap-2">

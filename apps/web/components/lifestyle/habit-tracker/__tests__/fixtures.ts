@@ -18,6 +18,8 @@ export function makeHabit(overrides: Partial<Habit> = {}): Habit {
     position: 0,
     archivedAt: null,
     presetKey: null,
+    category: null,
+    pauses: [],
     reminder: null,
     createdAt: '2026-09-01T00:00:00Z',
     updatedAt: '2026-09-01T00:00:00Z',

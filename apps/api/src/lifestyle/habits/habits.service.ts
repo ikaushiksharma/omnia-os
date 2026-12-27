@@ -8,6 +8,7 @@ import {
   endOfMonthKey,
   HABIT_LOG_RANGE_MAX_DAYS,
   type HabitFrequency,
+  type HabitPause,
   type HabitType,
   indexLogs,
   isDueOn,
@@ -15,6 +16,7 @@ import {
   maxDayKey,
   needsAttention,
   outcomeOn,
+  resumedPauses,
   startOfMonthKey,
   summarize,
   weekdayOf,
@@ -25,6 +27,7 @@ import { PrismaService } from '../../common/prisma/prisma.service'
 import { Prisma } from '../../generated/prisma/client'
 import type { CreateHabitDto } from './dto/create-habit.dto'
 import type { DayQueryDto, RangeQueryDto } from './dto/habit-queries.dto'
+import type { PauseHabitsDto } from './dto/pause-habits.dto'
 import type { UpdateHabitDto } from './dto/update-habit.dto'
 import { HabitLogsService, LOG_SELECT, STREAK_WINDOW_DAYS } from './habit-logs.service'
 import { HabitRemindersService } from './habit-reminders.service'
@@ -138,7 +141,8 @@ export class HabitsService {
           timeOfDay: dto.timeOfDay ?? 'anytime',
           startDate: dto.startDate ?? today,
           position: (_max.position ?? -1) + 1,
-          presetKey: dto.presetKey || null
+          presetKey: dto.presetKey || null,
+          category: dto.category?.trim() || null
         }
       })
       if (dto.reminder) await this.reminders.upsert(userId, created.id, dto.reminder, tx)
@@ -173,6 +177,7 @@ export class HabitsService {
           ...('color' in patch && { color: patch.color || null }),
           ...(patch.timeOfDay && { timeOfDay: patch.timeOfDay }),
           ...(patch.startDate && { startDate: patch.startDate }),
+          ...('category' in patch && { category: patch.category?.trim() || null }),
           ...('presetKey' in patch && { presetKey: patch.presetKey || null }),
           type: merged.type,
           frequencyType: merged.frequencyType,
@@ -211,6 +216,36 @@ export class HabitsService {
     if (owned !== unique.length) throw new NotFoundException('One or more habits not found')
     await this.prisma.$transaction(
       unique.map((id, position) => this.prisma.habit.update({ where: { id }, data: { position } }))
+    )
+    return this.list(userId)
+  }
+
+  /** Pauses habits for a while. Their streaks wait, and they leave the daily list. */
+  pause(userId: string, { ids, from, to }: PauseHabitsDto) {
+    if (to && to < from) throw new BadRequestException('The break ends before it starts')
+    return this.changePauses(userId, ids, (pauses) => [...pauses, { from, to: to ?? null }])
+  }
+
+  async resume(userId: string, ids: string[]) {
+    const today = await this.clock.todayOf(userId)
+    return this.changePauses(userId, ids, (pauses) => resumedPauses(pauses, today))
+  }
+
+  private async changePauses(
+    userId: string,
+    ids: string[],
+    change: (pauses: HabitPause[]) => HabitPause[]
+  ): Promise<HabitDto[]> {
+    const habits = await this.prisma.habit.findMany({ where: { userId, id: { in: ids } } })
+    await this.prisma.$transaction(
+      habits.map((h) =>
+        this.prisma.habit.update({
+          where: { id: h.id },
+          data: {
+            pauses: change(toSchedule(h).pauses ?? []) as unknown as Prisma.InputJsonValue
+          }
+        })
+      )
     )
     return this.list(userId)
   }

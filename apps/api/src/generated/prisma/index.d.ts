@@ -16455,6 +16455,7 @@ export namespace Prisma {
     name: string | null
     description: string | null
     color: string | null
+    isInbox: boolean | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -16465,6 +16466,7 @@ export namespace Prisma {
     name: string | null
     description: string | null
     color: string | null
+    isInbox: boolean | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -16475,6 +16477,7 @@ export namespace Prisma {
     name: number
     description: number
     color: number
+    isInbox: number
     createdAt: number
     updatedAt: number
     _all: number
@@ -16487,6 +16490,7 @@ export namespace Prisma {
     name?: true
     description?: true
     color?: true
+    isInbox?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -16497,6 +16501,7 @@ export namespace Prisma {
     name?: true
     description?: true
     color?: true
+    isInbox?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -16507,6 +16512,7 @@ export namespace Prisma {
     name?: true
     description?: true
     color?: true
+    isInbox?: true
     createdAt?: true
     updatedAt?: true
     _all?: true
@@ -16590,6 +16596,7 @@ export namespace Prisma {
     name: string
     description: string | null
     color: string
+    isInbox: boolean
     createdAt: Date
     updatedAt: Date
     _count: ProjectCountAggregateOutputType | null
@@ -16617,6 +16624,7 @@ export namespace Prisma {
     name?: boolean
     description?: boolean
     color?: boolean
+    isInbox?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     columns?: boolean | Project$columnsArgs<ExtArgs>
@@ -16630,6 +16638,7 @@ export namespace Prisma {
     name?: boolean
     description?: boolean
     color?: boolean
+    isInbox?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }, ExtArgs["result"]["project"]>
@@ -16640,6 +16649,7 @@ export namespace Prisma {
     name?: boolean
     description?: boolean
     color?: boolean
+    isInbox?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }, ExtArgs["result"]["project"]>
@@ -16650,11 +16660,12 @@ export namespace Prisma {
     name?: boolean
     description?: boolean
     color?: boolean
+    isInbox?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type ProjectOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "name" | "description" | "color" | "createdAt" | "updatedAt", ExtArgs["result"]["project"]>
+  export type ProjectOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "name" | "description" | "color" | "isInbox" | "createdAt" | "updatedAt", ExtArgs["result"]["project"]>
   export type ProjectInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     columns?: boolean | Project$columnsArgs<ExtArgs>
     tasks?: boolean | Project$tasksArgs<ExtArgs>
@@ -16675,6 +16686,10 @@ export namespace Prisma {
       name: string
       description: string | null
       color: string
+      /**
+       * Holds personal tasks. Hidden from the projects list and never deletable.
+       */
+      isInbox: boolean
       createdAt: Date
       updatedAt: Date
     }, ExtArgs["result"]["project"]>
@@ -17107,6 +17122,7 @@ export namespace Prisma {
     readonly name: FieldRef<"Project", 'String'>
     readonly description: FieldRef<"Project", 'String'>
     readonly color: FieldRef<"Project", 'String'>
+    readonly isInbox: FieldRef<"Project", 'Boolean'>
     readonly createdAt: FieldRef<"Project", 'DateTime'>
     readonly updatedAt: FieldRef<"Project", 'DateTime'>
   }
@@ -18735,10 +18751,12 @@ export namespace Prisma {
 
   export type TaskAvgAggregateOutputType = {
     position: number | null
+    dayOrder: number | null
   }
 
   export type TaskSumAggregateOutputType = {
     position: number | null
+    dayOrder: number | null
   }
 
   export type TaskMinAggregateOutputType = {
@@ -18750,7 +18768,9 @@ export namespace Prisma {
     description: string | null
     priority: string | null
     dueDate: Date | null
+    dueTime: string | null
     position: number | null
+    dayOrder: number | null
     createdAt: Date | null
     updatedAt: Date | null
     notes: string | null
@@ -18771,7 +18791,9 @@ export namespace Prisma {
     description: string | null
     priority: string | null
     dueDate: Date | null
+    dueTime: string | null
     position: number | null
+    dayOrder: number | null
     createdAt: Date | null
     updatedAt: Date | null
     notes: string | null
@@ -18792,7 +18814,10 @@ export namespace Prisma {
     description: number
     priority: number
     dueDate: number
+    dueTime: number
     position: number
+    dayOrder: number
+    subtasks: number
     labels: number
     createdAt: number
     updatedAt: number
@@ -18810,10 +18835,12 @@ export namespace Prisma {
 
   export type TaskAvgAggregateInputType = {
     position?: true
+    dayOrder?: true
   }
 
   export type TaskSumAggregateInputType = {
     position?: true
+    dayOrder?: true
   }
 
   export type TaskMinAggregateInputType = {
@@ -18825,7 +18852,9 @@ export namespace Prisma {
     description?: true
     priority?: true
     dueDate?: true
+    dueTime?: true
     position?: true
+    dayOrder?: true
     createdAt?: true
     updatedAt?: true
     notes?: true
@@ -18846,7 +18875,9 @@ export namespace Prisma {
     description?: true
     priority?: true
     dueDate?: true
+    dueTime?: true
     position?: true
+    dayOrder?: true
     createdAt?: true
     updatedAt?: true
     notes?: true
@@ -18867,7 +18898,10 @@ export namespace Prisma {
     description?: true
     priority?: true
     dueDate?: true
+    dueTime?: true
     position?: true
+    dayOrder?: true
+    subtasks?: true
     labels?: true
     createdAt?: true
     updatedAt?: true
@@ -18977,7 +19011,10 @@ export namespace Prisma {
     description: string | null
     priority: string
     dueDate: Date | null
+    dueTime: string | null
     position: number
+    dayOrder: number
+    subtasks: JsonValue
     labels: string[]
     createdAt: Date
     updatedAt: Date
@@ -19019,7 +19056,10 @@ export namespace Prisma {
     description?: boolean
     priority?: boolean
     dueDate?: boolean
+    dueTime?: boolean
     position?: boolean
+    dayOrder?: boolean
+    subtasks?: boolean
     labels?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -19047,7 +19087,10 @@ export namespace Prisma {
     description?: boolean
     priority?: boolean
     dueDate?: boolean
+    dueTime?: boolean
     position?: boolean
+    dayOrder?: boolean
+    subtasks?: boolean
     labels?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -19073,7 +19116,10 @@ export namespace Prisma {
     description?: boolean
     priority?: boolean
     dueDate?: boolean
+    dueTime?: boolean
     position?: boolean
+    dayOrder?: boolean
+    subtasks?: boolean
     labels?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -19099,7 +19145,10 @@ export namespace Prisma {
     description?: boolean
     priority?: boolean
     dueDate?: boolean
+    dueTime?: boolean
     position?: boolean
+    dayOrder?: boolean
+    subtasks?: boolean
     labels?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -19113,7 +19162,7 @@ export namespace Prisma {
     recurrenceRule?: boolean
   }
 
-  export type TaskOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "projectId" | "columnId" | "userId" | "title" | "description" | "priority" | "dueDate" | "position" | "labels" | "createdAt" | "updatedAt" | "notes" | "completedAt" | "isImportant" | "isRecurring" | "isUrgent" | "myDayDate" | "recurrenceParentId" | "recurrenceRule", ExtArgs["result"]["task"]>
+  export type TaskOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "projectId" | "columnId" | "userId" | "title" | "description" | "priority" | "dueDate" | "dueTime" | "position" | "dayOrder" | "subtasks" | "labels" | "createdAt" | "updatedAt" | "notes" | "completedAt" | "isImportant" | "isRecurring" | "isUrgent" | "myDayDate" | "recurrenceParentId" | "recurrenceRule", ExtArgs["result"]["task"]>
   export type TaskInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     column?: boolean | ColumnDefaultArgs<ExtArgs>
     project?: boolean | ProjectDefaultArgs<ExtArgs>
@@ -19149,7 +19198,19 @@ export namespace Prisma {
       description: string | null
       priority: string
       dueDate: Date | null
+      /**
+       * "HH:mm" on the due day, in the user's own zone.
+       */
+      dueTime: string | null
       position: number
+      /**
+       * Place in My Day. `position` is the place in a board column.
+       */
+      dayOrder: number
+      /**
+       * [{ id, title, done }]
+       */
+      subtasks: Prisma.JsonValue
       labels: string[]
       createdAt: Date
       updatedAt: Date
@@ -19596,7 +19657,10 @@ export namespace Prisma {
     readonly description: FieldRef<"Task", 'String'>
     readonly priority: FieldRef<"Task", 'String'>
     readonly dueDate: FieldRef<"Task", 'DateTime'>
+    readonly dueTime: FieldRef<"Task", 'String'>
     readonly position: FieldRef<"Task", 'Int'>
+    readonly dayOrder: FieldRef<"Task", 'Int'>
+    readonly subtasks: FieldRef<"Task", 'Json'>
     readonly labels: FieldRef<"Task", 'String[]'>
     readonly createdAt: FieldRef<"Task", 'DateTime'>
     readonly updatedAt: FieldRef<"Task", 'DateTime'>
@@ -20111,6 +20175,7 @@ export namespace Prisma {
     position: number | null
     archivedAt: Date | null
     presetKey: string | null
+    category: string | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -20132,6 +20197,7 @@ export namespace Prisma {
     position: number | null
     archivedAt: Date | null
     presetKey: string | null
+    category: string | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -20154,6 +20220,8 @@ export namespace Prisma {
     position: number
     archivedAt: number
     presetKey: number
+    category: number
+    pauses: number
     createdAt: number
     updatedAt: number
     _all: number
@@ -20189,6 +20257,7 @@ export namespace Prisma {
     position?: true
     archivedAt?: true
     presetKey?: true
+    category?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -20210,6 +20279,7 @@ export namespace Prisma {
     position?: true
     archivedAt?: true
     presetKey?: true
+    category?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -20232,6 +20302,8 @@ export namespace Prisma {
     position?: true
     archivedAt?: true
     presetKey?: true
+    category?: true
+    pauses?: true
     createdAt?: true
     updatedAt?: true
     _all?: true
@@ -20341,6 +20413,8 @@ export namespace Prisma {
     position: number
     archivedAt: Date | null
     presetKey: string | null
+    category: string | null
+    pauses: JsonValue
     createdAt: Date
     updatedAt: Date
     _count: HabitCountAggregateOutputType | null
@@ -20382,6 +20456,8 @@ export namespace Prisma {
     position?: boolean
     archivedAt?: boolean
     presetKey?: boolean
+    category?: boolean
+    pauses?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     user?: boolean | UserDefaultArgs<ExtArgs>
@@ -20408,6 +20484,8 @@ export namespace Prisma {
     position?: boolean
     archivedAt?: boolean
     presetKey?: boolean
+    category?: boolean
+    pauses?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     user?: boolean | UserDefaultArgs<ExtArgs>
@@ -20431,6 +20509,8 @@ export namespace Prisma {
     position?: boolean
     archivedAt?: boolean
     presetKey?: boolean
+    category?: boolean
+    pauses?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     user?: boolean | UserDefaultArgs<ExtArgs>
@@ -20454,11 +20534,13 @@ export namespace Prisma {
     position?: boolean
     archivedAt?: boolean
     presetKey?: boolean
+    category?: boolean
+    pauses?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type HabitOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "name" | "description" | "icon" | "color" | "type" | "targetValue" | "unit" | "stepValue" | "frequencyType" | "frequencyValues" | "timeOfDay" | "startDate" | "position" | "archivedAt" | "presetKey" | "createdAt" | "updatedAt", ExtArgs["result"]["habit"]>
+  export type HabitOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "name" | "description" | "icon" | "color" | "type" | "targetValue" | "unit" | "stepValue" | "frequencyType" | "frequencyValues" | "timeOfDay" | "startDate" | "position" | "archivedAt" | "presetKey" | "category" | "pauses" | "createdAt" | "updatedAt", ExtArgs["result"]["habit"]>
   export type HabitInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     user?: boolean | UserDefaultArgs<ExtArgs>
     logs?: boolean | Habit$logsArgs<ExtArgs>
@@ -20509,6 +20591,14 @@ export namespace Prisma {
       position: number
       archivedAt: Date | null
       presetKey: string | null
+      /**
+       * Free text the user groups and filters by, e.g. "Health".
+       */
+      category: string | null
+      /**
+       * [{ from, to }] days that protect the streak; `to` is null while a break is open.
+       */
+      pauses: Prisma.JsonValue
       createdAt: Date
       updatedAt: Date
     }, ExtArgs["result"]["habit"]>
@@ -20954,6 +21044,8 @@ export namespace Prisma {
     readonly position: FieldRef<"Habit", 'Int'>
     readonly archivedAt: FieldRef<"Habit", 'DateTime'>
     readonly presetKey: FieldRef<"Habit", 'String'>
+    readonly category: FieldRef<"Habit", 'String'>
+    readonly pauses: FieldRef<"Habit", 'Json'>
     readonly createdAt: FieldRef<"Habit", 'DateTime'>
     readonly updatedAt: FieldRef<"Habit", 'DateTime'>
   }
@@ -27065,10 +27157,12 @@ export namespace Prisma {
     id: string | null
     userId: string | null
     taskId: string | null
+    habitId: string | null
     startedAt: Date | null
     endedAt: Date | null
     durationSeconds: number | null
     sessionType: string | null
+    completed: boolean | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -27077,10 +27171,12 @@ export namespace Prisma {
     id: string | null
     userId: string | null
     taskId: string | null
+    habitId: string | null
     startedAt: Date | null
     endedAt: Date | null
     durationSeconds: number | null
     sessionType: string | null
+    completed: boolean | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -27089,10 +27185,12 @@ export namespace Prisma {
     id: number
     userId: number
     taskId: number
+    habitId: number
     startedAt: number
     endedAt: number
     durationSeconds: number
     sessionType: number
+    completed: number
     createdAt: number
     updatedAt: number
     _all: number
@@ -27111,10 +27209,12 @@ export namespace Prisma {
     id?: true
     userId?: true
     taskId?: true
+    habitId?: true
     startedAt?: true
     endedAt?: true
     durationSeconds?: true
     sessionType?: true
+    completed?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -27123,10 +27223,12 @@ export namespace Prisma {
     id?: true
     userId?: true
     taskId?: true
+    habitId?: true
     startedAt?: true
     endedAt?: true
     durationSeconds?: true
     sessionType?: true
+    completed?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -27135,10 +27237,12 @@ export namespace Prisma {
     id?: true
     userId?: true
     taskId?: true
+    habitId?: true
     startedAt?: true
     endedAt?: true
     durationSeconds?: true
     sessionType?: true
+    completed?: true
     createdAt?: true
     updatedAt?: true
     _all?: true
@@ -27234,10 +27338,12 @@ export namespace Prisma {
     id: string
     userId: string
     taskId: string | null
+    habitId: string | null
     startedAt: Date
     endedAt: Date | null
     durationSeconds: number | null
     sessionType: string
+    completed: boolean
     createdAt: Date
     updatedAt: Date
     _count: FocusSessionCountAggregateOutputType | null
@@ -27265,10 +27371,12 @@ export namespace Prisma {
     id?: boolean
     userId?: boolean
     taskId?: boolean
+    habitId?: boolean
     startedAt?: boolean
     endedAt?: boolean
     durationSeconds?: boolean
     sessionType?: boolean
+    completed?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     user?: boolean | UserDefaultArgs<ExtArgs>
@@ -27278,10 +27386,12 @@ export namespace Prisma {
     id?: boolean
     userId?: boolean
     taskId?: boolean
+    habitId?: boolean
     startedAt?: boolean
     endedAt?: boolean
     durationSeconds?: boolean
     sessionType?: boolean
+    completed?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     user?: boolean | UserDefaultArgs<ExtArgs>
@@ -27291,10 +27401,12 @@ export namespace Prisma {
     id?: boolean
     userId?: boolean
     taskId?: boolean
+    habitId?: boolean
     startedAt?: boolean
     endedAt?: boolean
     durationSeconds?: boolean
     sessionType?: boolean
+    completed?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     user?: boolean | UserDefaultArgs<ExtArgs>
@@ -27304,15 +27416,17 @@ export namespace Prisma {
     id?: boolean
     userId?: boolean
     taskId?: boolean
+    habitId?: boolean
     startedAt?: boolean
     endedAt?: boolean
     durationSeconds?: boolean
     sessionType?: boolean
+    completed?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type FocusSessionOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "taskId" | "startedAt" | "endedAt" | "durationSeconds" | "sessionType" | "createdAt" | "updatedAt", ExtArgs["result"]["focusSession"]>
+  export type FocusSessionOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "taskId" | "habitId" | "startedAt" | "endedAt" | "durationSeconds" | "sessionType" | "completed" | "createdAt" | "updatedAt", ExtArgs["result"]["focusSession"]>
   export type FocusSessionInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     user?: boolean | UserDefaultArgs<ExtArgs>
   }
@@ -27332,10 +27446,15 @@ export namespace Prisma {
       id: string
       userId: string
       taskId: string | null
+      habitId: string | null
       startedAt: Date
       endedAt: Date | null
       durationSeconds: number | null
       sessionType: string
+      /**
+       * Ran to the end, rather than stopped early.
+       */
+      completed: boolean
       createdAt: Date
       updatedAt: Date
     }, ExtArgs["result"]["focusSession"]>
@@ -27765,10 +27884,12 @@ export namespace Prisma {
     readonly id: FieldRef<"FocusSession", 'String'>
     readonly userId: FieldRef<"FocusSession", 'String'>
     readonly taskId: FieldRef<"FocusSession", 'String'>
+    readonly habitId: FieldRef<"FocusSession", 'String'>
     readonly startedAt: FieldRef<"FocusSession", 'DateTime'>
     readonly endedAt: FieldRef<"FocusSession", 'DateTime'>
     readonly durationSeconds: FieldRef<"FocusSession", 'Int'>
     readonly sessionType: FieldRef<"FocusSession", 'String'>
+    readonly completed: FieldRef<"FocusSession", 'Boolean'>
     readonly createdAt: FieldRef<"FocusSession", 'DateTime'>
     readonly updatedAt: FieldRef<"FocusSession", 'DateTime'>
   }
@@ -29491,6 +29612,7 @@ export namespace Prisma {
     name: 'name',
     description: 'description',
     color: 'color',
+    isInbox: 'isInbox',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
   };
@@ -29520,7 +29642,10 @@ export namespace Prisma {
     description: 'description',
     priority: 'priority',
     dueDate: 'dueDate',
+    dueTime: 'dueTime',
     position: 'position',
+    dayOrder: 'dayOrder',
+    subtasks: 'subtasks',
     labels: 'labels',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt',
@@ -29555,6 +29680,8 @@ export namespace Prisma {
     position: 'position',
     archivedAt: 'archivedAt',
     presetKey: 'presetKey',
+    category: 'category',
+    pauses: 'pauses',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
   };
@@ -29638,10 +29765,12 @@ export namespace Prisma {
     id: 'id',
     userId: 'userId',
     taskId: 'taskId',
+    habitId: 'habitId',
     startedAt: 'startedAt',
     endedAt: 'endedAt',
     durationSeconds: 'durationSeconds',
     sessionType: 'sessionType',
+    completed: 'completed',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
   };
@@ -30869,6 +30998,7 @@ export namespace Prisma {
     name?: StringFilter<"Project"> | string
     description?: StringNullableFilter<"Project"> | string | null
     color?: StringFilter<"Project"> | string
+    isInbox?: BoolFilter<"Project"> | boolean
     createdAt?: DateTimeFilter<"Project"> | Date | string
     updatedAt?: DateTimeFilter<"Project"> | Date | string
     columns?: ColumnListRelationFilter
@@ -30881,6 +31011,7 @@ export namespace Prisma {
     name?: SortOrder
     description?: SortOrderInput | SortOrder
     color?: SortOrder
+    isInbox?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     columns?: ColumnOrderByRelationAggregateInput
@@ -30896,6 +31027,7 @@ export namespace Prisma {
     name?: StringFilter<"Project"> | string
     description?: StringNullableFilter<"Project"> | string | null
     color?: StringFilter<"Project"> | string
+    isInbox?: BoolFilter<"Project"> | boolean
     createdAt?: DateTimeFilter<"Project"> | Date | string
     updatedAt?: DateTimeFilter<"Project"> | Date | string
     columns?: ColumnListRelationFilter
@@ -30908,6 +31040,7 @@ export namespace Prisma {
     name?: SortOrder
     description?: SortOrderInput | SortOrder
     color?: SortOrder
+    isInbox?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     _count?: ProjectCountOrderByAggregateInput
@@ -30924,6 +31057,7 @@ export namespace Prisma {
     name?: StringWithAggregatesFilter<"Project"> | string
     description?: StringNullableWithAggregatesFilter<"Project"> | string | null
     color?: StringWithAggregatesFilter<"Project"> | string
+    isInbox?: BoolWithAggregatesFilter<"Project"> | boolean
     createdAt?: DateTimeWithAggregatesFilter<"Project"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"Project"> | Date | string
   }
@@ -31010,7 +31144,10 @@ export namespace Prisma {
     description?: StringNullableFilter<"Task"> | string | null
     priority?: StringFilter<"Task"> | string
     dueDate?: DateTimeNullableFilter<"Task"> | Date | string | null
+    dueTime?: StringNullableFilter<"Task"> | string | null
     position?: IntFilter<"Task"> | number
+    dayOrder?: IntFilter<"Task"> | number
+    subtasks?: JsonFilter<"Task">
     labels?: StringNullableListFilter<"Task">
     createdAt?: DateTimeFilter<"Task"> | Date | string
     updatedAt?: DateTimeFilter<"Task"> | Date | string
@@ -31037,7 +31174,10 @@ export namespace Prisma {
     description?: SortOrderInput | SortOrder
     priority?: SortOrder
     dueDate?: SortOrderInput | SortOrder
+    dueTime?: SortOrderInput | SortOrder
     position?: SortOrder
+    dayOrder?: SortOrder
+    subtasks?: SortOrder
     labels?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -31067,7 +31207,10 @@ export namespace Prisma {
     description?: StringNullableFilter<"Task"> | string | null
     priority?: StringFilter<"Task"> | string
     dueDate?: DateTimeNullableFilter<"Task"> | Date | string | null
+    dueTime?: StringNullableFilter<"Task"> | string | null
     position?: IntFilter<"Task"> | number
+    dayOrder?: IntFilter<"Task"> | number
+    subtasks?: JsonFilter<"Task">
     labels?: StringNullableListFilter<"Task">
     createdAt?: DateTimeFilter<"Task"> | Date | string
     updatedAt?: DateTimeFilter<"Task"> | Date | string
@@ -31094,7 +31237,10 @@ export namespace Prisma {
     description?: SortOrderInput | SortOrder
     priority?: SortOrder
     dueDate?: SortOrderInput | SortOrder
+    dueTime?: SortOrderInput | SortOrder
     position?: SortOrder
+    dayOrder?: SortOrder
+    subtasks?: SortOrder
     labels?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -31125,7 +31271,10 @@ export namespace Prisma {
     description?: StringNullableWithAggregatesFilter<"Task"> | string | null
     priority?: StringWithAggregatesFilter<"Task"> | string
     dueDate?: DateTimeNullableWithAggregatesFilter<"Task"> | Date | string | null
+    dueTime?: StringNullableWithAggregatesFilter<"Task"> | string | null
     position?: IntWithAggregatesFilter<"Task"> | number
+    dayOrder?: IntWithAggregatesFilter<"Task"> | number
+    subtasks?: JsonWithAggregatesFilter<"Task">
     labels?: StringNullableListFilter<"Task">
     createdAt?: DateTimeWithAggregatesFilter<"Task"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"Task"> | Date | string
@@ -31160,6 +31309,8 @@ export namespace Prisma {
     position?: IntFilter<"Habit"> | number
     archivedAt?: DateTimeNullableFilter<"Habit"> | Date | string | null
     presetKey?: StringNullableFilter<"Habit"> | string | null
+    category?: StringNullableFilter<"Habit"> | string | null
+    pauses?: JsonFilter<"Habit">
     createdAt?: DateTimeFilter<"Habit"> | Date | string
     updatedAt?: DateTimeFilter<"Habit"> | Date | string
     user?: XOR<UserScalarRelationFilter, UserWhereInput>
@@ -31185,6 +31336,8 @@ export namespace Prisma {
     position?: SortOrder
     archivedAt?: SortOrderInput | SortOrder
     presetKey?: SortOrderInput | SortOrder
+    category?: SortOrderInput | SortOrder
+    pauses?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     user?: UserOrderByWithRelationInput
@@ -31213,6 +31366,8 @@ export namespace Prisma {
     position?: IntFilter<"Habit"> | number
     archivedAt?: DateTimeNullableFilter<"Habit"> | Date | string | null
     presetKey?: StringNullableFilter<"Habit"> | string | null
+    category?: StringNullableFilter<"Habit"> | string | null
+    pauses?: JsonFilter<"Habit">
     createdAt?: DateTimeFilter<"Habit"> | Date | string
     updatedAt?: DateTimeFilter<"Habit"> | Date | string
     user?: XOR<UserScalarRelationFilter, UserWhereInput>
@@ -31238,6 +31393,8 @@ export namespace Prisma {
     position?: SortOrder
     archivedAt?: SortOrderInput | SortOrder
     presetKey?: SortOrderInput | SortOrder
+    category?: SortOrderInput | SortOrder
+    pauses?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     _count?: HabitCountOrderByAggregateInput
@@ -31268,6 +31425,8 @@ export namespace Prisma {
     position?: IntWithAggregatesFilter<"Habit"> | number
     archivedAt?: DateTimeNullableWithAggregatesFilter<"Habit"> | Date | string | null
     presetKey?: StringNullableWithAggregatesFilter<"Habit"> | string | null
+    category?: StringNullableWithAggregatesFilter<"Habit"> | string | null
+    pauses?: JsonWithAggregatesFilter<"Habit">
     createdAt?: DateTimeWithAggregatesFilter<"Habit"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"Habit"> | Date | string
   }
@@ -31651,10 +31810,12 @@ export namespace Prisma {
     id?: StringFilter<"FocusSession"> | string
     userId?: StringFilter<"FocusSession"> | string
     taskId?: StringNullableFilter<"FocusSession"> | string | null
+    habitId?: StringNullableFilter<"FocusSession"> | string | null
     startedAt?: DateTimeFilter<"FocusSession"> | Date | string
     endedAt?: DateTimeNullableFilter<"FocusSession"> | Date | string | null
     durationSeconds?: IntNullableFilter<"FocusSession"> | number | null
     sessionType?: StringFilter<"FocusSession"> | string
+    completed?: BoolFilter<"FocusSession"> | boolean
     createdAt?: DateTimeFilter<"FocusSession"> | Date | string
     updatedAt?: DateTimeFilter<"FocusSession"> | Date | string
     user?: XOR<UserScalarRelationFilter, UserWhereInput>
@@ -31664,10 +31825,12 @@ export namespace Prisma {
     id?: SortOrder
     userId?: SortOrder
     taskId?: SortOrderInput | SortOrder
+    habitId?: SortOrderInput | SortOrder
     startedAt?: SortOrder
     endedAt?: SortOrderInput | SortOrder
     durationSeconds?: SortOrderInput | SortOrder
     sessionType?: SortOrder
+    completed?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     user?: UserOrderByWithRelationInput
@@ -31680,10 +31843,12 @@ export namespace Prisma {
     NOT?: FocusSessionWhereInput | FocusSessionWhereInput[]
     userId?: StringFilter<"FocusSession"> | string
     taskId?: StringNullableFilter<"FocusSession"> | string | null
+    habitId?: StringNullableFilter<"FocusSession"> | string | null
     startedAt?: DateTimeFilter<"FocusSession"> | Date | string
     endedAt?: DateTimeNullableFilter<"FocusSession"> | Date | string | null
     durationSeconds?: IntNullableFilter<"FocusSession"> | number | null
     sessionType?: StringFilter<"FocusSession"> | string
+    completed?: BoolFilter<"FocusSession"> | boolean
     createdAt?: DateTimeFilter<"FocusSession"> | Date | string
     updatedAt?: DateTimeFilter<"FocusSession"> | Date | string
     user?: XOR<UserScalarRelationFilter, UserWhereInput>
@@ -31693,10 +31858,12 @@ export namespace Prisma {
     id?: SortOrder
     userId?: SortOrder
     taskId?: SortOrderInput | SortOrder
+    habitId?: SortOrderInput | SortOrder
     startedAt?: SortOrder
     endedAt?: SortOrderInput | SortOrder
     durationSeconds?: SortOrderInput | SortOrder
     sessionType?: SortOrder
+    completed?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     _count?: FocusSessionCountOrderByAggregateInput
@@ -31713,10 +31880,12 @@ export namespace Prisma {
     id?: StringWithAggregatesFilter<"FocusSession"> | string
     userId?: StringWithAggregatesFilter<"FocusSession"> | string
     taskId?: StringNullableWithAggregatesFilter<"FocusSession"> | string | null
+    habitId?: StringNullableWithAggregatesFilter<"FocusSession"> | string | null
     startedAt?: DateTimeWithAggregatesFilter<"FocusSession"> | Date | string
     endedAt?: DateTimeNullableWithAggregatesFilter<"FocusSession"> | Date | string | null
     durationSeconds?: IntNullableWithAggregatesFilter<"FocusSession"> | number | null
     sessionType?: StringWithAggregatesFilter<"FocusSession"> | string
+    completed?: BoolWithAggregatesFilter<"FocusSession"> | boolean
     createdAt?: DateTimeWithAggregatesFilter<"FocusSession"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"FocusSession"> | Date | string
   }
@@ -32885,6 +33054,7 @@ export namespace Prisma {
     name: string
     description?: string | null
     color?: string
+    isInbox?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     columns?: ColumnCreateNestedManyWithoutProjectInput
@@ -32897,6 +33067,7 @@ export namespace Prisma {
     name: string
     description?: string | null
     color?: string
+    isInbox?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     columns?: ColumnUncheckedCreateNestedManyWithoutProjectInput
@@ -32909,6 +33080,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
     color?: StringFieldUpdateOperationsInput | string
+    isInbox?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     columns?: ColumnUpdateManyWithoutProjectNestedInput
@@ -32921,6 +33093,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
     color?: StringFieldUpdateOperationsInput | string
+    isInbox?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     columns?: ColumnUncheckedUpdateManyWithoutProjectNestedInput
@@ -32933,6 +33106,7 @@ export namespace Prisma {
     name: string
     description?: string | null
     color?: string
+    isInbox?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -32943,6 +33117,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
     color?: StringFieldUpdateOperationsInput | string
+    isInbox?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -32953,6 +33128,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
     color?: StringFieldUpdateOperationsInput | string
+    isInbox?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -33037,7 +33213,10 @@ export namespace Prisma {
     description?: string | null
     priority?: string
     dueDate?: Date | string | null
+    dueTime?: string | null
     position: number
+    dayOrder?: number
+    subtasks?: JsonNullValueInput | InputJsonValue
     labels?: TaskCreatelabelsInput | string[]
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -33063,7 +33242,10 @@ export namespace Prisma {
     description?: string | null
     priority?: string
     dueDate?: Date | string | null
+    dueTime?: string | null
     position: number
+    dayOrder?: number
+    subtasks?: JsonNullValueInput | InputJsonValue
     labels?: TaskCreatelabelsInput | string[]
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -33085,7 +33267,10 @@ export namespace Prisma {
     description?: NullableStringFieldUpdateOperationsInput | string | null
     priority?: StringFieldUpdateOperationsInput | string
     dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dueTime?: NullableStringFieldUpdateOperationsInput | string | null
     position?: IntFieldUpdateOperationsInput | number
+    dayOrder?: IntFieldUpdateOperationsInput | number
+    subtasks?: JsonNullValueInput | InputJsonValue
     labels?: TaskUpdatelabelsInput | string[]
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -33111,7 +33296,10 @@ export namespace Prisma {
     description?: NullableStringFieldUpdateOperationsInput | string | null
     priority?: StringFieldUpdateOperationsInput | string
     dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dueTime?: NullableStringFieldUpdateOperationsInput | string | null
     position?: IntFieldUpdateOperationsInput | number
+    dayOrder?: IntFieldUpdateOperationsInput | number
+    subtasks?: JsonNullValueInput | InputJsonValue
     labels?: TaskUpdatelabelsInput | string[]
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -33135,7 +33323,10 @@ export namespace Prisma {
     description?: string | null
     priority?: string
     dueDate?: Date | string | null
+    dueTime?: string | null
     position: number
+    dayOrder?: number
+    subtasks?: JsonNullValueInput | InputJsonValue
     labels?: TaskCreatelabelsInput | string[]
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -33156,7 +33347,10 @@ export namespace Prisma {
     description?: NullableStringFieldUpdateOperationsInput | string | null
     priority?: StringFieldUpdateOperationsInput | string
     dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dueTime?: NullableStringFieldUpdateOperationsInput | string | null
     position?: IntFieldUpdateOperationsInput | number
+    dayOrder?: IntFieldUpdateOperationsInput | number
+    subtasks?: JsonNullValueInput | InputJsonValue
     labels?: TaskUpdatelabelsInput | string[]
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -33178,7 +33372,10 @@ export namespace Prisma {
     description?: NullableStringFieldUpdateOperationsInput | string | null
     priority?: StringFieldUpdateOperationsInput | string
     dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dueTime?: NullableStringFieldUpdateOperationsInput | string | null
     position?: IntFieldUpdateOperationsInput | number
+    dayOrder?: IntFieldUpdateOperationsInput | number
+    subtasks?: JsonNullValueInput | InputJsonValue
     labels?: TaskUpdatelabelsInput | string[]
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -33209,6 +33406,8 @@ export namespace Prisma {
     position?: number
     archivedAt?: Date | string | null
     presetKey?: string | null
+    category?: string | null
+    pauses?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
     user: UserCreateNestedOneWithoutHabitsInput
@@ -33234,6 +33433,8 @@ export namespace Prisma {
     position?: number
     archivedAt?: Date | string | null
     presetKey?: string | null
+    category?: string | null
+    pauses?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
     logs?: HabitLogUncheckedCreateNestedManyWithoutHabitInput
@@ -33257,6 +33458,8 @@ export namespace Prisma {
     position?: IntFieldUpdateOperationsInput | number
     archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     presetKey?: NullableStringFieldUpdateOperationsInput | string | null
+    category?: NullableStringFieldUpdateOperationsInput | string | null
+    pauses?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     user?: UserUpdateOneRequiredWithoutHabitsNestedInput
@@ -33282,6 +33485,8 @@ export namespace Prisma {
     position?: IntFieldUpdateOperationsInput | number
     archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     presetKey?: NullableStringFieldUpdateOperationsInput | string | null
+    category?: NullableStringFieldUpdateOperationsInput | string | null
+    pauses?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     logs?: HabitLogUncheckedUpdateManyWithoutHabitNestedInput
@@ -33306,6 +33511,8 @@ export namespace Prisma {
     position?: number
     archivedAt?: Date | string | null
     presetKey?: string | null
+    category?: string | null
+    pauses?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -33327,6 +33534,8 @@ export namespace Prisma {
     position?: IntFieldUpdateOperationsInput | number
     archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     presetKey?: NullableStringFieldUpdateOperationsInput | string | null
+    category?: NullableStringFieldUpdateOperationsInput | string | null
+    pauses?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -33349,6 +33558,8 @@ export namespace Prisma {
     position?: IntFieldUpdateOperationsInput | number
     archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     presetKey?: NullableStringFieldUpdateOperationsInput | string | null
+    category?: NullableStringFieldUpdateOperationsInput | string | null
+    pauses?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -33748,10 +33959,12 @@ export namespace Prisma {
   export type FocusSessionCreateInput = {
     id?: string
     taskId?: string | null
+    habitId?: string | null
     startedAt?: Date | string
     endedAt?: Date | string | null
     durationSeconds?: number | null
     sessionType?: string
+    completed?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     user: UserCreateNestedOneWithoutFocusSessionsInput
@@ -33761,10 +33974,12 @@ export namespace Prisma {
     id?: string
     userId: string
     taskId?: string | null
+    habitId?: string | null
     startedAt?: Date | string
     endedAt?: Date | string | null
     durationSeconds?: number | null
     sessionType?: string
+    completed?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -33772,10 +33987,12 @@ export namespace Prisma {
   export type FocusSessionUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
     taskId?: NullableStringFieldUpdateOperationsInput | string | null
+    habitId?: NullableStringFieldUpdateOperationsInput | string | null
     startedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     endedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     durationSeconds?: NullableIntFieldUpdateOperationsInput | number | null
     sessionType?: StringFieldUpdateOperationsInput | string
+    completed?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     user?: UserUpdateOneRequiredWithoutFocusSessionsNestedInput
@@ -33785,10 +34002,12 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
     taskId?: NullableStringFieldUpdateOperationsInput | string | null
+    habitId?: NullableStringFieldUpdateOperationsInput | string | null
     startedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     endedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     durationSeconds?: NullableIntFieldUpdateOperationsInput | number | null
     sessionType?: StringFieldUpdateOperationsInput | string
+    completed?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -33797,10 +34016,12 @@ export namespace Prisma {
     id?: string
     userId: string
     taskId?: string | null
+    habitId?: string | null
     startedAt?: Date | string
     endedAt?: Date | string | null
     durationSeconds?: number | null
     sessionType?: string
+    completed?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -33808,10 +34029,12 @@ export namespace Prisma {
   export type FocusSessionUpdateManyMutationInput = {
     id?: StringFieldUpdateOperationsInput | string
     taskId?: NullableStringFieldUpdateOperationsInput | string | null
+    habitId?: NullableStringFieldUpdateOperationsInput | string | null
     startedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     endedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     durationSeconds?: NullableIntFieldUpdateOperationsInput | number | null
     sessionType?: StringFieldUpdateOperationsInput | string
+    completed?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -33820,10 +34043,12 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
     taskId?: NullableStringFieldUpdateOperationsInput | string | null
+    habitId?: NullableStringFieldUpdateOperationsInput | string | null
     startedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     endedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     durationSeconds?: NullableIntFieldUpdateOperationsInput | number | null
     sessionType?: StringFieldUpdateOperationsInput | string
+    completed?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -34873,6 +35098,7 @@ export namespace Prisma {
     name?: SortOrder
     description?: SortOrder
     color?: SortOrder
+    isInbox?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -34883,6 +35109,7 @@ export namespace Prisma {
     name?: SortOrder
     description?: SortOrder
     color?: SortOrder
+    isInbox?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -34893,6 +35120,7 @@ export namespace Prisma {
     name?: SortOrder
     description?: SortOrder
     color?: SortOrder
+    isInbox?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -34982,7 +35210,10 @@ export namespace Prisma {
     description?: SortOrder
     priority?: SortOrder
     dueDate?: SortOrder
+    dueTime?: SortOrder
     position?: SortOrder
+    dayOrder?: SortOrder
+    subtasks?: SortOrder
     labels?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -34998,6 +35229,7 @@ export namespace Prisma {
 
   export type TaskAvgOrderByAggregateInput = {
     position?: SortOrder
+    dayOrder?: SortOrder
   }
 
   export type TaskMaxOrderByAggregateInput = {
@@ -35009,7 +35241,9 @@ export namespace Prisma {
     description?: SortOrder
     priority?: SortOrder
     dueDate?: SortOrder
+    dueTime?: SortOrder
     position?: SortOrder
+    dayOrder?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     notes?: SortOrder
@@ -35030,7 +35264,9 @@ export namespace Prisma {
     description?: SortOrder
     priority?: SortOrder
     dueDate?: SortOrder
+    dueTime?: SortOrder
     position?: SortOrder
+    dayOrder?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     notes?: SortOrder
@@ -35044,6 +35280,7 @@ export namespace Prisma {
 
   export type TaskSumOrderByAggregateInput = {
     position?: SortOrder
+    dayOrder?: SortOrder
   }
   export type JsonNullableWithAggregatesFilter<$PrismaModel = never> =
     | PatchUndefined<
@@ -35122,6 +35359,8 @@ export namespace Prisma {
     position?: SortOrder
     archivedAt?: SortOrder
     presetKey?: SortOrder
+    category?: SortOrder
+    pauses?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -35149,6 +35388,7 @@ export namespace Prisma {
     position?: SortOrder
     archivedAt?: SortOrder
     presetKey?: SortOrder
+    category?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -35170,6 +35410,7 @@ export namespace Prisma {
     position?: SortOrder
     archivedAt?: SortOrder
     presetKey?: SortOrder
+    category?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -35467,10 +35708,12 @@ export namespace Prisma {
     id?: SortOrder
     userId?: SortOrder
     taskId?: SortOrder
+    habitId?: SortOrder
     startedAt?: SortOrder
     endedAt?: SortOrder
     durationSeconds?: SortOrder
     sessionType?: SortOrder
+    completed?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -35483,10 +35726,12 @@ export namespace Prisma {
     id?: SortOrder
     userId?: SortOrder
     taskId?: SortOrder
+    habitId?: SortOrder
     startedAt?: SortOrder
     endedAt?: SortOrder
     durationSeconds?: SortOrder
     sessionType?: SortOrder
+    completed?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -35495,10 +35740,12 @@ export namespace Prisma {
     id?: SortOrder
     userId?: SortOrder
     taskId?: SortOrder
+    habitId?: SortOrder
     startedAt?: SortOrder
     endedAt?: SortOrder
     durationSeconds?: SortOrder
     sessionType?: SortOrder
+    completed?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -37745,6 +37992,8 @@ export namespace Prisma {
     position?: number
     archivedAt?: Date | string | null
     presetKey?: string | null
+    category?: string | null
+    pauses?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
     logs?: HabitLogCreateNestedManyWithoutHabitInput
@@ -37768,6 +38017,8 @@ export namespace Prisma {
     position?: number
     archivedAt?: Date | string | null
     presetKey?: string | null
+    category?: string | null
+    pauses?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
     logs?: HabitLogUncheckedCreateNestedManyWithoutHabitInput
@@ -38028,10 +38279,12 @@ export namespace Prisma {
   export type FocusSessionCreateWithoutUserInput = {
     id?: string
     taskId?: string | null
+    habitId?: string | null
     startedAt?: Date | string
     endedAt?: Date | string | null
     durationSeconds?: number | null
     sessionType?: string
+    completed?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -38039,10 +38292,12 @@ export namespace Prisma {
   export type FocusSessionUncheckedCreateWithoutUserInput = {
     id?: string
     taskId?: string | null
+    habitId?: string | null
     startedAt?: Date | string
     endedAt?: Date | string | null
     durationSeconds?: number | null
     sessionType?: string
+    completed?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -38231,6 +38486,8 @@ export namespace Prisma {
     position?: IntFilter<"Habit"> | number
     archivedAt?: DateTimeNullableFilter<"Habit"> | Date | string | null
     presetKey?: StringNullableFilter<"Habit"> | string | null
+    category?: StringNullableFilter<"Habit"> | string | null
+    pauses?: JsonFilter<"Habit">
     createdAt?: DateTimeFilter<"Habit"> | Date | string
     updatedAt?: DateTimeFilter<"Habit"> | Date | string
   }
@@ -38479,10 +38736,12 @@ export namespace Prisma {
     id?: StringFilter<"FocusSession"> | string
     userId?: StringFilter<"FocusSession"> | string
     taskId?: StringNullableFilter<"FocusSession"> | string | null
+    habitId?: StringNullableFilter<"FocusSession"> | string | null
     startedAt?: DateTimeFilter<"FocusSession"> | Date | string
     endedAt?: DateTimeNullableFilter<"FocusSession"> | Date | string | null
     durationSeconds?: IntNullableFilter<"FocusSession"> | number | null
     sessionType?: StringFilter<"FocusSession"> | string
+    completed?: BoolFilter<"FocusSession"> | boolean
     createdAt?: DateTimeFilter<"FocusSession"> | Date | string
     updatedAt?: DateTimeFilter<"FocusSession"> | Date | string
   }
@@ -40088,7 +40347,10 @@ export namespace Prisma {
     description?: string | null
     priority?: string
     dueDate?: Date | string | null
+    dueTime?: string | null
     position: number
+    dayOrder?: number
+    subtasks?: JsonNullValueInput | InputJsonValue
     labels?: TaskCreatelabelsInput | string[]
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -40112,7 +40374,10 @@ export namespace Prisma {
     description?: string | null
     priority?: string
     dueDate?: Date | string | null
+    dueTime?: string | null
     position: number
+    dayOrder?: number
+    subtasks?: JsonNullValueInput | InputJsonValue
     labels?: TaskCreatelabelsInput | string[]
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -40194,7 +40459,10 @@ export namespace Prisma {
     description?: StringNullableFilter<"Task"> | string | null
     priority?: StringFilter<"Task"> | string
     dueDate?: DateTimeNullableFilter<"Task"> | Date | string | null
+    dueTime?: StringNullableFilter<"Task"> | string | null
     position?: IntFilter<"Task"> | number
+    dayOrder?: IntFilter<"Task"> | number
+    subtasks?: JsonFilter<"Task">
     labels?: StringNullableListFilter<"Task">
     createdAt?: DateTimeFilter<"Task"> | Date | string
     updatedAt?: DateTimeFilter<"Task"> | Date | string
@@ -40214,6 +40482,7 @@ export namespace Prisma {
     name: string
     description?: string | null
     color?: string
+    isInbox?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     tasks?: TaskCreateNestedManyWithoutProjectInput
@@ -40225,6 +40494,7 @@ export namespace Prisma {
     name: string
     description?: string | null
     color?: string
+    isInbox?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     tasks?: TaskUncheckedCreateNestedManyWithoutProjectInput
@@ -40242,7 +40512,10 @@ export namespace Prisma {
     description?: string | null
     priority?: string
     dueDate?: Date | string | null
+    dueTime?: string | null
     position: number
+    dayOrder?: number
+    subtasks?: JsonNullValueInput | InputJsonValue
     labels?: TaskCreatelabelsInput | string[]
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -40266,7 +40539,10 @@ export namespace Prisma {
     description?: string | null
     priority?: string
     dueDate?: Date | string | null
+    dueTime?: string | null
     position: number
+    dayOrder?: number
+    subtasks?: JsonNullValueInput | InputJsonValue
     labels?: TaskCreatelabelsInput | string[]
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -40308,6 +40584,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
     color?: StringFieldUpdateOperationsInput | string
+    isInbox?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     tasks?: TaskUpdateManyWithoutProjectNestedInput
@@ -40319,6 +40596,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
     color?: StringFieldUpdateOperationsInput | string
+    isInbox?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     tasks?: TaskUncheckedUpdateManyWithoutProjectNestedInput
@@ -40371,6 +40649,7 @@ export namespace Prisma {
     name: string
     description?: string | null
     color?: string
+    isInbox?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     columns?: ColumnCreateNestedManyWithoutProjectInput
@@ -40382,6 +40661,7 @@ export namespace Prisma {
     name: string
     description?: string | null
     color?: string
+    isInbox?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     columns?: ColumnUncheckedCreateNestedManyWithoutProjectInput
@@ -40399,7 +40679,10 @@ export namespace Prisma {
     description?: string | null
     priority?: string
     dueDate?: Date | string | null
+    dueTime?: string | null
     position: number
+    dayOrder?: number
+    subtasks?: JsonNullValueInput | InputJsonValue
     labels?: TaskCreatelabelsInput | string[]
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -40424,7 +40707,10 @@ export namespace Prisma {
     description?: string | null
     priority?: string
     dueDate?: Date | string | null
+    dueTime?: string | null
     position: number
+    dayOrder?: number
+    subtasks?: JsonNullValueInput | InputJsonValue
     labels?: TaskCreatelabelsInput | string[]
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -40450,7 +40736,10 @@ export namespace Prisma {
     description?: string | null
     priority?: string
     dueDate?: Date | string | null
+    dueTime?: string | null
     position: number
+    dayOrder?: number
+    subtasks?: JsonNullValueInput | InputJsonValue
     labels?: TaskCreatelabelsInput | string[]
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -40475,7 +40764,10 @@ export namespace Prisma {
     description?: string | null
     priority?: string
     dueDate?: Date | string | null
+    dueTime?: string | null
     position: number
+    dayOrder?: number
+    subtasks?: JsonNullValueInput | InputJsonValue
     labels?: TaskCreatelabelsInput | string[]
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -40547,6 +40839,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
     color?: StringFieldUpdateOperationsInput | string
+    isInbox?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     columns?: ColumnUpdateManyWithoutProjectNestedInput
@@ -40558,6 +40851,7 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
     color?: StringFieldUpdateOperationsInput | string
+    isInbox?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     columns?: ColumnUncheckedUpdateManyWithoutProjectNestedInput
@@ -40581,7 +40875,10 @@ export namespace Prisma {
     description?: NullableStringFieldUpdateOperationsInput | string | null
     priority?: StringFieldUpdateOperationsInput | string
     dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dueTime?: NullableStringFieldUpdateOperationsInput | string | null
     position?: IntFieldUpdateOperationsInput | number
+    dayOrder?: IntFieldUpdateOperationsInput | number
+    subtasks?: JsonNullValueInput | InputJsonValue
     labels?: TaskUpdatelabelsInput | string[]
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -40606,7 +40903,10 @@ export namespace Prisma {
     description?: NullableStringFieldUpdateOperationsInput | string | null
     priority?: StringFieldUpdateOperationsInput | string
     dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dueTime?: NullableStringFieldUpdateOperationsInput | string | null
     position?: IntFieldUpdateOperationsInput | number
+    dayOrder?: IntFieldUpdateOperationsInput | number
+    subtasks?: JsonNullValueInput | InputJsonValue
     labels?: TaskUpdatelabelsInput | string[]
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -40867,6 +41167,8 @@ export namespace Prisma {
     position?: number
     archivedAt?: Date | string | null
     presetKey?: string | null
+    category?: string | null
+    pauses?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
     user: UserCreateNestedOneWithoutHabitsInput
@@ -40891,6 +41193,8 @@ export namespace Prisma {
     position?: number
     archivedAt?: Date | string | null
     presetKey?: string | null
+    category?: string | null
+    pauses?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
     notificationSettings?: NotificationSettingsUncheckedCreateNestedManyWithoutHabitInput
@@ -40986,6 +41290,8 @@ export namespace Prisma {
     position?: IntFieldUpdateOperationsInput | number
     archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     presetKey?: NullableStringFieldUpdateOperationsInput | string | null
+    category?: NullableStringFieldUpdateOperationsInput | string | null
+    pauses?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     user?: UserUpdateOneRequiredWithoutHabitsNestedInput
@@ -41010,6 +41316,8 @@ export namespace Prisma {
     position?: IntFieldUpdateOperationsInput | number
     archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     presetKey?: NullableStringFieldUpdateOperationsInput | string | null
+    category?: NullableStringFieldUpdateOperationsInput | string | null
+    pauses?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     notificationSettings?: NotificationSettingsUncheckedUpdateManyWithoutHabitNestedInput
@@ -41152,6 +41460,8 @@ export namespace Prisma {
     position?: number
     archivedAt?: Date | string | null
     presetKey?: string | null
+    category?: string | null
+    pauses?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
     user: UserCreateNestedOneWithoutHabitsInput
@@ -41176,6 +41486,8 @@ export namespace Prisma {
     position?: number
     archivedAt?: Date | string | null
     presetKey?: string | null
+    category?: string | null
+    pauses?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
     logs?: HabitLogUncheckedCreateNestedManyWithoutHabitInput
@@ -41277,6 +41589,8 @@ export namespace Prisma {
     position?: IntFieldUpdateOperationsInput | number
     archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     presetKey?: NullableStringFieldUpdateOperationsInput | string | null
+    category?: NullableStringFieldUpdateOperationsInput | string | null
+    pauses?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     user?: UserUpdateOneRequiredWithoutHabitsNestedInput
@@ -41301,6 +41615,8 @@ export namespace Prisma {
     position?: IntFieldUpdateOperationsInput | number
     archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     presetKey?: NullableStringFieldUpdateOperationsInput | string | null
+    category?: NullableStringFieldUpdateOperationsInput | string | null
+    pauses?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     logs?: HabitLogUncheckedUpdateManyWithoutHabitNestedInput
@@ -42057,6 +42373,8 @@ export namespace Prisma {
     position?: number
     archivedAt?: Date | string | null
     presetKey?: string | null
+    category?: string | null
+    pauses?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -42145,10 +42463,12 @@ export namespace Prisma {
   export type FocusSessionCreateManyUserInput = {
     id?: string
     taskId?: string | null
+    habitId?: string | null
     startedAt?: Date | string
     endedAt?: Date | string | null
     durationSeconds?: number | null
     sessionType?: string
+    completed?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -42324,6 +42644,8 @@ export namespace Prisma {
     position?: IntFieldUpdateOperationsInput | number
     archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     presetKey?: NullableStringFieldUpdateOperationsInput | string | null
+    category?: NullableStringFieldUpdateOperationsInput | string | null
+    pauses?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     logs?: HabitLogUpdateManyWithoutHabitNestedInput
@@ -42347,6 +42669,8 @@ export namespace Prisma {
     position?: IntFieldUpdateOperationsInput | number
     archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     presetKey?: NullableStringFieldUpdateOperationsInput | string | null
+    category?: NullableStringFieldUpdateOperationsInput | string | null
+    pauses?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     logs?: HabitLogUncheckedUpdateManyWithoutHabitNestedInput
@@ -42370,6 +42694,8 @@ export namespace Prisma {
     position?: IntFieldUpdateOperationsInput | number
     archivedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     presetKey?: NullableStringFieldUpdateOperationsInput | string | null
+    category?: NullableStringFieldUpdateOperationsInput | string | null
+    pauses?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -42629,10 +42955,12 @@ export namespace Prisma {
   export type FocusSessionUpdateWithoutUserInput = {
     id?: StringFieldUpdateOperationsInput | string
     taskId?: NullableStringFieldUpdateOperationsInput | string | null
+    habitId?: NullableStringFieldUpdateOperationsInput | string | null
     startedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     endedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     durationSeconds?: NullableIntFieldUpdateOperationsInput | number | null
     sessionType?: StringFieldUpdateOperationsInput | string
+    completed?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -42640,10 +42968,12 @@ export namespace Prisma {
   export type FocusSessionUncheckedUpdateWithoutUserInput = {
     id?: StringFieldUpdateOperationsInput | string
     taskId?: NullableStringFieldUpdateOperationsInput | string | null
+    habitId?: NullableStringFieldUpdateOperationsInput | string | null
     startedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     endedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     durationSeconds?: NullableIntFieldUpdateOperationsInput | number | null
     sessionType?: StringFieldUpdateOperationsInput | string
+    completed?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -42651,10 +42981,12 @@ export namespace Prisma {
   export type FocusSessionUncheckedUpdateManyWithoutUserInput = {
     id?: StringFieldUpdateOperationsInput | string
     taskId?: NullableStringFieldUpdateOperationsInput | string | null
+    habitId?: NullableStringFieldUpdateOperationsInput | string | null
     startedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     endedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     durationSeconds?: NullableIntFieldUpdateOperationsInput | number | null
     sessionType?: StringFieldUpdateOperationsInput | string
+    completed?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -42994,7 +43326,10 @@ export namespace Prisma {
     description?: string | null
     priority?: string
     dueDate?: Date | string | null
+    dueTime?: string | null
     position: number
+    dayOrder?: number
+    subtasks?: JsonNullValueInput | InputJsonValue
     labels?: TaskCreatelabelsInput | string[]
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -43044,7 +43379,10 @@ export namespace Prisma {
     description?: NullableStringFieldUpdateOperationsInput | string | null
     priority?: StringFieldUpdateOperationsInput | string
     dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dueTime?: NullableStringFieldUpdateOperationsInput | string | null
     position?: IntFieldUpdateOperationsInput | number
+    dayOrder?: IntFieldUpdateOperationsInput | number
+    subtasks?: JsonNullValueInput | InputJsonValue
     labels?: TaskUpdatelabelsInput | string[]
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -43068,7 +43406,10 @@ export namespace Prisma {
     description?: NullableStringFieldUpdateOperationsInput | string | null
     priority?: StringFieldUpdateOperationsInput | string
     dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dueTime?: NullableStringFieldUpdateOperationsInput | string | null
     position?: IntFieldUpdateOperationsInput | number
+    dayOrder?: IntFieldUpdateOperationsInput | number
+    subtasks?: JsonNullValueInput | InputJsonValue
     labels?: TaskUpdatelabelsInput | string[]
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -43091,7 +43432,10 @@ export namespace Prisma {
     description?: NullableStringFieldUpdateOperationsInput | string | null
     priority?: StringFieldUpdateOperationsInput | string
     dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dueTime?: NullableStringFieldUpdateOperationsInput | string | null
     position?: IntFieldUpdateOperationsInput | number
+    dayOrder?: IntFieldUpdateOperationsInput | number
+    subtasks?: JsonNullValueInput | InputJsonValue
     labels?: TaskUpdatelabelsInput | string[]
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -43113,7 +43457,10 @@ export namespace Prisma {
     description?: string | null
     priority?: string
     dueDate?: Date | string | null
+    dueTime?: string | null
     position: number
+    dayOrder?: number
+    subtasks?: JsonNullValueInput | InputJsonValue
     labels?: TaskCreatelabelsInput | string[]
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -43134,7 +43481,10 @@ export namespace Prisma {
     description?: NullableStringFieldUpdateOperationsInput | string | null
     priority?: StringFieldUpdateOperationsInput | string
     dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dueTime?: NullableStringFieldUpdateOperationsInput | string | null
     position?: IntFieldUpdateOperationsInput | number
+    dayOrder?: IntFieldUpdateOperationsInput | number
+    subtasks?: JsonNullValueInput | InputJsonValue
     labels?: TaskUpdatelabelsInput | string[]
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -43158,7 +43508,10 @@ export namespace Prisma {
     description?: NullableStringFieldUpdateOperationsInput | string | null
     priority?: StringFieldUpdateOperationsInput | string
     dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dueTime?: NullableStringFieldUpdateOperationsInput | string | null
     position?: IntFieldUpdateOperationsInput | number
+    dayOrder?: IntFieldUpdateOperationsInput | number
+    subtasks?: JsonNullValueInput | InputJsonValue
     labels?: TaskUpdatelabelsInput | string[]
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -43181,7 +43534,10 @@ export namespace Prisma {
     description?: NullableStringFieldUpdateOperationsInput | string | null
     priority?: StringFieldUpdateOperationsInput | string
     dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dueTime?: NullableStringFieldUpdateOperationsInput | string | null
     position?: IntFieldUpdateOperationsInput | number
+    dayOrder?: IntFieldUpdateOperationsInput | number
+    subtasks?: JsonNullValueInput | InputJsonValue
     labels?: TaskUpdatelabelsInput | string[]
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -43204,7 +43560,10 @@ export namespace Prisma {
     description?: string | null
     priority?: string
     dueDate?: Date | string | null
+    dueTime?: string | null
     position: number
+    dayOrder?: number
+    subtasks?: JsonNullValueInput | InputJsonValue
     labels?: TaskCreatelabelsInput | string[]
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -43224,7 +43583,10 @@ export namespace Prisma {
     description?: NullableStringFieldUpdateOperationsInput | string | null
     priority?: StringFieldUpdateOperationsInput | string
     dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dueTime?: NullableStringFieldUpdateOperationsInput | string | null
     position?: IntFieldUpdateOperationsInput | number
+    dayOrder?: IntFieldUpdateOperationsInput | number
+    subtasks?: JsonNullValueInput | InputJsonValue
     labels?: TaskUpdatelabelsInput | string[]
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -43249,7 +43611,10 @@ export namespace Prisma {
     description?: NullableStringFieldUpdateOperationsInput | string | null
     priority?: StringFieldUpdateOperationsInput | string
     dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dueTime?: NullableStringFieldUpdateOperationsInput | string | null
     position?: IntFieldUpdateOperationsInput | number
+    dayOrder?: IntFieldUpdateOperationsInput | number
+    subtasks?: JsonNullValueInput | InputJsonValue
     labels?: TaskUpdatelabelsInput | string[]
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -43272,7 +43637,10 @@ export namespace Prisma {
     description?: NullableStringFieldUpdateOperationsInput | string | null
     priority?: StringFieldUpdateOperationsInput | string
     dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dueTime?: NullableStringFieldUpdateOperationsInput | string | null
     position?: IntFieldUpdateOperationsInput | number
+    dayOrder?: IntFieldUpdateOperationsInput | number
+    subtasks?: JsonNullValueInput | InputJsonValue
     labels?: TaskUpdatelabelsInput | string[]
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string

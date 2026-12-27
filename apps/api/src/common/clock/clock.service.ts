@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common'
 import { addDaysKey, type DayKey, diffDaysKey, isDayKey } from '@repo/core'
+import type { Prisma } from '../../generated/prisma/client'
 import { PrismaService } from '../prisma/prisma.service'
 import { resolveTimeZone, todayFor } from '../utils/dates'
 
@@ -19,16 +20,16 @@ export class ClockService {
     return new Date()
   }
 
-  async timezoneOf(userId: string): Promise<string> {
-    const user = await this.prisma.user.findUnique({
+  async timezoneOf(userId: string, db: Prisma.TransactionClient = this.prisma): Promise<string> {
+    const user = await db.user.findUnique({
       where: { id: userId },
       select: { timezone: true }
     })
     return resolveTimeZone(user?.timezone)
   }
 
-  async todayOf(userId: string): Promise<DayKey> {
-    return todayFor(await this.timezoneOf(userId), this.now())
+  async todayOf(userId: string, db?: Prisma.TransactionClient): Promise<DayKey> {
+    return todayFor(await this.timezoneOf(userId, db), this.now())
   }
 
   async resolveToday(userId: string, clientDate?: string | null): Promise<DayKey> {
@@ -40,7 +41,7 @@ export class ClockService {
   }
 
   /** The latest date a user may log against: tomorrow in their zone, to absorb zone drift. */
-  async latestLoggableDate(userId: string): Promise<DayKey> {
-    return addDaysKey(await this.todayOf(userId), 1)
+  async latestLoggableDate(userId: string, db?: Prisma.TransactionClient): Promise<DayKey> {
+    return addDaysKey(await this.todayOf(userId, db), 1)
   }
 }

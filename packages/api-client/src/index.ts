@@ -1,18 +1,17 @@
 export type { CalendarEvent } from './calendar'
 export { calendarApi } from './calendar'
-export { ApiError, apiFetch } from './client'
+export { ApiError, apiFetch, SESSION_ENDED } from './client'
 export type {
   ActivityMetric,
   ActivityPoint,
   ActivityResponse,
   ActivityTrends,
-  AgendaEntry,
   DailyBriefing,
   DashboardData,
+  DashboardEvent,
   DashboardProject,
   HeatmapDay,
-  MetricTrend,
-  TaskPriority
+  MetricTrend
 } from './dashboard'
 export { dashboardApi } from './dashboard'
 export type {
@@ -23,7 +22,7 @@ export type {
   SendEmailInput
 } from './email'
 export { emailApi } from './email'
-export type { DailyFocusStats, FocusSession, SessionType } from './focus'
+export type { FocusOverview, LogFocusInput } from './focus'
 export { focusApi } from './focus'
 export type {
   CreateHabitInput,
@@ -65,11 +64,10 @@ export {
   NOTE_HIGHLIGHT_START,
   notesApi
 } from './notes'
-export { idbPersister, queryClient } from './query-client'
+export { createIDBPersister, createQueryClient } from './query-client'
 export type { SearchCategory, SearchReference, SearchResponse } from './search'
 export { searchApi } from './search'
 export type {
-  CalendarTask,
   Column,
   CreateColumnInput,
   CreateProjectInput,
@@ -79,6 +77,7 @@ export type {
   Project,
   ProjectSummary,
   RecurrenceRule,
+  Subtask,
   Task,
   TaskWithProject,
   UpdateColumnInput,

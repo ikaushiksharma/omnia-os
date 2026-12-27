@@ -28,7 +28,7 @@ export function LibraryCard({
   const total = watchlist?.total ?? 0
 
   return (
-    <DashCard className="min-h-[280px]">
+    <DashCard>
       <CardHead
         title="Inbox & library"
         description={

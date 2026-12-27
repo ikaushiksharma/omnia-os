@@ -274,6 +274,7 @@ exports.Prisma.ProjectScalarFieldEnum = {
   name: 'name',
   description: 'description',
   color: 'color',
+  isInbox: 'isInbox',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
@@ -297,7 +298,10 @@ exports.Prisma.TaskScalarFieldEnum = {
   description: 'description',
   priority: 'priority',
   dueDate: 'dueDate',
+  dueTime: 'dueTime',
   position: 'position',
+  dayOrder: 'dayOrder',
+  subtasks: 'subtasks',
   labels: 'labels',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
@@ -329,6 +333,8 @@ exports.Prisma.HabitScalarFieldEnum = {
   position: 'position',
   archivedAt: 'archivedAt',
   presetKey: 'presetKey',
+  category: 'category',
+  pauses: 'pauses',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
@@ -394,10 +400,12 @@ exports.Prisma.FocusSessionScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
   taskId: 'taskId',
+  habitId: 'habitId',
   startedAt: 'startedAt',
   endedAt: 'endedAt',
   durationSeconds: 'durationSeconds',
   sessionType: 'sessionType',
+  completed: 'completed',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };

@@ -54,6 +54,7 @@ export type HabitColor = (typeof HABIT_COLORS)[number]
 export const HABIT_NAME_MAX = 80
 export const HABIT_DESCRIPTION_MAX = 500
 export const HABIT_UNIT_MAX = 24
+export const HABIT_CATEGORY_MAX = 40
 export const HABIT_LOG_NOTE_MAX = 1000
 /** How far back any single logs query may reach. */
 export const HABIT_LOG_RANGE_MAX_DAYS = 400

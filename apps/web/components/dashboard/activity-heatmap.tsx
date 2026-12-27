@@ -1,9 +1,10 @@
 'use client'
 
-import type { HeatmapDay } from '@repo/api-client'
+import type { DashboardData, HeatmapDay } from '@repo/api-client'
 import { Skeleton } from '@repo/ui/components/skeleton'
 import { CalendarRange } from 'lucide-react'
 import { type KeyboardEvent, useMemo, useRef, useState } from 'react'
+import { monthLabels, scrollToNewest } from '@/lib/heatmap'
 import { CardError, CardHead, DashCard, formatDayLabel, formatMinutes } from './shared'
 
 const LEVEL_COLORS = [
@@ -48,11 +49,13 @@ const KEY_STEP: Record<string, number> = { ArrowUp: -1, ArrowDown: 1, ArrowLeft:
 
 export function ActivityHeatmap({
   days,
+  streak,
   loading,
   error,
   onRetry
 }: {
   days: HeatmapDay[]
+  streak?: DashboardData['streak']
   loading: boolean
   error: boolean
   onRetry: () => void
@@ -77,9 +80,9 @@ export function ActivityHeatmap({
     gridRef.current?.querySelector<HTMLButtonElement>(`[data-date="${next.date}"]`)?.focus()
   }
 
-  const { weeks, monthLabels, total, activeDays } = useMemo(() => {
+  const { weeks, months, activeDays } = useMemo(() => {
     const first = days[0]
-    if (!first) return { weeks: [], monthLabels: [], total: 0, activeDays: 0 }
+    if (!first) return { weeks: [], months: [], activeDays: 0 }
 
     const padded: (HeatmapDay | null)[] = [
       ...Array<null>(weekdayIndex(parseDate(first.date))).fill(null),
@@ -89,25 +92,15 @@ export function ActivityHeatmap({
     const grouped: (HeatmapDay | null)[][] = []
     for (let i = 0; i < padded.length; i += 7) grouped.push(padded.slice(i, i + 7))
 
-    const labels: { index: number; label: string }[] = []
-    let lastMonth = -1
-    grouped.forEach((week, index) => {
-      const firstReal = week.find(Boolean)
-      if (!firstReal) return
-      const date = parseDate(firstReal.date)
-      if (date.getMonth() !== lastMonth) {
-        lastMonth = date.getMonth()
-        labels.push({ index, label: date.toLocaleDateString(undefined, { month: 'short' }) })
-      }
-    })
-
     return {
       weeks: grouped,
-      monthLabels: labels,
-      total: days.reduce((sum, day) => sum + day.count, 0),
+      months: monthLabels(grouped),
       activeDays: days.filter((day) => day.count > 0).length
     }
   }, [days])
+
+  // Weeks share the card's width, and scroll only when they would get too small to tap.
+  const columns = { gridTemplateColumns: `repeat(${weeks.length}, minmax(12px, 1fr))` }
 
   return (
     <DashCard>
@@ -118,7 +111,7 @@ export function ActivityHeatmap({
             ? 'Loading activity…'
             : error
               ? 'Activity unavailable'
-              : `${activeDays} active days · ${total} actions in the last ${days.length} days`
+              : `${streak?.current ?? 0} day streak, best ${streak?.best ?? 0} · ${activeDays} active days`
         }
         icon={CalendarRange}
         action={
@@ -162,27 +155,30 @@ export function ActivityHeatmap({
               )}
             </div>
 
-            <div className="overflow-x-auto pb-1">
-              <div className="flex min-w-max gap-1.5">
-                <div className="flex w-8 shrink-0 flex-col gap-[3px] pt-[22px]" aria-hidden>
+            <div ref={scrollToNewest} className="overflow-x-auto pb-1">
+              <div className="flex gap-1.5">
+                <div
+                  className="sticky left-0 z-10 grid w-9 shrink-0 grid-rows-7 gap-[3px] bg-card pt-[22px]"
+                  aria-hidden
+                >
                   {WEEKDAY_LABELS.map((label, index) => (
                     <span
                       // biome-ignore lint/suspicious/noArrayIndexKey: fixed weekday row order
                       key={index}
-                      className="h-3 text-xs text-muted-foreground leading-3"
+                      className="flex items-center text-xs text-muted-foreground leading-3"
                     >
                       {label}
                     </span>
                   ))}
                 </div>
 
-                <div className="flex flex-col gap-1">
-                  <div className="relative h-[18px]" aria-hidden>
-                    {monthLabels.map(({ index, label }) => (
+                <div className="flex min-w-0 flex-1 flex-col gap-1">
+                  <div className="grid h-[18px] gap-[3px]" style={columns} aria-hidden>
+                    {months.map(({ week, label }) => (
                       <span
-                        key={`${label}-${index}`}
-                        className="absolute text-xs text-muted-foreground leading-4"
-                        style={{ left: `${index * 15}px` }}
+                        key={week}
+                        className="row-start-1 text-xs whitespace-nowrap text-muted-foreground leading-4"
+                        style={{ gridColumn: `${week + 1} / span 3` }}
                       >
                         {label}
                       </span>
@@ -191,7 +187,8 @@ export function ActivityHeatmap({
 
                   <fieldset
                     ref={gridRef}
-                    className="m-0 flex min-w-0 gap-[3px] border-0 p-0"
+                    className="m-0 grid gap-[3px] border-0 p-0"
+                    style={columns}
                     onKeyDown={onGridKeyDown}
                   >
                     <legend className="sr-only">
@@ -210,7 +207,7 @@ export function ActivityHeatmap({
                               <span
                                 // biome-ignore lint/suspicious/noArrayIndexKey: padding cells
                                 key={dayIndex}
-                                className="size-3 rounded-[3px] opacity-0"
+                                className="aspect-square rounded-[3px]"
                               />
                             )
                           }
@@ -228,7 +225,7 @@ export function ActivityHeatmap({
                               onMouseLeave={() => setHovered(null)}
                               onBlur={() => setHovered(null)}
                               aria-label={dayLabel(day)}
-                              className="size-3 rounded-[3px] outline-none transition-transform duration-150 hover:scale-125 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-card motion-reduce:hover:scale-100"
+                              className="aspect-square rounded-[3px] outline-none transition-shadow duration-150 hover:ring-2 hover:ring-inset hover:ring-foreground/70 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
                               style={{ backgroundColor: LEVEL_COLORS[day.level] }}
                             />
                           )

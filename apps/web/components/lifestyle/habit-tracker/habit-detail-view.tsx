@@ -7,6 +7,7 @@ import {
   dayKeyToLocalDate,
   endOfMonthKey,
   HABIT_TIME_OF_DAY_LABELS,
+  nextMilestone,
   startOfMonthKey,
   WEEKDAY_SHORT
 } from '@repo/core'
@@ -17,13 +18,16 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger
 } from '@repo/ui/components/dropdown-menu'
+import { pageGutter } from '@repo/ui/components/page-header'
 import { Skeleton } from '@repo/ui/components/skeleton'
 import { EmptyState } from '@repo/ui/components/state'
+import { cn } from '@repo/ui/lib/utils'
 import { useQuery } from '@tanstack/react-query'
 import {
   Archive,
   ArchiveRestore,
   ArrowLeft,
+  BarChart3,
   CalendarDays,
   ChevronLeft,
   ChevronRight,
@@ -40,9 +44,10 @@ import { useRouter } from 'next/navigation'
 import { useMemo, useState } from 'react'
 import { CardHead, DashCard } from '@/components/dashboard/shared'
 import { useToday } from '@/lib/hooks/use-today'
+import { AmountChart } from './amount-chart'
 import { DeleteHabitDialog } from './delete-habit-dialog'
 import { dayLabel, formatAmount, formatRate, frequencyLabel, OUTCOME_META } from './habit-display'
-import { HabitIcon } from './habit-row'
+import { HabitIcon } from './habit-icon'
 import { HabitSheet } from './habit-sheet'
 import { habitKeys } from './habits-keys'
 import { MonthCalendar } from './month-calendar'
@@ -101,7 +106,7 @@ export function HabitDetailView({ habitId }: { habitId: string }) {
 
   if (!today || stats.isPending) {
     return (
-      <div className="mx-auto grid w-full max-w-3xl gap-4 px-4 py-6 sm:px-6">
+      <div className={cn('grid gap-4 py-6', pageGutter)}>
         <Skeleton className="h-16 w-full rounded-xl" />
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {[0, 1, 2, 3].map((i) => (
@@ -115,7 +120,7 @@ export function HabitDetailView({ habitId }: { habitId: string }) {
   if (stats.isError || !stats.data) {
     const notFound = (stats.error as { statusCode?: number } | null)?.statusCode === 404
     return (
-      <div className="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6">
+      <div className={cn('py-10', pageGutter)}>
         {notFound ? (
           <EmptyState
             title="This habit no longer exists"
@@ -136,7 +141,7 @@ export function HabitDetailView({ habitId }: { habitId: string }) {
   const canGoForward = monthStart < startOfMonthKey(today)
 
   return (
-    <div className="mx-auto grid w-full max-w-3xl gap-5 px-4 pt-6 pb-16 sm:px-6 sm:pt-8">
+    <div className={cn('grid gap-5 pt-6 pb-16 sm:pt-8', pageGutter)}>
       <Link
         href="/lifestyle/habit-tracker"
         className="inline-flex w-fit items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
@@ -210,7 +215,7 @@ export function HabitDetailView({ habitId }: { habitId: string }) {
           icon={Flame}
           label="Current streak"
           value={s.currentStreak.length}
-          sub={s.currentStreak.unit}
+          sub={`${s.currentStreak.unit}, next goal ${nextMilestone(s.currentStreak)}`}
         />
         <Stat
           icon={Trophy}
@@ -230,118 +235,133 @@ export function HabitDetailView({ habitId }: { habitId: string }) {
           value={s.totalCompletions}
           sub={
             s.lastCompletedOn
-              ? `last ${dayLabel(s.lastCompletedOn, today).toLowerCase()}`
+              ? `last: ${dayLabel(s.lastCompletedOn, today)}`
               : `since ${dayKeyToLocalDate(habit.startDate).toLocaleDateString()}`
           }
         />
       </div>
 
-      <DashCard>
-        <CardHead
-          title={dayKeyToLocalDate(monthStart).toLocaleDateString(undefined, {
-            month: 'long',
-            year: 'numeric'
-          })}
-          description="Tap a day to log or correct it"
-          icon={CalendarDays}
-          action={
-            <div className="flex gap-1">
-              <Button
-                variant="ghost"
-                size="icon"
-                className="size-8"
-                onClick={() => setMonth(addMonthsKey(monthStart, -1))}
-                aria-label="Previous month"
-              >
-                <ChevronLeft />
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="size-8"
-                onClick={() => setMonth(addMonthsKey(monthStart, 1))}
-                disabled={!canGoForward}
-                aria-label="Next month"
-              >
-                <ChevronRight />
-              </Button>
-            </div>
-          }
-        />
-        <div className="px-5 pb-5">
-          <MonthCalendar
-            habit={habit}
-            monthStart={monthStart}
-            today={today}
-            outcomes={outcomes}
-            logs={monthLogs}
-          />
-        </div>
-      </DashCard>
-
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,27rem)_minmax(0,1fr)]">
         <DashCard>
-          <CardHead title="By weekday" description="Last 13 weeks" />
-          <ul className="grid gap-2.5 px-5 pb-5">
-            {[1, 2, 3, 4, 5, 6, 0].map((wd) => {
-              const w = weekdays.find((x) => x.weekday === wd)!
-              return (
-                <li
-                  key={wd}
-                  className="grid grid-cols-[2.5rem_1fr_3rem] items-center gap-3 text-xs"
-                >
-                  <span className="text-muted-foreground">{WEEKDAY_SHORT[wd]}</span>
-                  <span
-                    className="h-2 overflow-hidden rounded-full bg-muted"
-                    title={w.due ? `${w.completed} of ${w.due}` : 'Not scheduled'}
-                  >
-                    <span
-                      className="block h-full rounded-full"
-                      style={{
-                        width: `${Math.round((w.rate ?? 0) * 100)}%`,
-                        backgroundColor: OUTCOME_META.completed.color
-                      }}
-                    />
-                  </span>
-                  <span className="text-right tabular-nums">
-                    {w.due ? formatRate(w.rate) : '-'}
-                  </span>
-                </li>
-              )
+          <CardHead
+            title={dayKeyToLocalDate(monthStart).toLocaleDateString(undefined, {
+              month: 'long',
+              year: 'numeric'
             })}
-          </ul>
-        </DashCard>
-        <DashCard>
-          <CardHead title="Journal" description="Notes you left on check-ins" icon={NotebookPen} />
+            description="Tap a day to log or correct it"
+            icon={CalendarDays}
+            action={
+              <div className="flex gap-1">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="size-8"
+                  onClick={() => setMonth(addMonthsKey(monthStart, -1))}
+                  aria-label="Previous month"
+                >
+                  <ChevronLeft />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="size-8"
+                  onClick={() => setMonth(addMonthsKey(monthStart, 1))}
+                  disabled={!canGoForward}
+                  aria-label="Next month"
+                >
+                  <ChevronRight />
+                </Button>
+              </div>
+            }
+          />
           <div className="px-5 pb-5">
-            {journal.length === 0 ? (
-              <p className="text-xs text-muted-foreground">
-                Add a note from a habit’s menu to see it here.
-              </p>
-            ) : (
-              <ol className="grid max-h-72 gap-3 overflow-y-auto pr-1">
-                {journal.map((j) => (
-                  <li key={j.date} className="border-l-2 border-border pl-3">
-                    <p className="text-xs text-muted-foreground">
-                      {dayLabel(j.date, today)} ·{' '}
-                      <span
-                        style={{
-                          color:
-                            OUTCOME_META[j.status].color === 'var(--viz-muted)'
-                              ? undefined
-                              : OUTCOME_META[j.status].color
-                        }}
-                      >
-                        {OUTCOME_META[j.status].label}
-                      </span>
-                    </p>
-                    <p className="whitespace-pre-wrap text-sm">{j.note}</p>
-                  </li>
-                ))}
-              </ol>
-            )}
+            <MonthCalendar
+              habit={habit}
+              monthStart={monthStart}
+              today={today}
+              outcomes={outcomes}
+              logs={monthLogs}
+            />
           </div>
         </DashCard>
+        <div className="grid gap-5">
+          {habit.type === 'numeric' && (
+            <DashCard>
+              <CardHead title="Amount per day" icon={BarChart3} />
+              <div className="px-5 pb-5">
+                <AmountChart habit={habit} monthStart={monthStart} logs={monthLogs} />
+              </div>
+            </DashCard>
+          )}
+          <div className="grid gap-4 md:grid-cols-2">
+            <DashCard>
+              <CardHead title="By weekday" description="Last 13 weeks" />
+              <ul className="grid gap-2.5 px-5 pb-5">
+                {[1, 2, 3, 4, 5, 6, 0].map((wd) => {
+                  const w = weekdays.find((x) => x.weekday === wd)!
+                  return (
+                    <li
+                      key={wd}
+                      className="grid grid-cols-[2.5rem_1fr_3rem] items-center gap-3 text-xs"
+                    >
+                      <span className="text-muted-foreground">{WEEKDAY_SHORT[wd]}</span>
+                      <span
+                        className="h-2 overflow-hidden rounded-full bg-muted"
+                        title={w.due ? `${w.completed} of ${w.due}` : 'Not scheduled'}
+                      >
+                        <span
+                          className="block h-full rounded-full"
+                          style={{
+                            width: `${Math.round((w.rate ?? 0) * 100)}%`,
+                            backgroundColor: OUTCOME_META.completed.color
+                          }}
+                        />
+                      </span>
+                      <span className="text-right tabular-nums">
+                        {w.due ? formatRate(w.rate) : '-'}
+                      </span>
+                    </li>
+                  )
+                })}
+              </ul>
+            </DashCard>
+            <DashCard>
+              <CardHead
+                title="Journal"
+                description="Notes you left on check-ins"
+                icon={NotebookPen}
+              />
+              <div className="px-5 pb-5">
+                {journal.length === 0 ? (
+                  <p className="text-xs text-muted-foreground">
+                    Add a note from a habit’s menu to see it here.
+                  </p>
+                ) : (
+                  <ol className="grid max-h-72 gap-3 overflow-y-auto pr-1">
+                    {journal.map((j) => (
+                      <li key={j.date} className="border-l-2 border-border pl-3">
+                        <p className="text-xs text-muted-foreground">
+                          {dayLabel(j.date, today)} ·{' '}
+                          <span
+                            style={{
+                              color:
+                                OUTCOME_META[j.status].color === 'var(--viz-muted)'
+                                  ? undefined
+                                  : OUTCOME_META[j.status].color
+                            }}
+                          >
+                            {OUTCOME_META[j.status].label}
+                          </span>
+                        </p>
+                        <p className="whitespace-pre-wrap text-sm">{j.note}</p>
+                      </li>
+                    ))}
+                  </ol>
+                )}
+              </div>
+            </DashCard>
+          </div>
+        </div>
       </div>
 
       <HabitSheet open={editing} onOpenChange={setEditing} habit={habit} today={today} />

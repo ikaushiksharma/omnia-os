@@ -1,9 +1,10 @@
 import { addDaysKey, type DayKey, eachDayKey, startOfWeekKey } from '../dates/day-key'
+import { isPausedOn } from './pause'
 import { isSatisfied, type LogsInput, timesPerWeek, toLogIndex } from './schedule'
 import type { HabitSchedule, WeeklyProgress, WeekState } from './types'
 
 /**
- * Progress through the week containing `date`. Skipped days and days before the start date
+ * Progress through the week containing `date`. Skipped and paused days and days before the start date
  * shrink the target, so a week with a 5-day vacation asks for at most 2 completions.
  */
 export function weeklyProgress(
@@ -25,7 +26,8 @@ export function weeklyProgress(
     if (d < habit.startDate) continue
     eligible++
     const log = idx.get(d)
-    if (log?.status === 'skipped') {
+    const paused = isPausedOn(habit, d) && !isSatisfied(habit, log)
+    if (log?.status === 'skipped' || paused) {
       skipped++
       continue
     }

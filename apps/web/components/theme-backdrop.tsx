@@ -1,12 +1,14 @@
 'use client'
 
+import dynamic from 'next/dynamic'
 import { useEffect, useState } from 'react'
-import DarkVeil from './DarkVeil'
+
+// Off by default, so its code is only fetched when the ambient backdrop is on.
+const DarkVeil = dynamic(() => import('./DarkVeil'), { ssr: false })
 
 interface VeilTheme {
   color: string
   dark: boolean
-  reducedMotion: boolean
 }
 
 export function ThemeBackdrop() {
@@ -14,7 +16,6 @@ export function ThemeBackdrop() {
 
   useEffect(() => {
     const root = document.documentElement
-    const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
 
     function syncTheme() {
       if (root.dataset.ambient !== 'on') {
@@ -24,28 +25,19 @@ export function ThemeBackdrop() {
 
       const color = getComputedStyle(root).getPropertyValue('--primary').trim() || '#c3b5dc'
       const dark = root.classList.contains('dark')
-      const reducedMotion = motion.matches || root.hasAttribute('data-reduce-motion')
 
       setTheme((previous) =>
-        previous?.color === color &&
-        previous.dark === dark &&
-        previous.reducedMotion === reducedMotion
-          ? previous
-          : { color, dark, reducedMotion }
+        previous?.color === color && previous.dark === dark ? previous : { color, dark }
       )
     }
 
     const observer = new MutationObserver(syncTheme)
     observer.observe(root, {
-      attributeFilter: ['class', 'data-theme', 'data-ambient', 'data-reduce-motion']
+      attributeFilter: ['class', 'data-theme', 'data-ambient']
     })
-    motion.addEventListener('change', syncTheme)
     syncTheme()
 
-    return () => {
-      observer.disconnect()
-      motion.removeEventListener('change', syncTheme)
-    }
+    return () => observer.disconnect()
   }, [])
 
   return (
@@ -63,9 +55,10 @@ export function ThemeBackdrop() {
           lightMode={!theme.dark}
           opacity={theme.dark ? 0.7 : 0.33}
           dpr={1}
-          paused={theme.reducedMotion}
-          intro={!theme.reducedMotion}
-          mouseInteraction={!theme.reducedMotion}
+          // One still picture. Redrawn every frame behind the page, it slowed all scrolling.
+          paused
+          intro={false}
+          mouseInteraction={false}
           aria-hidden
         />
       )}

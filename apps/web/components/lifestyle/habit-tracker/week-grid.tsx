@@ -19,7 +19,7 @@ import Link from 'next/link'
 import type React from 'react'
 import { useRef } from 'react'
 import { formatAmount, OUTCOME_META } from './habit-display'
-import { HabitIcon } from './habit-row'
+import { HabitIcon } from './habit-icon'
 import { NumericStepper } from './numeric-stepper'
 import { type LogAction, useHabitLog } from './use-habit-actions'
 import type { LogsByHabit } from './use-habit-queries'
@@ -139,6 +139,7 @@ function WeekRow({
       <th scope="row" className="sticky left-0 z-10 bg-card py-2 pr-2 pl-3 text-left font-normal">
         <Link
           href={`/lifestyle/habit-tracker/${habit.id}`}
+          prefetch
           className="flex min-w-0 items-center gap-2 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <HabitIcon habit={habit} className="size-8 text-base" />

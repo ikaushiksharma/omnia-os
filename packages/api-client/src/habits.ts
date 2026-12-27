@@ -4,6 +4,7 @@ import type {
   HabitColor,
   HabitFrequency,
   HabitLogStatus,
+  HabitPause,
   HabitStats,
   HabitTimeOfDay,
   HabitType,
@@ -37,6 +38,8 @@ export interface Habit {
   position: number
   archivedAt: string | null
   presetKey: string | null
+  category: string | null
+  pauses: HabitPause[]
   reminder: HabitReminder | null
   createdAt: string
   updatedAt: string
@@ -100,6 +103,7 @@ export interface CreateHabitInput {
   timeOfDay?: HabitTimeOfDay
   startDate?: DayKey
   presetKey?: string | null
+  category?: string | null
   /** `null` removes the reminder. */
   reminder?: HabitReminder | null
 }
@@ -195,6 +199,11 @@ export const habitsApi = {
   archive: (id: string) => apiFetch<Habit>(`${BASE}/${id}/archive`, json('POST')),
   unarchive: (id: string) => apiFetch<Habit>(`${BASE}/${id}/unarchive`, json('POST')),
   reorder: (ids: string[]) => apiFetch<Habit[]>(`${BASE}/reorder`, json('PATCH', { ids })),
+
+  /** Without `to`, the break lasts until the habits are resumed. */
+  pause: (ids: string[], from: DayKey, to?: DayKey) =>
+    apiFetch<Habit[]>(`${BASE}/pause`, json('PATCH', { ids, from, to })),
+  resume: (ids: string[]) => apiFetch<Habit[]>(`${BASE}/resume`, json('PATCH', { ids })),
 
   /** The habits listed on `date`, with log, outcome, streak and weekly progress. */
   day: (params: { date?: DayKey; today: DayKey }) => apiFetch<HabitDay>(`${BASE}/day${qs(params)}`),

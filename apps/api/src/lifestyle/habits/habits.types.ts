@@ -2,6 +2,7 @@ import type {
   DayOutcome,
   HabitFrequency,
   HabitLogStatus,
+  HabitPause,
   HabitStats,
   HabitTimeOfDay,
   HabitType,
@@ -49,6 +50,8 @@ export interface HabitDto {
   position: number
   archivedAt: string | null
   presetKey: string | null
+  category: string | null
+  pauses: HabitPause[]
   reminder: HabitReminderDto | null
   createdAt: string
   updatedAt: string

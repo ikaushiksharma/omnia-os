@@ -1,14 +1,8 @@
 import { Injectable } from '@nestjs/common'
-import {
-  addDays,
-  differenceInCalendarDays,
-  endOfDay,
-  format,
-  startOfDay,
-  startOfWeek,
-  subDays
-} from 'date-fns'
+import { addDaysKey, type DayKey, eachDayKey, startOfWeekKey } from '@repo/core'
+import { ClockService } from '../common/clock/clock.service'
 import { PrismaService } from '../common/prisma/prisma.service'
+import { dayStartIn, todayFor } from '../common/utils/dates'
 import { HabitsService } from '../lifestyle/habits/habits.service'
 
 /** Number of days rendered by the activity heatmap. 26 weeks reads well at ~13px cells. */
@@ -16,9 +10,6 @@ const HEATMAP_DAYS = 182
 /** Default window for the trend chart. */
 const DEFAULT_RANGE_DAYS = 30
 /** A "pomodoro" is any work session at least this long. */
-const POMODORO_SECONDS = 25 * 60
-
-type DayKey = string
 
 interface DayBucket {
   date: DayKey
@@ -53,22 +44,23 @@ function delta(current: number, previous: number) {
 export class DashboardService {
   constructor(
     private readonly prisma: PrismaService,
+    private readonly clock: ClockService,
     private readonly habitsService: HabitsService
   ) {}
 
   // ── Public API ──────────────────────────────────────────────────────────────
 
-  /** `clientToday` is the browser's date; habits use it so the card matches the Habit Tracker. */
+  /** `clientToday` is the browser's date, so every "today" here matches what the user sees. */
   async getDashboardData(userId: string, rangeDays = DEFAULT_RANGE_DAYS, clientToday?: string) {
-    const now = new Date()
     const days = this.clampRange(rangeDays)
+    const today = await this.clock.resolveToday(userId, clientToday)
+    const tz = await this.clock.timezoneOf(userId)
 
     // The widest window any section needs: heatmap, or two range-lengths for deltas.
-    const lookbackDays = Math.max(HEATMAP_DAYS, days * 2)
-    const lookbackStart = startOfDay(subDays(now, lookbackDays - 1))
-    const todayStart = startOfDay(now)
-    const todayEnd = endOfDay(now)
-    const todayKey = format(now, 'yyyy-MM-dd')
+    const lookbackDay = addDaysKey(today, 1 - Math.max(HEATMAP_DAYS, days * 2))
+    const lookbackStart = dayStartIn(tz, lookbackDay)
+    const todayStart = dayStartIn(tz, today)
+    const tomorrowStart = dayStartIn(tz, addDaysKey(today, 1))
 
     const [
       tasks,
@@ -76,10 +68,9 @@ export class DashboardService {
       notesCount,
       recentNotes,
       notesInWindow,
-      habitsCount,
       habitLogs,
       focusSessions,
-      todayEvents,
+      events,
       watchlistGroups,
       unreadEmails,
       urgentEmails,
@@ -88,23 +79,10 @@ export class DashboardService {
     ] = await Promise.all([
       this.prisma.task.findMany({
         where: { userId },
-        select: {
-          id: true,
-          title: true,
-          priority: true,
-          dueDate: true,
-          myDayDate: true,
-          completedAt: true,
-          createdAt: true,
-          isUrgent: true,
-          isImportant: true,
-          projectId: true,
-          project: { select: { id: true, name: true, color: true } }
-        }
+        select: { completedAt: true, createdAt: true, projectId: true }
       }),
       this.prisma.project.findMany({
-        where: { userId },
-        include: { _count: { select: { tasks: true } } },
+        where: { userId, isInbox: false },
         orderBy: { updatedAt: 'desc' }
       }),
       this.prisma.note.count({ where: { userId, deletedAt: null, archivedAt: null } }),
@@ -118,17 +96,25 @@ export class DashboardService {
         where: { userId, updatedAt: { gte: lookbackStart } },
         select: { updatedAt: true }
       }),
-      this.prisma.habit.count({ where: { userId, archivedAt: null } }),
       this.prisma.habitLog.findMany({
-        where: { userId, date: { gte: format(lookbackStart, 'yyyy-MM-dd') } },
-        select: { habitId: true, date: true, status: true, value: true }
+        where: { userId, date: { gte: lookbackDay } },
+        select: { date: true, status: true }
       }),
       this.prisma.focusSession.findMany({
         where: { userId, startedAt: { gte: lookbackStart }, sessionType: 'work' },
-        select: { startedAt: true, durationSeconds: true }
+        select: { startedAt: true, durationSeconds: true, completed: true }
       }),
       this.prisma.calendarEvent.findMany({
-        where: { userId, startTime: { gte: todayStart, lte: todayEnd } },
+        where: {
+          userId,
+          // Due tasks sent to Google come back as events. They are already listed as tasks.
+          isTask: false,
+          OR: [
+            { allDay: false, startTime: { gte: todayStart, lt: tomorrowStart } },
+            // An all-day event is stored as midnight UTC of its day.
+            { allDay: true, startTime: new Date(today) }
+          ]
+        },
         orderBy: { startTime: 'asc' },
         select: {
           id: true,
@@ -158,53 +144,24 @@ export class DashboardService {
     ])
 
     // ── Day buckets ───────────────────────────────────────────────────────────
-    const buckets = this.buildBuckets(lookbackStart, now, {
+    const buckets = this.buildBuckets(lookbackDay, today, tz, {
       tasks,
       notes: notesInWindow,
       habitLogs,
       focusSessions
     })
 
-    // ── Tasks ─────────────────────────────────────────────────────────────────
-    const completedTasks = tasks.filter((t) => t.completedAt !== null)
-    const openTasks = tasks.filter((t) => t.completedAt === null)
-    const overdueTasks = openTasks.filter((t) => t.dueDate && t.dueDate < todayStart)
-    const dueTodayTasks = openTasks.filter(
-      (t) => t.dueDate && t.dueDate >= todayStart && t.dueDate <= todayEnd
-    )
-    const completedToday = completedTasks.filter(
-      (t) => t.completedAt && t.completedAt >= todayStart
-    ).length
-
-    const priorityBreakdown = (['urgent', 'high', 'medium', 'low'] as const).map((p) => ({
-      priority: p,
-      count: openTasks.filter((t) => t.priority === p).length
-    }))
-
-    const eisenhower = {
-      do: openTasks.filter((t) => t.isUrgent && t.isImportant).length,
-      schedule: openTasks.filter((t) => !t.isUrgent && t.isImportant).length,
-      delegate: openTasks.filter((t) => t.isUrgent && !t.isImportant).length,
-      eliminate: openTasks.filter((t) => !t.isUrgent && !t.isImportant).length
-    }
-
-    // ── Agenda: today's calendar events + tasks committed to or due today ──────
-    const agenda = this.buildAgenda(todayEvents, openTasks, todayStart, todayEnd)
-
     // ── Focus ─────────────────────────────────────────────────────────────────
     const todaySessions = focusSessions.filter((s) => s.startedAt >= todayStart)
-    const weekStart = startOfWeek(now, { weekStartsOn: 1 })
+    const weekStart = dayStartIn(tz, startOfWeekKey(today))
     const weekSessions = focusSessions.filter((s) => s.startedAt >= weekStart)
     const focusSeconds = (list: typeof focusSessions) =>
       list.reduce((sum, s) => sum + (s.durationSeconds ?? 0), 0)
 
     const focus = {
       todayMinutes: Math.round(focusSeconds(todaySessions) / 60),
-      todaySessions: todaySessions.length,
-      todayPomodoros: todaySessions.filter((s) => (s.durationSeconds ?? 0) >= POMODORO_SECONDS)
-        .length,
+      completedToday: todaySessions.filter((s) => s.completed).length,
       weekMinutes: Math.round(focusSeconds(weekSessions) / 60),
-      dailyGoalMinutes: 120,
       last7Days: buckets.slice(-7).map((b) => ({ date: b.date, minutes: b.focusMinutes }))
     }
 
@@ -224,7 +181,7 @@ export class DashboardService {
           id: p.id,
           name: p.name,
           color: p.color,
-          tasksCount: p._count.tasks,
+          tasksCount: counts.total,
           completedCount: counts.completed,
           openCount: counts.total - counts.completed,
           progress: pct(counts.completed, counts.total)
@@ -246,45 +203,18 @@ export class DashboardService {
     const series = buckets.slice(-days)
     const trends = this.buildTrends(buckets, days)
     const heatmap = this.buildHeatmap(buckets.slice(-HEATMAP_DAYS))
-    const streak = this.buildStreak(buckets, todayKey)
+    const streak = this.buildStreak(buckets, today)
 
     return {
-      range: { days, from: series[0]?.date ?? todayKey, to: todayKey },
-
-      // Kept for backwards compatibility with the previous payload shape.
-      stats: {
-        notesCount,
-        openTasksCount: openTasks.length,
-        completedTasksCount: completedTasks.length,
-        projectsCount: projects.length,
-        totalProjectTasks: projects.reduce((s, p) => s + p._count.tasks, 0),
-        watchlistCount: watchlist.total,
-        habitsCount,
-        unreadEmailsCount: unreadEmails
-      },
-
-      tasks: {
-        total: tasks.length,
-        open: openTasks.length,
-        completed: completedTasks.length,
-        urgent: openTasks.filter((t) => t.isUrgent).length,
-        overdue: overdueTasks.length,
-        dueToday: dueTodayTasks.length,
-        completedToday,
-        completionRate: pct(completedTasks.length, tasks.length),
-        priorityBreakdown,
-        eisenhower
-      },
+      range: { days, from: series[0]?.date ?? today, to: today },
 
       projects: projectSummaries,
-      agenda,
+      events,
       // Same feed and engine as the Habit Tracker's Today view, so both always agree.
       habits: {
         date: habitDay.date,
-        total: habitsCount,
         dueToday: habitDay.summary.total,
         completedToday: habitDay.summary.done,
-        completionRate: pct(habitDay.summary.done, habitDay.summary.total),
         items: habitDay.items
       },
       focus,
@@ -319,10 +249,12 @@ export class DashboardService {
   }
 
   /** Range-only slice, so the trend chart can switch windows without refetching everything. */
-  async getActivity(userId: string, rangeDays = DEFAULT_RANGE_DAYS) {
-    const now = new Date()
+  async getActivity(userId: string, rangeDays = DEFAULT_RANGE_DAYS, clientToday?: string) {
     const days = this.clampRange(rangeDays)
-    const lookbackStart = startOfDay(subDays(now, days * 2 - 1))
+    const today = await this.clock.resolveToday(userId, clientToday)
+    const tz = await this.clock.timezoneOf(userId)
+    const lookbackDay = addDaysKey(today, 1 - days * 2)
+    const lookbackStart = dayStartIn(tz, lookbackDay)
 
     const [tasks, notes, habitLogs, focusSessions] = await Promise.all([
       this.prisma.task.findMany({
@@ -337,7 +269,7 @@ export class DashboardService {
         select: { updatedAt: true }
       }),
       this.prisma.habitLog.findMany({
-        where: { userId, date: { gte: format(lookbackStart, 'yyyy-MM-dd') } },
+        where: { userId, date: { gte: lookbackDay } },
         select: { date: true, status: true }
       }),
       this.prisma.focusSession.findMany({
@@ -346,7 +278,7 @@ export class DashboardService {
       })
     ])
 
-    const buckets = this.buildBuckets(lookbackStart, now, {
+    const buckets = this.buildBuckets(lookbackDay, today, tz, {
       tasks,
       notes,
       habitLogs,
@@ -354,11 +286,7 @@ export class DashboardService {
     })
 
     return {
-      range: {
-        days,
-        from: format(subDays(now, days - 1), 'yyyy-MM-dd'),
-        to: format(now, 'yyyy-MM-dd')
-      },
+      range: { days, from: addDaysKey(today, 1 - days), to: today },
       series: buckets.slice(-days),
       trends: this.buildTrends(buckets, days)
     }
@@ -372,8 +300,9 @@ export class DashboardService {
   }
 
   private buildBuckets(
-    start: Date,
-    end: Date,
+    from: DayKey,
+    to: DayKey,
+    tz: string,
     data: {
       tasks: { completedAt?: Date | null; createdAt: Date }[]
       notes: { updatedAt: Date }[]
@@ -381,12 +310,8 @@ export class DashboardService {
       focusSessions: { startedAt: Date; durationSeconds?: number | null }[]
     }
   ): DayBucket[] {
-    const total = differenceInCalendarDays(startOfDay(end), startOfDay(start)) + 1
-    const map = new Map<DayKey, DayBucket>()
-    for (let i = 0; i < total; i++) {
-      const key = format(addDays(startOfDay(start), i), 'yyyy-MM-dd')
-      map.set(key, emptyBucket(key))
-    }
+    const map = new Map(eachDayKey(from, to).map((day) => [day, emptyBucket(day)]))
+    const dayOf = (at: Date) => todayFor(tz, at)
 
     const bump = (key: DayKey, apply: (b: DayBucket) => void) => {
       const bucket = map.get(key)
@@ -394,18 +319,18 @@ export class DashboardService {
     }
 
     for (const t of data.tasks) {
-      if (t.completedAt) bump(format(t.completedAt, 'yyyy-MM-dd'), (b) => b.tasksCompleted++)
-      bump(format(t.createdAt, 'yyyy-MM-dd'), (b) => b.tasksCreated++)
+      if (t.completedAt) bump(dayOf(t.completedAt), (b) => b.tasksCompleted++)
+      bump(dayOf(t.createdAt), (b) => b.tasksCreated++)
     }
     for (const n of data.notes) {
-      bump(format(n.updatedAt, 'yyyy-MM-dd'), (b) => b.notesTouched++)
+      bump(dayOf(n.updatedAt), (b) => b.notesTouched++)
     }
     for (const l of data.habitLogs) {
       if (l.status === 'completed') bump(l.date, (b) => b.habitsCompleted++)
     }
     for (const s of data.focusSessions) {
       const minutes = Math.round((s.durationSeconds ?? 0) / 60)
-      if (minutes > 0) bump(format(s.startedAt, 'yyyy-MM-dd'), (b) => (b.focusMinutes += minutes))
+      if (minutes > 0) bump(dayOf(s.startedAt), (b) => (b.focusMinutes += minutes))
     }
 
     return [...map.values()]
@@ -481,66 +406,5 @@ export class DashboardService {
     }
 
     return { current, best: Math.max(best, current) }
-  }
-
-  private buildAgenda(
-    events: {
-      id: string
-      title: string
-      startTime: Date
-      endTime: Date
-      allDay: boolean
-      color: string | null
-    }[],
-    openTasks: {
-      id: string
-      title: string
-      priority: string
-      dueDate: Date | null
-      myDayDate: Date | null
-      projectId: string
-      project: { id: string; name: string; color: string } | null
-    }[],
-    todayStart: Date,
-    todayEnd: Date
-  ) {
-    const eventEntries = events.map((e) => ({
-      kind: 'event' as const,
-      id: e.id,
-      title: e.title,
-      startTime: e.startTime.toISOString(),
-      endTime: e.endTime.toISOString(),
-      allDay: e.allDay,
-      color: e.color,
-      priority: null as string | null,
-      projectId: null as string | null,
-      projectName: null as string | null
-    }))
-
-    const taskEntries = openTasks
-      .filter((t) => {
-        const dueToday = t.dueDate && t.dueDate >= todayStart && t.dueDate <= todayEnd
-        const myDay = t.myDayDate && t.myDayDate >= todayStart && t.myDayDate <= todayEnd
-        return Boolean(dueToday || myDay)
-      })
-      .map((t) => ({
-        kind: 'task' as const,
-        id: t.id,
-        title: t.title,
-        startTime: (t.dueDate ?? t.myDayDate ?? todayStart).toISOString(),
-        endTime: null,
-        allDay: !t.dueDate,
-        color: t.project?.color ?? null,
-        priority: t.priority,
-        projectId: t.projectId,
-        projectName: t.project?.name ?? null
-      }))
-
-    return [...eventEntries, ...taskEntries]
-      .sort((a, b) => {
-        if (a.allDay !== b.allDay) return a.allDay ? -1 : 1
-        return a.startTime.localeCompare(b.startTime)
-      })
-      .slice(0, 12)
   }
 }

@@ -1,4 +1,5 @@
 'use client'
+import { SESSION_ENDED } from '@repo/api-client'
 import { Avatar, AvatarFallback, AvatarImage } from '@repo/ui/components/avatar'
 import {
   DropdownMenu,
@@ -32,6 +33,12 @@ export function UserNav() {
   const router = useRouter()
   const { data, isPending } = useSession()
   const { theme, setTheme } = useTheme()
+
+  // The next person to use this browser must not see this account's data or timer.
+  function leave() {
+    window.dispatchEvent(new Event(SESSION_ENDED))
+    router.push('/auth/sign-in')
+  }
   const user = data?.user
 
   return (
@@ -101,11 +108,7 @@ export function UserNav() {
           </DropdownMenuSub>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
-        <DropdownMenuItem
-          onSelect={() =>
-            signOut({ fetchOptions: { onSuccess: () => router.push('/auth/sign-in') } })
-          }
-        >
+        <DropdownMenuItem onSelect={() => signOut({ fetchOptions: { onSuccess: leave } })}>
           <LogOut />
           Sign out
         </DropdownMenuItem>
