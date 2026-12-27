@@ -5,7 +5,7 @@ import { del, get, set } from 'idb-keyval'
 const SAVE_EVERY_MS = 1000
 
 /** Keeps the query cache in IndexedDB, so a reload starts with the last known data. */
-export function createIDBPersister(key: IDBValidKey = 'reactQuery'): Persister {
+export function createIDBPersister(key: IDBValidKey): Persister {
   let latest: PersistedClient | undefined
   let timer: ReturnType<typeof setTimeout> | undefined
 
@@ -14,14 +14,14 @@ export function createIDBPersister(key: IDBValidKey = 'reactQuery'): Persister {
       latest = client
       timer ??= setTimeout(() => {
         timer = undefined
-        void set(key, latest)
+        void set(key, latest).catch(() => {})
       }, SAVE_EVERY_MS)
     },
     restoreClient: () => get<PersistedClient>(key),
     removeClient: () => {
       clearTimeout(timer)
       timer = undefined
-      return del(key)
+      return del(key).catch(() => {})
     }
   }
 }

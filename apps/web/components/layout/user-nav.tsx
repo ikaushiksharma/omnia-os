@@ -1,5 +1,5 @@
 'use client'
-import { idbPersister, queryClient } from '@repo/api-client'
+import { SESSION_ENDED } from '@repo/api-client'
 import { Avatar, AvatarFallback, AvatarImage } from '@repo/ui/components/avatar'
 import {
   DropdownMenu,
@@ -20,7 +20,6 @@ import { LogOut, Monitor, Moon, Palette, ShieldCheck, Sun, SunMoon, UserRound } 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useTheme } from 'next-themes'
-import { TIMER_KEY } from '@/components/productivity/focus/focus-provider'
 import { signOut, useSession } from '@/lib/auth-client'
 
 function initials(name?: string | null) {
@@ -37,9 +36,7 @@ export function UserNav() {
 
   // The next person to use this browser must not see this account's data or timer.
   function leave() {
-    localStorage.removeItem(TIMER_KEY)
-    queryClient.clear()
-    void idbPersister.removeClient()
+    window.dispatchEvent(new Event(SESSION_ENDED))
     router.push('/auth/sign-in')
   }
   const user = data?.user

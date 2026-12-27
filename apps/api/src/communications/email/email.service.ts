@@ -154,21 +154,32 @@ export class EmailService {
 
     const results = await this.aiTriage.triage(untriaged)
 
-    await Promise.all(
-      results.map((r) =>
-        // The ids come back from the model, so one can be wrong: never touch other rows.
+    // Model output is untrusted. An undefined messageId would drop the Prisma filter.
+    if (!Array.isArray(results)) return { triaged: 0 }
+    const pending = new Set(untriaged.map((email) => email.messageId))
+    const updates: Promise<{ count: number }>[] = []
+    for (const row of results) {
+      if (
+        !row ||
+        typeof row.messageId !== 'string' ||
+        !['urgent', 'normal', 'low'].includes(row.urgency) ||
+        !['work', 'personal', 'newsletter', 'notification', 'promotional', 'other'].includes(
+          row.aiCategory
+        ) ||
+        typeof row.aiReason !== 'string' ||
+        !pending.delete(row.messageId)
+      )
+        continue
+      const { messageId, urgency, aiCategory, aiReason } = row
+      updates.push(
         this.prisma.emailCache.updateMany({
-          where: { messageId: r.messageId, userId },
-          data: {
-            urgency: r.urgency,
-            aiCategory: r.aiCategory,
-            aiReason: r.aiReason
-          }
+          where: { messageId, userId, urgency: null },
+          data: { urgency, aiCategory, aiReason }
         })
       )
-    )
-
-    return { triaged: results.length }
+    }
+    const saved = await Promise.all(updates)
+    return { triaged: saved.reduce((sum, row) => sum + row.count, 0) }
   }
 
   async syncAllUsers() {

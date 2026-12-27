@@ -1,6 +1,6 @@
 export type { CalendarEvent } from './calendar'
 export { calendarApi } from './calendar'
-export { ApiError, apiFetch } from './client'
+export { ApiError, apiFetch, SESSION_ENDED } from './client'
 export type {
   ActivityMetric,
   ActivityPoint,
@@ -64,7 +64,7 @@ export {
   NOTE_HIGHLIGHT_START,
   notesApi
 } from './notes'
-export { idbPersister, queryClient } from './query-client'
+export { createIDBPersister, createQueryClient } from './query-client'
 export type { SearchCategory, SearchReference, SearchResponse } from './search'
 export { searchApi } from './search'
 export type {

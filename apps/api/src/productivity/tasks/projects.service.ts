@@ -195,67 +195,72 @@ export class ProjectsService {
   }
 
   async updateTask(userId: string, projectId: string, taskId: string, dto: UpdateTaskDto) {
-    const previous = await this.ownedTask(userId, projectId, taskId)
-    const completing = Boolean(dto.completedAt) && !previous.completedAt
-    const reopening = dto.completedAt === null && previous.column.isCompleted
-    // Completing moves a task to the Completed column; reopening takes it back out.
-    let column =
-      completing || reopening
-        ? await this.prisma.column.findFirst({
-            where: { projectId, isCompleted: completing },
-            orderBy: { position: 'asc' },
-            select: { id: true }
-          })
-        : null
+    const task = await this.prisma.$transaction(async (tx) => {
+      const previous = await this.ownedTask(userId, projectId, taskId, tx)
+      const completing = Boolean(dto.completedAt) && !previous.completedAt
+      const reopening = dto.completedAt === null && previous.column.isCompleted
+      // Completing moves a task to the Completed column; reopening takes it back out.
+      let column =
+        completing || reopening
+          ? await tx.column.findFirst({
+              where: { projectId, isCompleted: completing },
+              orderBy: { position: 'asc' },
+              select: { id: true }
+            })
+          : null
 
-    const moving = dto.projectId !== undefined && dto.projectId !== projectId
-    if (moving) {
-      await this.assertProjectOwner(userId, dto.projectId!)
-      column = await this.prisma.column.findFirst({
-        where: { projectId: dto.projectId, isCompleted: false },
-        orderBy: { position: 'asc' },
-        select: { id: true }
-      })
-      if (!column) throw new NotFoundException('That project has no open column')
-    }
-
-    const task = await this.prisma.task.update({
-      where: { id: taskId },
-      data: {
-        ...(moving && { projectId: dto.projectId, columnId: column!.id, completedAt: null }),
-        ...(dto.dueTime !== undefined && { dueTime: dto.dueTime }),
-        ...(dto.subtasks !== undefined && {
-          subtasks: dto.subtasks as unknown as Prisma.InputJsonValue
-        }),
-        ...(dto.title !== undefined && { title: dto.title }),
-        ...(dto.description !== undefined && { description: dto.description }),
-        ...(dto.notes !== undefined && { notes: dto.notes }),
-        ...(dto.priority !== undefined && { priority: dto.priority }),
-        ...(dto.dueDate !== undefined && {
-          dueDate: dto.dueDate ? new Date(dto.dueDate) : null,
-          // A time means nothing without its day.
-          ...(!dto.dueDate && { dueTime: null })
-        }),
-        ...(dto.labels !== undefined && { labels: dto.labels }),
-        ...(dto.isUrgent !== undefined && { isUrgent: dto.isUrgent }),
-        ...(dto.isImportant !== undefined && { isImportant: dto.isImportant }),
-        ...(dto.myDayDate !== undefined && {
-          myDayDate: dto.myDayDate ? new Date(dto.myDayDate) : null
-        }),
-        ...(dto.completedAt !== undefined && {
-          completedAt: dto.completedAt ? new Date(dto.completedAt) : null,
-          columnId: column?.id
-        }),
-        ...(dto.isRecurring !== undefined && { isRecurring: dto.isRecurring }),
-        ...(dto.recurrenceRule !== undefined && {
-          recurrenceRule: dto.recurrenceRule
-            ? (dto.recurrenceRule as unknown as Prisma.InputJsonValue)
-            : Prisma.JsonNull
+      const moving = dto.projectId !== undefined && dto.projectId !== projectId
+      if (moving) {
+        await this.assertProjectOwner(userId, dto.projectId!, tx)
+        column = await tx.column.findFirst({
+          where: { projectId: dto.projectId, isCompleted: false },
+          orderBy: { position: 'asc' },
+          select: { id: true }
         })
+        if (!column) throw new NotFoundException('That project has no open column')
       }
-    })
 
-    if (completing) await this.createNextOccurrence(task, previous.columnId)
+      const task = await tx.task.update({
+        where: { id: taskId },
+        data: {
+          ...(moving && { projectId: dto.projectId, columnId: column!.id, completedAt: null }),
+          ...(dto.dueTime !== undefined && { dueTime: dto.dueTime }),
+          ...(dto.subtasks !== undefined && {
+            subtasks: dto.subtasks as unknown as Prisma.InputJsonValue
+          }),
+          ...(dto.title !== undefined && { title: dto.title }),
+          ...(dto.description !== undefined && { description: dto.description }),
+          ...(dto.notes !== undefined && { notes: dto.notes }),
+          ...(dto.priority !== undefined && { priority: dto.priority }),
+          ...(dto.dueDate !== undefined && {
+            dueDate: dto.dueDate ? new Date(dto.dueDate) : null,
+            // A time means nothing without its day.
+            ...(!dto.dueDate && { dueTime: null })
+          }),
+          ...(dto.labels !== undefined && { labels: dto.labels }),
+          ...(dto.isUrgent !== undefined && { isUrgent: dto.isUrgent }),
+          ...(dto.isImportant !== undefined && { isImportant: dto.isImportant }),
+          ...(dto.myDayDate !== undefined && {
+            myDayDate: dto.myDayDate ? new Date(dto.myDayDate) : null
+          }),
+          ...(dto.completedAt !== undefined && {
+            completedAt: dto.completedAt ? new Date(dto.completedAt) : null,
+            columnId: column?.id
+          }),
+          ...(dto.isRecurring !== undefined && { isRecurring: dto.isRecurring }),
+          ...(dto.recurrenceRule !== undefined && {
+            recurrenceRule: dto.recurrenceRule
+              ? (dto.recurrenceRule as unknown as Prisma.InputJsonValue)
+              : Prisma.JsonNull
+          })
+        }
+      })
+
+      if (completing)
+        await this.createNextOccurrence(tx, task, moving ? column!.id : previous.columnId)
+
+      return task
+    })
 
     if (task.dueDate && (dto.dueDate !== undefined || dto.title !== undefined)) {
       void this.calendarService.pushTaskToCalendar(userId, task.id, task.title, task.dueDate)
@@ -265,35 +270,37 @@ export class ProjectsService {
   }
 
   async moveTask(userId: string, projectId: string, taskId: string, dto: MoveTaskDto) {
-    const previous = await this.ownedTask(userId, projectId, taskId)
+    return this.prisma.$transaction(async (tx) => {
+      const previous = await this.ownedTask(userId, projectId, taskId, tx)
 
-    const targetColumn = await this.prisma.column.findFirst({
-      where: { id: dto.columnId, projectId },
-      select: { isCompleted: true }
-    })
-    if (!targetColumn) throw new NotFoundException(`Column ${dto.columnId} not found`)
+      const targetColumn = await tx.column.findFirst({
+        where: { id: dto.columnId, projectId },
+        select: { isCompleted: true }
+      })
+      if (!targetColumn) throw new NotFoundException(`Column ${dto.columnId} not found`)
 
-    // Shift tasks in the target column to make room
-    await this.prisma.task.updateMany({
-      where: { columnId: dto.columnId, position: { gte: dto.position }, id: { not: taskId } },
-      data: { position: { increment: 1 } }
-    })
+      // Shift tasks in the target column to make room
+      await tx.task.updateMany({
+        where: { columnId: dto.columnId, position: { gte: dto.position }, id: { not: taskId } },
+        data: { position: { increment: 1 } }
+      })
 
-    const task = await this.prisma.task.update({
-      where: { id: taskId },
-      data: {
-        columnId: dto.columnId,
-        position: dto.position,
-        // Reordering inside the Completed column keeps the original completion time.
-        completedAt: targetColumn.isCompleted ? (previous.completedAt ?? new Date()) : null
+      const task = await tx.task.update({
+        where: { id: taskId },
+        data: {
+          columnId: dto.columnId,
+          position: dto.position,
+          // Reordering inside the Completed column keeps the original completion time.
+          completedAt: targetColumn.isCompleted ? (previous.completedAt ?? new Date()) : null
+        }
+      })
+
+      if (task.completedAt && !previous.completedAt) {
+        await this.createNextOccurrence(tx, task, previous.columnId)
       }
+
+      return task
     })
-
-    if (task.completedAt && !previous.completedAt) {
-      await this.createNextOccurrence(task, previous.columnId)
-    }
-
-    return task
   }
 
   async removeTask(userId: string, projectId: string, taskId: string) {
@@ -402,8 +409,12 @@ export class ProjectsService {
 
   // ── Helpers ──────────────────────────────────────────────────────────────────
 
-  private async assertProjectOwner(userId: string, projectId: string) {
-    const project = await this.prisma.project.findFirst({
+  private async assertProjectOwner(
+    userId: string,
+    projectId: string,
+    db: Prisma.TransactionClient = this.prisma
+  ) {
+    const project = await db.project.findFirst({
       where: { id: projectId },
       select: { userId: true }
     })
@@ -420,8 +431,20 @@ export class ProjectsService {
     if (!col) throw new NotFoundException(`Column ${columnId} not found`)
   }
 
-  private async ownedTask(userId: string, projectId: string, taskId: string) {
-    const task = await this.prisma.task.findFirst({
+  private async ownedTask(
+    userId: string,
+    projectId: string,
+    taskId: string,
+    tx?: Prisma.TransactionClient
+  ) {
+    // Serialize edits and board moves for the whole series before reading completion state.
+    if (tx) {
+      await tx.$queryRaw`SELECT id FROM task WHERE id = (
+        SELECT COALESCE("recurrenceParentId", id) FROM task
+        WHERE id = ${taskId} AND "projectId" = ${projectId} AND "userId" = ${userId}
+      ) FOR UPDATE`
+    }
+    const task = await (tx ?? this.prisma).task.findFirst({
       where: { id: taskId, projectId },
       select: {
         userId: true,
@@ -436,12 +459,12 @@ export class ProjectsService {
   }
 
   /** Completing any task of a recurring series opens the next one, in the column it was in. */
-  private async createNextOccurrence(task: Task, columnId: string) {
+  private async createNextOccurrence(tx: Prisma.TransactionClient, task: Task, columnId: string) {
     if (!task.isRecurring || !task.recurrenceRule) return
 
     const seriesId = task.recurrenceParentId ?? task.id
     // Reopening a task and completing it again must not start a second copy of the series.
-    const open = await this.prisma.task.findFirst({
+    const open = await tx.task.findFirst({
       where: {
         id: { not: task.id },
         completedAt: null,
@@ -451,12 +474,12 @@ export class ProjectsService {
     })
     if (open) return
 
-    const last = await this.prisma.task.findFirst({
+    const last = await tx.task.findFirst({
       where: { columnId },
       orderBy: { position: 'desc' },
       select: { position: true }
     })
-    await this.prisma.task.create({
+    await tx.task.create({
       data: {
         projectId: task.projectId,
         columnId,
@@ -466,7 +489,7 @@ export class ProjectsService {
         notes: task.notes,
         priority: task.priority,
         dueDate: calculateNextOccurrence(
-          task.dueDate ?? new Date(await this.clock.todayOf(task.userId)),
+          task.dueDate ?? new Date(await this.clock.todayOf(task.userId, tx)),
           task.recurrenceRule as unknown as RecurrenceRule
         ),
         dueTime: task.dueTime,

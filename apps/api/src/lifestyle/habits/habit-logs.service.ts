@@ -19,7 +19,7 @@ import {
 } from '@repo/core'
 import { ClockService } from '../../common/clock/clock.service'
 import { PrismaService } from '../../common/prisma/prisma.service'
-import type { HabitLog } from '../../generated/prisma/client'
+import type { Habit, HabitLog, Prisma } from '../../generated/prisma/client'
 import type { LogsQueryDto } from './dto/habit-queries.dto'
 import type { UpsertLogDto } from './dto/upsert-log.dto'
 import { toLogDto, toLogLike, toSchedule } from './habits.mapper'
@@ -117,23 +117,38 @@ export class HabitLogsService {
   ): Promise<HabitLogResult> {
     const habit = await this.ownedHabit(userId, habitId)
     await this.assertLoggable(userId, date)
+    const schedule = await this.writeLog(this.prisma, habit, date, dto)
+    return this.result(userId, habitId, schedule, date, clientToday)
+  }
+
+  private async writeLog(
+    db: Prisma.TransactionClient,
+    habit: Habit,
+    date: string,
+    input: UpsertLogDto | { increment: number }
+  ) {
+    const { id: habitId, userId } = habit
     let schedule = toSchedule(habit)
 
-    const existing = await this.prisma.habitLog.findUnique({
+    const existing = await db.habitLog.findUnique({
       where: { habitId_date: { habitId, date } }
     })
+    const dto: UpsertLogDto =
+      'increment' in input
+        ? { value: Math.round(((existing?.value ?? 0) + input.increment) * 100) / 100 }
+        : input
     const hasStatus = dto.status !== undefined
     const hasValue = dto.value !== undefined && dto.value !== null
 
     if (!hasStatus && !hasValue) {
       if (!existing) throw new BadRequestException('Log a status or value before adding a note')
       if (dto.note !== undefined) {
-        await this.prisma.habitLog.update({
+        await db.habitLog.update({
           where: { id: existing.id },
           data: { note: dto.note?.trim() || null }
         })
       }
-      return this.result(userId, habit.id, schedule, date, clientToday)
+      return schedule
     }
 
     const numeric = habit.type === 'numeric'
@@ -150,43 +165,44 @@ export class HabitLogsService {
 
     // Logging before the start date moves the start back rather than silently vanishing.
     if (status && date < habit.startDate) {
-      await this.prisma.habit.update({ where: { id: habit.id }, data: { startDate: date } })
+      await db.habit.update({ where: { id: habit.id }, data: { startDate: date } })
       schedule = { ...schedule, startDate: date }
     }
 
     if (status === null) {
-      if (existing) await this.prisma.habitLog.delete({ where: { id: existing.id } })
+      if (existing) await db.habitLog.delete({ where: { id: existing.id } })
     } else {
       const note = dto.note !== undefined ? dto.note?.trim() || null : (existing?.note ?? null)
-      await this.prisma.habitLog.upsert({
+      await db.habitLog.upsert({
         where: { habitId_date: { habitId, date } },
         create: { habitId, userId, date, status, value, note },
         update: { status, value, note }
       })
     }
-    return this.result(userId, habit.id, schedule, date, clientToday)
+    return schedule
   }
 
   /** Counts a focus session towards a habit: minutes or hours add up, a yes/no habit is done. */
   async addFocusTime(
+    tx: Prisma.TransactionClient,
     userId: string,
     habitId: string,
     date: DayKey,
     { minutes, completed }: { minutes: number; completed: boolean }
   ) {
-    const habit = await this.ownedHabit(userId, habitId)
+    // Lock the parent even on the first day, when there is no log row to lock yet.
+    const [habit] = await tx.$queryRaw<
+      Habit[]
+    >`SELECT * FROM habit WHERE id = ${habitId} AND "userId" = ${userId} FOR UPDATE`
+    if (!habit) throw new NotFoundException('Habit not found')
+    await this.assertLoggable(userId, date, tx)
     if (habit.type !== 'numeric') {
-      if (completed) await this.upsert(userId, habitId, date, { status: 'completed' })
+      if (completed) await this.writeLog(tx, habit, date, { status: 'completed' })
       return
     }
     const perMinute = habitUnitsPerMinute(habit.unit)
     if (!perMinute) return
-    const log = await this.prisma.habitLog.findUnique({
-      where: { habitId_date: { habitId, date } },
-      select: { value: true }
-    })
-    const value = Math.round(((log?.value ?? 0) + minutes * perMinute) * 100) / 100
-    await this.upsert(userId, habitId, date, { value })
+    await this.writeLog(tx, habit, date, { increment: minutes * perMinute })
   }
 
   async remove(
@@ -234,9 +250,9 @@ export class HabitLogsService {
     return habit
   }
 
-  private async assertLoggable(userId: string, date: string) {
+  private async assertLoggable(userId: string, date: string, tx?: Prisma.TransactionClient) {
     if (!isDayKey(date)) throw new BadRequestException('date must be YYYY-MM-DD')
-    const latest = await this.clock.latestLoggableDate(userId)
+    const latest = await this.clock.latestLoggableDate(userId, tx)
     if (date > latest) throw new BadRequestException('Cannot log a future date')
   }
 }

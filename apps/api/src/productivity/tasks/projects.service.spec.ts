@@ -23,6 +23,8 @@ function setup(existing: Record<string, unknown> = {}, openInSeries: unknown = n
     ...existing
   }
   const prisma = {
+    $transaction: jest.fn(async (run) => run(prisma)),
+    $queryRaw: jest.fn(),
     project: {
       findFirst: jest.fn(({ where }) =>
         Promise.resolve({ userId: where.id === 'theirs' ? 'u2' : 'u1' })
@@ -82,6 +84,32 @@ describe('ProjectsService', () => {
     const { service, prisma } = setup({}, { id: 't3' })
     await service.updateTask('u1', 'p1', 't2', { completedAt: now.toISOString() })
     expect(prisma.task.create).not.toHaveBeenCalled()
+  })
+
+  it('serializes simultaneous completion from the editor and board on the same series', async () => {
+    const { service, prisma } = setup()
+    let release: () => void
+    const lock = new Promise<void>((resolve) => {
+      release = resolve
+    })
+    let completed = false
+    prisma.$queryRaw.mockResolvedValueOnce([]).mockImplementationOnce(() => lock)
+    const find = prisma.task.findFirst.getMockImplementation()!
+    prisma.task.findFirst.mockImplementation(async (args) => {
+      const row = await find(args)
+      return args.where.id === 't2' && completed ? { ...row, completedAt: now } : row
+    })
+    prisma.task.create.mockImplementation(() => {
+      completed = true
+      release()
+      return Promise.resolve()
+    })
+    await Promise.all([
+      service.updateTask('u1', 'p1', 't2', { completedAt: now.toISOString() }),
+      service.moveTask('u1', 'p1', 't2', { columnId: DONE, position: 0 })
+    ])
+    expect(prisma.$queryRaw).toHaveBeenCalledTimes(2)
+    expect(prisma.task.create).toHaveBeenCalledTimes(1)
   })
 
   it('takes a reopened task out of Completed', async () => {

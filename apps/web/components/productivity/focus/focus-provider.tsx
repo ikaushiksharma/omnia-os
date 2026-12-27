@@ -32,7 +32,7 @@ import {
   startTimer
 } from './timer-state'
 
-export const TIMER_KEY = 'omnia:focus-timer'
+export const timerKey = (userId: string) => `omnia:focus-timer:${userId}`
 const NO_ROUNDS = { day: '', count: 0 }
 /** Shorter runs are false starts, not work. */
 const SHORTEST_LOG_MS = 60_000
@@ -82,11 +82,12 @@ export function useFinishTask() {
 }
 
 /** The one timer. It lives in the browser, so changing page or reloading never loses it. */
-export function FocusProvider({ children }: { children: ReactNode }) {
+export function FocusProvider({ children, userId }: { children: ReactNode; userId: string }) {
+  const key = timerKey(userId)
   const qc = useQueryClient()
-  const [timer, setTimer] = useStored<FocusTimer | null>(TIMER_KEY, null)
-  const [settings, setSettings] = useStored('omnia:focus-settings', DEFAULT_SETTINGS)
-  const [roundsOn, setRoundsOn] = useStored('omnia:focus-rounds', NO_ROUNDS)
+  const [timer, setTimer] = useStored<FocusTimer | null>(key, null)
+  const [settings, setSettings] = useStored(`omnia:focus-settings:${userId}`, DEFAULT_SETTINGS)
+  const [roundsOn, setRoundsOn] = useStored(`omnia:focus-rounds:${userId}`, NO_ROUNDS)
   const finishTask = useFinishTask()
 
   const log = useMutation({
@@ -120,7 +121,7 @@ export function FocusProvider({ children }: { children: ReactNode }) {
 
   const finishIfDue = useEffectEvent(() => {
     // Read fresh: another tab may have finished this session a moment ago.
-    const due = readStored<FocusTimer | null>(TIMER_KEY, null)
+    const due = readStored<FocusTimer | null>(key, null)
     if (!due?.endsAt || due.endsAt > Date.now()) return
     const { endsAt, phase, target } = due
     // Reached zero while the browser was closed or asleep: save it, but don't carry on as if live.

@@ -22,30 +22,32 @@ export class FocusService {
       dto.habitId ? this.prisma.habit.findFirst(owned(dto.habitId)) : null
     ])
 
-    const { count } = await this.prisma.focusSession.createMany({
-      data: [
-        {
-          id: dto.id,
-          userId,
-          taskId: task?.id,
-          habitId: habit?.id,
-          startedAt: new Date(dto.startedAt),
-          endedAt: new Date(dto.endedAt),
-          durationSeconds: dto.durationSeconds,
-          completed: dto.completed
-        }
-      ],
-      skipDuplicates: true
-    })
-
-    // Only the first save of a session may add to the habit.
-    if (count === 1 && habit) {
-      await this.habitLogs.addFocusTime(userId, habit.id, dto.today, {
-        minutes: Math.round(dto.durationSeconds / 60),
-        completed: dto.completed
+    return this.prisma.$transaction(async (tx) => {
+      const { count } = await tx.focusSession.createMany({
+        data: [
+          {
+            id: dto.id,
+            userId,
+            taskId: task?.id,
+            habitId: habit?.id,
+            startedAt: new Date(dto.startedAt),
+            endedAt: new Date(dto.endedAt),
+            durationSeconds: dto.durationSeconds,
+            completed: dto.completed
+          }
+        ],
+        skipDuplicates: true
       })
-    }
-    return { saved: count === 1 }
+
+      // Only the first save of a session may add to the habit.
+      if (count === 1 && habit) {
+        await this.habitLogs.addFocusTime(tx, userId, habit.id, dto.today, {
+          minutes: Math.round(dto.durationSeconds / 60),
+          completed: dto.completed
+        })
+      }
+      return { saved: count === 1 }
+    })
   }
 
   async getOverview(userId: string, clientToday?: string) {

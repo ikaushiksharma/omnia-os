@@ -40,7 +40,7 @@ export function DashboardView() {
   const { data: session } = useSession()
   // Null until the browser takes over: the server's date and hour are not the user's.
   const today = useToday()
-  const [layout, setLayout] = useStored('omnia:home', DEFAULT_LAYOUT)
+  const [layout, setLayout] = useStored(`omnia:home:${session?.user.id}`, DEFAULT_LAYOUT)
   const { data, isError, refetch } = useQuery({
     queryKey: ['dashboard', RANGE_DAYS, today],
     queryFn: () => dashboardApi.getDashboardData(RANGE_DAYS, today ?? undefined),

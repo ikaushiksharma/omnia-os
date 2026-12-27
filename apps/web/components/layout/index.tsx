@@ -1,7 +1,7 @@
 import { SidebarInset, SidebarProvider, SidebarTrigger } from '@repo/ui/components/sidebar'
-import { FocusProvider } from '../productivity/focus/focus-provider'
 import { MiniTimer } from '../productivity/focus/mini-timer'
 import { TimezoneSync } from '../providers/timezone-sync'
+import { WorkspaceProvider } from '../providers/workspace-provider'
 import { InvitationsInbox } from './invitations-inbox'
 import { ScrollPanel } from './scroll-panel'
 import { SearchDialog } from './search-dialog'
@@ -14,7 +14,7 @@ import { UserNav } from './user-nav'
  */
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <FocusProvider>
+    <WorkspaceProvider>
       <SidebarProvider className="h-dvh overflow-hidden">
         <a href="#main-scroll" className="skip-link">
           Skip to content
@@ -35,6 +35,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           <ScrollPanel>{children}</ScrollPanel>
         </SidebarInset>
       </SidebarProvider>
-    </FocusProvider>
+    </WorkspaceProvider>
   )
 }

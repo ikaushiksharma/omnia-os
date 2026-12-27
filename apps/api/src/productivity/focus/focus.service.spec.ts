@@ -12,6 +12,7 @@ const dto = {
 function setup({ saved = 1, sessions = [] as unknown[], found = true } = {}) {
   const row = found ? { id: 'found' } : null
   const prisma = {
+    $transaction: jest.fn(async (run) => run(prisma)),
     task: {
       findFirst: jest.fn().mockResolvedValue(row),
       findMany: jest.fn().mockResolvedValue([{ id: 't1', title: 'Write report' }])
@@ -44,13 +45,38 @@ describe('FocusService', () => {
   it('adds a session to its habit once, even when it is saved twice', async () => {
     const first = setup()
     await first.service.logSession('u1', { ...dto, habitId: 'h1' })
-    expect(first.habitLogs.addFocusTime).toHaveBeenCalledWith('u1', 'found', '2026-12-27', {
-      minutes: 25,
-      completed: true
-    })
+    expect(first.habitLogs.addFocusTime).toHaveBeenCalledWith(
+      first.prisma,
+      'u1',
+      'found',
+      '2026-12-27',
+      {
+        minutes: 25,
+        completed: true
+      }
+    )
     const again = setup({ saved: 0 })
     await again.service.logSession('u1', { ...dto, habitId: 'h1' })
     expect(again.habitLogs.addFocusTime).not.toHaveBeenCalled()
+  })
+
+  it('rolls back the session if credit fails and allows one retry', async () => {
+    const { service, prisma, habitLogs } = setup()
+    let saved = false
+    prisma.$transaction.mockImplementation(async (run) => {
+      const result = await run({
+        focusSession: { createMany: async () => ({ count: saved ? 0 : 1 }) }
+      })
+      saved = true
+      return result
+    })
+    habitLogs.addFocusTime.mockRejectedValueOnce(new Error('write failed'))
+    const save = () => service.logSession('u1', { ...dto, habitId: 'h1' })
+    await expect(save()).rejects.toThrow('write failed')
+    expect(saved).toBe(false)
+    await expect(save()).resolves.toEqual({ saved: true })
+    await expect(save()).resolves.toEqual({ saved: false })
+    expect(habitLogs.addFocusTime).toHaveBeenCalledTimes(2)
   })
 
   it('keeps the time when the task is gone or belongs to someone else', async () => {
