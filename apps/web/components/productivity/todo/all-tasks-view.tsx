@@ -1,6 +1,7 @@
 'use client'
 
 import type { TaskWithProject } from '@repo/api-client'
+import type { DayKey } from '@repo/core'
 import { Button } from '@repo/ui/components/button'
 import { Input } from '@repo/ui/components/input'
 import { pageGutter } from '@repo/ui/components/page-header'
@@ -15,6 +16,7 @@ import { EmptyState, ErrorState, LoadingRows } from '@repo/ui/components/state'
 import { cn } from '@repo/ui/lib/utils'
 import { CalendarDays, ListTodo, Search } from 'lucide-react'
 import { useState } from 'react'
+import { useListMotion } from '@/lib/hooks/use-list-motion'
 import { useToday } from '@/lib/hooks/use-today'
 import { PRIORITIES, priorityMeta } from './priority'
 import { QuickAddBar } from './quick-add-bar'
@@ -23,6 +25,41 @@ import { type DueGroup, groupByDue } from './task-views'
 import { useOpenTasks } from './use-tasks'
 
 const ANY = 'any'
+
+function Group({
+  group,
+  today,
+  filtering
+}: {
+  group: DueGroup
+  today: DayKey
+  filtering: boolean
+}) {
+  const list = useListMotion<HTMLUListElement>(group.tasks.length, filtering)
+  return (
+    <section className="space-y-2">
+      <h2
+        className={cn(
+          'text-xs font-medium text-muted-foreground',
+          group.label === 'Overdue' && 'text-destructive'
+        )}
+      >
+        {group.label}
+      </h2>
+      <ul ref={list} className="flex flex-col gap-1.5">
+        {group.tasks.map((task) => (
+          // Rows off screen are skipped by the browser, which keeps long lists smooth.
+          <li
+            key={task.id}
+            className="[contain-intrinsic-size:auto_58px] [content-visibility:auto]"
+          >
+            <TaskRow task={task} today={today} />
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
 
 /** Open tasks under search and filters: by due date for Upcoming, one list for All. */
 export function AllTasksView({ upcoming = false }: { upcoming?: boolean }) {
@@ -127,27 +164,13 @@ export function AllTasksView({ upcoming = false }: { upcoming?: boolean }) {
         />
       ) : (
         groups.map((group) => (
-          <section key={group.label} className="space-y-2">
-            <h2
-              className={cn(
-                'text-xs font-medium text-muted-foreground',
-                group.label === 'Overdue' && 'text-destructive'
-              )}
-            >
-              {group.label}
-            </h2>
-            <ul className="flex flex-col gap-1.5">
-              {group.tasks.map((task) => (
-                // Rows off screen are skipped by the browser, which keeps long lists smooth.
-                <li
-                  key={task.id}
-                  className="[contain-intrinsic-size:auto_58px] [content-visibility:auto]"
-                >
-                  <TaskRow task={task} today={today} />
-                </li>
-              ))}
-            </ul>
-          </section>
+          <Group
+            // Upcoming keeps its groups by name. All has one group, whose name holds a count.
+            key={upcoming ? group.label : 'all'}
+            group={group}
+            today={today}
+            filtering={filtering}
+          />
         ))
       )}
     </div>

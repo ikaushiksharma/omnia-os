@@ -1,11 +1,12 @@
 'use client'
 
 import type { Habit, HabitDay, HabitDayItem } from '@repo/api-client'
-import { HABIT_TIME_OF_DAY_LABELS, HABIT_TIMES_OF_DAY } from '@repo/core'
+import { HABIT_TIME_OF_DAY_LABELS, HABIT_TIMES_OF_DAY, type HabitTimeOfDay } from '@repo/core'
 import { Button } from '@repo/ui/components/button'
 import { Skeleton } from '@repo/ui/components/skeleton'
 import { EmptyState, ErrorState } from '@repo/ui/components/state'
 import { CalendarOff, CheckCheck, Sprout } from 'lucide-react'
+import { useListMotion } from '@/lib/hooks/use-list-motion'
 import { dayLabel } from './habit-display'
 import { HabitRow } from './habit-row'
 
@@ -17,6 +18,38 @@ export function TodayListSkeleton() {
         <Skeleton key={i} className="h-16 w-full rounded-xl" />
       ))}
     </div>
+  )
+}
+
+function Group({
+  time,
+  items,
+  day,
+  onEdit
+}: {
+  time: HabitTimeOfDay
+  items: HabitDayItem[]
+  day: HabitDay
+  onEdit: (habit: Habit) => void
+}) {
+  const list = useListMotion<HTMLUListElement>(items.length)
+  return (
+    <section aria-labelledby={`group-${time}`} className="grid gap-2">
+      <h3 id={`group-${time}`} className="px-1 font-medium text-muted-foreground text-xs">
+        {HABIT_TIME_OF_DAY_LABELS[time]}
+      </h3>
+      <ul ref={list} className="grid gap-2">
+        {items.map((item) => (
+          <HabitRow
+            key={item.habit.id}
+            item={item}
+            date={day.date}
+            today={day.today}
+            onEdit={onEdit}
+          />
+        ))}
+      </ul>
+    </section>
   )
 }
 
@@ -73,24 +106,7 @@ export function TodayList({
       {HABIT_TIMES_OF_DAY.map((time) => {
         const group = items.filter((i) => i.habit.timeOfDay === time)
         if (group.length === 0) return null
-        return (
-          <section key={time} aria-labelledby={`group-${time}`} className="grid gap-2">
-            <h3 id={`group-${time}`} className="px-1 font-medium text-muted-foreground text-xs">
-              {HABIT_TIME_OF_DAY_LABELS[time]}
-            </h3>
-            <ul className="grid gap-2">
-              {group.map((item) => (
-                <HabitRow
-                  key={item.habit.id}
-                  item={item}
-                  date={date}
-                  today={today}
-                  onEdit={onEdit}
-                />
-              ))}
-            </ul>
-          </section>
-        )
+        return <Group key={time} time={time} items={group} day={day} onEdit={onEdit} />
       })}
     </div>
   )

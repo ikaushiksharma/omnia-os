@@ -2,6 +2,7 @@
 
 import { type HabitAnalyticsOverview, habitAnalyticsApi } from '@repo/api-client'
 import { addDaysKey, type DayKey, HABIT_TIME_OF_DAY_LABELS, WEEKDAY_SHORT } from '@repo/core'
+import { Segmented } from '@repo/ui/components/segmented'
 import { Skeleton } from '@repo/ui/components/skeleton'
 import { EmptyState } from '@repo/ui/components/state'
 import { cn } from '@repo/ui/lib/utils'
@@ -17,15 +18,7 @@ import {
 } from 'lucide-react'
 import Link from 'next/link'
 import { useState } from 'react'
-import {
-  Area,
-  AreaChart,
-  CartesianGrid,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis
-} from 'recharts'
+import { AreaTrend } from '@/components/dashboard/area-trend'
 import { CardHead, DashCard, DeltaPill, formatDayLabel } from '@/components/dashboard/shared'
 import { formatRate, habitColor, streakLabel } from '../habit-display'
 import { HabitIcon } from '../habit-icon'
@@ -36,29 +29,7 @@ import { Heatmap } from './heatmap'
 const RANGES = [7, 30, 90, 365] as const
 type Range = (typeof RANGES)[number]
 
-function RangePicker({ value, onChange }: { value: Range; onChange: (r: Range) => void }) {
-  return (
-    <fieldset className="flex items-center gap-0.5 rounded-lg border border-border bg-muted p-0.5">
-      <legend className="sr-only">Time range</legend>
-      {RANGES.map((r) => (
-        <button
-          key={r}
-          type="button"
-          aria-pressed={value === r}
-          onClick={() => onChange(r)}
-          className={cn(
-            'rounded-md px-2.5 py-1 font-medium text-xs transition-colors',
-            value === r
-              ? 'bg-card text-foreground shadow-sm'
-              : 'text-muted-foreground hover:text-foreground'
-          )}
-        >
-          {r === 365 ? '1y' : `${r}d`}
-        </button>
-      ))}
-    </fieldset>
-  )
-}
+const RANGE_OPTIONS = RANGES.map((r) => ({ value: r, label: r === 365 ? '1y' : `${r}d` }))
 
 function Tile({
   icon: Icon,
@@ -123,7 +94,6 @@ function TrendCard({ data, range }: { data: HabitAnalyticsOverview; range: Range
     ...p,
     pct: p.rate == null ? null : Math.round(p.rate * 100)
   }))
-  const tickInterval = Math.max(0, Math.ceil(series.length / 6) - 1)
   return (
     <DashCard>
       <CardHead
@@ -132,68 +102,23 @@ function TrendCard({ data, range }: { data: HabitAnalyticsOverview; range: Range
         icon={CalendarCheck}
       />
       <div className="px-2 pb-4">
-        {/* Recharts' own container, not @repo/ui's ChartContainer: the UI package resolves a second
-            copy of recharts, and Recharts 3 passes the size through context, so a chart from one
-            copy inside a container from the other renders at 0×0. */}
-        <div className="h-[220px] w-full text-xs">
-          <ResponsiveContainer width="100%" height="100%">
-            <AreaChart data={series} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
-              <defs>
-                <linearGradient id="habit-rate-fill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="var(--viz-good)" stopOpacity={0.25} />
-                  <stop offset="100%" stopColor="var(--viz-good)" stopOpacity={0.02} />
-                </linearGradient>
-              </defs>
-              <CartesianGrid vertical={false} stroke="var(--border)" />
-              <XAxis
-                dataKey="date"
-                tickFormatter={formatDayLabel}
-                interval={tickInterval}
-                tickLine={false}
-                axisLine={false}
-                tick={{ fill: 'var(--muted-foreground)', fontSize: 11 }}
-              />
-              <YAxis
-                domain={[0, 100]}
-                ticks={[0, 50, 100]}
-                tickFormatter={(v) => `${v}%`}
-                width={40}
-                tickLine={false}
-                axisLine={false}
-                tick={{ fill: 'var(--muted-foreground)', fontSize: 11 }}
-              />
-              <Tooltip
-                cursor={{ stroke: 'var(--border)' }}
-                content={({ active, payload }) => {
-                  const p = payload?.[0]?.payload as (typeof series)[number] | undefined
-                  if (!active || !p) return null
-                  return (
-                    <div className="rounded-xl border border-border bg-popover px-3 py-2 text-xs shadow-lg">
-                      <p className="mb-1 font-medium">{formatDayLabel(p.date)}</p>
-                      <p>
-                        {p.due
-                          ? `${p.completed} of ${p.due} done (${p.pct}%)`
-                          : p.completed
-                            ? `${p.completed} done`
-                            : 'Nothing scheduled'}
-                      </p>
-                    </div>
-                  )
-                }}
-              />
-              <Area
-                type="monotone"
-                dataKey="pct"
-                stroke="var(--viz-good)"
-                strokeWidth={2}
-                fill="url(#habit-rate-fill)"
-                connectNulls={false}
-                dot={false}
-                isAnimationActive={false}
-              />
-            </AreaChart>
-          </ResponsiveContainer>
-        </div>
+        <AreaTrend
+          points={series.map((p) => ({ date: p.date, value: p.pct }))}
+          color="var(--viz-good)"
+          label="Completion rate per day"
+          ticks={[0, 50, 100]}
+          formatTick={(v) => `${v}%`}
+          className="h-[220px]"
+          tooltip={(i) => {
+            const p = series[i]
+            if (!p?.due) return <p>{p?.completed ? `${p.completed} done` : 'Nothing scheduled'}</p>
+            return (
+              <p>
+                {p.completed} of {p.due} done ({p.pct}%)
+              </p>
+            )
+          }}
+        />
       </div>
     </DashCard>
   )
@@ -211,8 +136,8 @@ function Bars({
           <span className="truncate text-muted-foreground">{r.label}</span>
           <span className="h-2 overflow-hidden rounded-full bg-foreground/10" title={r.detail}>
             <span
-              className="block h-full rounded-full bg-[var(--viz-good)]"
-              style={{ width: `${Math.round((r.rate ?? 0) * 100)}%` }}
+              className="ui-grow-x block h-full rounded-full bg-[var(--viz-good)]"
+              style={{ '--ratio': r.rate ?? 0 } as React.CSSProperties}
             />
           </span>
           <span className="text-right tabular-nums">{formatRate(r.rate)}</span>
@@ -272,7 +197,7 @@ export function AnalyticsTab({ today }: { today: DayKey }) {
         <p className="text-sm text-muted-foreground">
           {formatDayLabel(d.from)} - {formatDayLabel(d.to)}
         </p>
-        <RangePicker value={range} onChange={setRange} />
+        <Segmented label="Time range" options={RANGE_OPTIONS} value={range} onChange={setRange} />
       </div>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -338,8 +263,8 @@ export function AnalyticsTab({ today }: { today: DayKey }) {
                     </span>
                     <span className="h-1.5 overflow-hidden rounded-full bg-foreground/10">
                       <span
-                        className={cn('block h-full rounded-full', habitColor(h).bar)}
-                        style={{ width: `${Math.round((h.rate ?? 0) * 100)}%` }}
+                        className={cn('ui-grow-x block h-full rounded-full', habitColor(h).bar)}
+                        style={{ '--ratio': h.rate ?? 0 } as React.CSSProperties}
                       />
                     </span>
                     <span className="text-xs text-muted-foreground">

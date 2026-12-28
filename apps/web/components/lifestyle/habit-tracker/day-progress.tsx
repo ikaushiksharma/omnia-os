@@ -4,6 +4,7 @@ import type { HabitDay } from '@repo/api-client'
 import { Progress } from '@repo/ui/components/progress'
 import { PartyPopper } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import { Burst } from '@/components/burst'
 
 /** The day's total. Finishing the last habit gets a short pop; opening a finished day doesn't. */
 export function DayProgress({ day }: { day: HabitDay }) {
@@ -26,9 +27,7 @@ export function DayProgress({ day }: { day: HabitDay }) {
       <p className="flex shrink-0 items-center gap-1.5 text-sm font-medium" aria-live="polite">
         {allDone && (
           <span className="relative flex text-[var(--viz-good)]" aria-hidden>
-            {justFinished && (
-              <span className="absolute inset-0 rounded-full bg-current opacity-50 motion-safe:animate-[ping_700ms_ease-out_forwards] motion-reduce:hidden" />
-            )}
+            {justFinished && <Burst reach={28} />}
             <PartyPopper
               className={
                 justFinished

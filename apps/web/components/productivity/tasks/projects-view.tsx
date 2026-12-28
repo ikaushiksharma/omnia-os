@@ -169,13 +169,14 @@ const ProjectCard = React.memo(function ProjectCard({ project }: { project: Proj
   const taskCount = project._count.tasks
 
   return (
-    <div className="group relative flex flex-col rounded-2xl border bg-card shadow-xs transition-colors hover:border-input focus-within:border-input">
+    <div className="group relative flex flex-col rounded-2xl border bg-card shadow-card transition-[border-color,box-shadow,transform] duration-200 ease-[var(--ease-ui-out)] hover:border-input hover:shadow-md focus-within:border-input motion-safe:hover:-translate-y-0.5">
       <div className="flex items-start gap-3 p-4">
         <span
-          className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg border bg-surface-sunken"
+          className="flex size-10 shrink-0 items-center justify-center rounded-xl"
+          style={{ backgroundColor: `color-mix(in srgb, ${project.color} 16%, transparent)` }}
           aria-hidden
         >
-          <Folder className="size-4" style={{ color: project.color }} />
+          <Folder className="size-5" style={{ color: project.color }} />
         </span>
         <div className="min-w-0 flex-1">
           <h2 className="truncate text-sm font-semibold">
@@ -251,7 +252,7 @@ const ProjectCard = React.memo(function ProjectCard({ project }: { project: Proj
 
 function ProjectCardSkeleton() {
   return (
-    <div className="flex flex-col rounded-2xl border bg-card shadow-xs">
+    <div className="flex flex-col rounded-2xl border bg-card shadow-card">
       <div className="flex items-start gap-3 p-4">
         <Skeleton className="size-8 rounded-lg" />
         <div className="flex-1 space-y-2">

@@ -2874,6 +2874,9 @@ export namespace Prisma {
     noteFolders: number
     calendarEvents: number
     focusSessions: number
+    emails: number
+    projects: number
+    tasks: number
   }
 
   export type UserCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -2891,6 +2894,9 @@ export namespace Prisma {
     noteFolders?: boolean | UserCountOutputTypeCountNoteFoldersArgs
     calendarEvents?: boolean | UserCountOutputTypeCountCalendarEventsArgs
     focusSessions?: boolean | UserCountOutputTypeCountFocusSessionsArgs
+    emails?: boolean | UserCountOutputTypeCountEmailsArgs
+    projects?: boolean | UserCountOutputTypeCountProjectsArgs
+    tasks?: boolean | UserCountOutputTypeCountTasksArgs
   }
 
   // Custom InputTypes
@@ -3000,6 +3006,27 @@ export namespace Prisma {
    */
   export type UserCountOutputTypeCountFocusSessionsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: FocusSessionWhereInput
+  }
+
+  /**
+   * UserCountOutputType without action
+   */
+  export type UserCountOutputTypeCountEmailsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: EmailCacheWhereInput
+  }
+
+  /**
+   * UserCountOutputType without action
+   */
+  export type UserCountOutputTypeCountProjectsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ProjectWhereInput
+  }
+
+  /**
+   * UserCountOutputType without action
+   */
+  export type UserCountOutputTypeCountTasksArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: TaskWhereInput
   }
 
 
@@ -3496,6 +3523,9 @@ export namespace Prisma {
     noteFolders?: boolean | User$noteFoldersArgs<ExtArgs>
     calendarEvents?: boolean | User$calendarEventsArgs<ExtArgs>
     focusSessions?: boolean | User$focusSessionsArgs<ExtArgs>
+    emails?: boolean | User$emailsArgs<ExtArgs>
+    projects?: boolean | User$projectsArgs<ExtArgs>
+    tasks?: boolean | User$tasksArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["user"]>
 
@@ -3554,6 +3584,9 @@ export namespace Prisma {
     noteFolders?: boolean | User$noteFoldersArgs<ExtArgs>
     calendarEvents?: boolean | User$calendarEventsArgs<ExtArgs>
     focusSessions?: boolean | User$focusSessionsArgs<ExtArgs>
+    emails?: boolean | User$emailsArgs<ExtArgs>
+    projects?: boolean | User$projectsArgs<ExtArgs>
+    tasks?: boolean | User$tasksArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type UserIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
@@ -3576,6 +3609,9 @@ export namespace Prisma {
       noteFolders: Prisma.$NoteFolderPayload<ExtArgs>[]
       calendarEvents: Prisma.$CalendarEventPayload<ExtArgs>[]
       focusSessions: Prisma.$FocusSessionPayload<ExtArgs>[]
+      emails: Prisma.$EmailCachePayload<ExtArgs>[]
+      projects: Prisma.$ProjectPayload<ExtArgs>[]
+      tasks: Prisma.$TaskPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -3996,6 +4032,9 @@ export namespace Prisma {
     noteFolders<T extends User$noteFoldersArgs<ExtArgs> = {}>(args?: Subset<T, User$noteFoldersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$NoteFolderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     calendarEvents<T extends User$calendarEventsArgs<ExtArgs> = {}>(args?: Subset<T, User$calendarEventsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CalendarEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     focusSessions<T extends User$focusSessionsArgs<ExtArgs> = {}>(args?: Subset<T, User$focusSessionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FocusSessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    emails<T extends User$emailsArgs<ExtArgs> = {}>(args?: Subset<T, User$emailsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EmailCachePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    projects<T extends User$projectsArgs<ExtArgs> = {}>(args?: Subset<T, User$projectsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProjectPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    tasks<T extends User$tasksArgs<ExtArgs> = {}>(args?: Subset<T, User$tasksArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -4761,6 +4800,78 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: FocusSessionScalarFieldEnum | FocusSessionScalarFieldEnum[]
+  }
+
+  /**
+   * User.emails
+   */
+  export type User$emailsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmailCache
+     */
+    select?: EmailCacheSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EmailCache
+     */
+    omit?: EmailCacheOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmailCacheInclude<ExtArgs> | null
+    where?: EmailCacheWhereInput
+    orderBy?: EmailCacheOrderByWithRelationInput | EmailCacheOrderByWithRelationInput[]
+    cursor?: EmailCacheWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: EmailCacheScalarFieldEnum | EmailCacheScalarFieldEnum[]
+  }
+
+  /**
+   * User.projects
+   */
+  export type User$projectsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Project
+     */
+    select?: ProjectSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Project
+     */
+    omit?: ProjectOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ProjectInclude<ExtArgs> | null
+    where?: ProjectWhereInput
+    orderBy?: ProjectOrderByWithRelationInput | ProjectOrderByWithRelationInput[]
+    cursor?: ProjectWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: ProjectScalarFieldEnum | ProjectScalarFieldEnum[]
+  }
+
+  /**
+   * User.tasks
+   */
+  export type User$tasksArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Task
+     */
+    select?: TaskSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Task
+     */
+    omit?: TaskOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TaskInclude<ExtArgs> | null
+    where?: TaskWhereInput
+    orderBy?: TaskOrderByWithRelationInput | TaskOrderByWithRelationInput[]
+    cursor?: TaskWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: TaskScalarFieldEnum | TaskScalarFieldEnum[]
   }
 
   /**
@@ -15543,6 +15654,7 @@ export namespace Prisma {
     aiCategory?: boolean
     aiReason?: boolean
     cachedAt?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["emailCache"]>
 
   export type EmailCacheSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -15563,6 +15675,7 @@ export namespace Prisma {
     aiCategory?: boolean
     aiReason?: boolean
     cachedAt?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["emailCache"]>
 
   export type EmailCacheSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -15583,6 +15696,7 @@ export namespace Prisma {
     aiCategory?: boolean
     aiReason?: boolean
     cachedAt?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["emailCache"]>
 
   export type EmailCacheSelectScalar = {
@@ -15606,10 +15720,21 @@ export namespace Prisma {
   }
 
   export type EmailCacheOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "threadId" | "messageId" | "subject" | "fromEmail" | "fromName" | "toEmail" | "snippet" | "date" | "isRead" | "isStarred" | "labels" | "urgency" | "aiCategory" | "aiReason" | "cachedAt", ExtArgs["result"]["emailCache"]>
+  export type EmailCacheInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }
+  export type EmailCacheIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }
+  export type EmailCacheIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }
 
   export type $EmailCachePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "EmailCache"
-    objects: {}
+    objects: {
+      user: Prisma.$UserPayload<ExtArgs>
+    }
     scalars: $Extensions.GetPayloadResult<{
       id: string
       userId: string
@@ -16022,6 +16147,7 @@ export namespace Prisma {
    */
   export interface Prisma__EmailCacheClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
+    user<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -16085,6 +16211,10 @@ export namespace Prisma {
      */
     omit?: EmailCacheOmit<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmailCacheInclude<ExtArgs> | null
+    /**
      * Filter, which EmailCache to fetch.
      */
     where: EmailCacheWhereUniqueInput
@@ -16103,6 +16233,10 @@ export namespace Prisma {
      */
     omit?: EmailCacheOmit<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmailCacheInclude<ExtArgs> | null
+    /**
      * Filter, which EmailCache to fetch.
      */
     where: EmailCacheWhereUniqueInput
@@ -16120,6 +16254,10 @@ export namespace Prisma {
      * Omit specific fields from the EmailCache
      */
     omit?: EmailCacheOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmailCacheInclude<ExtArgs> | null
     /**
      * Filter, which EmailCache to fetch.
      */
@@ -16169,6 +16307,10 @@ export namespace Prisma {
      */
     omit?: EmailCacheOmit<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmailCacheInclude<ExtArgs> | null
+    /**
      * Filter, which EmailCache to fetch.
      */
     where?: EmailCacheWhereInput
@@ -16216,6 +16358,10 @@ export namespace Prisma {
      * Omit specific fields from the EmailCache
      */
     omit?: EmailCacheOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmailCacheInclude<ExtArgs> | null
     /**
      * Filter, which EmailCaches to fetch.
      */
@@ -16265,6 +16411,10 @@ export namespace Prisma {
      */
     omit?: EmailCacheOmit<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmailCacheInclude<ExtArgs> | null
+    /**
      * The data needed to create a EmailCache.
      */
     data: XOR<EmailCacheCreateInput, EmailCacheUncheckedCreateInput>
@@ -16298,6 +16448,10 @@ export namespace Prisma {
      */
     data: EmailCacheCreateManyInput | EmailCacheCreateManyInput[]
     skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmailCacheIncludeCreateManyAndReturn<ExtArgs> | null
   }
 
   /**
@@ -16312,6 +16466,10 @@ export namespace Prisma {
      * Omit specific fields from the EmailCache
      */
     omit?: EmailCacheOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmailCacheInclude<ExtArgs> | null
     /**
      * The data needed to update a EmailCache.
      */
@@ -16364,6 +16522,10 @@ export namespace Prisma {
      * Limit how many EmailCaches to update.
      */
     limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmailCacheIncludeUpdateManyAndReturn<ExtArgs> | null
   }
 
   /**
@@ -16378,6 +16540,10 @@ export namespace Prisma {
      * Omit specific fields from the EmailCache
      */
     omit?: EmailCacheOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmailCacheInclude<ExtArgs> | null
     /**
      * The filter to search for the EmailCache to update in case it exists.
      */
@@ -16404,6 +16570,10 @@ export namespace Prisma {
      * Omit specific fields from the EmailCache
      */
     omit?: EmailCacheOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmailCacheInclude<ExtArgs> | null
     /**
      * Filter which EmailCache to delete.
      */
@@ -16436,6 +16606,10 @@ export namespace Prisma {
      * Omit specific fields from the EmailCache
      */
     omit?: EmailCacheOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmailCacheInclude<ExtArgs> | null
   }
 
 
@@ -16627,6 +16801,7 @@ export namespace Prisma {
     isInbox?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
     columns?: boolean | Project$columnsArgs<ExtArgs>
     tasks?: boolean | Project$tasksArgs<ExtArgs>
     _count?: boolean | ProjectCountOutputTypeDefaultArgs<ExtArgs>
@@ -16641,6 +16816,7 @@ export namespace Prisma {
     isInbox?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["project"]>
 
   export type ProjectSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -16652,6 +16828,7 @@ export namespace Prisma {
     isInbox?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["project"]>
 
   export type ProjectSelectScalar = {
@@ -16667,16 +16844,22 @@ export namespace Prisma {
 
   export type ProjectOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "name" | "description" | "color" | "isInbox" | "createdAt" | "updatedAt", ExtArgs["result"]["project"]>
   export type ProjectInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
     columns?: boolean | Project$columnsArgs<ExtArgs>
     tasks?: boolean | Project$tasksArgs<ExtArgs>
     _count?: boolean | ProjectCountOutputTypeDefaultArgs<ExtArgs>
   }
-  export type ProjectIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
-  export type ProjectIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+  export type ProjectIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }
+  export type ProjectIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }
 
   export type $ProjectPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "Project"
     objects: {
+      user: Prisma.$UserPayload<ExtArgs>
       columns: Prisma.$ColumnPayload<ExtArgs>[]
       tasks: Prisma.$TaskPayload<ExtArgs>[]
     }
@@ -17086,6 +17269,7 @@ export namespace Prisma {
    */
   export interface Prisma__ProjectClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
+    user<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     columns<T extends Project$columnsArgs<ExtArgs> = {}>(args?: Subset<T, Project$columnsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ColumnPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     tasks<T extends Project$tasksArgs<ExtArgs> = {}>(args?: Subset<T, Project$tasksArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
@@ -17379,6 +17563,10 @@ export namespace Prisma {
      */
     data: ProjectCreateManyInput | ProjectCreateManyInput[]
     skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ProjectIncludeCreateManyAndReturn<ExtArgs> | null
   }
 
   /**
@@ -17449,6 +17637,10 @@ export namespace Prisma {
      * Limit how many Projects to update.
      */
     limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ProjectIncludeUpdateManyAndReturn<ExtArgs> | null
   }
 
   /**
@@ -19071,6 +19263,7 @@ export namespace Prisma {
     myDayDate?: boolean
     recurrenceParentId?: boolean
     recurrenceRule?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
     column?: boolean | ColumnDefaultArgs<ExtArgs>
     project?: boolean | ProjectDefaultArgs<ExtArgs>
     recurrenceParent?: boolean | Task$recurrenceParentArgs<ExtArgs>
@@ -19102,6 +19295,7 @@ export namespace Prisma {
     myDayDate?: boolean
     recurrenceParentId?: boolean
     recurrenceRule?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
     column?: boolean | ColumnDefaultArgs<ExtArgs>
     project?: boolean | ProjectDefaultArgs<ExtArgs>
     recurrenceParent?: boolean | Task$recurrenceParentArgs<ExtArgs>
@@ -19131,6 +19325,7 @@ export namespace Prisma {
     myDayDate?: boolean
     recurrenceParentId?: boolean
     recurrenceRule?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
     column?: boolean | ColumnDefaultArgs<ExtArgs>
     project?: boolean | ProjectDefaultArgs<ExtArgs>
     recurrenceParent?: boolean | Task$recurrenceParentArgs<ExtArgs>
@@ -19164,6 +19359,7 @@ export namespace Prisma {
 
   export type TaskOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "projectId" | "columnId" | "userId" | "title" | "description" | "priority" | "dueDate" | "dueTime" | "position" | "dayOrder" | "subtasks" | "labels" | "createdAt" | "updatedAt" | "notes" | "completedAt" | "isImportant" | "isRecurring" | "isUrgent" | "myDayDate" | "recurrenceParentId" | "recurrenceRule", ExtArgs["result"]["task"]>
   export type TaskInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
     column?: boolean | ColumnDefaultArgs<ExtArgs>
     project?: boolean | ProjectDefaultArgs<ExtArgs>
     recurrenceParent?: boolean | Task$recurrenceParentArgs<ExtArgs>
@@ -19171,11 +19367,13 @@ export namespace Prisma {
     _count?: boolean | TaskCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type TaskIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
     column?: boolean | ColumnDefaultArgs<ExtArgs>
     project?: boolean | ProjectDefaultArgs<ExtArgs>
     recurrenceParent?: boolean | Task$recurrenceParentArgs<ExtArgs>
   }
   export type TaskIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
     column?: boolean | ColumnDefaultArgs<ExtArgs>
     project?: boolean | ProjectDefaultArgs<ExtArgs>
     recurrenceParent?: boolean | Task$recurrenceParentArgs<ExtArgs>
@@ -19184,6 +19382,7 @@ export namespace Prisma {
   export type $TaskPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "Task"
     objects: {
+      user: Prisma.$UserPayload<ExtArgs>
       column: Prisma.$ColumnPayload<ExtArgs>
       project: Prisma.$ProjectPayload<ExtArgs>
       recurrenceParent: Prisma.$TaskPayload<ExtArgs> | null
@@ -19616,6 +19815,7 @@ export namespace Prisma {
    */
   export interface Prisma__TaskClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
+    user<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     column<T extends ColumnDefaultArgs<ExtArgs> = {}>(args?: Subset<T, ColumnDefaultArgs<ExtArgs>>): Prisma__ColumnClient<$Result.GetResult<Prisma.$ColumnPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     project<T extends ProjectDefaultArgs<ExtArgs> = {}>(args?: Subset<T, ProjectDefaultArgs<ExtArgs>>): Prisma__ProjectClient<$Result.GetResult<Prisma.$ProjectPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     recurrenceParent<T extends Task$recurrenceParentArgs<ExtArgs> = {}>(args?: Subset<T, Task$recurrenceParentArgs<ExtArgs>>): Prisma__TaskClient<$Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
@@ -30033,6 +30233,9 @@ export namespace Prisma {
     noteFolders?: NoteFolderListRelationFilter
     calendarEvents?: CalendarEventListRelationFilter
     focusSessions?: FocusSessionListRelationFilter
+    emails?: EmailCacheListRelationFilter
+    projects?: ProjectListRelationFilter
+    tasks?: TaskListRelationFilter
   }
 
   export type UserOrderByWithRelationInput = {
@@ -30060,6 +30263,9 @@ export namespace Prisma {
     noteFolders?: NoteFolderOrderByRelationAggregateInput
     calendarEvents?: CalendarEventOrderByRelationAggregateInput
     focusSessions?: FocusSessionOrderByRelationAggregateInput
+    emails?: EmailCacheOrderByRelationAggregateInput
+    projects?: ProjectOrderByRelationAggregateInput
+    tasks?: TaskOrderByRelationAggregateInput
   }
 
   export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -30090,6 +30296,9 @@ export namespace Prisma {
     noteFolders?: NoteFolderListRelationFilter
     calendarEvents?: CalendarEventListRelationFilter
     focusSessions?: FocusSessionListRelationFilter
+    emails?: EmailCacheListRelationFilter
+    projects?: ProjectListRelationFilter
+    tasks?: TaskListRelationFilter
   }, "id" | "email" | "username">
 
   export type UserOrderByWithAggregationInput = {
@@ -30898,6 +31107,7 @@ export namespace Prisma {
     aiCategory?: StringNullableFilter<"EmailCache"> | string | null
     aiReason?: StringNullableFilter<"EmailCache"> | string | null
     cachedAt?: DateTimeFilter<"EmailCache"> | Date | string
+    user?: XOR<UserScalarRelationFilter, UserWhereInput>
   }
 
   export type EmailCacheOrderByWithRelationInput = {
@@ -30918,6 +31128,7 @@ export namespace Prisma {
     aiCategory?: SortOrderInput | SortOrder
     aiReason?: SortOrderInput | SortOrder
     cachedAt?: SortOrder
+    user?: UserOrderByWithRelationInput
   }
 
   export type EmailCacheWhereUniqueInput = Prisma.AtLeast<{
@@ -30941,6 +31152,7 @@ export namespace Prisma {
     aiCategory?: StringNullableFilter<"EmailCache"> | string | null
     aiReason?: StringNullableFilter<"EmailCache"> | string | null
     cachedAt?: DateTimeFilter<"EmailCache"> | Date | string
+    user?: XOR<UserScalarRelationFilter, UserWhereInput>
   }, "id" | "messageId">
 
   export type EmailCacheOrderByWithAggregationInput = {
@@ -31001,6 +31213,7 @@ export namespace Prisma {
     isInbox?: BoolFilter<"Project"> | boolean
     createdAt?: DateTimeFilter<"Project"> | Date | string
     updatedAt?: DateTimeFilter<"Project"> | Date | string
+    user?: XOR<UserScalarRelationFilter, UserWhereInput>
     columns?: ColumnListRelationFilter
     tasks?: TaskListRelationFilter
   }
@@ -31014,6 +31227,7 @@ export namespace Prisma {
     isInbox?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+    user?: UserOrderByWithRelationInput
     columns?: ColumnOrderByRelationAggregateInput
     tasks?: TaskOrderByRelationAggregateInput
   }
@@ -31030,6 +31244,7 @@ export namespace Prisma {
     isInbox?: BoolFilter<"Project"> | boolean
     createdAt?: DateTimeFilter<"Project"> | Date | string
     updatedAt?: DateTimeFilter<"Project"> | Date | string
+    user?: XOR<UserScalarRelationFilter, UserWhereInput>
     columns?: ColumnListRelationFilter
     tasks?: TaskListRelationFilter
   }, "id">
@@ -31159,6 +31374,7 @@ export namespace Prisma {
     myDayDate?: DateTimeNullableFilter<"Task"> | Date | string | null
     recurrenceParentId?: StringNullableFilter<"Task"> | string | null
     recurrenceRule?: JsonNullableFilter<"Task">
+    user?: XOR<UserScalarRelationFilter, UserWhereInput>
     column?: XOR<ColumnScalarRelationFilter, ColumnWhereInput>
     project?: XOR<ProjectScalarRelationFilter, ProjectWhereInput>
     recurrenceParent?: XOR<TaskNullableScalarRelationFilter, TaskWhereInput> | null
@@ -31189,6 +31405,7 @@ export namespace Prisma {
     myDayDate?: SortOrderInput | SortOrder
     recurrenceParentId?: SortOrderInput | SortOrder
     recurrenceRule?: SortOrderInput | SortOrder
+    user?: UserOrderByWithRelationInput
     column?: ColumnOrderByWithRelationInput
     project?: ProjectOrderByWithRelationInput
     recurrenceParent?: TaskOrderByWithRelationInput
@@ -31222,6 +31439,7 @@ export namespace Prisma {
     myDayDate?: DateTimeNullableFilter<"Task"> | Date | string | null
     recurrenceParentId?: StringNullableFilter<"Task"> | string | null
     recurrenceRule?: JsonNullableFilter<"Task">
+    user?: XOR<UserScalarRelationFilter, UserWhereInput>
     column?: XOR<ColumnScalarRelationFilter, ColumnWhereInput>
     project?: XOR<ProjectScalarRelationFilter, ProjectWhereInput>
     recurrenceParent?: XOR<TaskNullableScalarRelationFilter, TaskWhereInput> | null
@@ -31971,6 +32189,9 @@ export namespace Prisma {
     noteFolders?: NoteFolderCreateNestedManyWithoutUserInput
     calendarEvents?: CalendarEventCreateNestedManyWithoutUserInput
     focusSessions?: FocusSessionCreateNestedManyWithoutUserInput
+    emails?: EmailCacheCreateNestedManyWithoutUserInput
+    projects?: ProjectCreateNestedManyWithoutUserInput
+    tasks?: TaskCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateInput = {
@@ -31998,6 +32219,9 @@ export namespace Prisma {
     noteFolders?: NoteFolderUncheckedCreateNestedManyWithoutUserInput
     calendarEvents?: CalendarEventUncheckedCreateNestedManyWithoutUserInput
     focusSessions?: FocusSessionUncheckedCreateNestedManyWithoutUserInput
+    emails?: EmailCacheUncheckedCreateNestedManyWithoutUserInput
+    projects?: ProjectUncheckedCreateNestedManyWithoutUserInput
+    tasks?: TaskUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserUpdateInput = {
@@ -32025,6 +32249,9 @@ export namespace Prisma {
     noteFolders?: NoteFolderUpdateManyWithoutUserNestedInput
     calendarEvents?: CalendarEventUpdateManyWithoutUserNestedInput
     focusSessions?: FocusSessionUpdateManyWithoutUserNestedInput
+    emails?: EmailCacheUpdateManyWithoutUserNestedInput
+    projects?: ProjectUpdateManyWithoutUserNestedInput
+    tasks?: TaskUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateInput = {
@@ -32052,6 +32279,9 @@ export namespace Prisma {
     noteFolders?: NoteFolderUncheckedUpdateManyWithoutUserNestedInput
     calendarEvents?: CalendarEventUncheckedUpdateManyWithoutUserNestedInput
     focusSessions?: FocusSessionUncheckedUpdateManyWithoutUserNestedInput
+    emails?: EmailCacheUncheckedUpdateManyWithoutUserNestedInput
+    projects?: ProjectUncheckedUpdateManyWithoutUserNestedInput
+    tasks?: TaskUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserCreateManyInput = {
@@ -32910,7 +33140,6 @@ export namespace Prisma {
 
   export type EmailCacheCreateInput = {
     id?: string
-    userId: string
     threadId: string
     messageId: string
     subject: string
@@ -32926,6 +33155,7 @@ export namespace Prisma {
     aiCategory?: string | null
     aiReason?: string | null
     cachedAt?: Date | string
+    user: UserCreateNestedOneWithoutEmailsInput
   }
 
   export type EmailCacheUncheckedCreateInput = {
@@ -32950,7 +33180,6 @@ export namespace Prisma {
 
   export type EmailCacheUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
-    userId?: StringFieldUpdateOperationsInput | string
     threadId?: StringFieldUpdateOperationsInput | string
     messageId?: StringFieldUpdateOperationsInput | string
     subject?: StringFieldUpdateOperationsInput | string
@@ -32966,6 +33195,7 @@ export namespace Prisma {
     aiCategory?: NullableStringFieldUpdateOperationsInput | string | null
     aiReason?: NullableStringFieldUpdateOperationsInput | string | null
     cachedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    user?: UserUpdateOneRequiredWithoutEmailsNestedInput
   }
 
   export type EmailCacheUncheckedUpdateInput = {
@@ -33010,7 +33240,6 @@ export namespace Prisma {
 
   export type EmailCacheUpdateManyMutationInput = {
     id?: StringFieldUpdateOperationsInput | string
-    userId?: StringFieldUpdateOperationsInput | string
     threadId?: StringFieldUpdateOperationsInput | string
     messageId?: StringFieldUpdateOperationsInput | string
     subject?: StringFieldUpdateOperationsInput | string
@@ -33050,13 +33279,13 @@ export namespace Prisma {
 
   export type ProjectCreateInput = {
     id?: string
-    userId: string
     name: string
     description?: string | null
     color?: string
     isInbox?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
+    user: UserCreateNestedOneWithoutProjectsInput
     columns?: ColumnCreateNestedManyWithoutProjectInput
     tasks?: TaskCreateNestedManyWithoutProjectInput
   }
@@ -33076,13 +33305,13 @@ export namespace Prisma {
 
   export type ProjectUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
-    userId?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
     color?: StringFieldUpdateOperationsInput | string
     isInbox?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    user?: UserUpdateOneRequiredWithoutProjectsNestedInput
     columns?: ColumnUpdateManyWithoutProjectNestedInput
     tasks?: TaskUpdateManyWithoutProjectNestedInput
   }
@@ -33113,7 +33342,6 @@ export namespace Prisma {
 
   export type ProjectUpdateManyMutationInput = {
     id?: StringFieldUpdateOperationsInput | string
-    userId?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
     color?: StringFieldUpdateOperationsInput | string
@@ -33208,7 +33436,6 @@ export namespace Prisma {
 
   export type TaskCreateInput = {
     id?: string
-    userId: string
     title: string
     description?: string | null
     priority?: string
@@ -33227,6 +33454,7 @@ export namespace Prisma {
     isUrgent?: boolean
     myDayDate?: Date | string | null
     recurrenceRule?: NullableJsonNullValueInput | InputJsonValue
+    user: UserCreateNestedOneWithoutTasksInput
     column: ColumnCreateNestedOneWithoutTasksInput
     project: ProjectCreateNestedOneWithoutTasksInput
     recurrenceParent?: TaskCreateNestedOneWithoutRecurrenceInstancesInput
@@ -33262,7 +33490,6 @@ export namespace Prisma {
 
   export type TaskUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
-    userId?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
     priority?: StringFieldUpdateOperationsInput | string
@@ -33281,6 +33508,7 @@ export namespace Prisma {
     isUrgent?: BoolFieldUpdateOperationsInput | boolean
     myDayDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     recurrenceRule?: NullableJsonNullValueInput | InputJsonValue
+    user?: UserUpdateOneRequiredWithoutTasksNestedInput
     column?: ColumnUpdateOneRequiredWithoutTasksNestedInput
     project?: ProjectUpdateOneRequiredWithoutTasksNestedInput
     recurrenceParent?: TaskUpdateOneWithoutRecurrenceInstancesNestedInput
@@ -33342,7 +33570,6 @@ export namespace Prisma {
 
   export type TaskUpdateManyMutationInput = {
     id?: StringFieldUpdateOperationsInput | string
-    userId?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
     priority?: StringFieldUpdateOperationsInput | string
@@ -34221,6 +34448,24 @@ export namespace Prisma {
     none?: FocusSessionWhereInput
   }
 
+  export type EmailCacheListRelationFilter = {
+    every?: EmailCacheWhereInput
+    some?: EmailCacheWhereInput
+    none?: EmailCacheWhereInput
+  }
+
+  export type ProjectListRelationFilter = {
+    every?: ProjectWhereInput
+    some?: ProjectWhereInput
+    none?: ProjectWhereInput
+  }
+
+  export type TaskListRelationFilter = {
+    every?: TaskWhereInput
+    some?: TaskWhereInput
+    none?: TaskWhereInput
+  }
+
   export type SortOrderInput = {
     sort: SortOrder
     nulls?: NullsOrder
@@ -34275,6 +34520,18 @@ export namespace Prisma {
   }
 
   export type FocusSessionOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type EmailCacheOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type ProjectOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type TaskOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -35078,17 +35335,7 @@ export namespace Prisma {
     none?: ColumnWhereInput
   }
 
-  export type TaskListRelationFilter = {
-    every?: TaskWhereInput
-    some?: TaskWhereInput
-    none?: TaskWhereInput
-  }
-
   export type ColumnOrderByRelationAggregateInput = {
-    _count?: SortOrder
-  }
-
-  export type TaskOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -35906,6 +36153,27 @@ export namespace Prisma {
     connect?: FocusSessionWhereUniqueInput | FocusSessionWhereUniqueInput[]
   }
 
+  export type EmailCacheCreateNestedManyWithoutUserInput = {
+    create?: XOR<EmailCacheCreateWithoutUserInput, EmailCacheUncheckedCreateWithoutUserInput> | EmailCacheCreateWithoutUserInput[] | EmailCacheUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: EmailCacheCreateOrConnectWithoutUserInput | EmailCacheCreateOrConnectWithoutUserInput[]
+    createMany?: EmailCacheCreateManyUserInputEnvelope
+    connect?: EmailCacheWhereUniqueInput | EmailCacheWhereUniqueInput[]
+  }
+
+  export type ProjectCreateNestedManyWithoutUserInput = {
+    create?: XOR<ProjectCreateWithoutUserInput, ProjectUncheckedCreateWithoutUserInput> | ProjectCreateWithoutUserInput[] | ProjectUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: ProjectCreateOrConnectWithoutUserInput | ProjectCreateOrConnectWithoutUserInput[]
+    createMany?: ProjectCreateManyUserInputEnvelope
+    connect?: ProjectWhereUniqueInput | ProjectWhereUniqueInput[]
+  }
+
+  export type TaskCreateNestedManyWithoutUserInput = {
+    create?: XOR<TaskCreateWithoutUserInput, TaskUncheckedCreateWithoutUserInput> | TaskCreateWithoutUserInput[] | TaskUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: TaskCreateOrConnectWithoutUserInput | TaskCreateOrConnectWithoutUserInput[]
+    createMany?: TaskCreateManyUserInputEnvelope
+    connect?: TaskWhereUniqueInput | TaskWhereUniqueInput[]
+  }
+
   export type AccountUncheckedCreateNestedManyWithoutUserInput = {
     create?: XOR<AccountCreateWithoutUserInput, AccountUncheckedCreateWithoutUserInput> | AccountCreateWithoutUserInput[] | AccountUncheckedCreateWithoutUserInput[]
     connectOrCreate?: AccountCreateOrConnectWithoutUserInput | AccountCreateOrConnectWithoutUserInput[]
@@ -36002,6 +36270,27 @@ export namespace Prisma {
     connectOrCreate?: FocusSessionCreateOrConnectWithoutUserInput | FocusSessionCreateOrConnectWithoutUserInput[]
     createMany?: FocusSessionCreateManyUserInputEnvelope
     connect?: FocusSessionWhereUniqueInput | FocusSessionWhereUniqueInput[]
+  }
+
+  export type EmailCacheUncheckedCreateNestedManyWithoutUserInput = {
+    create?: XOR<EmailCacheCreateWithoutUserInput, EmailCacheUncheckedCreateWithoutUserInput> | EmailCacheCreateWithoutUserInput[] | EmailCacheUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: EmailCacheCreateOrConnectWithoutUserInput | EmailCacheCreateOrConnectWithoutUserInput[]
+    createMany?: EmailCacheCreateManyUserInputEnvelope
+    connect?: EmailCacheWhereUniqueInput | EmailCacheWhereUniqueInput[]
+  }
+
+  export type ProjectUncheckedCreateNestedManyWithoutUserInput = {
+    create?: XOR<ProjectCreateWithoutUserInput, ProjectUncheckedCreateWithoutUserInput> | ProjectCreateWithoutUserInput[] | ProjectUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: ProjectCreateOrConnectWithoutUserInput | ProjectCreateOrConnectWithoutUserInput[]
+    createMany?: ProjectCreateManyUserInputEnvelope
+    connect?: ProjectWhereUniqueInput | ProjectWhereUniqueInput[]
+  }
+
+  export type TaskUncheckedCreateNestedManyWithoutUserInput = {
+    create?: XOR<TaskCreateWithoutUserInput, TaskUncheckedCreateWithoutUserInput> | TaskCreateWithoutUserInput[] | TaskUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: TaskCreateOrConnectWithoutUserInput | TaskCreateOrConnectWithoutUserInput[]
+    createMany?: TaskCreateManyUserInputEnvelope
+    connect?: TaskWhereUniqueInput | TaskWhereUniqueInput[]
   }
 
   export type StringFieldUpdateOperationsInput = {
@@ -36216,6 +36505,48 @@ export namespace Prisma {
     deleteMany?: FocusSessionScalarWhereInput | FocusSessionScalarWhereInput[]
   }
 
+  export type EmailCacheUpdateManyWithoutUserNestedInput = {
+    create?: XOR<EmailCacheCreateWithoutUserInput, EmailCacheUncheckedCreateWithoutUserInput> | EmailCacheCreateWithoutUserInput[] | EmailCacheUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: EmailCacheCreateOrConnectWithoutUserInput | EmailCacheCreateOrConnectWithoutUserInput[]
+    upsert?: EmailCacheUpsertWithWhereUniqueWithoutUserInput | EmailCacheUpsertWithWhereUniqueWithoutUserInput[]
+    createMany?: EmailCacheCreateManyUserInputEnvelope
+    set?: EmailCacheWhereUniqueInput | EmailCacheWhereUniqueInput[]
+    disconnect?: EmailCacheWhereUniqueInput | EmailCacheWhereUniqueInput[]
+    delete?: EmailCacheWhereUniqueInput | EmailCacheWhereUniqueInput[]
+    connect?: EmailCacheWhereUniqueInput | EmailCacheWhereUniqueInput[]
+    update?: EmailCacheUpdateWithWhereUniqueWithoutUserInput | EmailCacheUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: EmailCacheUpdateManyWithWhereWithoutUserInput | EmailCacheUpdateManyWithWhereWithoutUserInput[]
+    deleteMany?: EmailCacheScalarWhereInput | EmailCacheScalarWhereInput[]
+  }
+
+  export type ProjectUpdateManyWithoutUserNestedInput = {
+    create?: XOR<ProjectCreateWithoutUserInput, ProjectUncheckedCreateWithoutUserInput> | ProjectCreateWithoutUserInput[] | ProjectUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: ProjectCreateOrConnectWithoutUserInput | ProjectCreateOrConnectWithoutUserInput[]
+    upsert?: ProjectUpsertWithWhereUniqueWithoutUserInput | ProjectUpsertWithWhereUniqueWithoutUserInput[]
+    createMany?: ProjectCreateManyUserInputEnvelope
+    set?: ProjectWhereUniqueInput | ProjectWhereUniqueInput[]
+    disconnect?: ProjectWhereUniqueInput | ProjectWhereUniqueInput[]
+    delete?: ProjectWhereUniqueInput | ProjectWhereUniqueInput[]
+    connect?: ProjectWhereUniqueInput | ProjectWhereUniqueInput[]
+    update?: ProjectUpdateWithWhereUniqueWithoutUserInput | ProjectUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: ProjectUpdateManyWithWhereWithoutUserInput | ProjectUpdateManyWithWhereWithoutUserInput[]
+    deleteMany?: ProjectScalarWhereInput | ProjectScalarWhereInput[]
+  }
+
+  export type TaskUpdateManyWithoutUserNestedInput = {
+    create?: XOR<TaskCreateWithoutUserInput, TaskUncheckedCreateWithoutUserInput> | TaskCreateWithoutUserInput[] | TaskUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: TaskCreateOrConnectWithoutUserInput | TaskCreateOrConnectWithoutUserInput[]
+    upsert?: TaskUpsertWithWhereUniqueWithoutUserInput | TaskUpsertWithWhereUniqueWithoutUserInput[]
+    createMany?: TaskCreateManyUserInputEnvelope
+    set?: TaskWhereUniqueInput | TaskWhereUniqueInput[]
+    disconnect?: TaskWhereUniqueInput | TaskWhereUniqueInput[]
+    delete?: TaskWhereUniqueInput | TaskWhereUniqueInput[]
+    connect?: TaskWhereUniqueInput | TaskWhereUniqueInput[]
+    update?: TaskUpdateWithWhereUniqueWithoutUserInput | TaskUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: TaskUpdateManyWithWhereWithoutUserInput | TaskUpdateManyWithWhereWithoutUserInput[]
+    deleteMany?: TaskScalarWhereInput | TaskScalarWhereInput[]
+  }
+
   export type AccountUncheckedUpdateManyWithoutUserNestedInput = {
     create?: XOR<AccountCreateWithoutUserInput, AccountUncheckedCreateWithoutUserInput> | AccountCreateWithoutUserInput[] | AccountUncheckedCreateWithoutUserInput[]
     connectOrCreate?: AccountCreateOrConnectWithoutUserInput | AccountCreateOrConnectWithoutUserInput[]
@@ -36410,6 +36741,48 @@ export namespace Prisma {
     update?: FocusSessionUpdateWithWhereUniqueWithoutUserInput | FocusSessionUpdateWithWhereUniqueWithoutUserInput[]
     updateMany?: FocusSessionUpdateManyWithWhereWithoutUserInput | FocusSessionUpdateManyWithWhereWithoutUserInput[]
     deleteMany?: FocusSessionScalarWhereInput | FocusSessionScalarWhereInput[]
+  }
+
+  export type EmailCacheUncheckedUpdateManyWithoutUserNestedInput = {
+    create?: XOR<EmailCacheCreateWithoutUserInput, EmailCacheUncheckedCreateWithoutUserInput> | EmailCacheCreateWithoutUserInput[] | EmailCacheUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: EmailCacheCreateOrConnectWithoutUserInput | EmailCacheCreateOrConnectWithoutUserInput[]
+    upsert?: EmailCacheUpsertWithWhereUniqueWithoutUserInput | EmailCacheUpsertWithWhereUniqueWithoutUserInput[]
+    createMany?: EmailCacheCreateManyUserInputEnvelope
+    set?: EmailCacheWhereUniqueInput | EmailCacheWhereUniqueInput[]
+    disconnect?: EmailCacheWhereUniqueInput | EmailCacheWhereUniqueInput[]
+    delete?: EmailCacheWhereUniqueInput | EmailCacheWhereUniqueInput[]
+    connect?: EmailCacheWhereUniqueInput | EmailCacheWhereUniqueInput[]
+    update?: EmailCacheUpdateWithWhereUniqueWithoutUserInput | EmailCacheUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: EmailCacheUpdateManyWithWhereWithoutUserInput | EmailCacheUpdateManyWithWhereWithoutUserInput[]
+    deleteMany?: EmailCacheScalarWhereInput | EmailCacheScalarWhereInput[]
+  }
+
+  export type ProjectUncheckedUpdateManyWithoutUserNestedInput = {
+    create?: XOR<ProjectCreateWithoutUserInput, ProjectUncheckedCreateWithoutUserInput> | ProjectCreateWithoutUserInput[] | ProjectUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: ProjectCreateOrConnectWithoutUserInput | ProjectCreateOrConnectWithoutUserInput[]
+    upsert?: ProjectUpsertWithWhereUniqueWithoutUserInput | ProjectUpsertWithWhereUniqueWithoutUserInput[]
+    createMany?: ProjectCreateManyUserInputEnvelope
+    set?: ProjectWhereUniqueInput | ProjectWhereUniqueInput[]
+    disconnect?: ProjectWhereUniqueInput | ProjectWhereUniqueInput[]
+    delete?: ProjectWhereUniqueInput | ProjectWhereUniqueInput[]
+    connect?: ProjectWhereUniqueInput | ProjectWhereUniqueInput[]
+    update?: ProjectUpdateWithWhereUniqueWithoutUserInput | ProjectUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: ProjectUpdateManyWithWhereWithoutUserInput | ProjectUpdateManyWithWhereWithoutUserInput[]
+    deleteMany?: ProjectScalarWhereInput | ProjectScalarWhereInput[]
+  }
+
+  export type TaskUncheckedUpdateManyWithoutUserNestedInput = {
+    create?: XOR<TaskCreateWithoutUserInput, TaskUncheckedCreateWithoutUserInput> | TaskCreateWithoutUserInput[] | TaskUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: TaskCreateOrConnectWithoutUserInput | TaskCreateOrConnectWithoutUserInput[]
+    upsert?: TaskUpsertWithWhereUniqueWithoutUserInput | TaskUpsertWithWhereUniqueWithoutUserInput[]
+    createMany?: TaskCreateManyUserInputEnvelope
+    set?: TaskWhereUniqueInput | TaskWhereUniqueInput[]
+    disconnect?: TaskWhereUniqueInput | TaskWhereUniqueInput[]
+    delete?: TaskWhereUniqueInput | TaskWhereUniqueInput[]
+    connect?: TaskWhereUniqueInput | TaskWhereUniqueInput[]
+    update?: TaskUpdateWithWhereUniqueWithoutUserInput | TaskUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: TaskUpdateManyWithWhereWithoutUserInput | TaskUpdateManyWithWhereWithoutUserInput[]
+    deleteMany?: TaskScalarWhereInput | TaskScalarWhereInput[]
   }
 
   export type UserCreateNestedOneWithoutSessionsInput = {
@@ -36928,9 +37301,29 @@ export namespace Prisma {
     set: string[]
   }
 
+  export type UserCreateNestedOneWithoutEmailsInput = {
+    create?: XOR<UserCreateWithoutEmailsInput, UserUncheckedCreateWithoutEmailsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutEmailsInput
+    connect?: UserWhereUniqueInput
+  }
+
   export type EmailCacheUpdatelabelsInput = {
     set?: string[]
     push?: string | string[]
+  }
+
+  export type UserUpdateOneRequiredWithoutEmailsNestedInput = {
+    create?: XOR<UserCreateWithoutEmailsInput, UserUncheckedCreateWithoutEmailsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutEmailsInput
+    upsert?: UserUpsertWithoutEmailsInput
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutEmailsInput, UserUpdateWithoutEmailsInput>, UserUncheckedUpdateWithoutEmailsInput>
+  }
+
+  export type UserCreateNestedOneWithoutProjectsInput = {
+    create?: XOR<UserCreateWithoutProjectsInput, UserUncheckedCreateWithoutProjectsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutProjectsInput
+    connect?: UserWhereUniqueInput
   }
 
   export type ColumnCreateNestedManyWithoutProjectInput = {
@@ -36959,6 +37352,14 @@ export namespace Prisma {
     connectOrCreate?: TaskCreateOrConnectWithoutProjectInput | TaskCreateOrConnectWithoutProjectInput[]
     createMany?: TaskCreateManyProjectInputEnvelope
     connect?: TaskWhereUniqueInput | TaskWhereUniqueInput[]
+  }
+
+  export type UserUpdateOneRequiredWithoutProjectsNestedInput = {
+    create?: XOR<UserCreateWithoutProjectsInput, UserUncheckedCreateWithoutProjectsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutProjectsInput
+    upsert?: UserUpsertWithoutProjectsInput
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutProjectsInput, UserUpdateWithoutProjectsInput>, UserUncheckedUpdateWithoutProjectsInput>
   }
 
   export type ColumnUpdateManyWithoutProjectNestedInput = {
@@ -37077,6 +37478,12 @@ export namespace Prisma {
     set: string[]
   }
 
+  export type UserCreateNestedOneWithoutTasksInput = {
+    create?: XOR<UserCreateWithoutTasksInput, UserUncheckedCreateWithoutTasksInput>
+    connectOrCreate?: UserCreateOrConnectWithoutTasksInput
+    connect?: UserWhereUniqueInput
+  }
+
   export type ColumnCreateNestedOneWithoutTasksInput = {
     create?: XOR<ColumnCreateWithoutTasksInput, ColumnUncheckedCreateWithoutTasksInput>
     connectOrCreate?: ColumnCreateOrConnectWithoutTasksInput
@@ -37112,6 +37519,14 @@ export namespace Prisma {
   export type TaskUpdatelabelsInput = {
     set?: string[]
     push?: string | string[]
+  }
+
+  export type UserUpdateOneRequiredWithoutTasksNestedInput = {
+    create?: XOR<UserCreateWithoutTasksInput, UserUncheckedCreateWithoutTasksInput>
+    connectOrCreate?: UserCreateOrConnectWithoutTasksInput
+    upsert?: UserUpsertWithoutTasksInput
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutTasksInput, UserUpdateWithoutTasksInput>, UserUncheckedUpdateWithoutTasksInput>
   }
 
   export type ColumnUpdateOneRequiredWithoutTasksNestedInput = {
@@ -38312,6 +38727,150 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type EmailCacheCreateWithoutUserInput = {
+    id?: string
+    threadId: string
+    messageId: string
+    subject: string
+    fromEmail: string
+    fromName?: string | null
+    toEmail?: string | null
+    snippet: string
+    date: Date | string
+    isRead?: boolean
+    isStarred?: boolean
+    labels?: EmailCacheCreatelabelsInput | string[]
+    urgency?: string | null
+    aiCategory?: string | null
+    aiReason?: string | null
+    cachedAt?: Date | string
+  }
+
+  export type EmailCacheUncheckedCreateWithoutUserInput = {
+    id?: string
+    threadId: string
+    messageId: string
+    subject: string
+    fromEmail: string
+    fromName?: string | null
+    toEmail?: string | null
+    snippet: string
+    date: Date | string
+    isRead?: boolean
+    isStarred?: boolean
+    labels?: EmailCacheCreatelabelsInput | string[]
+    urgency?: string | null
+    aiCategory?: string | null
+    aiReason?: string | null
+    cachedAt?: Date | string
+  }
+
+  export type EmailCacheCreateOrConnectWithoutUserInput = {
+    where: EmailCacheWhereUniqueInput
+    create: XOR<EmailCacheCreateWithoutUserInput, EmailCacheUncheckedCreateWithoutUserInput>
+  }
+
+  export type EmailCacheCreateManyUserInputEnvelope = {
+    data: EmailCacheCreateManyUserInput | EmailCacheCreateManyUserInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type ProjectCreateWithoutUserInput = {
+    id?: string
+    name: string
+    description?: string | null
+    color?: string
+    isInbox?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    columns?: ColumnCreateNestedManyWithoutProjectInput
+    tasks?: TaskCreateNestedManyWithoutProjectInput
+  }
+
+  export type ProjectUncheckedCreateWithoutUserInput = {
+    id?: string
+    name: string
+    description?: string | null
+    color?: string
+    isInbox?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    columns?: ColumnUncheckedCreateNestedManyWithoutProjectInput
+    tasks?: TaskUncheckedCreateNestedManyWithoutProjectInput
+  }
+
+  export type ProjectCreateOrConnectWithoutUserInput = {
+    where: ProjectWhereUniqueInput
+    create: XOR<ProjectCreateWithoutUserInput, ProjectUncheckedCreateWithoutUserInput>
+  }
+
+  export type ProjectCreateManyUserInputEnvelope = {
+    data: ProjectCreateManyUserInput | ProjectCreateManyUserInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type TaskCreateWithoutUserInput = {
+    id?: string
+    title: string
+    description?: string | null
+    priority?: string
+    dueDate?: Date | string | null
+    dueTime?: string | null
+    position: number
+    dayOrder?: number
+    subtasks?: JsonNullValueInput | InputJsonValue
+    labels?: TaskCreatelabelsInput | string[]
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    notes?: string | null
+    completedAt?: Date | string | null
+    isImportant?: boolean
+    isRecurring?: boolean
+    isUrgent?: boolean
+    myDayDate?: Date | string | null
+    recurrenceRule?: NullableJsonNullValueInput | InputJsonValue
+    column: ColumnCreateNestedOneWithoutTasksInput
+    project: ProjectCreateNestedOneWithoutTasksInput
+    recurrenceParent?: TaskCreateNestedOneWithoutRecurrenceInstancesInput
+    recurrenceInstances?: TaskCreateNestedManyWithoutRecurrenceParentInput
+  }
+
+  export type TaskUncheckedCreateWithoutUserInput = {
+    id?: string
+    projectId: string
+    columnId: string
+    title: string
+    description?: string | null
+    priority?: string
+    dueDate?: Date | string | null
+    dueTime?: string | null
+    position: number
+    dayOrder?: number
+    subtasks?: JsonNullValueInput | InputJsonValue
+    labels?: TaskCreatelabelsInput | string[]
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    notes?: string | null
+    completedAt?: Date | string | null
+    isImportant?: boolean
+    isRecurring?: boolean
+    isUrgent?: boolean
+    myDayDate?: Date | string | null
+    recurrenceParentId?: string | null
+    recurrenceRule?: NullableJsonNullValueInput | InputJsonValue
+    recurrenceInstances?: TaskUncheckedCreateNestedManyWithoutRecurrenceParentInput
+  }
+
+  export type TaskCreateOrConnectWithoutUserInput = {
+    where: TaskWhereUniqueInput
+    create: XOR<TaskCreateWithoutUserInput, TaskUncheckedCreateWithoutUserInput>
+  }
+
+  export type TaskCreateManyUserInputEnvelope = {
+    data: TaskCreateManyUserInput | TaskCreateManyUserInput[]
+    skipDuplicates?: boolean
+  }
+
   export type AccountUpsertWithWhereUniqueWithoutUserInput = {
     where: AccountWhereUniqueInput
     update: XOR<AccountUpdateWithoutUserInput, AccountUncheckedUpdateWithoutUserInput>
@@ -38746,6 +39305,120 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"FocusSession"> | Date | string
   }
 
+  export type EmailCacheUpsertWithWhereUniqueWithoutUserInput = {
+    where: EmailCacheWhereUniqueInput
+    update: XOR<EmailCacheUpdateWithoutUserInput, EmailCacheUncheckedUpdateWithoutUserInput>
+    create: XOR<EmailCacheCreateWithoutUserInput, EmailCacheUncheckedCreateWithoutUserInput>
+  }
+
+  export type EmailCacheUpdateWithWhereUniqueWithoutUserInput = {
+    where: EmailCacheWhereUniqueInput
+    data: XOR<EmailCacheUpdateWithoutUserInput, EmailCacheUncheckedUpdateWithoutUserInput>
+  }
+
+  export type EmailCacheUpdateManyWithWhereWithoutUserInput = {
+    where: EmailCacheScalarWhereInput
+    data: XOR<EmailCacheUpdateManyMutationInput, EmailCacheUncheckedUpdateManyWithoutUserInput>
+  }
+
+  export type EmailCacheScalarWhereInput = {
+    AND?: EmailCacheScalarWhereInput | EmailCacheScalarWhereInput[]
+    OR?: EmailCacheScalarWhereInput[]
+    NOT?: EmailCacheScalarWhereInput | EmailCacheScalarWhereInput[]
+    id?: StringFilter<"EmailCache"> | string
+    userId?: StringFilter<"EmailCache"> | string
+    threadId?: StringFilter<"EmailCache"> | string
+    messageId?: StringFilter<"EmailCache"> | string
+    subject?: StringFilter<"EmailCache"> | string
+    fromEmail?: StringFilter<"EmailCache"> | string
+    fromName?: StringNullableFilter<"EmailCache"> | string | null
+    toEmail?: StringNullableFilter<"EmailCache"> | string | null
+    snippet?: StringFilter<"EmailCache"> | string
+    date?: DateTimeFilter<"EmailCache"> | Date | string
+    isRead?: BoolFilter<"EmailCache"> | boolean
+    isStarred?: BoolFilter<"EmailCache"> | boolean
+    labels?: StringNullableListFilter<"EmailCache">
+    urgency?: StringNullableFilter<"EmailCache"> | string | null
+    aiCategory?: StringNullableFilter<"EmailCache"> | string | null
+    aiReason?: StringNullableFilter<"EmailCache"> | string | null
+    cachedAt?: DateTimeFilter<"EmailCache"> | Date | string
+  }
+
+  export type ProjectUpsertWithWhereUniqueWithoutUserInput = {
+    where: ProjectWhereUniqueInput
+    update: XOR<ProjectUpdateWithoutUserInput, ProjectUncheckedUpdateWithoutUserInput>
+    create: XOR<ProjectCreateWithoutUserInput, ProjectUncheckedCreateWithoutUserInput>
+  }
+
+  export type ProjectUpdateWithWhereUniqueWithoutUserInput = {
+    where: ProjectWhereUniqueInput
+    data: XOR<ProjectUpdateWithoutUserInput, ProjectUncheckedUpdateWithoutUserInput>
+  }
+
+  export type ProjectUpdateManyWithWhereWithoutUserInput = {
+    where: ProjectScalarWhereInput
+    data: XOR<ProjectUpdateManyMutationInput, ProjectUncheckedUpdateManyWithoutUserInput>
+  }
+
+  export type ProjectScalarWhereInput = {
+    AND?: ProjectScalarWhereInput | ProjectScalarWhereInput[]
+    OR?: ProjectScalarWhereInput[]
+    NOT?: ProjectScalarWhereInput | ProjectScalarWhereInput[]
+    id?: StringFilter<"Project"> | string
+    userId?: StringFilter<"Project"> | string
+    name?: StringFilter<"Project"> | string
+    description?: StringNullableFilter<"Project"> | string | null
+    color?: StringFilter<"Project"> | string
+    isInbox?: BoolFilter<"Project"> | boolean
+    createdAt?: DateTimeFilter<"Project"> | Date | string
+    updatedAt?: DateTimeFilter<"Project"> | Date | string
+  }
+
+  export type TaskUpsertWithWhereUniqueWithoutUserInput = {
+    where: TaskWhereUniqueInput
+    update: XOR<TaskUpdateWithoutUserInput, TaskUncheckedUpdateWithoutUserInput>
+    create: XOR<TaskCreateWithoutUserInput, TaskUncheckedCreateWithoutUserInput>
+  }
+
+  export type TaskUpdateWithWhereUniqueWithoutUserInput = {
+    where: TaskWhereUniqueInput
+    data: XOR<TaskUpdateWithoutUserInput, TaskUncheckedUpdateWithoutUserInput>
+  }
+
+  export type TaskUpdateManyWithWhereWithoutUserInput = {
+    where: TaskScalarWhereInput
+    data: XOR<TaskUpdateManyMutationInput, TaskUncheckedUpdateManyWithoutUserInput>
+  }
+
+  export type TaskScalarWhereInput = {
+    AND?: TaskScalarWhereInput | TaskScalarWhereInput[]
+    OR?: TaskScalarWhereInput[]
+    NOT?: TaskScalarWhereInput | TaskScalarWhereInput[]
+    id?: StringFilter<"Task"> | string
+    projectId?: StringFilter<"Task"> | string
+    columnId?: StringFilter<"Task"> | string
+    userId?: StringFilter<"Task"> | string
+    title?: StringFilter<"Task"> | string
+    description?: StringNullableFilter<"Task"> | string | null
+    priority?: StringFilter<"Task"> | string
+    dueDate?: DateTimeNullableFilter<"Task"> | Date | string | null
+    dueTime?: StringNullableFilter<"Task"> | string | null
+    position?: IntFilter<"Task"> | number
+    dayOrder?: IntFilter<"Task"> | number
+    subtasks?: JsonFilter<"Task">
+    labels?: StringNullableListFilter<"Task">
+    createdAt?: DateTimeFilter<"Task"> | Date | string
+    updatedAt?: DateTimeFilter<"Task"> | Date | string
+    notes?: StringNullableFilter<"Task"> | string | null
+    completedAt?: DateTimeNullableFilter<"Task"> | Date | string | null
+    isImportant?: BoolFilter<"Task"> | boolean
+    isRecurring?: BoolFilter<"Task"> | boolean
+    isUrgent?: BoolFilter<"Task"> | boolean
+    myDayDate?: DateTimeNullableFilter<"Task"> | Date | string | null
+    recurrenceParentId?: StringNullableFilter<"Task"> | string | null
+    recurrenceRule?: JsonNullableFilter<"Task">
+  }
+
   export type UserCreateWithoutSessionsInput = {
     id: string
     name: string
@@ -38770,6 +39443,9 @@ export namespace Prisma {
     noteFolders?: NoteFolderCreateNestedManyWithoutUserInput
     calendarEvents?: CalendarEventCreateNestedManyWithoutUserInput
     focusSessions?: FocusSessionCreateNestedManyWithoutUserInput
+    emails?: EmailCacheCreateNestedManyWithoutUserInput
+    projects?: ProjectCreateNestedManyWithoutUserInput
+    tasks?: TaskCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutSessionsInput = {
@@ -38796,6 +39472,9 @@ export namespace Prisma {
     noteFolders?: NoteFolderUncheckedCreateNestedManyWithoutUserInput
     calendarEvents?: CalendarEventUncheckedCreateNestedManyWithoutUserInput
     focusSessions?: FocusSessionUncheckedCreateNestedManyWithoutUserInput
+    emails?: EmailCacheUncheckedCreateNestedManyWithoutUserInput
+    projects?: ProjectUncheckedCreateNestedManyWithoutUserInput
+    tasks?: TaskUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutSessionsInput = {
@@ -38838,6 +39517,9 @@ export namespace Prisma {
     noteFolders?: NoteFolderUpdateManyWithoutUserNestedInput
     calendarEvents?: CalendarEventUpdateManyWithoutUserNestedInput
     focusSessions?: FocusSessionUpdateManyWithoutUserNestedInput
+    emails?: EmailCacheUpdateManyWithoutUserNestedInput
+    projects?: ProjectUpdateManyWithoutUserNestedInput
+    tasks?: TaskUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutSessionsInput = {
@@ -38864,6 +39546,9 @@ export namespace Prisma {
     noteFolders?: NoteFolderUncheckedUpdateManyWithoutUserNestedInput
     calendarEvents?: CalendarEventUncheckedUpdateManyWithoutUserNestedInput
     focusSessions?: FocusSessionUncheckedUpdateManyWithoutUserNestedInput
+    emails?: EmailCacheUncheckedUpdateManyWithoutUserNestedInput
+    projects?: ProjectUncheckedUpdateManyWithoutUserNestedInput
+    tasks?: TaskUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserCreateWithoutAccountsInput = {
@@ -38890,6 +39575,9 @@ export namespace Prisma {
     noteFolders?: NoteFolderCreateNestedManyWithoutUserInput
     calendarEvents?: CalendarEventCreateNestedManyWithoutUserInput
     focusSessions?: FocusSessionCreateNestedManyWithoutUserInput
+    emails?: EmailCacheCreateNestedManyWithoutUserInput
+    projects?: ProjectCreateNestedManyWithoutUserInput
+    tasks?: TaskCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutAccountsInput = {
@@ -38916,6 +39604,9 @@ export namespace Prisma {
     noteFolders?: NoteFolderUncheckedCreateNestedManyWithoutUserInput
     calendarEvents?: CalendarEventUncheckedCreateNestedManyWithoutUserInput
     focusSessions?: FocusSessionUncheckedCreateNestedManyWithoutUserInput
+    emails?: EmailCacheUncheckedCreateNestedManyWithoutUserInput
+    projects?: ProjectUncheckedCreateNestedManyWithoutUserInput
+    tasks?: TaskUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutAccountsInput = {
@@ -38958,6 +39649,9 @@ export namespace Prisma {
     noteFolders?: NoteFolderUpdateManyWithoutUserNestedInput
     calendarEvents?: CalendarEventUpdateManyWithoutUserNestedInput
     focusSessions?: FocusSessionUpdateManyWithoutUserNestedInput
+    emails?: EmailCacheUpdateManyWithoutUserNestedInput
+    projects?: ProjectUpdateManyWithoutUserNestedInput
+    tasks?: TaskUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutAccountsInput = {
@@ -38984,6 +39678,9 @@ export namespace Prisma {
     noteFolders?: NoteFolderUncheckedUpdateManyWithoutUserNestedInput
     calendarEvents?: CalendarEventUncheckedUpdateManyWithoutUserNestedInput
     focusSessions?: FocusSessionUncheckedUpdateManyWithoutUserNestedInput
+    emails?: EmailCacheUncheckedUpdateManyWithoutUserNestedInput
+    projects?: ProjectUncheckedUpdateManyWithoutUserNestedInput
+    tasks?: TaskUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserCreateWithoutWatchlistsInput = {
@@ -39010,6 +39707,9 @@ export namespace Prisma {
     noteFolders?: NoteFolderCreateNestedManyWithoutUserInput
     calendarEvents?: CalendarEventCreateNestedManyWithoutUserInput
     focusSessions?: FocusSessionCreateNestedManyWithoutUserInput
+    emails?: EmailCacheCreateNestedManyWithoutUserInput
+    projects?: ProjectCreateNestedManyWithoutUserInput
+    tasks?: TaskCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutWatchlistsInput = {
@@ -39036,6 +39736,9 @@ export namespace Prisma {
     noteFolders?: NoteFolderUncheckedCreateNestedManyWithoutUserInput
     calendarEvents?: CalendarEventUncheckedCreateNestedManyWithoutUserInput
     focusSessions?: FocusSessionUncheckedCreateNestedManyWithoutUserInput
+    emails?: EmailCacheUncheckedCreateNestedManyWithoutUserInput
+    projects?: ProjectUncheckedCreateNestedManyWithoutUserInput
+    tasks?: TaskUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutWatchlistsInput = {
@@ -39155,6 +39858,9 @@ export namespace Prisma {
     noteFolders?: NoteFolderUpdateManyWithoutUserNestedInput
     calendarEvents?: CalendarEventUpdateManyWithoutUserNestedInput
     focusSessions?: FocusSessionUpdateManyWithoutUserNestedInput
+    emails?: EmailCacheUpdateManyWithoutUserNestedInput
+    projects?: ProjectUpdateManyWithoutUserNestedInput
+    tasks?: TaskUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutWatchlistsInput = {
@@ -39181,6 +39887,9 @@ export namespace Prisma {
     noteFolders?: NoteFolderUncheckedUpdateManyWithoutUserNestedInput
     calendarEvents?: CalendarEventUncheckedUpdateManyWithoutUserNestedInput
     focusSessions?: FocusSessionUncheckedUpdateManyWithoutUserNestedInput
+    emails?: EmailCacheUncheckedUpdateManyWithoutUserNestedInput
+    projects?: ProjectUncheckedUpdateManyWithoutUserNestedInput
+    tasks?: TaskUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type WatchlistItemUpsertWithWhereUniqueWithoutWatchlistInput = {
@@ -39338,6 +40047,9 @@ export namespace Prisma {
     noteFolders?: NoteFolderCreateNestedManyWithoutUserInput
     calendarEvents?: CalendarEventCreateNestedManyWithoutUserInput
     focusSessions?: FocusSessionCreateNestedManyWithoutUserInput
+    emails?: EmailCacheCreateNestedManyWithoutUserInput
+    projects?: ProjectCreateNestedManyWithoutUserInput
+    tasks?: TaskCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutSentInvitationsInput = {
@@ -39364,6 +40076,9 @@ export namespace Prisma {
     noteFolders?: NoteFolderUncheckedCreateNestedManyWithoutUserInput
     calendarEvents?: CalendarEventUncheckedCreateNestedManyWithoutUserInput
     focusSessions?: FocusSessionUncheckedCreateNestedManyWithoutUserInput
+    emails?: EmailCacheUncheckedCreateNestedManyWithoutUserInput
+    projects?: ProjectUncheckedCreateNestedManyWithoutUserInput
+    tasks?: TaskUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutSentInvitationsInput = {
@@ -39395,6 +40110,9 @@ export namespace Prisma {
     noteFolders?: NoteFolderCreateNestedManyWithoutUserInput
     calendarEvents?: CalendarEventCreateNestedManyWithoutUserInput
     focusSessions?: FocusSessionCreateNestedManyWithoutUserInput
+    emails?: EmailCacheCreateNestedManyWithoutUserInput
+    projects?: ProjectCreateNestedManyWithoutUserInput
+    tasks?: TaskCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutReceivedInvitationsInput = {
@@ -39421,6 +40139,9 @@ export namespace Prisma {
     noteFolders?: NoteFolderUncheckedCreateNestedManyWithoutUserInput
     calendarEvents?: CalendarEventUncheckedCreateNestedManyWithoutUserInput
     focusSessions?: FocusSessionUncheckedCreateNestedManyWithoutUserInput
+    emails?: EmailCacheUncheckedCreateNestedManyWithoutUserInput
+    projects?: ProjectUncheckedCreateNestedManyWithoutUserInput
+    tasks?: TaskUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutReceivedInvitationsInput = {
@@ -39492,6 +40213,9 @@ export namespace Prisma {
     noteFolders?: NoteFolderUpdateManyWithoutUserNestedInput
     calendarEvents?: CalendarEventUpdateManyWithoutUserNestedInput
     focusSessions?: FocusSessionUpdateManyWithoutUserNestedInput
+    emails?: EmailCacheUpdateManyWithoutUserNestedInput
+    projects?: ProjectUpdateManyWithoutUserNestedInput
+    tasks?: TaskUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutSentInvitationsInput = {
@@ -39518,6 +40242,9 @@ export namespace Prisma {
     noteFolders?: NoteFolderUncheckedUpdateManyWithoutUserNestedInput
     calendarEvents?: CalendarEventUncheckedUpdateManyWithoutUserNestedInput
     focusSessions?: FocusSessionUncheckedUpdateManyWithoutUserNestedInput
+    emails?: EmailCacheUncheckedUpdateManyWithoutUserNestedInput
+    projects?: ProjectUncheckedUpdateManyWithoutUserNestedInput
+    tasks?: TaskUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserUpsertWithoutReceivedInvitationsInput = {
@@ -39555,6 +40282,9 @@ export namespace Prisma {
     noteFolders?: NoteFolderUpdateManyWithoutUserNestedInput
     calendarEvents?: CalendarEventUpdateManyWithoutUserNestedInput
     focusSessions?: FocusSessionUpdateManyWithoutUserNestedInput
+    emails?: EmailCacheUpdateManyWithoutUserNestedInput
+    projects?: ProjectUpdateManyWithoutUserNestedInput
+    tasks?: TaskUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutReceivedInvitationsInput = {
@@ -39581,6 +40311,9 @@ export namespace Prisma {
     noteFolders?: NoteFolderUncheckedUpdateManyWithoutUserNestedInput
     calendarEvents?: CalendarEventUncheckedUpdateManyWithoutUserNestedInput
     focusSessions?: FocusSessionUncheckedUpdateManyWithoutUserNestedInput
+    emails?: EmailCacheUncheckedUpdateManyWithoutUserNestedInput
+    projects?: ProjectUncheckedUpdateManyWithoutUserNestedInput
+    tasks?: TaskUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserCreateWithoutNoteFoldersInput = {
@@ -39607,6 +40340,9 @@ export namespace Prisma {
     notes?: NoteCreateNestedManyWithoutUserInput
     calendarEvents?: CalendarEventCreateNestedManyWithoutUserInput
     focusSessions?: FocusSessionCreateNestedManyWithoutUserInput
+    emails?: EmailCacheCreateNestedManyWithoutUserInput
+    projects?: ProjectCreateNestedManyWithoutUserInput
+    tasks?: TaskCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutNoteFoldersInput = {
@@ -39633,6 +40369,9 @@ export namespace Prisma {
     notes?: NoteUncheckedCreateNestedManyWithoutUserInput
     calendarEvents?: CalendarEventUncheckedCreateNestedManyWithoutUserInput
     focusSessions?: FocusSessionUncheckedCreateNestedManyWithoutUserInput
+    emails?: EmailCacheUncheckedCreateNestedManyWithoutUserInput
+    projects?: ProjectUncheckedCreateNestedManyWithoutUserInput
+    tasks?: TaskUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutNoteFoldersInput = {
@@ -39791,6 +40530,9 @@ export namespace Prisma {
     notes?: NoteUpdateManyWithoutUserNestedInput
     calendarEvents?: CalendarEventUpdateManyWithoutUserNestedInput
     focusSessions?: FocusSessionUpdateManyWithoutUserNestedInput
+    emails?: EmailCacheUpdateManyWithoutUserNestedInput
+    projects?: ProjectUpdateManyWithoutUserNestedInput
+    tasks?: TaskUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutNoteFoldersInput = {
@@ -39817,6 +40559,9 @@ export namespace Prisma {
     notes?: NoteUncheckedUpdateManyWithoutUserNestedInput
     calendarEvents?: CalendarEventUncheckedUpdateManyWithoutUserNestedInput
     focusSessions?: FocusSessionUncheckedUpdateManyWithoutUserNestedInput
+    emails?: EmailCacheUncheckedUpdateManyWithoutUserNestedInput
+    projects?: ProjectUncheckedUpdateManyWithoutUserNestedInput
+    tasks?: TaskUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type NoteFolderUpsertWithoutChildrenInput = {
@@ -39910,6 +40655,9 @@ export namespace Prisma {
     noteFolders?: NoteFolderCreateNestedManyWithoutUserInput
     calendarEvents?: CalendarEventCreateNestedManyWithoutUserInput
     focusSessions?: FocusSessionCreateNestedManyWithoutUserInput
+    emails?: EmailCacheCreateNestedManyWithoutUserInput
+    projects?: ProjectCreateNestedManyWithoutUserInput
+    tasks?: TaskCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutNotesInput = {
@@ -39936,6 +40684,9 @@ export namespace Prisma {
     noteFolders?: NoteFolderUncheckedCreateNestedManyWithoutUserInput
     calendarEvents?: CalendarEventUncheckedCreateNestedManyWithoutUserInput
     focusSessions?: FocusSessionUncheckedCreateNestedManyWithoutUserInput
+    emails?: EmailCacheUncheckedCreateNestedManyWithoutUserInput
+    projects?: ProjectUncheckedCreateNestedManyWithoutUserInput
+    tasks?: TaskUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutNotesInput = {
@@ -40075,6 +40826,9 @@ export namespace Prisma {
     noteFolders?: NoteFolderUpdateManyWithoutUserNestedInput
     calendarEvents?: CalendarEventUpdateManyWithoutUserNestedInput
     focusSessions?: FocusSessionUpdateManyWithoutUserNestedInput
+    emails?: EmailCacheUpdateManyWithoutUserNestedInput
+    projects?: ProjectUpdateManyWithoutUserNestedInput
+    tasks?: TaskUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutNotesInput = {
@@ -40101,6 +40855,9 @@ export namespace Prisma {
     noteFolders?: NoteFolderUncheckedUpdateManyWithoutUserNestedInput
     calendarEvents?: CalendarEventUncheckedUpdateManyWithoutUserNestedInput
     focusSessions?: FocusSessionUncheckedUpdateManyWithoutUserNestedInput
+    emails?: EmailCacheUncheckedUpdateManyWithoutUserNestedInput
+    projects?: ProjectUncheckedUpdateManyWithoutUserNestedInput
+    tasks?: TaskUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type NoteFolderUpsertWithoutNotesInput = {
@@ -40310,6 +41067,201 @@ export namespace Prisma {
     targetLinks?: NoteLinkUncheckedUpdateManyWithoutTargetNoteNestedInput
   }
 
+  export type UserCreateWithoutEmailsInput = {
+    id: string
+    name: string
+    email: string
+    emailVerified?: boolean
+    image?: string | null
+    username?: string | null
+    displayUsername?: string | null
+    timezone?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    accounts?: AccountCreateNestedManyWithoutUserInput
+    sessions?: SessionCreateNestedManyWithoutUserInput
+    watchlists?: WatchlistCreateNestedManyWithoutUserInput
+    sentInvitations?: WatchlistInvitationCreateNestedManyWithoutSenderInput
+    receivedInvitations?: WatchlistInvitationCreateNestedManyWithoutReceiverInput
+    habits?: HabitCreateNestedManyWithoutUserInput
+    habitLogs?: HabitLogCreateNestedManyWithoutUserInput
+    notificationSettings?: NotificationSettingsCreateNestedManyWithoutUserInput
+    pushSubscriptions?: PushSubscriptionCreateNestedManyWithoutUserInput
+    habitInsights?: HabitInsightCreateNestedManyWithoutUserInput
+    notes?: NoteCreateNestedManyWithoutUserInput
+    noteFolders?: NoteFolderCreateNestedManyWithoutUserInput
+    calendarEvents?: CalendarEventCreateNestedManyWithoutUserInput
+    focusSessions?: FocusSessionCreateNestedManyWithoutUserInput
+    projects?: ProjectCreateNestedManyWithoutUserInput
+    tasks?: TaskCreateNestedManyWithoutUserInput
+  }
+
+  export type UserUncheckedCreateWithoutEmailsInput = {
+    id: string
+    name: string
+    email: string
+    emailVerified?: boolean
+    image?: string | null
+    username?: string | null
+    displayUsername?: string | null
+    timezone?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    accounts?: AccountUncheckedCreateNestedManyWithoutUserInput
+    sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
+    watchlists?: WatchlistUncheckedCreateNestedManyWithoutUserInput
+    sentInvitations?: WatchlistInvitationUncheckedCreateNestedManyWithoutSenderInput
+    receivedInvitations?: WatchlistInvitationUncheckedCreateNestedManyWithoutReceiverInput
+    habits?: HabitUncheckedCreateNestedManyWithoutUserInput
+    habitLogs?: HabitLogUncheckedCreateNestedManyWithoutUserInput
+    notificationSettings?: NotificationSettingsUncheckedCreateNestedManyWithoutUserInput
+    pushSubscriptions?: PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+    habitInsights?: HabitInsightUncheckedCreateNestedManyWithoutUserInput
+    notes?: NoteUncheckedCreateNestedManyWithoutUserInput
+    noteFolders?: NoteFolderUncheckedCreateNestedManyWithoutUserInput
+    calendarEvents?: CalendarEventUncheckedCreateNestedManyWithoutUserInput
+    focusSessions?: FocusSessionUncheckedCreateNestedManyWithoutUserInput
+    projects?: ProjectUncheckedCreateNestedManyWithoutUserInput
+    tasks?: TaskUncheckedCreateNestedManyWithoutUserInput
+  }
+
+  export type UserCreateOrConnectWithoutEmailsInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutEmailsInput, UserUncheckedCreateWithoutEmailsInput>
+  }
+
+  export type UserUpsertWithoutEmailsInput = {
+    update: XOR<UserUpdateWithoutEmailsInput, UserUncheckedUpdateWithoutEmailsInput>
+    create: XOR<UserCreateWithoutEmailsInput, UserUncheckedCreateWithoutEmailsInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutEmailsInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutEmailsInput, UserUncheckedUpdateWithoutEmailsInput>
+  }
+
+  export type UserUpdateWithoutEmailsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    emailVerified?: BoolFieldUpdateOperationsInput | boolean
+    image?: NullableStringFieldUpdateOperationsInput | string | null
+    username?: NullableStringFieldUpdateOperationsInput | string | null
+    displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
+    timezone?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    accounts?: AccountUpdateManyWithoutUserNestedInput
+    sessions?: SessionUpdateManyWithoutUserNestedInput
+    watchlists?: WatchlistUpdateManyWithoutUserNestedInput
+    sentInvitations?: WatchlistInvitationUpdateManyWithoutSenderNestedInput
+    receivedInvitations?: WatchlistInvitationUpdateManyWithoutReceiverNestedInput
+    habits?: HabitUpdateManyWithoutUserNestedInput
+    habitLogs?: HabitLogUpdateManyWithoutUserNestedInput
+    notificationSettings?: NotificationSettingsUpdateManyWithoutUserNestedInput
+    pushSubscriptions?: PushSubscriptionUpdateManyWithoutUserNestedInput
+    habitInsights?: HabitInsightUpdateManyWithoutUserNestedInput
+    notes?: NoteUpdateManyWithoutUserNestedInput
+    noteFolders?: NoteFolderUpdateManyWithoutUserNestedInput
+    calendarEvents?: CalendarEventUpdateManyWithoutUserNestedInput
+    focusSessions?: FocusSessionUpdateManyWithoutUserNestedInput
+    projects?: ProjectUpdateManyWithoutUserNestedInput
+    tasks?: TaskUpdateManyWithoutUserNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutEmailsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    emailVerified?: BoolFieldUpdateOperationsInput | boolean
+    image?: NullableStringFieldUpdateOperationsInput | string | null
+    username?: NullableStringFieldUpdateOperationsInput | string | null
+    displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
+    timezone?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    accounts?: AccountUncheckedUpdateManyWithoutUserNestedInput
+    sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
+    watchlists?: WatchlistUncheckedUpdateManyWithoutUserNestedInput
+    sentInvitations?: WatchlistInvitationUncheckedUpdateManyWithoutSenderNestedInput
+    receivedInvitations?: WatchlistInvitationUncheckedUpdateManyWithoutReceiverNestedInput
+    habits?: HabitUncheckedUpdateManyWithoutUserNestedInput
+    habitLogs?: HabitLogUncheckedUpdateManyWithoutUserNestedInput
+    notificationSettings?: NotificationSettingsUncheckedUpdateManyWithoutUserNestedInput
+    pushSubscriptions?: PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+    habitInsights?: HabitInsightUncheckedUpdateManyWithoutUserNestedInput
+    notes?: NoteUncheckedUpdateManyWithoutUserNestedInput
+    noteFolders?: NoteFolderUncheckedUpdateManyWithoutUserNestedInput
+    calendarEvents?: CalendarEventUncheckedUpdateManyWithoutUserNestedInput
+    focusSessions?: FocusSessionUncheckedUpdateManyWithoutUserNestedInput
+    projects?: ProjectUncheckedUpdateManyWithoutUserNestedInput
+    tasks?: TaskUncheckedUpdateManyWithoutUserNestedInput
+  }
+
+  export type UserCreateWithoutProjectsInput = {
+    id: string
+    name: string
+    email: string
+    emailVerified?: boolean
+    image?: string | null
+    username?: string | null
+    displayUsername?: string | null
+    timezone?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    accounts?: AccountCreateNestedManyWithoutUserInput
+    sessions?: SessionCreateNestedManyWithoutUserInput
+    watchlists?: WatchlistCreateNestedManyWithoutUserInput
+    sentInvitations?: WatchlistInvitationCreateNestedManyWithoutSenderInput
+    receivedInvitations?: WatchlistInvitationCreateNestedManyWithoutReceiverInput
+    habits?: HabitCreateNestedManyWithoutUserInput
+    habitLogs?: HabitLogCreateNestedManyWithoutUserInput
+    notificationSettings?: NotificationSettingsCreateNestedManyWithoutUserInput
+    pushSubscriptions?: PushSubscriptionCreateNestedManyWithoutUserInput
+    habitInsights?: HabitInsightCreateNestedManyWithoutUserInput
+    notes?: NoteCreateNestedManyWithoutUserInput
+    noteFolders?: NoteFolderCreateNestedManyWithoutUserInput
+    calendarEvents?: CalendarEventCreateNestedManyWithoutUserInput
+    focusSessions?: FocusSessionCreateNestedManyWithoutUserInput
+    emails?: EmailCacheCreateNestedManyWithoutUserInput
+    tasks?: TaskCreateNestedManyWithoutUserInput
+  }
+
+  export type UserUncheckedCreateWithoutProjectsInput = {
+    id: string
+    name: string
+    email: string
+    emailVerified?: boolean
+    image?: string | null
+    username?: string | null
+    displayUsername?: string | null
+    timezone?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    accounts?: AccountUncheckedCreateNestedManyWithoutUserInput
+    sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
+    watchlists?: WatchlistUncheckedCreateNestedManyWithoutUserInput
+    sentInvitations?: WatchlistInvitationUncheckedCreateNestedManyWithoutSenderInput
+    receivedInvitations?: WatchlistInvitationUncheckedCreateNestedManyWithoutReceiverInput
+    habits?: HabitUncheckedCreateNestedManyWithoutUserInput
+    habitLogs?: HabitLogUncheckedCreateNestedManyWithoutUserInput
+    notificationSettings?: NotificationSettingsUncheckedCreateNestedManyWithoutUserInput
+    pushSubscriptions?: PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+    habitInsights?: HabitInsightUncheckedCreateNestedManyWithoutUserInput
+    notes?: NoteUncheckedCreateNestedManyWithoutUserInput
+    noteFolders?: NoteFolderUncheckedCreateNestedManyWithoutUserInput
+    calendarEvents?: CalendarEventUncheckedCreateNestedManyWithoutUserInput
+    focusSessions?: FocusSessionUncheckedCreateNestedManyWithoutUserInput
+    emails?: EmailCacheUncheckedCreateNestedManyWithoutUserInput
+    tasks?: TaskUncheckedCreateNestedManyWithoutUserInput
+  }
+
+  export type UserCreateOrConnectWithoutProjectsInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutProjectsInput, UserUncheckedCreateWithoutProjectsInput>
+  }
+
   export type ColumnCreateWithoutProjectInput = {
     id?: string
     name: string
@@ -40342,7 +41294,6 @@ export namespace Prisma {
 
   export type TaskCreateWithoutProjectInput = {
     id?: string
-    userId: string
     title: string
     description?: string | null
     priority?: string
@@ -40361,6 +41312,7 @@ export namespace Prisma {
     isUrgent?: boolean
     myDayDate?: Date | string | null
     recurrenceRule?: NullableJsonNullValueInput | InputJsonValue
+    user: UserCreateNestedOneWithoutTasksInput
     column: ColumnCreateNestedOneWithoutTasksInput
     recurrenceParent?: TaskCreateNestedOneWithoutRecurrenceInstancesInput
     recurrenceInstances?: TaskCreateNestedManyWithoutRecurrenceParentInput
@@ -40400,6 +41352,75 @@ export namespace Prisma {
   export type TaskCreateManyProjectInputEnvelope = {
     data: TaskCreateManyProjectInput | TaskCreateManyProjectInput[]
     skipDuplicates?: boolean
+  }
+
+  export type UserUpsertWithoutProjectsInput = {
+    update: XOR<UserUpdateWithoutProjectsInput, UserUncheckedUpdateWithoutProjectsInput>
+    create: XOR<UserCreateWithoutProjectsInput, UserUncheckedCreateWithoutProjectsInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutProjectsInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutProjectsInput, UserUncheckedUpdateWithoutProjectsInput>
+  }
+
+  export type UserUpdateWithoutProjectsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    emailVerified?: BoolFieldUpdateOperationsInput | boolean
+    image?: NullableStringFieldUpdateOperationsInput | string | null
+    username?: NullableStringFieldUpdateOperationsInput | string | null
+    displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
+    timezone?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    accounts?: AccountUpdateManyWithoutUserNestedInput
+    sessions?: SessionUpdateManyWithoutUserNestedInput
+    watchlists?: WatchlistUpdateManyWithoutUserNestedInput
+    sentInvitations?: WatchlistInvitationUpdateManyWithoutSenderNestedInput
+    receivedInvitations?: WatchlistInvitationUpdateManyWithoutReceiverNestedInput
+    habits?: HabitUpdateManyWithoutUserNestedInput
+    habitLogs?: HabitLogUpdateManyWithoutUserNestedInput
+    notificationSettings?: NotificationSettingsUpdateManyWithoutUserNestedInput
+    pushSubscriptions?: PushSubscriptionUpdateManyWithoutUserNestedInput
+    habitInsights?: HabitInsightUpdateManyWithoutUserNestedInput
+    notes?: NoteUpdateManyWithoutUserNestedInput
+    noteFolders?: NoteFolderUpdateManyWithoutUserNestedInput
+    calendarEvents?: CalendarEventUpdateManyWithoutUserNestedInput
+    focusSessions?: FocusSessionUpdateManyWithoutUserNestedInput
+    emails?: EmailCacheUpdateManyWithoutUserNestedInput
+    tasks?: TaskUpdateManyWithoutUserNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutProjectsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    emailVerified?: BoolFieldUpdateOperationsInput | boolean
+    image?: NullableStringFieldUpdateOperationsInput | string | null
+    username?: NullableStringFieldUpdateOperationsInput | string | null
+    displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
+    timezone?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    accounts?: AccountUncheckedUpdateManyWithoutUserNestedInput
+    sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
+    watchlists?: WatchlistUncheckedUpdateManyWithoutUserNestedInput
+    sentInvitations?: WatchlistInvitationUncheckedUpdateManyWithoutSenderNestedInput
+    receivedInvitations?: WatchlistInvitationUncheckedUpdateManyWithoutReceiverNestedInput
+    habits?: HabitUncheckedUpdateManyWithoutUserNestedInput
+    habitLogs?: HabitLogUncheckedUpdateManyWithoutUserNestedInput
+    notificationSettings?: NotificationSettingsUncheckedUpdateManyWithoutUserNestedInput
+    pushSubscriptions?: PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+    habitInsights?: HabitInsightUncheckedUpdateManyWithoutUserNestedInput
+    notes?: NoteUncheckedUpdateManyWithoutUserNestedInput
+    noteFolders?: NoteFolderUncheckedUpdateManyWithoutUserNestedInput
+    calendarEvents?: CalendarEventUncheckedUpdateManyWithoutUserNestedInput
+    focusSessions?: FocusSessionUncheckedUpdateManyWithoutUserNestedInput
+    emails?: EmailCacheUncheckedUpdateManyWithoutUserNestedInput
+    tasks?: TaskUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type ColumnUpsertWithWhereUniqueWithoutProjectInput = {
@@ -40447,44 +41468,15 @@ export namespace Prisma {
     data: XOR<TaskUpdateManyMutationInput, TaskUncheckedUpdateManyWithoutProjectInput>
   }
 
-  export type TaskScalarWhereInput = {
-    AND?: TaskScalarWhereInput | TaskScalarWhereInput[]
-    OR?: TaskScalarWhereInput[]
-    NOT?: TaskScalarWhereInput | TaskScalarWhereInput[]
-    id?: StringFilter<"Task"> | string
-    projectId?: StringFilter<"Task"> | string
-    columnId?: StringFilter<"Task"> | string
-    userId?: StringFilter<"Task"> | string
-    title?: StringFilter<"Task"> | string
-    description?: StringNullableFilter<"Task"> | string | null
-    priority?: StringFilter<"Task"> | string
-    dueDate?: DateTimeNullableFilter<"Task"> | Date | string | null
-    dueTime?: StringNullableFilter<"Task"> | string | null
-    position?: IntFilter<"Task"> | number
-    dayOrder?: IntFilter<"Task"> | number
-    subtasks?: JsonFilter<"Task">
-    labels?: StringNullableListFilter<"Task">
-    createdAt?: DateTimeFilter<"Task"> | Date | string
-    updatedAt?: DateTimeFilter<"Task"> | Date | string
-    notes?: StringNullableFilter<"Task"> | string | null
-    completedAt?: DateTimeNullableFilter<"Task"> | Date | string | null
-    isImportant?: BoolFilter<"Task"> | boolean
-    isRecurring?: BoolFilter<"Task"> | boolean
-    isUrgent?: BoolFilter<"Task"> | boolean
-    myDayDate?: DateTimeNullableFilter<"Task"> | Date | string | null
-    recurrenceParentId?: StringNullableFilter<"Task"> | string | null
-    recurrenceRule?: JsonNullableFilter<"Task">
-  }
-
   export type ProjectCreateWithoutColumnsInput = {
     id?: string
-    userId: string
     name: string
     description?: string | null
     color?: string
     isInbox?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
+    user: UserCreateNestedOneWithoutProjectsInput
     tasks?: TaskCreateNestedManyWithoutProjectInput
   }
 
@@ -40507,7 +41499,6 @@ export namespace Prisma {
 
   export type TaskCreateWithoutColumnInput = {
     id?: string
-    userId: string
     title: string
     description?: string | null
     priority?: string
@@ -40526,6 +41517,7 @@ export namespace Prisma {
     isUrgent?: boolean
     myDayDate?: Date | string | null
     recurrenceRule?: NullableJsonNullValueInput | InputJsonValue
+    user: UserCreateNestedOneWithoutTasksInput
     project: ProjectCreateNestedOneWithoutTasksInput
     recurrenceParent?: TaskCreateNestedOneWithoutRecurrenceInstancesInput
     recurrenceInstances?: TaskCreateNestedManyWithoutRecurrenceParentInput
@@ -40580,13 +41572,13 @@ export namespace Prisma {
 
   export type ProjectUpdateWithoutColumnsInput = {
     id?: StringFieldUpdateOperationsInput | string
-    userId?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
     color?: StringFieldUpdateOperationsInput | string
     isInbox?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    user?: UserUpdateOneRequiredWithoutProjectsNestedInput
     tasks?: TaskUpdateManyWithoutProjectNestedInput
   }
 
@@ -40618,6 +41610,69 @@ export namespace Prisma {
     data: XOR<TaskUpdateManyMutationInput, TaskUncheckedUpdateManyWithoutColumnInput>
   }
 
+  export type UserCreateWithoutTasksInput = {
+    id: string
+    name: string
+    email: string
+    emailVerified?: boolean
+    image?: string | null
+    username?: string | null
+    displayUsername?: string | null
+    timezone?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    accounts?: AccountCreateNestedManyWithoutUserInput
+    sessions?: SessionCreateNestedManyWithoutUserInput
+    watchlists?: WatchlistCreateNestedManyWithoutUserInput
+    sentInvitations?: WatchlistInvitationCreateNestedManyWithoutSenderInput
+    receivedInvitations?: WatchlistInvitationCreateNestedManyWithoutReceiverInput
+    habits?: HabitCreateNestedManyWithoutUserInput
+    habitLogs?: HabitLogCreateNestedManyWithoutUserInput
+    notificationSettings?: NotificationSettingsCreateNestedManyWithoutUserInput
+    pushSubscriptions?: PushSubscriptionCreateNestedManyWithoutUserInput
+    habitInsights?: HabitInsightCreateNestedManyWithoutUserInput
+    notes?: NoteCreateNestedManyWithoutUserInput
+    noteFolders?: NoteFolderCreateNestedManyWithoutUserInput
+    calendarEvents?: CalendarEventCreateNestedManyWithoutUserInput
+    focusSessions?: FocusSessionCreateNestedManyWithoutUserInput
+    emails?: EmailCacheCreateNestedManyWithoutUserInput
+    projects?: ProjectCreateNestedManyWithoutUserInput
+  }
+
+  export type UserUncheckedCreateWithoutTasksInput = {
+    id: string
+    name: string
+    email: string
+    emailVerified?: boolean
+    image?: string | null
+    username?: string | null
+    displayUsername?: string | null
+    timezone?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    accounts?: AccountUncheckedCreateNestedManyWithoutUserInput
+    sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
+    watchlists?: WatchlistUncheckedCreateNestedManyWithoutUserInput
+    sentInvitations?: WatchlistInvitationUncheckedCreateNestedManyWithoutSenderInput
+    receivedInvitations?: WatchlistInvitationUncheckedCreateNestedManyWithoutReceiverInput
+    habits?: HabitUncheckedCreateNestedManyWithoutUserInput
+    habitLogs?: HabitLogUncheckedCreateNestedManyWithoutUserInput
+    notificationSettings?: NotificationSettingsUncheckedCreateNestedManyWithoutUserInput
+    pushSubscriptions?: PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+    habitInsights?: HabitInsightUncheckedCreateNestedManyWithoutUserInput
+    notes?: NoteUncheckedCreateNestedManyWithoutUserInput
+    noteFolders?: NoteFolderUncheckedCreateNestedManyWithoutUserInput
+    calendarEvents?: CalendarEventUncheckedCreateNestedManyWithoutUserInput
+    focusSessions?: FocusSessionUncheckedCreateNestedManyWithoutUserInput
+    emails?: EmailCacheUncheckedCreateNestedManyWithoutUserInput
+    projects?: ProjectUncheckedCreateNestedManyWithoutUserInput
+  }
+
+  export type UserCreateOrConnectWithoutTasksInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutTasksInput, UserUncheckedCreateWithoutTasksInput>
+  }
+
   export type ColumnCreateWithoutTasksInput = {
     id?: string
     name: string
@@ -40645,13 +41700,13 @@ export namespace Prisma {
 
   export type ProjectCreateWithoutTasksInput = {
     id?: string
-    userId: string
     name: string
     description?: string | null
     color?: string
     isInbox?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
+    user: UserCreateNestedOneWithoutProjectsInput
     columns?: ColumnCreateNestedManyWithoutProjectInput
   }
 
@@ -40674,7 +41729,6 @@ export namespace Prisma {
 
   export type TaskCreateWithoutRecurrenceInstancesInput = {
     id?: string
-    userId: string
     title: string
     description?: string | null
     priority?: string
@@ -40693,6 +41747,7 @@ export namespace Prisma {
     isUrgent?: boolean
     myDayDate?: Date | string | null
     recurrenceRule?: NullableJsonNullValueInput | InputJsonValue
+    user: UserCreateNestedOneWithoutTasksInput
     column: ColumnCreateNestedOneWithoutTasksInput
     project: ProjectCreateNestedOneWithoutTasksInput
     recurrenceParent?: TaskCreateNestedOneWithoutRecurrenceInstancesInput
@@ -40731,7 +41786,6 @@ export namespace Prisma {
 
   export type TaskCreateWithoutRecurrenceParentInput = {
     id?: string
-    userId: string
     title: string
     description?: string | null
     priority?: string
@@ -40750,6 +41804,7 @@ export namespace Prisma {
     isUrgent?: boolean
     myDayDate?: Date | string | null
     recurrenceRule?: NullableJsonNullValueInput | InputJsonValue
+    user: UserCreateNestedOneWithoutTasksInput
     column: ColumnCreateNestedOneWithoutTasksInput
     project: ProjectCreateNestedOneWithoutTasksInput
     recurrenceInstances?: TaskCreateNestedManyWithoutRecurrenceParentInput
@@ -40789,6 +41844,75 @@ export namespace Prisma {
   export type TaskCreateManyRecurrenceParentInputEnvelope = {
     data: TaskCreateManyRecurrenceParentInput | TaskCreateManyRecurrenceParentInput[]
     skipDuplicates?: boolean
+  }
+
+  export type UserUpsertWithoutTasksInput = {
+    update: XOR<UserUpdateWithoutTasksInput, UserUncheckedUpdateWithoutTasksInput>
+    create: XOR<UserCreateWithoutTasksInput, UserUncheckedCreateWithoutTasksInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutTasksInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutTasksInput, UserUncheckedUpdateWithoutTasksInput>
+  }
+
+  export type UserUpdateWithoutTasksInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    emailVerified?: BoolFieldUpdateOperationsInput | boolean
+    image?: NullableStringFieldUpdateOperationsInput | string | null
+    username?: NullableStringFieldUpdateOperationsInput | string | null
+    displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
+    timezone?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    accounts?: AccountUpdateManyWithoutUserNestedInput
+    sessions?: SessionUpdateManyWithoutUserNestedInput
+    watchlists?: WatchlistUpdateManyWithoutUserNestedInput
+    sentInvitations?: WatchlistInvitationUpdateManyWithoutSenderNestedInput
+    receivedInvitations?: WatchlistInvitationUpdateManyWithoutReceiverNestedInput
+    habits?: HabitUpdateManyWithoutUserNestedInput
+    habitLogs?: HabitLogUpdateManyWithoutUserNestedInput
+    notificationSettings?: NotificationSettingsUpdateManyWithoutUserNestedInput
+    pushSubscriptions?: PushSubscriptionUpdateManyWithoutUserNestedInput
+    habitInsights?: HabitInsightUpdateManyWithoutUserNestedInput
+    notes?: NoteUpdateManyWithoutUserNestedInput
+    noteFolders?: NoteFolderUpdateManyWithoutUserNestedInput
+    calendarEvents?: CalendarEventUpdateManyWithoutUserNestedInput
+    focusSessions?: FocusSessionUpdateManyWithoutUserNestedInput
+    emails?: EmailCacheUpdateManyWithoutUserNestedInput
+    projects?: ProjectUpdateManyWithoutUserNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutTasksInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    emailVerified?: BoolFieldUpdateOperationsInput | boolean
+    image?: NullableStringFieldUpdateOperationsInput | string | null
+    username?: NullableStringFieldUpdateOperationsInput | string | null
+    displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
+    timezone?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    accounts?: AccountUncheckedUpdateManyWithoutUserNestedInput
+    sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
+    watchlists?: WatchlistUncheckedUpdateManyWithoutUserNestedInput
+    sentInvitations?: WatchlistInvitationUncheckedUpdateManyWithoutSenderNestedInput
+    receivedInvitations?: WatchlistInvitationUncheckedUpdateManyWithoutReceiverNestedInput
+    habits?: HabitUncheckedUpdateManyWithoutUserNestedInput
+    habitLogs?: HabitLogUncheckedUpdateManyWithoutUserNestedInput
+    notificationSettings?: NotificationSettingsUncheckedUpdateManyWithoutUserNestedInput
+    pushSubscriptions?: PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+    habitInsights?: HabitInsightUncheckedUpdateManyWithoutUserNestedInput
+    notes?: NoteUncheckedUpdateManyWithoutUserNestedInput
+    noteFolders?: NoteFolderUncheckedUpdateManyWithoutUserNestedInput
+    calendarEvents?: CalendarEventUncheckedUpdateManyWithoutUserNestedInput
+    focusSessions?: FocusSessionUncheckedUpdateManyWithoutUserNestedInput
+    emails?: EmailCacheUncheckedUpdateManyWithoutUserNestedInput
+    projects?: ProjectUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type ColumnUpsertWithoutTasksInput = {
@@ -40835,13 +41959,13 @@ export namespace Prisma {
 
   export type ProjectUpdateWithoutTasksInput = {
     id?: StringFieldUpdateOperationsInput | string
-    userId?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
     color?: StringFieldUpdateOperationsInput | string
     isInbox?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    user?: UserUpdateOneRequiredWithoutProjectsNestedInput
     columns?: ColumnUpdateManyWithoutProjectNestedInput
   }
 
@@ -40870,7 +41994,6 @@ export namespace Prisma {
 
   export type TaskUpdateWithoutRecurrenceInstancesInput = {
     id?: StringFieldUpdateOperationsInput | string
-    userId?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
     priority?: StringFieldUpdateOperationsInput | string
@@ -40889,6 +42012,7 @@ export namespace Prisma {
     isUrgent?: BoolFieldUpdateOperationsInput | boolean
     myDayDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     recurrenceRule?: NullableJsonNullValueInput | InputJsonValue
+    user?: UserUpdateOneRequiredWithoutTasksNestedInput
     column?: ColumnUpdateOneRequiredWithoutTasksNestedInput
     project?: ProjectUpdateOneRequiredWithoutTasksNestedInput
     recurrenceParent?: TaskUpdateOneWithoutRecurrenceInstancesNestedInput
@@ -40960,6 +42084,9 @@ export namespace Prisma {
     noteFolders?: NoteFolderCreateNestedManyWithoutUserInput
     calendarEvents?: CalendarEventCreateNestedManyWithoutUserInput
     focusSessions?: FocusSessionCreateNestedManyWithoutUserInput
+    emails?: EmailCacheCreateNestedManyWithoutUserInput
+    projects?: ProjectCreateNestedManyWithoutUserInput
+    tasks?: TaskCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutHabitsInput = {
@@ -40986,6 +42113,9 @@ export namespace Prisma {
     noteFolders?: NoteFolderUncheckedCreateNestedManyWithoutUserInput
     calendarEvents?: CalendarEventUncheckedCreateNestedManyWithoutUserInput
     focusSessions?: FocusSessionUncheckedCreateNestedManyWithoutUserInput
+    emails?: EmailCacheUncheckedCreateNestedManyWithoutUserInput
+    projects?: ProjectUncheckedCreateNestedManyWithoutUserInput
+    tasks?: TaskUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutHabitsInput = {
@@ -41090,6 +42220,9 @@ export namespace Prisma {
     noteFolders?: NoteFolderUpdateManyWithoutUserNestedInput
     calendarEvents?: CalendarEventUpdateManyWithoutUserNestedInput
     focusSessions?: FocusSessionUpdateManyWithoutUserNestedInput
+    emails?: EmailCacheUpdateManyWithoutUserNestedInput
+    projects?: ProjectUpdateManyWithoutUserNestedInput
+    tasks?: TaskUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutHabitsInput = {
@@ -41116,6 +42249,9 @@ export namespace Prisma {
     noteFolders?: NoteFolderUncheckedUpdateManyWithoutUserNestedInput
     calendarEvents?: CalendarEventUncheckedUpdateManyWithoutUserNestedInput
     focusSessions?: FocusSessionUncheckedUpdateManyWithoutUserNestedInput
+    emails?: EmailCacheUncheckedUpdateManyWithoutUserNestedInput
+    projects?: ProjectUncheckedUpdateManyWithoutUserNestedInput
+    tasks?: TaskUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type HabitLogUpsertWithWhereUniqueWithoutHabitInput = {
@@ -41229,6 +42365,9 @@ export namespace Prisma {
     noteFolders?: NoteFolderCreateNestedManyWithoutUserInput
     calendarEvents?: CalendarEventCreateNestedManyWithoutUserInput
     focusSessions?: FocusSessionCreateNestedManyWithoutUserInput
+    emails?: EmailCacheCreateNestedManyWithoutUserInput
+    projects?: ProjectCreateNestedManyWithoutUserInput
+    tasks?: TaskCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutHabitLogsInput = {
@@ -41255,6 +42394,9 @@ export namespace Prisma {
     noteFolders?: NoteFolderUncheckedCreateNestedManyWithoutUserInput
     calendarEvents?: CalendarEventUncheckedCreateNestedManyWithoutUserInput
     focusSessions?: FocusSessionUncheckedCreateNestedManyWithoutUserInput
+    emails?: EmailCacheUncheckedCreateNestedManyWithoutUserInput
+    projects?: ProjectUncheckedCreateNestedManyWithoutUserInput
+    tasks?: TaskUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutHabitLogsInput = {
@@ -41358,6 +42500,9 @@ export namespace Prisma {
     noteFolders?: NoteFolderUpdateManyWithoutUserNestedInput
     calendarEvents?: CalendarEventUpdateManyWithoutUserNestedInput
     focusSessions?: FocusSessionUpdateManyWithoutUserNestedInput
+    emails?: EmailCacheUpdateManyWithoutUserNestedInput
+    projects?: ProjectUpdateManyWithoutUserNestedInput
+    tasks?: TaskUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutHabitLogsInput = {
@@ -41384,6 +42529,9 @@ export namespace Prisma {
     noteFolders?: NoteFolderUncheckedUpdateManyWithoutUserNestedInput
     calendarEvents?: CalendarEventUncheckedUpdateManyWithoutUserNestedInput
     focusSessions?: FocusSessionUncheckedUpdateManyWithoutUserNestedInput
+    emails?: EmailCacheUncheckedUpdateManyWithoutUserNestedInput
+    projects?: ProjectUncheckedUpdateManyWithoutUserNestedInput
+    tasks?: TaskUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserCreateWithoutNotificationSettingsInput = {
@@ -41410,6 +42558,9 @@ export namespace Prisma {
     noteFolders?: NoteFolderCreateNestedManyWithoutUserInput
     calendarEvents?: CalendarEventCreateNestedManyWithoutUserInput
     focusSessions?: FocusSessionCreateNestedManyWithoutUserInput
+    emails?: EmailCacheCreateNestedManyWithoutUserInput
+    projects?: ProjectCreateNestedManyWithoutUserInput
+    tasks?: TaskCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutNotificationSettingsInput = {
@@ -41436,6 +42587,9 @@ export namespace Prisma {
     noteFolders?: NoteFolderUncheckedCreateNestedManyWithoutUserInput
     calendarEvents?: CalendarEventUncheckedCreateNestedManyWithoutUserInput
     focusSessions?: FocusSessionUncheckedCreateNestedManyWithoutUserInput
+    emails?: EmailCacheUncheckedCreateNestedManyWithoutUserInput
+    projects?: ProjectUncheckedCreateNestedManyWithoutUserInput
+    tasks?: TaskUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutNotificationSettingsInput = {
@@ -41533,6 +42687,9 @@ export namespace Prisma {
     noteFolders?: NoteFolderUpdateManyWithoutUserNestedInput
     calendarEvents?: CalendarEventUpdateManyWithoutUserNestedInput
     focusSessions?: FocusSessionUpdateManyWithoutUserNestedInput
+    emails?: EmailCacheUpdateManyWithoutUserNestedInput
+    projects?: ProjectUpdateManyWithoutUserNestedInput
+    tasks?: TaskUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutNotificationSettingsInput = {
@@ -41559,6 +42716,9 @@ export namespace Prisma {
     noteFolders?: NoteFolderUncheckedUpdateManyWithoutUserNestedInput
     calendarEvents?: CalendarEventUncheckedUpdateManyWithoutUserNestedInput
     focusSessions?: FocusSessionUncheckedUpdateManyWithoutUserNestedInput
+    emails?: EmailCacheUncheckedUpdateManyWithoutUserNestedInput
+    projects?: ProjectUncheckedUpdateManyWithoutUserNestedInput
+    tasks?: TaskUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type HabitUpsertWithoutNotificationSettingsInput = {
@@ -41646,6 +42806,9 @@ export namespace Prisma {
     noteFolders?: NoteFolderCreateNestedManyWithoutUserInput
     calendarEvents?: CalendarEventCreateNestedManyWithoutUserInput
     focusSessions?: FocusSessionCreateNestedManyWithoutUserInput
+    emails?: EmailCacheCreateNestedManyWithoutUserInput
+    projects?: ProjectCreateNestedManyWithoutUserInput
+    tasks?: TaskCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutPushSubscriptionsInput = {
@@ -41672,6 +42835,9 @@ export namespace Prisma {
     noteFolders?: NoteFolderUncheckedCreateNestedManyWithoutUserInput
     calendarEvents?: CalendarEventUncheckedCreateNestedManyWithoutUserInput
     focusSessions?: FocusSessionUncheckedCreateNestedManyWithoutUserInput
+    emails?: EmailCacheUncheckedCreateNestedManyWithoutUserInput
+    projects?: ProjectUncheckedCreateNestedManyWithoutUserInput
+    tasks?: TaskUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutPushSubscriptionsInput = {
@@ -41714,6 +42880,9 @@ export namespace Prisma {
     noteFolders?: NoteFolderUpdateManyWithoutUserNestedInput
     calendarEvents?: CalendarEventUpdateManyWithoutUserNestedInput
     focusSessions?: FocusSessionUpdateManyWithoutUserNestedInput
+    emails?: EmailCacheUpdateManyWithoutUserNestedInput
+    projects?: ProjectUpdateManyWithoutUserNestedInput
+    tasks?: TaskUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutPushSubscriptionsInput = {
@@ -41740,6 +42909,9 @@ export namespace Prisma {
     noteFolders?: NoteFolderUncheckedUpdateManyWithoutUserNestedInput
     calendarEvents?: CalendarEventUncheckedUpdateManyWithoutUserNestedInput
     focusSessions?: FocusSessionUncheckedUpdateManyWithoutUserNestedInput
+    emails?: EmailCacheUncheckedUpdateManyWithoutUserNestedInput
+    projects?: ProjectUncheckedUpdateManyWithoutUserNestedInput
+    tasks?: TaskUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserCreateWithoutHabitInsightsInput = {
@@ -41766,6 +42938,9 @@ export namespace Prisma {
     noteFolders?: NoteFolderCreateNestedManyWithoutUserInput
     calendarEvents?: CalendarEventCreateNestedManyWithoutUserInput
     focusSessions?: FocusSessionCreateNestedManyWithoutUserInput
+    emails?: EmailCacheCreateNestedManyWithoutUserInput
+    projects?: ProjectCreateNestedManyWithoutUserInput
+    tasks?: TaskCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutHabitInsightsInput = {
@@ -41792,6 +42967,9 @@ export namespace Prisma {
     noteFolders?: NoteFolderUncheckedCreateNestedManyWithoutUserInput
     calendarEvents?: CalendarEventUncheckedCreateNestedManyWithoutUserInput
     focusSessions?: FocusSessionUncheckedCreateNestedManyWithoutUserInput
+    emails?: EmailCacheUncheckedCreateNestedManyWithoutUserInput
+    projects?: ProjectUncheckedCreateNestedManyWithoutUserInput
+    tasks?: TaskUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutHabitInsightsInput = {
@@ -41834,6 +43012,9 @@ export namespace Prisma {
     noteFolders?: NoteFolderUpdateManyWithoutUserNestedInput
     calendarEvents?: CalendarEventUpdateManyWithoutUserNestedInput
     focusSessions?: FocusSessionUpdateManyWithoutUserNestedInput
+    emails?: EmailCacheUpdateManyWithoutUserNestedInput
+    projects?: ProjectUpdateManyWithoutUserNestedInput
+    tasks?: TaskUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutHabitInsightsInput = {
@@ -41860,6 +43041,9 @@ export namespace Prisma {
     noteFolders?: NoteFolderUncheckedUpdateManyWithoutUserNestedInput
     calendarEvents?: CalendarEventUncheckedUpdateManyWithoutUserNestedInput
     focusSessions?: FocusSessionUncheckedUpdateManyWithoutUserNestedInput
+    emails?: EmailCacheUncheckedUpdateManyWithoutUserNestedInput
+    projects?: ProjectUncheckedUpdateManyWithoutUserNestedInput
+    tasks?: TaskUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserCreateWithoutCalendarEventsInput = {
@@ -41886,6 +43070,9 @@ export namespace Prisma {
     notes?: NoteCreateNestedManyWithoutUserInput
     noteFolders?: NoteFolderCreateNestedManyWithoutUserInput
     focusSessions?: FocusSessionCreateNestedManyWithoutUserInput
+    emails?: EmailCacheCreateNestedManyWithoutUserInput
+    projects?: ProjectCreateNestedManyWithoutUserInput
+    tasks?: TaskCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutCalendarEventsInput = {
@@ -41912,6 +43099,9 @@ export namespace Prisma {
     notes?: NoteUncheckedCreateNestedManyWithoutUserInput
     noteFolders?: NoteFolderUncheckedCreateNestedManyWithoutUserInput
     focusSessions?: FocusSessionUncheckedCreateNestedManyWithoutUserInput
+    emails?: EmailCacheUncheckedCreateNestedManyWithoutUserInput
+    projects?: ProjectUncheckedCreateNestedManyWithoutUserInput
+    tasks?: TaskUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutCalendarEventsInput = {
@@ -41954,6 +43144,9 @@ export namespace Prisma {
     notes?: NoteUpdateManyWithoutUserNestedInput
     noteFolders?: NoteFolderUpdateManyWithoutUserNestedInput
     focusSessions?: FocusSessionUpdateManyWithoutUserNestedInput
+    emails?: EmailCacheUpdateManyWithoutUserNestedInput
+    projects?: ProjectUpdateManyWithoutUserNestedInput
+    tasks?: TaskUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutCalendarEventsInput = {
@@ -41980,6 +43173,9 @@ export namespace Prisma {
     notes?: NoteUncheckedUpdateManyWithoutUserNestedInput
     noteFolders?: NoteFolderUncheckedUpdateManyWithoutUserNestedInput
     focusSessions?: FocusSessionUncheckedUpdateManyWithoutUserNestedInput
+    emails?: EmailCacheUncheckedUpdateManyWithoutUserNestedInput
+    projects?: ProjectUncheckedUpdateManyWithoutUserNestedInput
+    tasks?: TaskUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserCreateWithoutFocusSessionsInput = {
@@ -42006,6 +43202,9 @@ export namespace Prisma {
     notes?: NoteCreateNestedManyWithoutUserInput
     noteFolders?: NoteFolderCreateNestedManyWithoutUserInput
     calendarEvents?: CalendarEventCreateNestedManyWithoutUserInput
+    emails?: EmailCacheCreateNestedManyWithoutUserInput
+    projects?: ProjectCreateNestedManyWithoutUserInput
+    tasks?: TaskCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutFocusSessionsInput = {
@@ -42032,6 +43231,9 @@ export namespace Prisma {
     notes?: NoteUncheckedCreateNestedManyWithoutUserInput
     noteFolders?: NoteFolderUncheckedCreateNestedManyWithoutUserInput
     calendarEvents?: CalendarEventUncheckedCreateNestedManyWithoutUserInput
+    emails?: EmailCacheUncheckedCreateNestedManyWithoutUserInput
+    projects?: ProjectUncheckedCreateNestedManyWithoutUserInput
+    tasks?: TaskUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutFocusSessionsInput = {
@@ -42074,6 +43276,9 @@ export namespace Prisma {
     notes?: NoteUpdateManyWithoutUserNestedInput
     noteFolders?: NoteFolderUpdateManyWithoutUserNestedInput
     calendarEvents?: CalendarEventUpdateManyWithoutUserNestedInput
+    emails?: EmailCacheUpdateManyWithoutUserNestedInput
+    projects?: ProjectUpdateManyWithoutUserNestedInput
+    tasks?: TaskUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutFocusSessionsInput = {
@@ -42100,6 +43305,9 @@ export namespace Prisma {
     notes?: NoteUncheckedUpdateManyWithoutUserNestedInput
     noteFolders?: NoteFolderUncheckedUpdateManyWithoutUserNestedInput
     calendarEvents?: CalendarEventUncheckedUpdateManyWithoutUserNestedInput
+    emails?: EmailCacheUncheckedUpdateManyWithoutUserNestedInput
+    projects?: ProjectUncheckedUpdateManyWithoutUserNestedInput
+    tasks?: TaskUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type NoteCreateWithoutSourceLinksInput = {
@@ -42471,6 +43679,60 @@ export namespace Prisma {
     completed?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
+  }
+
+  export type EmailCacheCreateManyUserInput = {
+    id?: string
+    threadId: string
+    messageId: string
+    subject: string
+    fromEmail: string
+    fromName?: string | null
+    toEmail?: string | null
+    snippet: string
+    date: Date | string
+    isRead?: boolean
+    isStarred?: boolean
+    labels?: EmailCacheCreatelabelsInput | string[]
+    urgency?: string | null
+    aiCategory?: string | null
+    aiReason?: string | null
+    cachedAt?: Date | string
+  }
+
+  export type ProjectCreateManyUserInput = {
+    id?: string
+    name: string
+    description?: string | null
+    color?: string
+    isInbox?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type TaskCreateManyUserInput = {
+    id?: string
+    projectId: string
+    columnId: string
+    title: string
+    description?: string | null
+    priority?: string
+    dueDate?: Date | string | null
+    dueTime?: string | null
+    position: number
+    dayOrder?: number
+    subtasks?: JsonNullValueInput | InputJsonValue
+    labels?: TaskCreatelabelsInput | string[]
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    notes?: string | null
+    completedAt?: Date | string | null
+    isImportant?: boolean
+    isRecurring?: boolean
+    isUrgent?: boolean
+    myDayDate?: Date | string | null
+    recurrenceParentId?: string | null
+    recurrenceRule?: NullableJsonNullValueInput | InputJsonValue
   }
 
   export type AccountUpdateWithoutUserInput = {
@@ -42991,6 +44253,174 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type EmailCacheUpdateWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    threadId?: StringFieldUpdateOperationsInput | string
+    messageId?: StringFieldUpdateOperationsInput | string
+    subject?: StringFieldUpdateOperationsInput | string
+    fromEmail?: StringFieldUpdateOperationsInput | string
+    fromName?: NullableStringFieldUpdateOperationsInput | string | null
+    toEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    snippet?: StringFieldUpdateOperationsInput | string
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    isRead?: BoolFieldUpdateOperationsInput | boolean
+    isStarred?: BoolFieldUpdateOperationsInput | boolean
+    labels?: EmailCacheUpdatelabelsInput | string[]
+    urgency?: NullableStringFieldUpdateOperationsInput | string | null
+    aiCategory?: NullableStringFieldUpdateOperationsInput | string | null
+    aiReason?: NullableStringFieldUpdateOperationsInput | string | null
+    cachedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EmailCacheUncheckedUpdateWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    threadId?: StringFieldUpdateOperationsInput | string
+    messageId?: StringFieldUpdateOperationsInput | string
+    subject?: StringFieldUpdateOperationsInput | string
+    fromEmail?: StringFieldUpdateOperationsInput | string
+    fromName?: NullableStringFieldUpdateOperationsInput | string | null
+    toEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    snippet?: StringFieldUpdateOperationsInput | string
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    isRead?: BoolFieldUpdateOperationsInput | boolean
+    isStarred?: BoolFieldUpdateOperationsInput | boolean
+    labels?: EmailCacheUpdatelabelsInput | string[]
+    urgency?: NullableStringFieldUpdateOperationsInput | string | null
+    aiCategory?: NullableStringFieldUpdateOperationsInput | string | null
+    aiReason?: NullableStringFieldUpdateOperationsInput | string | null
+    cachedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EmailCacheUncheckedUpdateManyWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    threadId?: StringFieldUpdateOperationsInput | string
+    messageId?: StringFieldUpdateOperationsInput | string
+    subject?: StringFieldUpdateOperationsInput | string
+    fromEmail?: StringFieldUpdateOperationsInput | string
+    fromName?: NullableStringFieldUpdateOperationsInput | string | null
+    toEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    snippet?: StringFieldUpdateOperationsInput | string
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    isRead?: BoolFieldUpdateOperationsInput | boolean
+    isStarred?: BoolFieldUpdateOperationsInput | boolean
+    labels?: EmailCacheUpdatelabelsInput | string[]
+    urgency?: NullableStringFieldUpdateOperationsInput | string | null
+    aiCategory?: NullableStringFieldUpdateOperationsInput | string | null
+    aiReason?: NullableStringFieldUpdateOperationsInput | string | null
+    cachedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ProjectUpdateWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    color?: StringFieldUpdateOperationsInput | string
+    isInbox?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    columns?: ColumnUpdateManyWithoutProjectNestedInput
+    tasks?: TaskUpdateManyWithoutProjectNestedInput
+  }
+
+  export type ProjectUncheckedUpdateWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    color?: StringFieldUpdateOperationsInput | string
+    isInbox?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    columns?: ColumnUncheckedUpdateManyWithoutProjectNestedInput
+    tasks?: TaskUncheckedUpdateManyWithoutProjectNestedInput
+  }
+
+  export type ProjectUncheckedUpdateManyWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    color?: StringFieldUpdateOperationsInput | string
+    isInbox?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type TaskUpdateWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    priority?: StringFieldUpdateOperationsInput | string
+    dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dueTime?: NullableStringFieldUpdateOperationsInput | string | null
+    position?: IntFieldUpdateOperationsInput | number
+    dayOrder?: IntFieldUpdateOperationsInput | number
+    subtasks?: JsonNullValueInput | InputJsonValue
+    labels?: TaskUpdatelabelsInput | string[]
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    isImportant?: BoolFieldUpdateOperationsInput | boolean
+    isRecurring?: BoolFieldUpdateOperationsInput | boolean
+    isUrgent?: BoolFieldUpdateOperationsInput | boolean
+    myDayDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    recurrenceRule?: NullableJsonNullValueInput | InputJsonValue
+    column?: ColumnUpdateOneRequiredWithoutTasksNestedInput
+    project?: ProjectUpdateOneRequiredWithoutTasksNestedInput
+    recurrenceParent?: TaskUpdateOneWithoutRecurrenceInstancesNestedInput
+    recurrenceInstances?: TaskUpdateManyWithoutRecurrenceParentNestedInput
+  }
+
+  export type TaskUncheckedUpdateWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    projectId?: StringFieldUpdateOperationsInput | string
+    columnId?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    priority?: StringFieldUpdateOperationsInput | string
+    dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dueTime?: NullableStringFieldUpdateOperationsInput | string | null
+    position?: IntFieldUpdateOperationsInput | number
+    dayOrder?: IntFieldUpdateOperationsInput | number
+    subtasks?: JsonNullValueInput | InputJsonValue
+    labels?: TaskUpdatelabelsInput | string[]
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    isImportant?: BoolFieldUpdateOperationsInput | boolean
+    isRecurring?: BoolFieldUpdateOperationsInput | boolean
+    isUrgent?: BoolFieldUpdateOperationsInput | boolean
+    myDayDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    recurrenceParentId?: NullableStringFieldUpdateOperationsInput | string | null
+    recurrenceRule?: NullableJsonNullValueInput | InputJsonValue
+    recurrenceInstances?: TaskUncheckedUpdateManyWithoutRecurrenceParentNestedInput
+  }
+
+  export type TaskUncheckedUpdateManyWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    projectId?: StringFieldUpdateOperationsInput | string
+    columnId?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    priority?: StringFieldUpdateOperationsInput | string
+    dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dueTime?: NullableStringFieldUpdateOperationsInput | string | null
+    position?: IntFieldUpdateOperationsInput | number
+    dayOrder?: IntFieldUpdateOperationsInput | number
+    subtasks?: JsonNullValueInput | InputJsonValue
+    labels?: TaskUpdatelabelsInput | string[]
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    isImportant?: BoolFieldUpdateOperationsInput | boolean
+    isRecurring?: BoolFieldUpdateOperationsInput | boolean
+    isUrgent?: BoolFieldUpdateOperationsInput | boolean
+    myDayDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    recurrenceParentId?: NullableStringFieldUpdateOperationsInput | string | null
+    recurrenceRule?: NullableJsonNullValueInput | InputJsonValue
+  }
+
   export type WatchlistItemCreateManyWatchlistInput = {
     id?: number
     tmdbId: number
@@ -43374,7 +44804,6 @@ export namespace Prisma {
 
   export type TaskUpdateWithoutProjectInput = {
     id?: StringFieldUpdateOperationsInput | string
-    userId?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
     priority?: StringFieldUpdateOperationsInput | string
@@ -43393,6 +44822,7 @@ export namespace Prisma {
     isUrgent?: BoolFieldUpdateOperationsInput | boolean
     myDayDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     recurrenceRule?: NullableJsonNullValueInput | InputJsonValue
+    user?: UserUpdateOneRequiredWithoutTasksNestedInput
     column?: ColumnUpdateOneRequiredWithoutTasksNestedInput
     recurrenceParent?: TaskUpdateOneWithoutRecurrenceInstancesNestedInput
     recurrenceInstances?: TaskUpdateManyWithoutRecurrenceParentNestedInput
@@ -43476,7 +44906,6 @@ export namespace Prisma {
 
   export type TaskUpdateWithoutColumnInput = {
     id?: StringFieldUpdateOperationsInput | string
-    userId?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
     priority?: StringFieldUpdateOperationsInput | string
@@ -43495,6 +44924,7 @@ export namespace Prisma {
     isUrgent?: BoolFieldUpdateOperationsInput | boolean
     myDayDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     recurrenceRule?: NullableJsonNullValueInput | InputJsonValue
+    user?: UserUpdateOneRequiredWithoutTasksNestedInput
     project?: ProjectUpdateOneRequiredWithoutTasksNestedInput
     recurrenceParent?: TaskUpdateOneWithoutRecurrenceInstancesNestedInput
     recurrenceInstances?: TaskUpdateManyWithoutRecurrenceParentNestedInput
@@ -43578,7 +45008,6 @@ export namespace Prisma {
 
   export type TaskUpdateWithoutRecurrenceParentInput = {
     id?: StringFieldUpdateOperationsInput | string
-    userId?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
     priority?: StringFieldUpdateOperationsInput | string
@@ -43597,6 +45026,7 @@ export namespace Prisma {
     isUrgent?: BoolFieldUpdateOperationsInput | boolean
     myDayDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     recurrenceRule?: NullableJsonNullValueInput | InputJsonValue
+    user?: UserUpdateOneRequiredWithoutTasksNestedInput
     column?: ColumnUpdateOneRequiredWithoutTasksNestedInput
     project?: ProjectUpdateOneRequiredWithoutTasksNestedInput
     recurrenceInstances?: TaskUpdateManyWithoutRecurrenceParentNestedInput

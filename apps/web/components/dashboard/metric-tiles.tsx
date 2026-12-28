@@ -3,6 +3,7 @@
 import type { ActivityMetric, ActivityPoint, ActivityTrends } from '@repo/api-client'
 import { Skeleton } from '@repo/ui/components/skeleton'
 import { cn } from '@repo/ui/lib/utils'
+import { RollingNumber } from '../rolling-number'
 import { DeltaPill, METRIC_ORDER, METRICS, Sparkline } from './shared'
 
 /**
@@ -77,7 +78,12 @@ export function MetricTiles({
                 <span className="text-muted-foreground text-sm">Unavailable</span>
               ) : (
                 <span className="font-semibold text-2xl leading-none tracking-tight tabular-nums sm:text-3xl">
-                  {metric.format(trend?.current ?? 0)}
+                  {/* Focus time reads as hours and minutes, so it isn't one number to roll. */}
+                  {key === 'focusMinutes' ? (
+                    metric.format(trend?.current ?? 0)
+                  ) : (
+                    <RollingNumber value={trend?.current ?? 0} intro />
+                  )}
                 </span>
               )}
               {!loading && !error && trend && (

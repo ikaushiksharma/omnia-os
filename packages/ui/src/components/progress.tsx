@@ -20,7 +20,7 @@ function Progress({
       <ProgressPrimitive.Indicator
         data-slot="progress-indicator"
         className={cn(
-          'h-full w-full flex-1 bg-primary transition-transform duration-500',
+          'h-full w-full flex-1 bg-primary transition-transform duration-500 ease-[var(--ease-ui-out)]',
           indicatorClassName
         )}
         style={{ transform: `translateX(-${100 - Math.min(100, Math.max(0, value ?? 0))}%)` }}

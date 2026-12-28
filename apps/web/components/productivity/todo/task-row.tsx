@@ -3,6 +3,7 @@
 import type { TaskWithProject } from '@repo/api-client'
 import { type DayKey, dueDay, isOverdue } from '@repo/core'
 import { Button } from '@repo/ui/components/button'
+import { CheckTick } from '@repo/ui/components/check-tick'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -14,7 +15,6 @@ import { cn } from '@repo/ui/lib/utils'
 import {
   AlertCircle,
   CalendarDays,
-  Check,
   CheckSquare,
   ListChecks,
   MoreHorizontal,
@@ -25,13 +25,17 @@ import {
   Timer,
   Trash2
 } from 'lucide-react'
-import { memo, type ReactNode, useState } from 'react'
+import { type CSSProperties, memo, type ReactNode, useState } from 'react'
 import { useFocus } from '@/components/productivity/focus/focus-provider'
 import { ConfirmDialog } from '@/components/productivity/tasks/confirm-dialog'
+import { canAnimate } from '@/lib/motion'
 import { PriorityBadge, priorityMeta } from './priority'
 import { useTaskList } from './task-list-context'
 import { dayLabel, plannedDay, timeLabel } from './task-views'
 import { isUnsaved, useCompleteTasks, useDeleteTasks, useSaveTasks } from './use-tasks'
+
+/** Long enough to see the tick draw, short enough not to wait for it. */
+const TICK_MS = 260
 
 const META = 'inline-flex shrink-0 items-center gap-1 text-xs text-muted-foreground'
 
@@ -93,14 +97,18 @@ function RowDetails({ task, today }: { task: TaskWithProject; today: DayKey }) {
 export const TaskRow = memo(function TaskRow({
   task,
   today,
-  handle
+  handle,
+  flat = false
 }: {
   task: TaskWithProject
   today: DayKey
   /** Drag handle, in lists that can be reordered. */
   handle?: ReactNode
+  /** No box of its own, for rows that already sit in a card. */
+  flat?: boolean
 }) {
   const [confirming, setConfirming] = useState(false)
+  const [ticked, setTicked] = useState(false)
   const { selected, toggleSelected, openTask } = useTaskList()
   const { start } = useFocus()
   const complete = useCompleteTasks()
@@ -111,6 +119,12 @@ export const TaskRow = memo(function TaskRow({
   const isSelected = selected.has(task.id)
   const inMyDay = plannedDay(task) === today
   const unsaved = isUnsaved(task)
+  // The tick answers at once; the row leaves when it has been seen.
+  function finish() {
+    if (!canAnimate()) return complete([task])
+    setTicked(true)
+    setTimeout(() => complete([task]), TICK_MS)
+  }
   const togglePlan = () =>
     save.mutate({
       tasks: [task],
@@ -120,7 +134,8 @@ export const TaskRow = memo(function TaskRow({
   return (
     <div
       className={cn(
-        'group flex items-center gap-2 rounded-lg border bg-card py-2 pr-2 pl-3 transition-colors hover:border-input',
+        'group flex items-center gap-2 rounded-xl border py-2 pr-2 pl-3 transition-[border-color,background-color] duration-150',
+        flat ? 'border-transparent hover:bg-muted/60' : 'bg-card hover:border-input',
         isSelected && 'border-primary/60 bg-primary/5 hover:border-primary/60'
       )}
     >
@@ -128,27 +143,37 @@ export const TaskRow = memo(function TaskRow({
       <button
         type="button"
         aria-pressed={selecting ? isSelected : undefined}
-        disabled={unsaved}
-        onClick={() => (selecting ? toggleSelected(task.id) : complete([task]))}
+        disabled={unsaved || ticked}
+        onClick={() => (selecting ? toggleSelected(task.id) : finish())}
         aria-label={`${selecting ? 'Select' : 'Complete'} ${task.title}`}
         className="group/check -my-1 -ml-1.5 flex size-8 shrink-0 items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
       >
         <span
+          data-done={isSelected || ticked}
           className={cn(
-            'flex size-[18px] items-center justify-center border-[1.5px] transition-colors group-hover/check:bg-muted',
-            selecting ? 'rounded-[5px]' : 'rounded-full',
-            isSelected && 'bg-primary group-hover/check:bg-primary'
+            'ui-check flex size-[18px] items-center justify-center border-[1.5px] transition-colors group-hover/check:bg-muted',
+            selecting ? 'rounded-[5px]' : 'rounded-full'
           )}
-          style={{ borderColor: isSelected ? 'var(--primary)' : priorityMeta(task.priority).color }}
+          style={
+            {
+              '--check-color': isSelected ? 'var(--primary)' : 'var(--viz-good)',
+              borderColor: isSelected
+                ? 'var(--primary)'
+                : ticked
+                  ? 'var(--viz-good)'
+                  : priorityMeta(task.priority).color
+            } as CSSProperties
+          }
         >
-          <Check
+          <CheckTick
             className={cn(
               'size-3',
               isSelected
                 ? 'text-primary-foreground'
-                : 'opacity-0 transition-opacity group-hover/check:opacity-60'
+                : ticked
+                  ? 'text-white'
+                  : 'opacity-0 transition-opacity group-hover/check:opacity-60'
             )}
-            strokeWidth={3}
           />
         </span>
       </button>
@@ -161,7 +186,14 @@ export const TaskRow = memo(function TaskRow({
         }
         className="min-w-0 flex-1 rounded text-left outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
       >
-        <span className="line-clamp-2 text-sm leading-snug font-medium">{task.title}</span>
+        <span
+          className={cn(
+            'line-clamp-2 text-sm leading-snug font-medium transition-colors duration-200',
+            ticked && 'text-muted-foreground line-through'
+          )}
+        >
+          {task.title}
+        </span>
         <RowDetails task={task} today={today} />
       </button>
 

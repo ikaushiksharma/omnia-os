@@ -28,6 +28,7 @@ import {
 } from 'lucide-react'
 import { type ElementType, type ReactNode, useState } from 'react'
 import { Meter } from '@/components/dashboard/shared'
+import { useListMotion } from '@/lib/hooks/use-list-motion'
 import { useSortSensors } from '@/lib/hooks/use-sort-sensors'
 import { useToday } from '@/lib/hooks/use-today'
 import { QuickAddBar } from './quick-add-bar'
@@ -75,7 +76,12 @@ function SortableRow({ task, today }: { task: TaskWithProject; today: DayKey }) 
     transform,
     transition,
     isDragging
-  } = useSortable({ id: task.id, disabled: isUnsaved(task) })
+  } = useSortable({
+    id: task.id,
+    disabled: isUnsaved(task),
+    // Rows also slide when one above them is finished or added, not only while dragging.
+    animateLayoutChanges: () => true
+  })
   return (
     <li
       ref={setNodeRef}
@@ -187,10 +193,11 @@ function PlanPanel({ tasks, today }: { tasks: TaskWithProject[]; today: DayKey }
   const save = useSaveTasks()
   const [search, setSearch] = useState('')
   const query = search.trim().toLowerCase()
+  const list = useListMotion<HTMLUListElement>(tasks.length, query !== '')
   const shown = tasks.filter((t) => t.title.toLowerCase().includes(query))
 
   return (
-    <section aria-label="Plan your day" className="rounded-xl border bg-card">
+    <section aria-label="Plan your day" className="rounded-2xl border bg-card shadow-card">
       <div className="space-y-3 border-b p-4">
         <div>
           <h2 className="text-sm font-semibold">Plan your day</h2>
@@ -217,7 +224,7 @@ function PlanPanel({ tasks, today }: { tasks: TaskWithProject[]; today: DayKey }
           title={query ? 'No matching tasks' : 'Nothing left to plan'}
         />
       ) : (
-        <ul className="max-h-[60dvh] overflow-y-auto p-1.5">
+        <ul ref={list} className="relative max-h-[60dvh] overflow-y-auto p-1.5">
           {shown.map((task) => (
             <li key={task.id}>
               <button
@@ -259,6 +266,8 @@ export function MyDayView() {
   const { data: open = [], isPending, isError, refetch } = useOpenTasks()
   const { data: completed = [] } = useCompletedTasks()
   const save = useSaveTasks()
+  const { planned, leftOver, toPlan } = splitDay(open, today ?? '')
+  const leftOverList = useListMotion<HTMLUListElement>(leftOver.length)
 
   if (isError && open.length === 0) {
     return (
@@ -272,7 +281,6 @@ export function MyDayView() {
     )
   }
 
-  const { planned, leftOver, toPlan } = splitDay(open, today ?? '')
   const doneToday = completed.filter(
     (t) => t.completedAt && toDayKey(new Date(t.completedAt)) === today
   ).length
@@ -311,7 +319,7 @@ export function MyDayView() {
                   </Button>
                 }
               >
-                <ul className="flex flex-col gap-1.5">
+                <ul ref={leftOverList} className="flex flex-col gap-1.5">
                   {leftOver.map((task) => (
                     <li key={task.id}>
                       <TaskRow task={task} today={today} />

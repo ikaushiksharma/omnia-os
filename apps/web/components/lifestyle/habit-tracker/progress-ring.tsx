@@ -43,8 +43,8 @@ export function ProgressRing({
           strokeWidth={stroke}
           strokeLinecap="round"
           strokeDasharray={c}
-          strokeDashoffset={c * (1 - clamped)}
-          className="transition-[stroke-dashoffset] duration-500 ease-out motion-reduce:transition-none"
+          className="ui-ring"
+          style={{ '--ring-rest': c * (1 - clamped), '--ring-empty': c } as React.CSSProperties}
         />
       </svg>
       {children && (

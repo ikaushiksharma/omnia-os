@@ -118,7 +118,7 @@ export function DashCard({ className, children, ...props }: React.ComponentProps
   return (
     <section
       className={cn(
-        'relative flex min-w-0 flex-col rounded-2xl border bg-card shadow-xs',
+        'relative flex min-w-0 flex-col rounded-2xl border bg-card shadow-card',
         className
       )}
       {...props}
@@ -282,8 +282,8 @@ export function Meter({
       aria-label={label}
     >
       <div
-        className="h-full origin-left rounded-full"
-        style={{ transform: `scaleX(${ratio})`, backgroundColor: color }}
+        className="ui-grow-x h-full rounded-full"
+        style={{ '--ratio': ratio, backgroundColor: color } as React.CSSProperties}
       />
     </div>
   )

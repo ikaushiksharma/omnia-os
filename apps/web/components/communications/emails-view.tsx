@@ -258,7 +258,7 @@ export function EmailsView() {
       <div
         className={cn(pageGutter, 'flex min-h-0 flex-1 pb-4 sm:pb-6', hasThread && 'max-lg:pt-4')}
       >
-        <div className="flex min-h-[28rem] w-full overflow-hidden rounded-2xl border bg-card shadow-xs">
+        <div className="flex min-h-[28rem] w-full overflow-hidden rounded-2xl border bg-card shadow-card">
           <section
             aria-label="Inbox"
             className={cn(

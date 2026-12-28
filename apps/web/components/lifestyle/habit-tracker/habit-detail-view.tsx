@@ -39,6 +39,7 @@ import {
   Trash2,
   Trophy
 } from 'lucide-react'
+import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useMemo, useState } from 'react'
@@ -48,12 +49,15 @@ import { AmountChart } from './amount-chart'
 import { DeleteHabitDialog } from './delete-habit-dialog'
 import { dayLabel, formatAmount, formatRate, frequencyLabel, OUTCOME_META } from './habit-display'
 import { HabitIcon } from './habit-icon'
-import { HabitSheet } from './habit-sheet'
 import { habitKeys } from './habits-keys'
 import { MonthCalendar } from './month-calendar'
 import { LoadError } from './today-list'
 import { useArchiveHabit } from './use-habit-actions'
 import { useLogsRange } from './use-habit-queries'
+
+const HabitSheet = dynamic(() => import('./habit-sheet').then((m) => m.HabitSheet), {
+  loading: () => null
+})
 
 function Stat({
   icon: Icon,

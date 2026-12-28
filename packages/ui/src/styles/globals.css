@@ -12,13 +12,13 @@
   /* Surfaces - solid by default. Layering is carried by lightness steps and
      hairline borders, not by translucency. The translucent "liquid glass"
      look lives behind [data-ambient="on"] further down. */
-  --background: #eeefed;
+  --background: #f6f6f4;
   --foreground: #171a19;
-  --card: #fcfcfa;
+  --card: #ffffff;
   --card-foreground: #16171b;
-  --popover: #fdfdfd;
+  --popover: #ffffff;
   --popover-foreground: #16171b;
-  --surface-sunken: #e8ebe8;
+  --surface-sunken: #f1f2ef;
 
   /* Accent layer (overridden per preset in themes.css) */
   --primary: #2f54c7;
@@ -26,7 +26,7 @@
   --secondary: #0e7490;
   --secondary-foreground: #ffffff;
 
-  --muted: #e9ece9;
+  --muted: #ecedea;
   --muted-foreground: #5c6460;
   --accent: rgba(47, 84, 199, 0.1);
   --accent-foreground: #23409c;
@@ -34,8 +34,8 @@
   --destructive-foreground: #ffffff;
   --success: #12805c;
   --warning: #b45309;
-  --border: #dfe4df;
-  --input: #d4dad5;
+  --border: #e4e6e1;
+  --input: #d3d7d1;
   --ring: #2f54c7;
 
   /* Kept so existing border-glass-border / glass utilities still resolve. In
@@ -50,12 +50,12 @@
   --gradient-to: #d8f1f6;
 
   /* Sidebar sits on the page background; content floats as an inset panel. */
-  --sidebar: #eeefed;
+  --sidebar: #eaebe7;
   --sidebar-foreground: #16171b;
   --sidebar-primary: #2f54c7;
   --sidebar-accent: rgba(22, 23, 27, 0.06);
   --sidebar-accent-foreground: #16171b;
-  --sidebar-border: #dfe4df;
+  --sidebar-border: #dddfda;
   --sidebar-ring: #2f54c7;
 
   /* Charts */
@@ -114,23 +114,28 @@
   --refraction-intensity: 1;
   --ease-ui-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  /* On-screen travel: the sliding highlight behind tabs and navigation. */
+  --ease-glide: cubic-bezier(0.3, 1.15, 0.4, 1);
+
+  /* Resting elevation of a card. Dark cards are lit along the top edge instead of shaded. */
+  --elevation-card: 0 1px 2px rgba(16, 18, 27, 0.04), 0 8px 20px -12px rgba(16, 18, 27, 0.1);
 }
 
 .dark {
-  --background: #0e0f11;
+  --background: #101114;
   --foreground: #e7e8eb;
-  --card: #16171a;
+  --card: #18191d;
   --card-foreground: #e7e8eb;
-  --popover: #1b1c20;
+  --popover: #1e1f24;
   --popover-foreground: #e7e8eb;
-  --surface-sunken: #121315;
+  --surface-sunken: #131418;
 
   --primary: #8aa8ff;
   --primary-foreground: #0c1a40;
   --secondary: #4cd7f6;
   --secondary-foreground: #003640;
 
-  --muted: #1f2024;
+  --muted: #222328;
   --muted-foreground: #9b9da5;
   --accent: rgba(138, 168, 255, 0.14);
   --accent-foreground: #b9caff;
@@ -138,8 +143,8 @@
   --destructive-foreground: #ffffff;
   --success: #3ccf91;
   --warning: #f2a93b;
-  --border: #25262b;
-  --input: #2e3036;
+  --border: #27282e;
+  --input: #33353c;
   --ring: #8aa8ff;
 
   --glass-border: var(--border);
@@ -150,12 +155,12 @@
   --gradient-via: #172554;
   --gradient-to: #1e3a8a;
 
-  --sidebar: #0e0f11;
+  --sidebar: #08090a;
   --sidebar-foreground: #e7e8eb;
   --sidebar-primary: #8aa8ff;
   --sidebar-accent: rgba(255, 255, 255, 0.06);
   --sidebar-accent-foreground: #f2f3f5;
-  --sidebar-border: #25262b;
+  --sidebar-border: #1e1f24;
   --sidebar-ring: #8aa8ff;
 
   --chart-1: #8aa8ff;
@@ -192,6 +197,8 @@
   --viz-critical: #d03b3b;
 
   --viz-muted: #56554f;
+
+  --elevation-card: inset 0 1px 0 rgba(255, 255, 255, 0.035), 0 1px 2px rgba(0, 0, 0, 0.3);
 }
 
 @theme inline {
@@ -274,6 +281,7 @@
   --shadow-lg: 0 12px 28px -6px rgba(16, 18, 27, 0.14), 0 4px 8px -2px rgba(16, 18, 27, 0.06);
   --shadow-xl: 0 24px 48px -12px rgba(16, 18, 27, 0.2);
   --shadow-2xl: 0 32px 64px -16px rgba(16, 18, 27, 0.28);
+  --shadow-card: var(--elevation-card);
   --shadow-glass-glow: none;
   --shadow-glass-inner: inset 0 1px 0 0 var(--glass-shine);
 
@@ -658,5 +666,202 @@
   .ui-workspace-enter {
     animation-duration: 150ms;
     animation-delay: 0ms;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   STATE MOTION
+   Small movements that explain a change. Everything here moves only transform, opacity or
+   clip-path, and is switched off by the two rules at the end of this block.
+   ═══════════════════════════════════════════════════════════ */
+
+/* The highlight behind the active tab or link. See components/active-pill.tsx. */
+.ui-pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.ui-pill[data-ready] {
+  transition:
+    transform 280ms var(--ease-glide),
+    width 280ms var(--ease-glide);
+}
+/* Until the pill is measured, the active control paints its own background. */
+[data-pill] [data-pill-target] {
+  background-color: transparent;
+  box-shadow: none;
+}
+
+/* A round check that fills from the middle while its tick draws. */
+.ui-check {
+  position: relative;
+  isolation: isolate;
+}
+.ui-check::before {
+  content: "";
+  position: absolute;
+  inset: -1.5px;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--check-color, var(--viz-good));
+  opacity: 0;
+  transform: scale(0.4);
+  transition:
+    transform 220ms var(--ease-glide),
+    opacity 120ms ease-out;
+}
+.ui-check[data-done="true"]::before {
+  opacity: 1;
+  transform: none;
+}
+.ui-check-tick {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+.ui-check[data-done="true"] .ui-check-tick {
+  animation: ui-draw 260ms 60ms var(--ease-ui-out) backwards;
+}
+@keyframes ui-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+/* One ring of dots leaving a control. Rendered only right after the user finishes something. */
+.ui-burst {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.ui-burst > i {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  margin: -2.5px;
+  border-radius: 99px;
+  background: var(--burst-color, currentColor);
+  animation: ui-burst 620ms var(--ease-ui-out) both;
+}
+@keyframes ui-burst {
+  from {
+    opacity: 1;
+    transform: rotate(var(--angle)) translateY(-10px);
+  }
+  to {
+    opacity: 0;
+    transform: rotate(var(--angle)) translateY(var(--burst-reach, -34px)) scale(0.3);
+  }
+}
+
+/* Bars and charts grow from their own baseline when they first appear. */
+.ui-grow-x {
+  transform: scaleX(var(--ratio, 1));
+  transform-origin: left;
+  transition: transform 500ms var(--ease-ui-out);
+  @starting-style {
+    transform: scaleX(0);
+  }
+}
+.ui-grow-y {
+  transform-origin: bottom;
+  transition: transform 500ms var(--ease-ui-out);
+  @starting-style {
+    transform: scaleY(0);
+  }
+}
+.ui-ring {
+  stroke-dashoffset: var(--ring-rest);
+  transition: stroke-dashoffset 600ms var(--ease-ui-out);
+  @starting-style {
+    stroke-dashoffset: var(--ring-empty);
+  }
+}
+.ui-draw-chart {
+  clip-path: inset(-8px -8px -8px -8px);
+  transition: clip-path 800ms var(--ease-ui-out);
+  @starting-style {
+    clip-path: inset(-8px 100% -8px -8px);
+  }
+}
+.ui-draw-chart path {
+  transition: d 320ms var(--ease-ui-out);
+}
+
+/* A soft light passing over a placeholder. */
+.ui-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+.ui-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    100deg,
+    transparent 20%,
+    color-mix(in oklab, var(--card) 65%, transparent) 50%,
+    transparent 80%
+  );
+  transform: translateX(-100%);
+  animation: ui-shimmer 1.5s 150ms ease-in-out infinite;
+}
+.dark .ui-shimmer::after {
+  background: linear-gradient(
+    100deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.05) 50%,
+    transparent 80%
+  );
+}
+@keyframes ui-shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+:root[data-input-method="keyboard"] .ui-pill {
+  transition: none;
+}
+/* Important, so these win over any state of the rules above. */
+:root[data-reduce-motion] .ui-pill,
+:root[data-reduce-motion] .ui-check::before,
+:root[data-reduce-motion] .ui-check-tick,
+:root[data-reduce-motion] .ui-grow-x,
+:root[data-reduce-motion] .ui-grow-y,
+:root[data-reduce-motion] .ui-ring,
+:root[data-reduce-motion] .ui-draw-chart,
+:root[data-reduce-motion] .ui-draw-chart path,
+:root[data-reduce-motion] [data-slot="progress-indicator"] {
+  /* biome-ignore lint/complexity/noImportantStyles: reduced motion always wins */
+  animation: none !important;
+  /* biome-ignore lint/complexity/noImportantStyles: reduced motion always wins */
+  transition: none !important;
+}
+:root[data-reduce-motion] .ui-burst,
+:root[data-reduce-motion] .ui-shimmer::after {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-pill,
+  .ui-check::before,
+  .ui-check-tick,
+  .ui-grow-x,
+  .ui-grow-y,
+  .ui-ring,
+  .ui-draw-chart,
+  .ui-draw-chart path,
+  [data-slot="progress-indicator"] {
+    /* biome-ignore lint/complexity/noImportantStyles: reduced motion always wins */
+    animation: none !important;
+    /* biome-ignore lint/complexity/noImportantStyles: reduced motion always wins */
+    transition: none !important;
+  }
+  .ui-burst,
+  .ui-shimmer::after {
+    display: none;
   }
 }

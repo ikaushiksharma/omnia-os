@@ -17,6 +17,7 @@ import { HabitIcon } from '@/components/lifestyle/habit-tracker/habit-icon'
 import { NumericStepper } from '@/components/lifestyle/habit-tracker/numeric-stepper'
 import { ProgressRing } from '@/components/lifestyle/habit-tracker/progress-ring'
 import { type LogAction, useHabitLog } from '@/components/lifestyle/habit-tracker/use-habit-actions'
+import { RollingNumber } from '@/components/rolling-number'
 import { CardError, CardHead, DashCard, EmptyState, STATUS_COLOR } from './shared'
 
 function HabitRow({ item, date }: { item: HabitDayItem; date: string }) {
@@ -145,8 +146,8 @@ export function HabitsCard({
               size={56}
               stroke={6}
             >
-              <span className="text-xs font-semibold tabular-nums">
-                {habits?.completedToday ?? 0}/{habits?.dueToday ?? 0}
+              <span className="flex text-xs font-semibold tabular-nums">
+                <RollingNumber value={habits?.completedToday ?? 0} />/{habits?.dueToday ?? 0}
               </span>
             </ProgressRing>
             <p className="text-muted-foreground text-xs">

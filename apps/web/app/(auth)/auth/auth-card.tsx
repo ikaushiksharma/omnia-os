@@ -13,7 +13,7 @@ export function AuthCard({
   className?: string
 }) {
   return (
-    <div className={cn('space-y-6 rounded-xl border bg-card p-6 shadow-xs sm:p-8', className)}>
+    <div className={cn('space-y-6 rounded-2xl border bg-card p-6 shadow-card sm:p-8', className)}>
       <div className="space-y-1 text-center">
         <h1 className="text-xl font-semibold tracking-tight">{title}</h1>
         {description && <p className="text-sm text-muted-foreground">{description}</p>}

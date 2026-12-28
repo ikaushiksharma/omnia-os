@@ -11,15 +11,15 @@ frontend surfaces it**.
 
 ## 1. Architecture at a Glance
 
-| Layer    | Tech                                                                                                      |
-| -------- | --------------------------------------------------------------------------------------------------------- |
-| Monorepo | Turborepo + Bun workspaces (`apps/*`, `packages/*`)                                                       |
-| Backend  | NestJS 11, Prisma 7 (PostgreSQL via `@prisma/adapter-pg`), Better Auth                                    |
-| Frontend | Next.js 16 (App Router), React 19, Tailwind CSS v4, TanStack Query v5, TipTap 3                           |
-| Shared   | `@repo/api-client` (typed fetch layer), `@repo/ui` (shadcn-style components), `@repo/typescript-config`   |
-| AI       | Google Gemini (`gemini-3.8-flash`) for search, email triage, daily briefing                               |
-| External | Gmail API, Google Calendar API, TMDB, Resend (email), Web Push (VAPID)                                    |
-| Tooling  | Biome (lint + format), Husky (pre-commit format, pre-push build gate), Jest, Docker Compose (Postgres 16) |
+| Layer    | Tech                                                                                                                                 |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Monorepo | Turborepo + Bun workspaces (`apps/*`, `packages/*`)                                                                                  |
+| Backend  | NestJS 11, Prisma 7 (PostgreSQL via `@prisma/adapter-pg`), Better Auth                                                               |
+| Frontend | Next.js 16 (App Router), React 19, Tailwind CSS v4, TanStack Query v5, Lexical                                                       |
+| Shared   | `@repo/api-client` (typed axios layer), `@repo/core` (domain logic), `@repo/ui` (shadcn-style components), `@repo/typescript-config` |
+| AI       | Google Gemini (`gemini-3.8-flash`) for search, email triage, daily briefing, weekly habit insight                                    |
+| External | Gmail API, Google Calendar API, TMDB, Resend (email), Web Push (VAPID)                                                               |
+| Tooling  | Biome (lint + format), Husky (pre-commit format, pre-push build gate), Jest (API), Vitest (web, core), Docker Compose (Postgres 16)  |
 
 ```
 apps/
@@ -28,8 +28,8 @@ apps/
 packages/
   api-client/   typed API surface + shared QueryClient + IndexedDB persister
   core/         pure domain logic shared by API and web: day keys, habit schedule/streak
-                engine, note text/wikilink/template helpers (built with tsup; vitest)
-  ui/           shared component library, theme CSS, TipTap styles
+                engine, due dates, note text/wikilink/template helpers (built with tsup; vitest)
+  ui/           shared component library, theme CSS, Lexical editor styles
   typescript-config/
 ```
 
@@ -44,13 +44,14 @@ Better Auth's `SameSite=Lax` cookies work without CORS cookie workarounds.
 - **Success** — `ResponseInterceptor` wraps every controller return value as
   `{ success: true, data, timestamp }` and logs `METHOD url → Xms`.
 - **Failure** — `GlobalExceptionFilter` returns
-  `{ success: false, statusCode, message, timestamp, path }` and logs the stack.
+  `{ success: false, statusCode, message, timestamp, path }`. Server errors are logged with their
+  stack, client errors as a one-line warning.
 - `apiFetch` in `packages/api-client/src/client.ts` unwraps the envelope, throws a typed `ApiError`,
-  and redirects to `/auth/sign-in` on any `401`.
+  and redirects to `/auth/sign-in?callbackURL=…` on any `401`.
 
 Global config: prefix `api` (auth routes excluded), `ValidationPipe` with
 `whitelist: true, forbidNonWhitelisted: true`, CORS limited to `WEB_URL` + `localhost:8000`,
-body parser disabled (required by Better Auth).
+Nest's body parser disabled (required by Better Auth, which parses JSON up to 2 MB instead).
 
 ---
 
@@ -73,6 +74,7 @@ body parser disabled (required by Better Auth).
   so `UserService` and Better Auth share one algorithm.
 - **Secure cookies** enabled only when `NODE_ENV=production && HTTPS_ENABLED=true`.
 - **User endpoints** (`/api/user`)
+  - `GET /me`, `PATCH /profile` — read the profile; change the name or time zone.
   - `GET /has-password` — whether a credential account exists.
   - `PATCH /password` — set or change a password (current password required when one exists).
 
@@ -80,6 +82,8 @@ body parser disabled (required by Better Auth).
 
 - `lib/auth-client.ts` — Better Auth React client with the username plugin; exports
   `signIn`, `signUp`, `signOut`, `useSession`.
+- `proxy.ts` sends visitors without a session cookie to sign-in. It only looks for the cookie; the API
+  checks the session itself.
 - Route groups:
   - `(auth)` — `/auth/sign-in`, `/auth/sign-up`, `/auth/forgot-password`, `/auth/verify-email`.
   - `(protected)` — everything behind the app shell.
@@ -88,7 +92,9 @@ body parser disabled (required by Better Auth).
   login explains that social-only accounts must set a password in Settings → Security.
 - Sign-up is **social-only** (`signIn.social`).
 - `Settings → Security` sets/updates a password so a social account gains username login.
-- Sidebar footer has a Logout button that redirects to `/auth/sign-in` on success.
+- Omnia sends no reset emails: `/auth/forgot-password` explains how to sign in with Google or GitHub and
+  set a new password.
+- The account menu in the header has **Sign out**, which also clears the cached data and focus timer.
 
 ---
 
@@ -102,32 +108,35 @@ body parser disabled (required by Better Auth).
 | `GET /activity` | Just the time series + trends for a different range    |
 | `GET /briefing` | AI daily briefing                                      |
 
-`DashboardService` (~635 lines) builds one aggregated payload from day buckets:
+`DashboardService` builds one aggregated payload from day buckets:
 
 - **Day buckets** — per-day counts of `tasksCompleted`, `tasksCreated`, `focusMinutes`,
   `habitsCompleted`, `notesTouched`.
-- **Tasks** — open/overdue/completed counts and highlights.
-- **Agenda** — today's calendar events merged with tasks committed to My Day or due today.
+- **Events** — today's calendar events. Tasks are not in the payload: the web app reads them from
+  `/productivity/todo/open`.
 - **Habits today**, with per-habit streak computation.
-- **Focus** — today's sessions and totals.
+- **Focus** — minutes today and this week, sessions completed today, and the last 7 days.
+- **Notes** — the total and the 5 most recently edited.
+- **Emails** — unread and urgent counts, and 4 recent unread messages with urgent ones first.
 - **Projects** — progress per board.
 - **Watchlist** — library snapshot.
-- **Derived** — trends (current vs. previous period with `deltaPercent`), a contribution heatmap
+- **Derived** — trends (current vs. previous period with `deltaPercent`), a 26-week contribution heatmap
   (with per-metric breakdown and a 0–4 `level`), and an activity streak.
 
 `BriefingService` gathers up to 5 urgent/due/My-Day tasks, 5 habits not yet completed today, and
 3 unread urgent emails, then asks Gemini for a 1–2 sentence motivating summary. Without
-`GEMINI_API_KEY` it falls back to a deterministic sentence ("2 task(s) need attention…"). The
+`GEMINI_API_KEY` it falls back to a deterministic sentence ("2 tasks to look at first…"). The
 greeting is time-of-day aware.
 
 ### Frontend — `/`
 
 `components/dashboard/dashboard-view.tsx` composes:
 
-- `briefing` — greeting line + AI briefing text
+- `briefing` — the AI briefing text; the greeting in the page header is worked out in the browser
 - `today-card` — add, tick off and plan today's tasks and events; `tasks-card`, `habits-card`, `focus-card`
-- `trends` — `metric-tiles` with trend deltas and `trend-chart`; the default range comes from the
-  single dashboard payload, other ranges lazily fetch `/dashboard/activity`
+- `trends` (loaded after the rest of the page) — `metric-tiles` with trend deltas and `trend-chart`;
+  the default range comes from the single dashboard payload, other ranges lazily fetch
+  `/dashboard/activity`
 - `activity-heatmap` — GitHub-style contribution grid
 - `projects-card`, `notes-card`, `library-card`
 - `customize-sheet` — show, hide and reorder cards (kept in the browser)
@@ -138,7 +147,7 @@ greeting is time-of-day aware.
 
 ### 4.1 Projects & Kanban
 
-**Backend — `/api/productivity/projects`** (`ProjectsService`, ~509 lines)
+**Backend — `/api/productivity/projects`** (`ProjectsService`)
 
 | Method               | Route                                                         |
 | -------------------- | ------------------------------------------------------------- |
@@ -151,9 +160,10 @@ greeting is time-of-day aware.
 | DELETE               | `/:projectId/tasks/:taskId`                                   |
 
 Data model: `Project → Column → Task`, each with `position` for ordering; a column can be flagged
-`isCompleted` (moving a task there completes it). Tasks carry `priority`, `dueDate`, `labels[]`,
-`notes`, `isUrgent`, `isImportant`, `myDayDate`, `completedAt`, and recurrence fields.
-Ownership is enforced by `assertProjectOwner` / `assertColumnOwner` / `ownedTask`.
+`isCompleted` (moving a task there completes it). Tasks carry `priority`, `dueDate`, `dueTime`,
+`labels[]`, `subtasks`, `description`, `notes`, `isUrgent`, `isImportant`, `myDayDate`,
+`completedAt`, and recurrence fields. Ownership is enforced by `assertProjectOwner` /
+`assertColumnOwner` / `ownedTask`.
 
 **Recurring tasks** — `recurrenceRule` (JSON) is interpreted by
 `common/utils/recurrence.ts::calculateNextOccurrence`, supporting `daily | weekly | monthly` with an
@@ -168,9 +178,9 @@ event through `CalendarService.pushTaskToCalendar` (upsert by `taskId`, failures
 
 - `kanban-board.tsx` — full drag-and-drop board via `@dnd-kit` with both
   `horizontalListSortingStrategy` (columns) and `verticalListSortingStrategy` (cards),
-  inline add-task, inline column rename, and optimistic reordering.
-- `task-detail-modal.tsx` — priority, due date, labels, notes, recurrence.
-- `task-list-view.tsx` and `task-calendar-view.tsx` — alternate renderings of the same board.
+  inline add-task, a column menu (name, colour, completed flag, delete), and optimistic reordering.
+- `task-list-view.tsx` — the same tasks as a sortable list, switched with `?view=list`.
+- Tasks open in the shared `todo/task-sheet.tsx` (see 4.2).
 
 ### 4.2 Todo — My Day, Upcoming, All, Matrix
 
@@ -179,7 +189,7 @@ event through `CalendarService.pushTaskToCalendar` (upsert by `taskId`, failures
 | Route                | Purpose                                                     |
 | -------------------- | ----------------------------------------------------------- |
 | `GET /open`          | Every open task; the web app builds all its views from this |
-| `GET /completed`     | Recently completed                                          |
+| `GET /completed`     | Completed in the last 7 days (newest 50)                    |
 | `POST /tasks`        | Quick-add                                                   |
 | `POST /my-day/order` | Save the order of My Day                                    |
 
@@ -191,9 +201,12 @@ user can capture a task without picking a board.
 - Tabs: **My Day**, **Upcoming**, **All** and **Matrix**. One list of open tasks feeds all of them
   (`use-tasks.ts`), so a change shows everywhere at once and rolls back if the save fails.
 - `quick-add-bar.tsx` — one line such as "Pay rent tomorrow 6pm high" (`parse-quick-add.ts`).
-- `my-day-view.tsx` — today's list, reorder by drag, move left-over tasks to today.
+- `my-day-view.tsx` — today's list, reorder by drag, plan more tasks, move left-over tasks to today.
+- `all-tasks-view.tsx` — Upcoming (grouped by due date) and All, with search, project and priority
+  filters.
 - `eisenhower-matrix.tsx` — four-quadrant urgent/important grid.
-- `task-row.tsx`, `task-sheet.tsx` — row actions, multi-select, subtasks, due time, recurrence.
+- `task-row.tsx`, `task-sheet.tsx` — row actions, multi-select, project, status, priority, labels,
+  description, notes, subtasks, due time, recurrence.
 
 ### 4.3 Notes
 
@@ -213,11 +226,12 @@ user can capture a task without picking a board.
 | `GET /export`, `POST /import`                                                   | JSON backup                                                                                                                                                                        |
 | `/folders` (+ `/:folderId`, `/reorder`)                                         | Nested folders                                                                                                                                                                     |
 
-Model: `Note` (`@@map("note")`, user FK, `version`, `plainText`/`excerpt`/`wordCount` derived on
-write, `isPinned`, `archivedAt`, `deletedAt`, `dailyDate`, a generated `tsvector` column with a GIN
-index), `NoteFolder`, `NoteVersion` (a snapshot when an editing session starts or the title changes;
-newest 50 kept) and `NoteLink`. Links are **derived server-side** from wikilink nodes in the same
-transaction as the content write, so they can't disagree with the text.
+Model: `Note` (`@@map("note")`, user FK, `version`, `content` as ProseMirror JSON,
+`plainText`/`excerpt`/`wordCount` derived on write, `isPinned`, `archivedAt`, `deletedAt`,
+`dailyDate`, a generated `tsvector` column with a GIN index), `NoteFolder`, `NoteVersion`
+(a snapshot when an editing session starts, at most every 10 minutes, or the title changes; newest 50 kept) and
+`NoteLink`. Links are **derived server-side** from wikilink nodes in the same transaction as the
+content write, so they can't disagree with the text.
 
 **Frontend** — `/productivity/notes`, `/productivity/notes/[noteId]`, `/productivity/notes/graph`
 
@@ -227,11 +241,13 @@ transaction as the content write, so they can't disagree with the text.
 - **Autosave** (`hooks/use-note-autosave.ts`): one pipeline for title, tags and body; dirty fields
   only; an IndexedDB draft that is deleted only after the server acknowledges; flush on hide / unload
   (keepalive) / unmount; stale-draft recovery; a conflict banner on 409 ("Load theirs" / "Keep mine").
-- **Editor** (`editor/`): TipTap 3 with a slim toolbar, a selection bubble menu, `/` slash commands,
-  `[[` wikilinks with title search and "create note", `:` emoji, tables, task lists, highlighted code,
-  **calc blocks** (sandboxed mathjs; results are decorations, never written into the document),
-  find & replace (all matches, case, replace all), Markdown copy/download/import, version history.
-  Wikilinks store the target id and show its current title.
+- **Editor** (`editor/`): Lexical, with converters in `editor/doc/` to and from the stored
+  ProseMirror JSON (see [docs/lexical-migration.md](docs/lexical-migration.md)). It has a slim
+  toolbar, a selection bubble menu, `/` slash commands, `[[` wikilinks with title search and "create
+  note", `:` emoji, tables, task lists, highlighted code, **calc blocks** (sandboxed mathjs; results
+  are shown with CSS, never written into the document), find & replace (all matches, case, replace
+  all), Markdown copy/download/import, version history. Wikilinks store the target id and show its
+  current title.
 - `note-graph.tsx` — d3-force layout ticked over animation frames, pan/zoom, neighbour highlighting.
 
 ### 4.4 Calendar
@@ -241,12 +257,13 @@ transaction as the content write, so they can't disagree with the text.
 - `POST /sync` — pulls the next **14 days** from the user's `primary` Google Calendar
   (`singleEvents: true`, ordered by start) and upserts each into `CalendarEvent` keyed by
   user and `googleEventId`, as everyone invited to a meeting shares its id. All-day events are detected by the absence of `start.dateTime`.
-- `GET /events` — cached events in the next 14 days.
+- `GET /events` — cached events from yesterday to 14 days ahead, without the ones pushed from tasks.
 - OAuth tokens are read from the Better Auth `Account` row; the client's `tokens` event persists
   refreshed access tokens back to the DB automatically.
 
-**Frontend** — `/productivity/calendar`: month/agenda rendering of synced Google events merged with
-due-dated tasks, plus a manual **Sync** button.
+**Frontend** — `/productivity/calendar`: a month grid of synced Google events and open tasks with a due
+date. Picking a day lists it in a side panel (a sheet on phones), dragging a task changes its due date,
+and there is a project filter and a manual **Sync Google** button.
 
 ### 4.5 Focus (Pomodoro)
 
@@ -316,17 +333,21 @@ the client sends its date as `today`, which the server trusts within ±1 day (`c
 
 ### 5.2 Watchlist (Movies & TV)
 
-**Backend — `/api/lifestyle/watchlist`** (`WatchlistService`, ~818 lines; TMDB-backed)
+**Backend — `/api/lifestyle/watchlist`** (`WatchlistService`, TMDB-backed)
 
 Discovery
 
 - `GET /trending`, `GET /search?query=&page=` — proxied to TMDB with `TMDB_API_TOKEN`; poster and
   backdrop paths are rewritten to full `image.tmdb.org` URLs.
+- `GET /details/:mediaType/:id` — genres, runtime, certification, trailer, cast, seasons, collection.
+- `GET /details/tv/:id/season/:season`, `GET /collections/:id` — episodes of a season, films of a
+  collection.
 
 Lists
 
 - `GET /lists`, `POST /lists`, `PATCH /lists/:id` (rename), `DELETE /lists/:id`
 - `PATCH /lists/:id/status` — set every item in a list to one status
+- `GET /:id` — one list and its items, for its owner or anyone who accepted an invitation to it
 - `GET /mine` — the default list (auto-created on first use), `GET /keys` — lightweight membership
   keys for fast client-side "is this saved?" checks
 
@@ -337,13 +358,13 @@ Items
 - `PUT /:tmdbId/:mediaType/lists` — set which lists an item belongs to
 - `PATCH /:tmdbId/:mediaType/status`, `DELETE /:tmdbId/:mediaType`
 - `PATCH /items/status`, `POST /items/remove` — bulk operations
-- Query params on `GET /`: `page`, `limit`, `sortBy` (`createdAt | voteAverage | popularity`),
-  `order`, `genres` (comma-separated TMDB ids), `mediaType`, `status`. Status counts are returned
-  independently of the status filter.
+- Query params on `GET /` and `GET /:id`: `page`, `limit`, `query` (title), `sortBy` (`createdAt |
+  voteAverage | popularity`), `order`, `genres` (comma-separated TMDB ids), `mediaType`, `status`.
+  Status counts are returned independently of the status filter.
 
 Sharing
 
-- `POST /:id/share` creates a `WatchlistInvitation`, `GET /shared` lists lists shared with you.
+- `POST /:id/share` invites a user by email (`WatchlistInvitation`), `GET /shared` lists lists shared with you.
 - `/api/lifestyle/invitations` — `GET /` pending, `POST /:id/accept`, `POST /:id/reject`.
 
 Uniqueness is enforced by `@@unique([watchlistId, tmdbId, mediaType])`; duplicates raise
@@ -351,13 +372,15 @@ Uniqueness is enforced by `@@unique([watchlistId, tmdbId, mediaType])`; duplicat
 
 **Frontend** — `/lifestyle/watchlist`
 
-- Three modes: **Library**, **Discover** (trending + search), **Shared**.
+- Three sections: **My lists**, **Discover** (trending + search), **Shared with me**.
 - `virtualized-watchlist-grid.tsx` — `@tanstack/react-virtual` for large libraries;
   `useInfiniteQuery` for pagination.
 - `list-rail.tsx` — switch between lists; `list-actions.tsx` — rename/delete/bulk-status.
 - `selection-toolbar.tsx` — multi-select with bulk add-to-lists, status change, remove.
 - `item-lists-sheet.tsx` — per-item list membership; `share-watchlist-sheet.tsx` — invite by
-  username; `shared-watchlist-section.tsx`; `confirm-sheet.tsx` for destructive actions.
+  email; `shared-watchlist-section.tsx`; `confirm-sheet.tsx` for destructive actions.
+- `media-info-dialog.tsx` — details, trailer link, cast, episodes and collection;
+  `video-player-dialog.tsx` plays a title in an embedded `vidy.st` player.
 - `watchlist-keys.ts` + `use-watchlist-actions.ts` centralize query keys and optimistic mutations.
 - Header `invitations-inbox.tsx` shows pending invitations with accept/reject.
 
@@ -367,20 +390,20 @@ Uniqueness is enforced by `@@unique([watchlistId, tmdbId, mediaType])`; duplicat
 
 ### Backend — `/api/communications/emails`
 
-| Route                    | Purpose                                                        |
-| ------------------------ | -------------------------------------------------------------- |
-| `GET /`                  | Cached inbox, `?page=&pageSize=&urgency=`                      |
-| `POST /sync`             | Pull up to 50 `in:inbox` messages from Gmail into `EmailCache` |
-| `POST /triage`           | Run AI triage on untriaged cached mail                         |
-| `POST /send`             | Send (optionally as a thread reply)                            |
-| `GET /thread/:threadId`  | Full thread                                                    |
-| `GET /:messageId`        | Single message with decoded body                               |
-| `PATCH /:messageId/read` | Mark read/unread (also modifies the Gmail `UNREAD` label)      |
-| `PATCH /:messageId/star` | Star/unstar (Gmail `STARRED` label)                            |
-| `GET /cron/sync`         | Bearer `CRON_SECRET` — sync every Google-linked user           |
+| Route                    | Purpose                                                         |
+| ------------------------ | --------------------------------------------------------------- |
+| `GET /`                  | Cached inbox, `?page=&pageSize=&urgency=`                       |
+| `POST /sync`             | Pull up to 50 `in:inbox` messages from Gmail into `EmailCache`  |
+| `POST /triage`           | Run AI triage on untriaged cached mail                          |
+| `POST /send`             | Send (optionally as a thread reply)                             |
+| `GET /thread/:threadId`  | Full thread                                                     |
+| `GET /:messageId`        | Single message with decoded body                                |
+| `PATCH /:messageId/read` | Mark read/unread (also modifies the Gmail `UNREAD` label)       |
+| `PATCH /:messageId/star` | Star/unstar (Gmail `STARRED` label)                             |
+| `GET /cron/sync`         | Bearer `CRON_SECRET` — sync and triage every Google-linked user |
 
-`GmailService` wraps `googleapis`: OAuth client construction from the stored account, automatic
-refresh-token persistence, message list/get/send/modify, header parsing, `From` parsing, and a
+`GmailService` wraps `googleapis`: OAuth client construction from the stored account, saving
+refreshed access tokens, message list/get/send/modify, header parsing, `From` parsing, and a
 recursive MIME body decoder that prefers `text/html`, falls back to `text/plain`, then the snippet.
 
 `AiTriageService` sends batched `{messageId, subject, fromEmail, snippet}` to `gemini-3.8-flash` and
@@ -394,10 +417,10 @@ Emails are cached in `EmailCache`, indexed by `userId`, `(userId, threadId)`, an
 
 ### Frontend — `/communications/emails`
 
-`emails-view.tsx`: list/thread split view, urgency filter chips (`urgent` / `normal` / `low`),
-urgency badges, read/unread and star toggles with optimistic updates, a **Sync** button, an
-**AI Triage** button, thread expansion, and a compose modal (to / subject / body, reply-in-thread
-aware).
+`emails-view.tsx`: list/thread split view with the open thread in the URL, urgency filter chips
+(`urgent` / `normal` / `low`), urgency badges, an optimistic star toggle, a **Sync** button and a
+**Triage** button. Opening an unread email marks it read. `email-thread.tsx` shows each message in a
+sandboxed frame, and `email-compose-dialog.tsx` writes new mail and replies in the thread.
 
 ---
 
@@ -405,7 +428,7 @@ aware).
 
 ### Backend — `POST /api/search/ask`
 
-`SearchService` (~602 lines) runs a real function-calling loop against `gemini-3.8-flash`:
+`SearchService` runs a real function-calling loop against `gemini-3.8-flash`:
 
 **Tools exposed to the model**
 
@@ -415,7 +438,7 @@ aware).
 | `queryNotes`         | Notes — keyword over title and tags                                          |
 | `queryEmails`        | `EmailCache` — filter by AI `urgency` / `category` / keyword                 |
 | `queryWatchlist`     | Saved movies & TV, optional `mediaType`                                      |
-| `queryHabitsAndLogs` | Habits + logs over a date range (default: last 7 days)                       |
+| `queryHabitsAndLogs` | Habits with streak, completion rate and logs (default: last 7 days)          |
 | `searchMoviesAndTv`  | Live TMDB search for recommendations                                         |
 
 The loop keeps executing every requested `functionCall`, feeding `functionResponse` parts back,
@@ -428,7 +451,7 @@ answering. Missing `GEMINI_API_KEY` returns a graceful "AI search is not configu
 ### Frontend — global search dialog
 
 `components/layout/search-dialog.tsx` lives in the app header on every protected page:
-category filter chips, a streaming-feel loading state, a markdown answer, and **rich reference
+⌘K / Ctrl K to open, category filter chips, a loading state, a markdown answer, and **rich reference
 cards** rendered per type — tasks show priority/due/labels and can be acted on inline, emails show
 sender and urgency, notes show tags, movies show posters and TMDB ratings (and can be added to the
 watchlist directly), habits show recent log status. Before a question is asked it offers actions
@@ -479,33 +502,40 @@ check-in time, and per-habit reminders.
 ### Frontend
 
 - **Light / dark / system** via `next-themes` (`attribute="class"`).
-- **12 color presets** — Liquid Glass (default), Midnight Aurora, Sunset Glow, Ocean Depths,
-  Rose Garden, Forest Mist, Neon Nights, Golden Hour, Nordic Frost, Crimson Ember, Graphite Mono,
-  Sandstone Dune. Each defines separate light and dark swatches (primary, secondary, and a
-  three-stop gradient).
+- **12 accent presets** — Cobalt (default, stored as `liquid-glass`), Midnight Aurora, Sunset Glow,
+  Ocean Depths, Rose Garden, Forest Mist, Neon Nights, Golden Hour, Nordic Frost, Crimson Ember,
+  Graphite Mono, Sandstone Dune. Each defines separate light and dark swatches (primary, secondary,
+  and a three-stop gradient).
 - `lib/theme-presets.ts` is deliberately framework-free so the **Server Component** root layout can
-  inline `THEME_INIT_SCRIPT` in `<head>`, applying the stored `data-theme` **before first paint**
+  inline `THEME_INIT_SCRIPT` in `<head>`, applying the stored theme settings **before first paint**
   (no flash). The values that actually style the app live in `packages/ui/src/styles/themes.css`.
-- `lib/theme-store.tsx` — React context over the preset plus a `--refraction-intensity` CSS variable
-  (clamped) driving `liquid-background.tsx`, the animated frosted-glass backdrop.
-- `Settings → Appearance` previews each preset in the mode that will actually be applied.
-- `scripts/check-theme-contrast.mjs` (`bun run check:themes`) validates contrast across presets.
+- `lib/theme-store.tsx` — React context over the preset, the ambient backdrop, reduced motion and the
+  frost strength (`--refraction-intensity`, clamped), saved in `localStorage` and synced across tabs.
+- **Solid surfaces by default.** The optional ambient backdrop (`theme-backdrop.tsx`) puts a still,
+  theme-coloured picture behind frosted panels; its code loads only when it is on.
+- `Settings → Appearance` sets all of these, plus the colour mode, and previews each preset in the mode
+  that will actually be applied. See [docs/design-system.md](docs/design-system.md) for the design rules.
+- `scripts/check-theme-contrast.mjs` (`bun run check:themes`) validates contrast across presets and that
+  the preview swatches match the CSS.
 
 ### Shared UI — `packages/ui`
 
-shadcn-style primitives: `avatar`, `button`, `card`, `chart`, `collapsible`, `dropdown-menu`,
-`input`, `label`, `scroll-area`, `separator`, `sheet`, `sidebar`, `skeleton`, `tooltip`, plus
-`use-mobile`, `cn`, and global/theme/TipTap stylesheets.
+shadcn-style primitives: `alert-dialog`, `avatar`, `badge`, `button`, `card`, `chart`, `collapsible`,
+`command`, `dialog`, `dropdown-menu`, `icon-swap`, `input`, `label`, `page-header`, `popover`,
+`progress`, `scroll-area`, `select`, `separator`, `sheet`, `sidebar`, `skeleton`, `state` (empty, error
+and loading), `switch`, `tabs`, `textarea`, `toggle`, `toggle-group`, `tooltip`, plus `use-mobile`, `cn`,
+and global/theme/Lexical stylesheets.
 
 ### App shell
 
-`components/layout/index.tsx` — collapsible sidebar (`sidebar.tsx` + `nav-main.tsx` with nested
-collapsible groups and active-route detection) and a sticky header carrying the search dialog,
-mode toggle, invitations inbox, and user nav. Toasts come from `sonner`.
+`components/layout/index.tsx` — collapsible sidebar (`sidebar.tsx` + `nav-main.tsx` with labelled
+groups and active-route detection) beside one content panel, whose header stays put while its body
+scrolls. The header carries the search dialog, the running focus timer, the invitations inbox and the
+account menu (settings, colour mode, sign out). Toasts come from `sonner`.
 
-Navigation groups: **Dashboard** (Home) · **Lifestyle** (Watchlist, Habit Tracker → Daily Habits /
-Analytics) · **Productivity** (Notes, Projects, Calendar, Todo, Focus) · **Communications**
-(Emails) · **Settings** (Profile, Appearance).
+Navigation groups: **Overview** (Home) · **Plan** (Tasks, Projects, Calendar, Focus) · **Capture**
+(Notes, Email) · **Life** (Habits, Watchlist), with **Settings** (Profile, Security, Appearance) in the
+footer.
 
 ---
 
@@ -515,11 +545,13 @@ Analytics) · **Productivity** (Notes, Projects, Calendar, Todo, Focus) · **Com
 
 `PrismaService` extends `PrismaClient` over the `@prisma/adapter-pg` driver adapter; the generated
 client is emitted to `apps/api/src/generated/prisma`. Schema: `apps/api/prisma/schema.prisma`
-(368 lines, migrations in `apps/api/prisma/migrations`).
+(migrations in `apps/api/prisma/migrations`).
 
 **Models** — `User`, `Session`, `Account`, `Verification` (Better Auth) · `Watchlist`,
-`WatchlistItem`, `WatchlistInvitation` · `Note`, `NoteLink` · `EmailCache` · `Project`, `Column`,
-`Task` · `Habit`, `HabitLog`, `NotificationSettings`, `PushSubscription` · `CalendarEvent` ·
+`WatchlistItem`, `WatchlistInvitation` · `Note`, `NoteFolder`, `NoteVersion`, `NoteLink` ·
+`EmailCache` · `Project`, `Column`,
+`Task` · `Habit`, `HabitLog`, `HabitInsight`, `NotificationSettings`,
+`PushSubscription` · `CalendarEvent` ·
 `FocusSession`.
 
 Every user-owned model cascades on user delete and carries `userId` indexes; hot paths get compound
@@ -532,10 +564,11 @@ calendar events, `(userId, startedAt)` on focus sessions).
   `gcTime` 24 h, 3 retries.
 - **IndexedDB persistence** via `idb-keyval` + `PersistQueryClientProvider`, so the app renders from
   cache on reload and works offline-ish. Entries older than 24 h are evicted; a `buster` string
-  invalidates all persisted caches on deploy.
+  drops all persisted caches when it is changed, which is done when cached data changes shape.
 - `@repo/api-client` exposes one typed module per domain — `calendar`, `dashboard`, `email`,
-  `focus`, `habits` (+ `analytics`), `invitations`, `notes`, `search`, `tasks`, `watchlist` — all
-  sharing `apiFetch`, so request/response types are identical on both sides of the wire.
+  `focus`, `habits` (+ analytics and notifications), `invitations`, `notes`, `search`, `tasks`, `user`,
+  `watchlist` — all sharing `apiFetch`. Its types are written by hand to match the API; only
+  `@repo/core` types are shared by both sides.
 
 ---
 
@@ -547,7 +580,7 @@ calendar events, `(userId, startedAt)` on focus sessions).
 | `BETTER_AUTH_SECRET`, `WEB_URL`, `HTTPS_ENABLED`         | Auth                                    |
 | `GOOGLE_CLIENT_ID` / `_SECRET`                           | Google login, Gmail, Calendar           |
 | `GITHUB_CLIENT_ID` / `_SECRET`                           | GitHub login                            |
-| `GEMINI_API_KEY`                                         | AI search, email triage, briefing       |
+| `GEMINI_API_KEY`                                         | AI search, triage, briefing, insight    |
 | `TMDB_API_TOKEN`                                         | Watchlist + movie search (`getOrThrow`) |
 | `RESEND_API_KEY`, `RESEND_FROM_EMAIL`                    | Weekly digest                           |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | Web push                                |
@@ -564,7 +597,7 @@ sensible default or logs a warning instead of erroring.
 ## 12. Developer Workflow
 
 ```sh
-bun run bootstrap    # install + Postgres + database setup
+bun run bootstrap    # bun install, then setup:db
 bun run dev          # everything (turbo)
 bun run dev:api      # API only  → :3000
 bun run dev:web      # web only  → :8000
@@ -573,13 +606,15 @@ bun run lint         # biome across the monorepo
 bun run format       # biome format --write
 bun run check-types  # tsc across the monorepo
 bun run check:themes # theme contrast validation
-bun run setup:db     # database bootstrap only
+bun run setup:db     # starter-template script: creates a database, writes .env, runs no migrations
+bun run test         # Jest (API) and Vitest (web, core)
 ```
 
 - **Docker Compose** runs Postgres 16 Alpine on `:5432`.
 - **Husky** — `pre-commit` runs `biome check --write --linter-enabled=false --staged` (formatting
   only, re-staging exactly what was staged); `pre-push` is the build gate.
-- **Jest** for API unit (`*.spec.ts`) and e2e tests.
+- **Jest** for API unit (`*.spec.ts`) and e2e tests; **Vitest** for `apps/web` and `packages/core`.
+- [README.md](README.md) has the steps for a first run, including the migrations.
 - `.github/instructions/` holds NestJS and Next.js authoring conventions; `agents.md` documents the
   UI / API / Web / Documentation agent commands.
 - Port convention: APIs in the `3xxx` range, frontends in `8xxx`.

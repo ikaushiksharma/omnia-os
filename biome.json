@@ -74,6 +74,12 @@
 
   "overrides": [
     {
+      "includes": ["apps/web/components/react-bits/**"],
+      "formatter": { "enabled": false },
+      "linter": { "enabled": false },
+      "assist": { "enabled": false }
+    },
+    {
       "includes": ["apps/web/components/DarkVeil.jsx", "apps/web/components/DarkVeil.css"],
       "formatter": { "enabled": false },
       "linter": {
