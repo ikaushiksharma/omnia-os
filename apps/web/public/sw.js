@@ -1,7 +1,7 @@
 /* Omnia OS service worker — web push for habit reminders and briefings. */
 
 const DEFAULT_URL = '/lifestyle/habit-tracker'
-const ICON = '/favicon.ico'
+const ICON = '/apple-icon.png'
 
 self.addEventListener('push', (event) => {
   if (!event.data) return

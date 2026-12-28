@@ -180,6 +180,18 @@
   }
 }
 
+/* ── The logo ────────────────────────────────────────────────────────────────
+   Pointing at a link that holds it sends the body once around. */
+.brand-orbit {
+  transform-origin: 50% 50%;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :root:not([data-reduce-motion]) a:hover .brand-orbit {
+    transform: rotate(360deg);
+    transition: transform 900ms var(--ease-glide);
+  }
+}
+
 /* ── Sign-in: the orbit ──────────────────────────────────────────────────────── */
 .orbit-scene {
   background: radial-gradient(

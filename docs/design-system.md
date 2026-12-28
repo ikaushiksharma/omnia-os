@@ -89,7 +89,10 @@ mutations separately from browser fixtures used for visual review.
 
 ## Orbit pass
 
-The logo is one loop with one body on it, and the app's signature moments repeat that idea.
+The logo is an O with one body on its orbit, and the app's signature moments repeat that idea.
+The mark is flat and one color: no gradients, shadows or outlines on it. The body keeps its own
+notch, so it stays separate from the ring at 16px. `BrandMark` draws it in the theme's accent;
+`app/icon.svg`, `favicon.ico` and `apple-icon.png` hold the same shape in the default cobalt.
 
 - **Home** opens on `DaySky`: the sky follows the hour, and the day is one arc with real
   meetings and timed tasks on it. The sun or moon is now. It rises once per visit.

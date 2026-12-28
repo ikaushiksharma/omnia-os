@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <title>Omnia</title>
+  <style>
+    .tile { fill: #2f54c7 }
+    .mark { fill: #fff }
+    @media (prefers-color-scheme: dark) {
+      .tile { fill: #8aa8ff }
+      .mark { fill: #0f1a3a }
+    }
+  </style>
+  <rect class="tile" width="32" height="32" rx="9"/>
+  <g class="mark"><path d="M26.59 13.03A11 11 0 1 1 18.97 5.41A5.5 5.5 0 0 0 16.73 8.45A6.5 6.5 0 1 0 23.55 15.27A5.5 5.5 0 0 0 26.59 13.03Z"/><circle cx="22.01" cy="9.99" r="3.4"/></g>
+</svg>
