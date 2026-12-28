@@ -25,3 +25,12 @@ export function useToday(): DayKey | null {
     () => null
   )
 }
+
+/** The current time to the minute, in milliseconds. `null` until the browser takes over. */
+export function useMinute(): number | null {
+  return useSyncExternalStore(
+    subscribe,
+    () => Math.floor(Date.now() / 60_000) * 60_000,
+    () => null
+  )
+}

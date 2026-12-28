@@ -17,19 +17,33 @@ import {
   Settings2,
   TreePalm
 } from 'lucide-react'
+import dynamic from 'next/dynamic'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useState } from 'react'
 import { useToday } from '@/lib/hooks/use-today'
-import { AnalyticsTab } from './analytics/analytics-tab'
-import { HabitSheet } from './habit-sheet'
 import { HabitTrackerSkeleton } from './habit-tracker-skeleton'
-import { ManageHabitsSheet } from './manage-habits-sheet'
 import { PauseDialog } from './pause-dialog'
 import { ReminderSettingsDialog } from './reminder-settings-dialog'
 import { LoadError } from './today-list'
 import { TodayTab } from './today-tab'
 import { useHabitList, useWeekData } from './use-habit-queries'
 import { WeekGrid } from './week-grid'
+
+// The page shows first and this code follows it. Without `loading`, Next adds no Suspense
+// boundary and the whole page would wait instead.
+const AnalyticsTab = dynamic(
+  () => import('./analytics/analytics-tab').then((m) => m.AnalyticsTab),
+  {
+    loading: () => <Skeleton className="h-96 rounded-2xl" />
+  }
+)
+const HabitSheet = dynamic(() => import('./habit-sheet').then((m) => m.HabitSheet), {
+  loading: () => null
+})
+const ManageHabitsSheet = dynamic(
+  () => import('./manage-habits-sheet').then((m) => m.ManageHabitsSheet),
+  { loading: () => null }
+)
 
 const TABS = ['today', 'week', 'insights'] as const
 type Tab = (typeof TABS)[number]

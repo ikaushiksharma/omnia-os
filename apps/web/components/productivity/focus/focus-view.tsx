@@ -29,7 +29,7 @@ function Panel({
   children: ReactNode
 }) {
   return (
-    <section className="min-w-0 rounded-2xl border bg-card p-5 shadow-xs">
+    <section className="min-w-0 rounded-2xl border bg-card p-5 shadow-card">
       <div className="mb-4 flex min-h-6 items-center justify-between gap-3">
         <h2 className="text-sm font-semibold">{title}</h2>
         {action}

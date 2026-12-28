@@ -44,7 +44,7 @@ export function TodayTab({
   return (
     <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_21rem]">
       <div className="grid min-w-0 gap-4">
-        <div className="grid gap-3 rounded-2xl border bg-card p-3 shadow-xs sm:p-4">
+        <div className="grid gap-3 rounded-2xl border bg-card p-3 shadow-card sm:p-4">
           <DateStrip
             selected={date}
             today={today}

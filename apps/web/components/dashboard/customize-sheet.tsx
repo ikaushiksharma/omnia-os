@@ -93,7 +93,7 @@ export function CustomizeSheet({
       <SheetTrigger asChild>
         <Button variant="outline" size="sm">
           <SlidersHorizontal />
-          Customise
+          <span className="max-sm:sr-only">Customise</span>
         </Button>
       </SheetTrigger>
       <SheetContent className="w-full gap-0 sm:max-w-sm">

@@ -251,7 +251,7 @@ function DayCell({
       ref={setNodeRef}
       className={cn(
         'relative min-h-12 min-w-0 rounded-lg border bg-card transition-colors md:min-h-28',
-        isPast && 'bg-surface-sunken',
+        isPast && 'bg-card/45',
         !selected && isPast && tasks.length > 0 && 'border-destructive/50',
         selected && 'border-primary ring-1 ring-primary',
         isOver && 'border-primary/60 bg-primary/5'

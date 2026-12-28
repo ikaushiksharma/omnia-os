@@ -6,6 +6,7 @@ import { Input } from '@repo/ui/components/input'
 import { Popover, PopoverContent, PopoverTrigger } from '@repo/ui/components/popover'
 import { Minus, Plus } from 'lucide-react'
 import { useState } from 'react'
+import { RollingNumber } from '@/components/rolling-number'
 import { formatAmount } from './habit-display'
 import { ProgressRing } from './progress-ring'
 
@@ -74,8 +75,8 @@ export function NumericStepper({
               stroke={compact ? 3 : 4}
               color={done ? 'var(--viz-good)' : 'var(--viz-warning)'}
             >
-              <span className="font-semibold text-xs tabular-nums leading-none">
-                {formatAmount(value)}
+              <span className="font-semibold text-xs leading-none">
+                <RollingNumber value={value} />
               </span>
             </ProgressRing>
           </button>

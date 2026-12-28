@@ -48,7 +48,7 @@ export function AmountChart({
                 <span className="sr-only">{label}</span>
                 <span
                   aria-hidden
-                  className="w-full rounded-t-[3px]"
+                  className="ui-grow-y w-full rounded-t-[3px]"
                   style={{
                     height: value > 0 ? `${(value / top) * 100}%` : 2,
                     backgroundColor: value >= goal ? 'var(--viz-good)' : 'var(--viz-muted)'

@@ -23,11 +23,11 @@ const PRESETS = join(root, 'apps/web/lib/theme-presets.ts')
 /* Solid card, page background, and a representative ambient composite
    (82% card over the gradient). */
 const SURFACES = {
-  light: ['#fdfdfd', '#f5f5f6', '#f2f2f5'],
-  dark: ['#16171a', '#0e0f11', '#1c1f27']
+  light: ['#ffffff', '#f6f6f4', '#f2f2f5'],
+  dark: ['#18191d', '#101114', '#1c1f27']
 }
 /* Sidebar sits on the page background (solid) or a 50% frost (ambient). */
-const SIDEBARS = { light: ['#f5f5f6', '#eef0f6'], dark: ['#0e0f11', '#121620'] }
+const SIDEBARS = { light: ['#eaebe7', '#eef0f6'], dark: ['#08090a', '#121620'] }
 
 /* label -> [minimum ratio, why] */
 const RULES = {

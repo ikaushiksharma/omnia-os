@@ -12,6 +12,7 @@ import {
   AlertDialogTitle
 } from '@repo/ui/components/alert-dialog'
 import { Button } from '@repo/ui/components/button'
+import { IconSwap } from '@repo/ui/components/icon-swap'
 import { Label } from '@repo/ui/components/label'
 import {
   Select,
@@ -25,6 +26,7 @@ import {
 import { Tabs, TabsList, TabsTrigger } from '@repo/ui/components/tabs'
 import { cn } from '@repo/ui/lib/utils'
 import { CheckCircle2, Maximize2, Minimize2, Pause, Play, Square } from 'lucide-react'
+import dynamic from 'next/dynamic'
 import { useEffect, useEffectEvent, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useHabitList } from '@/components/lifestyle/habit-tracker/use-habit-queries'
@@ -42,6 +44,8 @@ import {
   ROUNDS
 } from './timer-state'
 
+const AccentAurora = dynamic(() => import('@/components/accent-aurora'), { ssr: false })
+
 const PHASES = Object.keys(PHASE_LABEL) as Phase[]
 const NO_TARGET = 'none'
 const RADIUS = 54
@@ -58,21 +62,59 @@ function Dial({
   label: string
   large: boolean
 }) {
+  const left = ms / lengthMs
+  // The drawing scales with the dial, so full screen needs a finer line.
+  const line = large ? 1.6 : 3
   return (
     <div className={cn('relative', large ? 'size-[min(70vw,60vh)]' : 'size-56 sm:size-64')}>
-      <svg className="size-full -rotate-90" viewBox="0 0 120 120" aria-hidden="true">
-        <circle cx="60" cy="60" r={RADIUS} fill="none" strokeWidth="5" className="stroke-muted" />
+      <svg className="size-full overflow-visible" viewBox="0 0 120 120" aria-hidden="true">
+        {/* One tick per minute of the hour. */}
+        <circle
+          cx="60"
+          cy="60"
+          r="45"
+          fill="none"
+          strokeWidth="2.5"
+          pathLength="60"
+          strokeDasharray="0.12 0.88"
+          strokeDashoffset="0.06"
+          className="stroke-foreground/25"
+        />
         <circle
           cx="60"
           cy="60"
           r={RADIUS}
           fill="none"
-          strokeWidth="5"
-          strokeLinecap="round"
-          strokeDasharray={CIRCUMFERENCE}
-          strokeDashoffset={CIRCUMFERENCE * (1 - ms / lengthMs)}
-          className="stroke-primary"
+          strokeWidth={line}
+          className="stroke-muted"
         />
+        <g className="-rotate-90 [transform-origin:60px_60px]">
+          <circle
+            cx="60"
+            cy="60"
+            r={RADIUS}
+            fill="none"
+            strokeWidth={line}
+            strokeLinecap="round"
+            strokeDasharray={CIRCUMFERENCE}
+            strokeDashoffset={CIRCUMFERENCE * (1 - left)}
+            className="stroke-primary"
+          />
+        </g>
+        {/* The logo's orbiting body rides the end of the arc. */}
+        <g
+          className="[transform-origin:60px_60px]"
+          style={{ transform: `rotate(${left * 360}deg)` }}
+        >
+          <circle cx="60" cy={60 - RADIUS} r={line * 2} className="fill-primary opacity-20" />
+          <circle
+            cx="60"
+            cy={60 - RADIUS}
+            r={line * 1.2}
+            strokeWidth={line / 2}
+            className="fill-primary stroke-card"
+          />
+        </g>
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center gap-1">
         <span
@@ -247,10 +289,15 @@ export function TimerCard() {
       className={cn(
         'flex flex-col items-center gap-6',
         large
-          ? 'fixed inset-0 z-50 justify-center bg-background p-6'
-          : 'relative rounded-2xl border bg-card px-4 pt-14 pb-6 shadow-xs sm:px-6'
+          ? 'fixed inset-0 isolate z-50 justify-center bg-background p-6 motion-safe:animate-in motion-safe:duration-300 motion-safe:fade-in-0'
+          : 'relative rounded-2xl border bg-card px-4 pt-14 pb-6 shadow-card sm:px-6'
       )}
     >
+      {large && (
+        <div className="absolute inset-0 -z-10 opacity-50">
+          <AccentAurora />
+        </div>
+      )}
       <div className="absolute top-3 right-3 flex text-muted-foreground">
         {!large && <FocusSettingsButton />}
         <Button
@@ -301,7 +348,11 @@ export function TimerCard() {
             onClick={toggle}
             className="flex-1"
           >
-            {running ? <Pause /> : <Play />}
+            <IconSwap
+              active={running}
+              activeIcon={<Pause className="fill-current" />}
+              inactiveIcon={<Play className="fill-current" />}
+            />
             {running ? 'Pause' : timer ? 'Resume' : 'Start'}
           </Button>
           {timer && (

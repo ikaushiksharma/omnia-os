@@ -13,20 +13,30 @@ import {
 } from '@repo/ui/components/alert-dialog'
 import { Button } from '@repo/ui/components/button'
 import { Label } from '@repo/ui/components/label'
+import { Segmented } from '@repo/ui/components/segmented'
 import { Switch } from '@repo/ui/components/switch'
 import { cn } from '@repo/ui/lib/utils'
 import { Check, Monitor, Moon, RotateCcw, Sun } from 'lucide-react'
 import { useTheme } from 'next-themes'
 import { useSyncExternalStore } from 'react'
 import { toast } from 'sonner'
+import { crossFade } from '@/lib/motion'
 import { refractionLevels, themePresets, useThemeStore } from '@/lib/theme-store'
 import { SettingsSection } from '../settings-section'
 
 const colorModes = [
-  { value: 'light', label: 'Light', icon: Sun },
-  { value: 'dark', label: 'Dark', icon: Moon },
-  { value: 'system', label: 'System', icon: Monitor }
-] as const
+  { value: 'light', name: 'Light', icon: Sun },
+  { value: 'dark', name: 'Dark', icon: Moon },
+  { value: 'system', name: 'System', icon: Monitor }
+].map(({ value, name, icon: Icon }) => ({
+  value,
+  label: (
+    <>
+      <Icon className="size-4" aria-hidden />
+      {name}
+    </>
+  )
+}))
 
 const noopSubscribe = () => () => {}
 
@@ -57,29 +67,13 @@ export default function AppearancePage() {
   return (
     <>
       <SettingsSection title="Color mode" description="Light, dark, or follow your system.">
-        <fieldset className="inline-flex w-full max-w-sm rounded-lg border bg-surface-sunken p-0.5">
-          <legend className="sr-only">Color mode</legend>
-          {colorModes.map(({ value, label, icon: Icon }) => {
-            const selected = mounted && theme === value
-            return (
-              <button
-                key={value}
-                type="button"
-                aria-pressed={selected}
-                onClick={() => setTheme(value)}
-                className={cn(
-                  'flex h-8 flex-1 items-center justify-center gap-1.5 rounded-md text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                  selected
-                    ? 'bg-card text-foreground shadow-xs'
-                    : 'text-muted-foreground hover:text-foreground'
-                )}
-              >
-                <Icon className="size-4" aria-hidden />
-                {label}
-              </button>
-            )
-          })}
-        </fieldset>
+        <Segmented
+          label="Color mode"
+          options={colorModes}
+          value={mounted ? (theme ?? null) : null}
+          onChange={(mode) => crossFade(() => setTheme(mode))}
+          className="h-9 w-full max-w-sm text-sm"
+        />
       </SettingsSection>
 
       <SettingsSection
@@ -95,7 +89,7 @@ export default function AppearancePage() {
               <button
                 key={preset.id}
                 type="button"
-                onClick={() => setPreset(preset.id)}
+                onClick={() => crossFade(() => setPreset(preset.id))}
                 aria-pressed={selected}
                 className={cn(
                   'group flex flex-col gap-2.5 rounded-xl border bg-card p-2.5 text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring',

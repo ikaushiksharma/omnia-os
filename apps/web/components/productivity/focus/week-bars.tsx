@@ -15,7 +15,7 @@ export function WeekBars({
   const peak = Math.max(...days.map((d) => d.minutes), 1)
   return (
     <ul className={cn('flex h-32 gap-2', className)} aria-label="Focus time in the last 7 days">
-      {days.map(({ date, minutes }) => {
+      {days.map(({ date, minutes }, i) => {
         const isToday = date === today
         const summary = `${formatDayLabel(date)}: ${formatMinutes(minutes)}`
         return (
@@ -27,8 +27,9 @@ export function WeekBars({
             <span className="sr-only">{summary}</span>
             <span className="flex w-full flex-1 items-end justify-center" aria-hidden>
               <span
-                className="w-full max-w-8 rounded-t-[4px]"
+                className="ui-grow-y w-full max-w-8 rounded-t-[6px] rounded-b-[2px]"
                 style={{
+                  transitionDelay: `${i * 30}ms`,
                   height: minutes > 0 ? `${Math.max(6, (minutes / peak) * 100)}%` : 2,
                   backgroundColor: isToday ? 'var(--viz-2)' : 'var(--viz-muted)'
                 }}
