@@ -9,6 +9,7 @@ import {
   useContext,
   useEffect,
   useEffectEvent,
+  useRef,
   useState
 } from 'react'
 import { toast } from 'sonner'
@@ -42,7 +43,7 @@ interface FocusControls {
   settings: FocusSettings
   /** Focus sessions finished today in this browser, which decides when a long break is due. */
   rounds: number
-  start: (phase: Phase, target: FocusTarget | null) => void
+  start: (phase: Phase, target: FocusTarget | null, minutes?: number) => void
   pause: () => void
   resume: () => void
   /** Ends early. Focus time so far is still saved. */
@@ -81,33 +82,76 @@ export function useFinishTask() {
   }
 }
 
-/** The one timer. It lives in the browser, so changing page or reloading never loses it. */
-export function FocusProvider({ children, userId }: { children: ReactNode; userId: string }) {
-  const key = timerKey(userId)
+/** Each session has its own entry so a late response can't erase another tab's work. */
+function useSessionLog(userId: string) {
+  const prefix = `omnia:focus-pending:${encodeURIComponent(userId)}:`
   const qc = useQueryClient()
-  const [timer, setTimer] = useStored<FocusTimer | null>(key, null)
-  const [settings, setSettings] = useStored(`omnia:focus-settings:${userId}`, DEFAULT_SETTINGS)
-  const [roundsOn, setRoundsOn] = useStored(`omnia:focus-rounds:${userId}`, NO_ROUNDS)
-  const finishTask = useFinishTask()
-
-  const log = useMutation({
-    mutationFn: focusApi.logSession,
-    retry: 3,
-    onSuccess: (_saved, input) => {
+  const activeUser = useRef<string | null>(null)
+  const sending = useRef(new Set<string>())
+  const { mutate } = useMutation({
+    mutationFn: (input: LogFocusInput) => {
+      if (activeUser.current !== userId) throw new Error('Workspace closed')
+      return focusApi.logSession(input)
+    },
+    retry: (failures) => activeUser.current === userId && failures < 3,
+    onSuccess: (_, input) => {
+      // The API also acknowledges a duplicate if the original response was lost.
+      try {
+        localStorage.removeItem(prefix + input.id)
+      } catch {
+        // Replaying the same ID later is safe.
+      }
+      toast.dismiss(prefix + input.id)
       qc.invalidateQueries({ queryKey: ['focus'] })
       qc.invalidateQueries({ queryKey: ['dashboard'] })
       if (input.habitId) qc.invalidateQueries({ queryKey: habitKeys.all })
     },
-    onError: (_error, input: LogFocusInput) =>
+    onError: (_, input) => {
+      if (activeUser.current !== userId) return
       toast.error("Couldn't save your focus time", {
+        id: prefix + input.id,
         duration: Number.POSITIVE_INFINITY,
-        action: { label: 'Try again', onClick: () => log.mutate(input) }
+        action: { label: 'Try again', onClick: () => send(input) }
       })
+    },
+    onSettled: (_, __, input) => {
+      sending.current.delete(input.id)
+    }
   })
 
-  function save(done: FocusTimer, endedAt: number, completed: boolean) {
+  function send(input: LogFocusInput) {
+    if (activeUser.current !== userId || sending.current.has(input.id)) return
+    sending.current.add(input.id)
+    mutate(input)
+  }
+
+  const retryPending = useEffectEvent(() => {
+    let keys: string[]
+    try {
+      keys = Object.keys(localStorage)
+    } catch {
+      return
+    }
+    for (const key of keys) {
+      if (!key.startsWith(prefix)) continue
+      const input = readStored<LogFocusInput | null>(key, null)
+      if (input && key === prefix + input.id) send(input)
+    }
+  })
+
+  useEffect(() => {
+    activeUser.current = userId
+    retryPending()
+    window.addEventListener('online', retryPending)
+    return () => {
+      activeUser.current = null
+      window.removeEventListener('online', retryPending)
+    }
+  }, [userId])
+
+  return function save(done: FocusTimer, endedAt: number, completed: boolean) {
     const target = done.target
-    log.mutate({
+    const input: LogFocusInput = {
       id: done.id,
       startedAt: new Date(done.startedAt).toISOString(),
       endedAt: new Date(endedAt).toISOString(),
@@ -116,8 +160,26 @@ export function FocusProvider({ children, userId }: { children: ReactNode; userI
       taskId: target?.type === 'task' ? target.id : undefined,
       habitId: target?.type === 'habit' ? target.id : undefined,
       today: toDayKey(new Date(endedAt))
-    })
+    }
+    try {
+      localStorage.setItem(prefix + input.id, JSON.stringify(input))
+    } catch {
+      toast.error('Browser storage is unavailable. Keep this tab open until your time is saved.', {
+        id: prefix + input.id
+      })
+    }
+    send(input)
   }
+}
+
+/** The one timer. It lives in the browser, so changing page or reloading never loses it. */
+export function FocusProvider({ children, userId }: { children: ReactNode; userId: string }) {
+  const key = timerKey(userId)
+  const [timer, setTimer] = useStored<FocusTimer | null>(key, null)
+  const [settings, setSettings] = useStored(`omnia:focus-settings:${userId}`, DEFAULT_SETTINGS)
+  const [roundsOn, setRoundsOn] = useStored(`omnia:focus-rounds:${userId}`, NO_ROUNDS)
+  const finishTask = useFinishTask()
+  const save = useSessionLog(userId)
 
   const finishIfDue = useEffectEvent(() => {
     // Read fresh: another tab may have finished this session a moment ago.
@@ -137,11 +199,11 @@ export function FocusProvider({ children, userId }: { children: ReactNode; userI
     const day = toDayKey(new Date(endsAt))
     const count = (roundsOn.day === day ? roundsOn.count : 0) + 1
     const next = breakAfter(count)
+    save(due, endsAt, true)
     setTimer(
       live && settings.autoBreak ? startTimer(next, settings[next], target, Date.now()) : null
     )
     setRoundsOn({ day, count })
-    save(due, endsAt, true)
     announce(
       'Focus session done',
       live && settings.autoBreak ? `${PHASE_LABEL[next]} started.` : 'Time for a break.',
@@ -179,12 +241,12 @@ export function FocusProvider({ children, userId }: { children: ReactNode; userI
     timer,
     settings,
     rounds: roundsOn.day === toDayKey(new Date()) ? roundsOn.count : 0,
-    start: (phase, target) => {
+    start: (phase, target, minutes) => {
       if (timer?.phase === 'work') {
         toast.info('A focus session is already running. Stop it first.')
         return
       }
-      setTimer(startTimer(phase, settings[phase], target, Date.now()))
+      setTimer(startTimer(phase, minutes ?? settings[phase], target, Date.now()))
     },
     pause: () => timer && setTimer(pauseTimer(timer, Date.now())),
     resume: () => timer && setTimer(resumeTimer(timer, Date.now())),

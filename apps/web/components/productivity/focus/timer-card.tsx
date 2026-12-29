@@ -13,6 +13,7 @@ import {
 } from '@repo/ui/components/alert-dialog'
 import { Button } from '@repo/ui/components/button'
 import { IconSwap } from '@repo/ui/components/icon-swap'
+import { Input } from '@repo/ui/components/input'
 import { Label } from '@repo/ui/components/label'
 import {
   Select,
@@ -27,7 +28,7 @@ import { Tabs, TabsList, TabsTrigger } from '@repo/ui/components/tabs'
 import { cn } from '@repo/ui/lib/utils'
 import { CheckCircle2, Maximize2, Minimize2, Pause, Play, Square } from 'lucide-react'
 import dynamic from 'next/dynamic'
-import { useEffect, useEffectEvent, useState } from 'react'
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useHabitList } from '@/components/lifestyle/habit-tracker/use-habit-queries'
 import { splitDay } from '@/components/productivity/todo/task-views'
@@ -62,11 +63,16 @@ function Dial({
   label: string
   large: boolean
 }) {
-  const left = ms / lengthMs
+  const left = lengthMs ? ms / lengthMs : 0
   // The drawing scales with the dial, so full screen needs a finer line.
   const line = large ? 1.6 : 3
   return (
-    <div className={cn('relative', large ? 'size-[min(70vw,60vh)]' : 'size-56 sm:size-64')}>
+    <div
+      className={cn(
+        'relative @container shrink-0',
+        large ? 'size-[min(70vw,60dvh,max(10rem,100dvh-25rem))]' : 'size-56 sm:size-64'
+      )}
+    >
       <svg className="size-full overflow-visible" viewBox="0 0 120 120" aria-hidden="true">
         {/* One tick per minute of the hour. */}
         <circle
@@ -120,11 +126,11 @@ function Dial({
         <span
           role="timer"
           className={cn(
-            'font-semibold tracking-tight tabular-nums',
-            large ? 'text-[min(16vw,14vh)] leading-none' : 'text-5xl sm:text-6xl'
+            'font-semibold leading-none tracking-tight tabular-nums',
+            lengthMs >= 100 * 60_000 ? 'text-[19cqw]' : 'text-[23cqw]'
           )}
         >
-          {formatClock(ms)}
+          {lengthMs ? formatClock(ms) : '––:––'}
         </span>
         <span className="text-xs text-muted-foreground">{label}</span>
       </div>
@@ -226,7 +232,10 @@ function CurrentTarget({ target }: { target: FocusTarget }) {
 
 export function TimerCard() {
   const { timer, settings, rounds, start, pause, resume, stop } = useFocus()
-  const [phase, setPhase] = useState<Phase>('work')
+  const [phase, setPhase] = useState<Phase | 'custom'>('work')
+  const [customMinutes, setCustomMinutes] = useState(String(settings.work))
+  const fullScreenButton = useRef<HTMLButtonElement>(null)
+  const cardRef = useRef<HTMLElement>(null)
   const [target, setTarget] = useState<FocusTarget | null>(null)
   const [confirmStop, setConfirmStop] = useState(false)
   const [large, setLarge] = useState(false)
@@ -234,11 +243,14 @@ export function TimerCard() {
   const running = timer !== null && timer.endsAt !== null
   const shownTarget = timer?.target ?? null
   const inRound = rounds % ROUNDS
+  const session = phase === 'custom' ? 'work' : phase
+  const minutes = phase === 'custom' ? Number(customMinutes) : settings[phase]
+  const valid = Number.isInteger(minutes) && minutes >= 1 && minutes <= 180
+  const previewMs = valid ? minutes * 60_000 : 0
 
   function toggle() {
-    if (!timer) start(phase, phase === 'work' ? target : null)
-    else if (running) pause()
-    else resume()
+    if (timer) return running ? pause() : resume()
+    if (valid) start(session, session === 'work' ? target : null, minutes)
   }
 
   function requestStop() {
@@ -253,12 +265,28 @@ export function TimerCard() {
     else if (document.fullscreenElement) void document.exitFullscreen()
   }
 
+  useLayoutEffect(() => {
+    if (!large) return
+    // The timer is portaled outside the workspace. Blur the workspace itself so
+    // WebKit doesn't leave text visible through the scrolling overlay.
+    const workspace = document.querySelector<HTMLElement>('[data-slot="sidebar-wrapper"]')
+    if (!workspace) return
+    workspace.inert = true
+    workspace.classList.add('blur-xl')
+    cardRef.current?.focus({ preventScroll: true })
+    return () => {
+      workspace.inert = false
+      workspace.classList.remove('blur-xl')
+      requestAnimationFrame(() => fullScreenButton.current?.focus({ preventScroll: true }))
+    }
+  }, [large])
+
   const onKeyDown = useEffectEvent((e: KeyboardEvent) => {
     const el = e.target as HTMLElement
     const busy = el.closest(
       'input, textarea, select, button, a, [contenteditable], [role=dialog], [role=alertdialog], [role=listbox]'
     )
-    if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return
+    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return
     if (e.key === 'Escape' && large && !confirmStop) setFullScreen(false)
     if (busy) return
     if (e.key === ' ') {
@@ -285,22 +313,25 @@ export function TimerCard() {
 
   const card = (
     <section
+      ref={cardRef}
+      tabIndex={large ? -1 : undefined}
       aria-label="Timer"
       className={cn(
-        'flex flex-col items-center gap-6',
+        '@container flex flex-col items-center gap-6',
         large
-          ? 'fixed inset-0 isolate z-50 justify-center bg-background p-6 motion-safe:animate-in motion-safe:duration-300 motion-safe:fade-in-0'
+          ? 'fixed inset-0 isolate z-50 justify-center-safe overflow-y-auto overscroll-contain bg-background/80 px-4 py-6 outline-none max-sm:pt-14 [@media(max-height:40rem)]:gap-2 [@media(max-height:40rem)]:pb-2 motion-safe:animate-in motion-safe:duration-300 motion-safe:fade-in-0'
           : 'relative rounded-2xl border bg-card px-4 pt-14 pb-6 shadow-card sm:px-6'
       )}
     >
       {large && (
-        <div className="absolute inset-0 -z-10 opacity-50">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 opacity-50">
           <AccentAurora />
         </div>
       )}
       <div className="absolute top-3 right-3 flex text-muted-foreground">
         {!large && <FocusSettingsButton />}
         <Button
+          ref={fullScreenButton}
           variant="ghost"
           size="icon-sm"
           onClick={() => setFullScreen(!large)}
@@ -312,13 +343,21 @@ export function TimerCard() {
       </div>
 
       {!timer && (
-        <Tabs value={phase} onValueChange={(v) => setPhase(v as Phase)}>
-          <TabsList aria-label="Session type">
+        <Tabs
+          className="w-full max-w-sm shrink-0"
+          value={phase}
+          onValueChange={(v) => setPhase(v as Phase | 'custom')}
+        >
+          <TabsList
+            aria-label="Session type"
+            className="grid h-auto! w-full grid-cols-2 gap-y-1 @min-[20rem]:flex [&>button]:h-8 [&>button]:px-2"
+          >
             {PHASES.map((p) => (
               <TabsTrigger key={p} value={p}>
                 {PHASE_LABEL[p]}
               </TabsTrigger>
             ))}
+            <TabsTrigger value="custom">Custom</TabsTrigger>
           </TabsList>
         </Tabs>
       )}
@@ -327,18 +366,42 @@ export function TimerCard() {
         <RunningDial timer={timer} large={large} />
       ) : (
         <Dial
-          ms={settings[phase] * 60_000}
-          lengthMs={settings[phase] * 60_000}
-          label={PHASE_LABEL[phase]}
+          ms={previewMs}
+          lengthMs={previewMs}
+          label={phase === 'custom' ? 'Custom focus' : PHASE_LABEL[phase]}
           large={large}
         />
       )}
 
-      <div className="flex w-full max-w-sm flex-col items-center gap-4">
+      <div className="flex w-full max-w-sm flex-col items-center gap-4 [@media(max-height:40rem)]:gap-2">
+        {!timer && phase === 'custom' && (
+          <div className="flex w-full flex-wrap items-center gap-x-3 gap-y-1">
+            <Label htmlFor="custom-focus-minutes" className="flex-1">
+              Duration (minutes)
+            </Label>
+            <Input
+              id="custom-focus-minutes"
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={180}
+              value={customMinutes}
+              onChange={(e) => setCustomMinutes(e.target.value)}
+              aria-invalid={!valid}
+              aria-describedby={!valid ? 'custom-focus-error' : undefined}
+              className="w-24 tabular-nums"
+            />
+            {!valid && (
+              <p id="custom-focus-error" role="alert" className="w-full text-sm text-destructive">
+                Enter a whole number from 1 to 180.
+              </p>
+            )}
+          </div>
+        )}
         {shownTarget ? (
           <CurrentTarget target={shownTarget} />
         ) : (
-          !timer && phase === 'work' && <TargetPicker value={target} onChange={setTarget} />
+          !timer && session === 'work' && <TargetPicker value={target} onChange={setTarget} />
         )}
 
         <div className="flex w-full gap-2">
@@ -346,6 +409,7 @@ export function TimerCard() {
             size="lg"
             variant={running ? 'outline' : 'default'}
             onClick={toggle}
+            disabled={!timer && !valid}
             className="flex-1"
           >
             <IconSwap
@@ -379,7 +443,7 @@ export function TimerCard() {
           <AlertDialogHeader>
             <AlertDialogTitle>End this session early?</AlertDialogTitle>
             <AlertDialogDescription>
-              Your time so far is saved, but it won't count as a full session.
+              Sessions of at least one minute save your time, but won’t count as a full session.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

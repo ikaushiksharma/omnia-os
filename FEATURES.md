@@ -275,9 +275,12 @@ and there is a project filter and a manual **Sync Google** button.
 | `GET /`          | Overview: today, the week, and time per task                                     |
 
 **Frontend** — `/productivity/focus`. The timer runs in the browser (`focus-provider.tsx`), so it
-survives page changes and reloads and shows in the header of every page. Custom lengths, long break
-after four rounds, daily goal, sound and notification at the end, full screen, keyboard shortcuts.
-Focus on a habit measured in minutes or hours adds the time to that habit.
+survives page changes and reloads. Choose **Custom** for a 1–180 minute session without changing
+the default. Full screen blurs the workspace behind the timer. The timer supports keyboard shortcuts,
+a daily goal, sound, notifications and a long break after four rounds.
+Focus on a habit measured in minutes or hours adds the time to that habit. Finished sessions and
+early stops of at least a minute stay in this browser until the server acknowledges them. Pending
+saves retry when the account opens the workspace or the browser reconnects.
 
 ---
 
