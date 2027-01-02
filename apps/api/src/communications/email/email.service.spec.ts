@@ -1,5 +1,8 @@
 import { EmailService } from './email.service'
 
+// Better Auth is ESM-only, and Google is never called here.
+jest.mock('../../auth/google-client', () => ({}))
+
 /** Prisma only runs a query once it is awaited, so count those rather than calls. */
 const valid = { messageId: 'm1', urgency: 'low', aiCategory: 'other', aiReason: 'FYI' }
 

@@ -1,6 +1,7 @@
-import { Injectable, Logger, NotFoundException } from '@nestjs/common'
+import { Injectable, Logger } from '@nestjs/common'
 import { addDays } from 'date-fns'
 import { google } from 'googleapis'
+import { googleClientFor } from '../../auth/google-client'
 import { PrismaService } from '../../common/prisma/prisma.service'
 
 @Injectable()
@@ -9,40 +10,8 @@ export class CalendarService {
 
   constructor(private readonly prisma: PrismaService) {}
 
-  private async getAuth(userId: string) {
-    const account = await this.prisma.account.findFirst({
-      where: { userId, providerId: 'google' }
-    })
-
-    if (!account?.accessToken) {
-      throw new NotFoundException(
-        'Google account not linked. Sign in with Google to enable calendar.'
-      )
-    }
-
-    const oauth2Client = new google.auth.OAuth2(
-      process.env.GOOGLE_CLIENT_ID,
-      process.env.GOOGLE_CLIENT_SECRET
-    )
-
-    oauth2Client.setCredentials({
-      access_token: account.accessToken,
-      refresh_token: account.refreshToken ?? undefined
-    })
-
-    oauth2Client.on('tokens', async (tokens) => {
-      if (tokens.access_token) {
-        await this.prisma.account.updateMany({
-          where: { userId, providerId: 'google' },
-          data: {
-            accessToken: tokens.access_token,
-            accessTokenExpiresAt: tokens.expiry_date ? new Date(tokens.expiry_date) : undefined
-          }
-        })
-      }
-    })
-
-    return oauth2Client
+  private getAuth(userId: string) {
+    return googleClientFor(this.prisma, userId, 'calendar')
   }
 
   async syncEvents(userId: string) {

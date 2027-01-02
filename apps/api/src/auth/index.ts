@@ -36,6 +36,8 @@ export const auth: Auth = betterAuth({
   database: prismaAdapter(prisma, {
     provider: 'postgresql'
   }),
+  // These tokens can read and send the user's mail.
+  account: { encryptOAuthTokens: true },
   emailAndPassword: {
     enabled: true,
     // Without this, anyone could register someone else's address, as it is never verified.

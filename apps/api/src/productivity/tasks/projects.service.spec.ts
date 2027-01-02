@@ -1,6 +1,9 @@
 import { ForbiddenException, NotFoundException } from '@nestjs/common'
 import { ProjectsService } from './projects.service'
 
+// Better Auth is ESM-only, and Google is never called here.
+jest.mock('../../auth/google-client', () => ({}))
+
 const DONE = 'done'
 const TODO = 'todo'
 const now = new Date('2026-05-04T10:00:00Z')

@@ -1,46 +1,14 @@
-import { Injectable, Logger, NotFoundException } from '@nestjs/common'
+import { Injectable } from '@nestjs/common'
 import { type gmail_v1, google } from 'googleapis'
+import { googleClientFor } from '../../auth/google-client'
 import { PrismaService } from '../../common/prisma/prisma.service'
 
 @Injectable()
 export class GmailService {
-  private readonly logger = new Logger(GmailService.name)
-
   constructor(private readonly prisma: PrismaService) {}
 
-  async getAuth(userId: string): Promise<InstanceType<typeof google.auth.OAuth2>> {
-    const account = await this.prisma.account.findFirst({
-      where: { userId, providerId: 'google' }
-    })
-
-    if (!account?.accessToken) {
-      throw new NotFoundException('Google account not linked. Sign in with Google to enable email.')
-    }
-
-    const oauth2Client = new google.auth.OAuth2(
-      process.env.GOOGLE_CLIENT_ID,
-      process.env.GOOGLE_CLIENT_SECRET
-    )
-
-    oauth2Client.setCredentials({
-      access_token: account.accessToken,
-      refresh_token: account.refreshToken ?? undefined
-    })
-
-    // Persist refreshed tokens back to the DB
-    oauth2Client.on('tokens', async (tokens) => {
-      if (tokens.access_token) {
-        await this.prisma.account.updateMany({
-          where: { userId, providerId: 'google' },
-          data: {
-            accessToken: tokens.access_token,
-            accessTokenExpiresAt: tokens.expiry_date ? new Date(tokens.expiry_date) : undefined
-          }
-        })
-      }
-    })
-
-    return oauth2Client
+  private getAuth(userId: string) {
+    return googleClientFor(this.prisma, userId, 'email')
   }
 
   async listMessages(userId: string, maxResults = 50, pageToken?: string) {
