@@ -9,7 +9,7 @@ import {
   weekdayOf
 } from '@repo/core'
 import { PrismaService } from '../../common/prisma/prisma.service'
-import { localHourFor, resolveTimeZone, todayFor } from '../../common/utils/dates'
+import { isDueAt, resolveTimeZone, todayFor } from '../../common/utils/dates'
 import { BriefingService } from '../../dashboard/briefing.service'
 import { toLogLike, toSchedule } from '../../lifestyle/habits/habits.mapper'
 import { NotesService } from '../../productivity/notes/notes.service'
@@ -29,7 +29,8 @@ interface OpenHabit {
 
 /**
  * Everything time-based runs hourly and is matched against each user's *local* hour, so a
- * 20:00 reminder fires at 20:00 wherever the user is. On serverless (Vercel) the @Cron
+ * 20:00 reminder fires at 20:00 wherever the user is. A run can come late, or twice, so the day
+ * something was sent is saved with it. On serverless (Vercel) the @Cron
  * decorators never run; `/communications/notifications/cron/hourly` drives the same code.
  */
 @Injectable()
@@ -77,7 +78,7 @@ export class CronService {
 
     const dueByUser = new Map<string, typeof settings>()
     for (const s of settings) {
-      if (localHourFor(s.user.timezone, now) !== s.reminderTime) continue
+      if (!isDueAt(s.reminderTime, s.user.timezone, now)) continue
       if (s.lastSentOn === todayFor(s.user.timezone, now)) continue
       const list = dueByUser.get(s.userId)
       if (list) list.push(s)
@@ -115,8 +116,8 @@ export class CronService {
       select: { id: true, timezone: true }
     })
     for (const user of users) {
-      if (localHourFor(user.timezone, now) !== BRIEFING_HOUR) continue
-      try {
+      if (!isDueAt(BRIEFING_HOUR, user.timezone, now)) continue
+      await this.sendOnce(user.id, 'lastBriefingOn', todayFor(user.timezone, now), async () => {
         const briefing = await this.briefingService.getBriefing(user.id)
         await this.notifications.sendToUser(user.id, {
           title: briefing.greeting,
@@ -124,9 +125,7 @@ export class CronService {
           tag: 'briefing',
           data: { url: '/' }
         })
-      } catch (err) {
-        this.logger.error(`Briefing failed for user ${user.id}`, err)
-      }
+      })
     }
   }
 
@@ -134,14 +133,36 @@ export class CronService {
     const users = await this.prisma.user.findMany({ select: { id: true, timezone: true } })
     for (const user of users) {
       const today = todayFor(user.timezone, now)
-      if (weekdayOf(today) !== DIGEST_WEEKDAY || localHourFor(user.timezone, now) !== DIGEST_HOUR) {
+      if (weekdayOf(today) !== DIGEST_WEEKDAY || !isDueAt(DIGEST_HOUR, user.timezone, now)) {
         continue
       }
+      await this.sendOnce(user.id, 'lastDigestOn', today, () =>
+        this.digestService.sendDigest(user.id, resolveTimeZone(user.timezone))
+      )
+    }
+  }
+
+  /** Saves the day before sending, so two runs at once can't both send. A failure undoes it. */
+  private async sendOnce(
+    id: string,
+    field: 'lastBriefingOn' | 'lastDigestOn',
+    today: DayKey,
+    send: () => Promise<unknown>
+  ) {
+    try {
+      const { count } = await this.prisma.user.updateMany({
+        where: { id, OR: [{ [field]: null }, { [field]: { not: today } }] },
+        data: { [field]: today }
+      })
+      if (count === 0) return
       try {
-        await this.digestService.sendDigest(user.id, resolveTimeZone(user.timezone))
+        await send()
       } catch (err) {
-        this.logger.error(`Digest failed for user ${user.id}`, err)
+        await this.prisma.user.update({ where: { id }, data: { [field]: null } })
+        throw err
       }
+    } catch (err) {
+      this.logger.error(`${field} failed for user ${id}`, err)
     }
   }
 

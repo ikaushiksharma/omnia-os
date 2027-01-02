@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common'
 import { PrismaService } from '../../common/prisma/prisma.service'
+import { localHourFor, todayFor } from '../../common/utils/dates'
 import { Prisma } from '../../generated/prisma/client'
 import type { HabitReminderDto } from './habits.types'
 
@@ -41,9 +42,13 @@ export class HabitRemindersService {
     input: HabitReminderDto,
     db: Db = this.prisma
   ): Promise<HabitReminderDto> {
+    const reminderTime = normalizeReminderTime(input.reminderTime)
+    const user = await db.user.findUnique({ where: { id: userId }, select: { timezone: true } })
     const data = {
-      reminderTime: normalizeReminderTime(input.reminderTime),
-      isEnabled: input.isEnabled
+      reminderTime,
+      isEnabled: input.isEnabled,
+      // A time that has already passed starts tomorrow. Otherwise the next run would send it late.
+      lastSentOn: localHourFor(user?.timezone) >= reminderTime ? todayFor(user?.timezone) : null
     }
     if (habitId) {
       const owned = await db.habit.findFirst({
@@ -54,7 +59,7 @@ export class HabitRemindersService {
       const row = await db.notificationSettings.upsert({
         where: { userId_habitId: { userId, habitId } },
         create: { userId, habitId, ...data },
-        update: { ...data, lastSentOn: null }
+        update: data
       })
       return { reminderTime: row.reminderTime, isEnabled: row.isEnabled }
     }
@@ -64,7 +69,7 @@ export class HabitRemindersService {
     const row = existing
       ? await db.notificationSettings.update({
           where: { id: existing.id },
-          data: { ...data, lastSentOn: null }
+          data
         })
       : await db.notificationSettings.create({ data: { userId, habitId: null, ...data } })
     return { reminderTime: row.reminderTime, isEnabled: row.isEnabled }

@@ -3324,6 +3324,8 @@ export namespace Prisma {
     username: string | null
     displayUsername: string | null
     timezone: string | null
+    lastBriefingOn: string | null
+    lastDigestOn: string | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -3337,6 +3339,8 @@ export namespace Prisma {
     username: string | null
     displayUsername: string | null
     timezone: string | null
+    lastBriefingOn: string | null
+    lastDigestOn: string | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -3350,6 +3354,8 @@ export namespace Prisma {
     username: number
     displayUsername: number
     timezone: number
+    lastBriefingOn: number
+    lastDigestOn: number
     createdAt: number
     updatedAt: number
     _all: number
@@ -3365,6 +3371,8 @@ export namespace Prisma {
     username?: true
     displayUsername?: true
     timezone?: true
+    lastBriefingOn?: true
+    lastDigestOn?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -3378,6 +3386,8 @@ export namespace Prisma {
     username?: true
     displayUsername?: true
     timezone?: true
+    lastBriefingOn?: true
+    lastDigestOn?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -3391,6 +3401,8 @@ export namespace Prisma {
     username?: true
     displayUsername?: true
     timezone?: true
+    lastBriefingOn?: true
+    lastDigestOn?: true
     createdAt?: true
     updatedAt?: true
     _all?: true
@@ -3477,6 +3489,8 @@ export namespace Prisma {
     username: string | null
     displayUsername: string | null
     timezone: string | null
+    lastBriefingOn: string | null
+    lastDigestOn: string | null
     createdAt: Date
     updatedAt: Date
     _count: UserCountAggregateOutputType | null
@@ -3507,6 +3521,8 @@ export namespace Prisma {
     username?: boolean
     displayUsername?: boolean
     timezone?: boolean
+    lastBriefingOn?: boolean
+    lastDigestOn?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     accounts?: boolean | User$accountsArgs<ExtArgs>
@@ -3538,6 +3554,8 @@ export namespace Prisma {
     username?: boolean
     displayUsername?: boolean
     timezone?: boolean
+    lastBriefingOn?: boolean
+    lastDigestOn?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }, ExtArgs["result"]["user"]>
@@ -3551,6 +3569,8 @@ export namespace Prisma {
     username?: boolean
     displayUsername?: boolean
     timezone?: boolean
+    lastBriefingOn?: boolean
+    lastDigestOn?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }, ExtArgs["result"]["user"]>
@@ -3564,11 +3584,13 @@ export namespace Prisma {
     username?: boolean
     displayUsername?: boolean
     timezone?: boolean
+    lastBriefingOn?: boolean
+    lastDigestOn?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type UserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "email" | "emailVerified" | "image" | "username" | "displayUsername" | "timezone" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
+  export type UserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "email" | "emailVerified" | "image" | "username" | "displayUsername" | "timezone" | "lastBriefingOn" | "lastDigestOn" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
   export type UserInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     accounts?: boolean | User$accountsArgs<ExtArgs>
     sessions?: boolean | User$sessionsArgs<ExtArgs>
@@ -3622,6 +3644,11 @@ export namespace Prisma {
       username: string | null
       displayUsername: string | null
       timezone: string | null
+      /**
+       * YYYY-MM-DD in the user's zone, so a late or repeated cron run sends each of these once.
+       */
+      lastBriefingOn: string | null
+      lastDigestOn: string | null
       createdAt: Date
       updatedAt: Date
     }, ExtArgs["result"]["user"]>
@@ -4072,6 +4099,8 @@ export namespace Prisma {
     readonly username: FieldRef<"User", 'String'>
     readonly displayUsername: FieldRef<"User", 'String'>
     readonly timezone: FieldRef<"User", 'String'>
+    readonly lastBriefingOn: FieldRef<"User", 'String'>
+    readonly lastDigestOn: FieldRef<"User", 'String'>
     readonly createdAt: FieldRef<"User", 'DateTime'>
     readonly updatedAt: FieldRef<"User", 'DateTime'>
   }
@@ -29634,6 +29663,8 @@ export namespace Prisma {
     username: 'username',
     displayUsername: 'displayUsername',
     timezone: 'timezone',
+    lastBriefingOn: 'lastBriefingOn',
+    lastDigestOn: 'lastDigestOn',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
   };
@@ -30217,6 +30248,8 @@ export namespace Prisma {
     username?: StringNullableFilter<"User"> | string | null
     displayUsername?: StringNullableFilter<"User"> | string | null
     timezone?: StringNullableFilter<"User"> | string | null
+    lastBriefingOn?: StringNullableFilter<"User"> | string | null
+    lastDigestOn?: StringNullableFilter<"User"> | string | null
     createdAt?: DateTimeFilter<"User"> | Date | string
     updatedAt?: DateTimeFilter<"User"> | Date | string
     accounts?: AccountListRelationFilter
@@ -30247,6 +30280,8 @@ export namespace Prisma {
     username?: SortOrderInput | SortOrder
     displayUsername?: SortOrderInput | SortOrder
     timezone?: SortOrderInput | SortOrder
+    lastBriefingOn?: SortOrderInput | SortOrder
+    lastDigestOn?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     accounts?: AccountOrderByRelationAggregateInput
@@ -30280,6 +30315,8 @@ export namespace Prisma {
     image?: StringNullableFilter<"User"> | string | null
     displayUsername?: StringNullableFilter<"User"> | string | null
     timezone?: StringNullableFilter<"User"> | string | null
+    lastBriefingOn?: StringNullableFilter<"User"> | string | null
+    lastDigestOn?: StringNullableFilter<"User"> | string | null
     createdAt?: DateTimeFilter<"User"> | Date | string
     updatedAt?: DateTimeFilter<"User"> | Date | string
     accounts?: AccountListRelationFilter
@@ -30310,6 +30347,8 @@ export namespace Prisma {
     username?: SortOrderInput | SortOrder
     displayUsername?: SortOrderInput | SortOrder
     timezone?: SortOrderInput | SortOrder
+    lastBriefingOn?: SortOrderInput | SortOrder
+    lastDigestOn?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     _count?: UserCountOrderByAggregateInput
@@ -30329,6 +30368,8 @@ export namespace Prisma {
     username?: StringNullableWithAggregatesFilter<"User"> | string | null
     displayUsername?: StringNullableWithAggregatesFilter<"User"> | string | null
     timezone?: StringNullableWithAggregatesFilter<"User"> | string | null
+    lastBriefingOn?: StringNullableWithAggregatesFilter<"User"> | string | null
+    lastDigestOn?: StringNullableWithAggregatesFilter<"User"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"User"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"User"> | Date | string
   }
@@ -32173,6 +32214,8 @@ export namespace Prisma {
     username?: string | null
     displayUsername?: string | null
     timezone?: string | null
+    lastBriefingOn?: string | null
+    lastDigestOn?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     accounts?: AccountCreateNestedManyWithoutUserInput
@@ -32203,6 +32246,8 @@ export namespace Prisma {
     username?: string | null
     displayUsername?: string | null
     timezone?: string | null
+    lastBriefingOn?: string | null
+    lastDigestOn?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     accounts?: AccountUncheckedCreateNestedManyWithoutUserInput
@@ -32233,6 +32278,8 @@ export namespace Prisma {
     username?: NullableStringFieldUpdateOperationsInput | string | null
     displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     timezone?: NullableStringFieldUpdateOperationsInput | string | null
+    lastBriefingOn?: NullableStringFieldUpdateOperationsInput | string | null
+    lastDigestOn?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     accounts?: AccountUpdateManyWithoutUserNestedInput
@@ -32263,6 +32310,8 @@ export namespace Prisma {
     username?: NullableStringFieldUpdateOperationsInput | string | null
     displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     timezone?: NullableStringFieldUpdateOperationsInput | string | null
+    lastBriefingOn?: NullableStringFieldUpdateOperationsInput | string | null
+    lastDigestOn?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     accounts?: AccountUncheckedUpdateManyWithoutUserNestedInput
@@ -32293,6 +32342,8 @@ export namespace Prisma {
     username?: string | null
     displayUsername?: string | null
     timezone?: string | null
+    lastBriefingOn?: string | null
+    lastDigestOn?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -32306,6 +32357,8 @@ export namespace Prisma {
     username?: NullableStringFieldUpdateOperationsInput | string | null
     displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     timezone?: NullableStringFieldUpdateOperationsInput | string | null
+    lastBriefingOn?: NullableStringFieldUpdateOperationsInput | string | null
+    lastDigestOn?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -32319,6 +32372,8 @@ export namespace Prisma {
     username?: NullableStringFieldUpdateOperationsInput | string | null
     displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     timezone?: NullableStringFieldUpdateOperationsInput | string | null
+    lastBriefingOn?: NullableStringFieldUpdateOperationsInput | string | null
+    lastDigestOn?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -34544,6 +34599,8 @@ export namespace Prisma {
     username?: SortOrder
     displayUsername?: SortOrder
     timezone?: SortOrder
+    lastBriefingOn?: SortOrder
+    lastDigestOn?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -34557,6 +34614,8 @@ export namespace Prisma {
     username?: SortOrder
     displayUsername?: SortOrder
     timezone?: SortOrder
+    lastBriefingOn?: SortOrder
+    lastDigestOn?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -34570,6 +34629,8 @@ export namespace Prisma {
     username?: SortOrder
     displayUsername?: SortOrder
     timezone?: SortOrder
+    lastBriefingOn?: SortOrder
+    lastDigestOn?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -39428,6 +39489,8 @@ export namespace Prisma {
     username?: string | null
     displayUsername?: string | null
     timezone?: string | null
+    lastBriefingOn?: string | null
+    lastDigestOn?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     accounts?: AccountCreateNestedManyWithoutUserInput
@@ -39457,6 +39520,8 @@ export namespace Prisma {
     username?: string | null
     displayUsername?: string | null
     timezone?: string | null
+    lastBriefingOn?: string | null
+    lastDigestOn?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     accounts?: AccountUncheckedCreateNestedManyWithoutUserInput
@@ -39502,6 +39567,8 @@ export namespace Prisma {
     username?: NullableStringFieldUpdateOperationsInput | string | null
     displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     timezone?: NullableStringFieldUpdateOperationsInput | string | null
+    lastBriefingOn?: NullableStringFieldUpdateOperationsInput | string | null
+    lastDigestOn?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     accounts?: AccountUpdateManyWithoutUserNestedInput
@@ -39531,6 +39598,8 @@ export namespace Prisma {
     username?: NullableStringFieldUpdateOperationsInput | string | null
     displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     timezone?: NullableStringFieldUpdateOperationsInput | string | null
+    lastBriefingOn?: NullableStringFieldUpdateOperationsInput | string | null
+    lastDigestOn?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     accounts?: AccountUncheckedUpdateManyWithoutUserNestedInput
@@ -39560,6 +39629,8 @@ export namespace Prisma {
     username?: string | null
     displayUsername?: string | null
     timezone?: string | null
+    lastBriefingOn?: string | null
+    lastDigestOn?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     sessions?: SessionCreateNestedManyWithoutUserInput
@@ -39589,6 +39660,8 @@ export namespace Prisma {
     username?: string | null
     displayUsername?: string | null
     timezone?: string | null
+    lastBriefingOn?: string | null
+    lastDigestOn?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
@@ -39634,6 +39707,8 @@ export namespace Prisma {
     username?: NullableStringFieldUpdateOperationsInput | string | null
     displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     timezone?: NullableStringFieldUpdateOperationsInput | string | null
+    lastBriefingOn?: NullableStringFieldUpdateOperationsInput | string | null
+    lastDigestOn?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     sessions?: SessionUpdateManyWithoutUserNestedInput
@@ -39663,6 +39738,8 @@ export namespace Prisma {
     username?: NullableStringFieldUpdateOperationsInput | string | null
     displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     timezone?: NullableStringFieldUpdateOperationsInput | string | null
+    lastBriefingOn?: NullableStringFieldUpdateOperationsInput | string | null
+    lastDigestOn?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
@@ -39692,6 +39769,8 @@ export namespace Prisma {
     username?: string | null
     displayUsername?: string | null
     timezone?: string | null
+    lastBriefingOn?: string | null
+    lastDigestOn?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     accounts?: AccountCreateNestedManyWithoutUserInput
@@ -39721,6 +39800,8 @@ export namespace Prisma {
     username?: string | null
     displayUsername?: string | null
     timezone?: string | null
+    lastBriefingOn?: string | null
+    lastDigestOn?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     accounts?: AccountUncheckedCreateNestedManyWithoutUserInput
@@ -39843,6 +39924,8 @@ export namespace Prisma {
     username?: NullableStringFieldUpdateOperationsInput | string | null
     displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     timezone?: NullableStringFieldUpdateOperationsInput | string | null
+    lastBriefingOn?: NullableStringFieldUpdateOperationsInput | string | null
+    lastDigestOn?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     accounts?: AccountUpdateManyWithoutUserNestedInput
@@ -39872,6 +39955,8 @@ export namespace Prisma {
     username?: NullableStringFieldUpdateOperationsInput | string | null
     displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     timezone?: NullableStringFieldUpdateOperationsInput | string | null
+    lastBriefingOn?: NullableStringFieldUpdateOperationsInput | string | null
+    lastDigestOn?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     accounts?: AccountUncheckedUpdateManyWithoutUserNestedInput
@@ -40032,6 +40117,8 @@ export namespace Prisma {
     username?: string | null
     displayUsername?: string | null
     timezone?: string | null
+    lastBriefingOn?: string | null
+    lastDigestOn?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     accounts?: AccountCreateNestedManyWithoutUserInput
@@ -40061,6 +40148,8 @@ export namespace Prisma {
     username?: string | null
     displayUsername?: string | null
     timezone?: string | null
+    lastBriefingOn?: string | null
+    lastDigestOn?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     accounts?: AccountUncheckedCreateNestedManyWithoutUserInput
@@ -40095,6 +40184,8 @@ export namespace Prisma {
     username?: string | null
     displayUsername?: string | null
     timezone?: string | null
+    lastBriefingOn?: string | null
+    lastDigestOn?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     accounts?: AccountCreateNestedManyWithoutUserInput
@@ -40124,6 +40215,8 @@ export namespace Prisma {
     username?: string | null
     displayUsername?: string | null
     timezone?: string | null
+    lastBriefingOn?: string | null
+    lastDigestOn?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     accounts?: AccountUncheckedCreateNestedManyWithoutUserInput
@@ -40198,6 +40291,8 @@ export namespace Prisma {
     username?: NullableStringFieldUpdateOperationsInput | string | null
     displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     timezone?: NullableStringFieldUpdateOperationsInput | string | null
+    lastBriefingOn?: NullableStringFieldUpdateOperationsInput | string | null
+    lastDigestOn?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     accounts?: AccountUpdateManyWithoutUserNestedInput
@@ -40227,6 +40322,8 @@ export namespace Prisma {
     username?: NullableStringFieldUpdateOperationsInput | string | null
     displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     timezone?: NullableStringFieldUpdateOperationsInput | string | null
+    lastBriefingOn?: NullableStringFieldUpdateOperationsInput | string | null
+    lastDigestOn?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     accounts?: AccountUncheckedUpdateManyWithoutUserNestedInput
@@ -40267,6 +40364,8 @@ export namespace Prisma {
     username?: NullableStringFieldUpdateOperationsInput | string | null
     displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     timezone?: NullableStringFieldUpdateOperationsInput | string | null
+    lastBriefingOn?: NullableStringFieldUpdateOperationsInput | string | null
+    lastDigestOn?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     accounts?: AccountUpdateManyWithoutUserNestedInput
@@ -40296,6 +40395,8 @@ export namespace Prisma {
     username?: NullableStringFieldUpdateOperationsInput | string | null
     displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     timezone?: NullableStringFieldUpdateOperationsInput | string | null
+    lastBriefingOn?: NullableStringFieldUpdateOperationsInput | string | null
+    lastDigestOn?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     accounts?: AccountUncheckedUpdateManyWithoutUserNestedInput
@@ -40325,6 +40426,8 @@ export namespace Prisma {
     username?: string | null
     displayUsername?: string | null
     timezone?: string | null
+    lastBriefingOn?: string | null
+    lastDigestOn?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     accounts?: AccountCreateNestedManyWithoutUserInput
@@ -40354,6 +40457,8 @@ export namespace Prisma {
     username?: string | null
     displayUsername?: string | null
     timezone?: string | null
+    lastBriefingOn?: string | null
+    lastDigestOn?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     accounts?: AccountUncheckedCreateNestedManyWithoutUserInput
@@ -40515,6 +40620,8 @@ export namespace Prisma {
     username?: NullableStringFieldUpdateOperationsInput | string | null
     displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     timezone?: NullableStringFieldUpdateOperationsInput | string | null
+    lastBriefingOn?: NullableStringFieldUpdateOperationsInput | string | null
+    lastDigestOn?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     accounts?: AccountUpdateManyWithoutUserNestedInput
@@ -40544,6 +40651,8 @@ export namespace Prisma {
     username?: NullableStringFieldUpdateOperationsInput | string | null
     displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     timezone?: NullableStringFieldUpdateOperationsInput | string | null
+    lastBriefingOn?: NullableStringFieldUpdateOperationsInput | string | null
+    lastDigestOn?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     accounts?: AccountUncheckedUpdateManyWithoutUserNestedInput
@@ -40640,6 +40749,8 @@ export namespace Prisma {
     username?: string | null
     displayUsername?: string | null
     timezone?: string | null
+    lastBriefingOn?: string | null
+    lastDigestOn?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     accounts?: AccountCreateNestedManyWithoutUserInput
@@ -40669,6 +40780,8 @@ export namespace Prisma {
     username?: string | null
     displayUsername?: string | null
     timezone?: string | null
+    lastBriefingOn?: string | null
+    lastDigestOn?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     accounts?: AccountUncheckedCreateNestedManyWithoutUserInput
@@ -40811,6 +40924,8 @@ export namespace Prisma {
     username?: NullableStringFieldUpdateOperationsInput | string | null
     displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     timezone?: NullableStringFieldUpdateOperationsInput | string | null
+    lastBriefingOn?: NullableStringFieldUpdateOperationsInput | string | null
+    lastDigestOn?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     accounts?: AccountUpdateManyWithoutUserNestedInput
@@ -40840,6 +40955,8 @@ export namespace Prisma {
     username?: NullableStringFieldUpdateOperationsInput | string | null
     displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     timezone?: NullableStringFieldUpdateOperationsInput | string | null
+    lastBriefingOn?: NullableStringFieldUpdateOperationsInput | string | null
+    lastDigestOn?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     accounts?: AccountUncheckedUpdateManyWithoutUserNestedInput
@@ -41076,6 +41193,8 @@ export namespace Prisma {
     username?: string | null
     displayUsername?: string | null
     timezone?: string | null
+    lastBriefingOn?: string | null
+    lastDigestOn?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     accounts?: AccountCreateNestedManyWithoutUserInput
@@ -41105,6 +41224,8 @@ export namespace Prisma {
     username?: string | null
     displayUsername?: string | null
     timezone?: string | null
+    lastBriefingOn?: string | null
+    lastDigestOn?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     accounts?: AccountUncheckedCreateNestedManyWithoutUserInput
@@ -41150,6 +41271,8 @@ export namespace Prisma {
     username?: NullableStringFieldUpdateOperationsInput | string | null
     displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     timezone?: NullableStringFieldUpdateOperationsInput | string | null
+    lastBriefingOn?: NullableStringFieldUpdateOperationsInput | string | null
+    lastDigestOn?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     accounts?: AccountUpdateManyWithoutUserNestedInput
@@ -41179,6 +41302,8 @@ export namespace Prisma {
     username?: NullableStringFieldUpdateOperationsInput | string | null
     displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     timezone?: NullableStringFieldUpdateOperationsInput | string | null
+    lastBriefingOn?: NullableStringFieldUpdateOperationsInput | string | null
+    lastDigestOn?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     accounts?: AccountUncheckedUpdateManyWithoutUserNestedInput
@@ -41208,6 +41333,8 @@ export namespace Prisma {
     username?: string | null
     displayUsername?: string | null
     timezone?: string | null
+    lastBriefingOn?: string | null
+    lastDigestOn?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     accounts?: AccountCreateNestedManyWithoutUserInput
@@ -41237,6 +41364,8 @@ export namespace Prisma {
     username?: string | null
     displayUsername?: string | null
     timezone?: string | null
+    lastBriefingOn?: string | null
+    lastDigestOn?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     accounts?: AccountUncheckedCreateNestedManyWithoutUserInput
@@ -41374,6 +41503,8 @@ export namespace Prisma {
     username?: NullableStringFieldUpdateOperationsInput | string | null
     displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     timezone?: NullableStringFieldUpdateOperationsInput | string | null
+    lastBriefingOn?: NullableStringFieldUpdateOperationsInput | string | null
+    lastDigestOn?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     accounts?: AccountUpdateManyWithoutUserNestedInput
@@ -41403,6 +41534,8 @@ export namespace Prisma {
     username?: NullableStringFieldUpdateOperationsInput | string | null
     displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     timezone?: NullableStringFieldUpdateOperationsInput | string | null
+    lastBriefingOn?: NullableStringFieldUpdateOperationsInput | string | null
+    lastDigestOn?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     accounts?: AccountUncheckedUpdateManyWithoutUserNestedInput
@@ -41619,6 +41752,8 @@ export namespace Prisma {
     username?: string | null
     displayUsername?: string | null
     timezone?: string | null
+    lastBriefingOn?: string | null
+    lastDigestOn?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     accounts?: AccountCreateNestedManyWithoutUserInput
@@ -41648,6 +41783,8 @@ export namespace Prisma {
     username?: string | null
     displayUsername?: string | null
     timezone?: string | null
+    lastBriefingOn?: string | null
+    lastDigestOn?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     accounts?: AccountUncheckedCreateNestedManyWithoutUserInput
@@ -41866,6 +42003,8 @@ export namespace Prisma {
     username?: NullableStringFieldUpdateOperationsInput | string | null
     displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     timezone?: NullableStringFieldUpdateOperationsInput | string | null
+    lastBriefingOn?: NullableStringFieldUpdateOperationsInput | string | null
+    lastDigestOn?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     accounts?: AccountUpdateManyWithoutUserNestedInput
@@ -41895,6 +42034,8 @@ export namespace Prisma {
     username?: NullableStringFieldUpdateOperationsInput | string | null
     displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     timezone?: NullableStringFieldUpdateOperationsInput | string | null
+    lastBriefingOn?: NullableStringFieldUpdateOperationsInput | string | null
+    lastDigestOn?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     accounts?: AccountUncheckedUpdateManyWithoutUserNestedInput
@@ -42069,6 +42210,8 @@ export namespace Prisma {
     username?: string | null
     displayUsername?: string | null
     timezone?: string | null
+    lastBriefingOn?: string | null
+    lastDigestOn?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     accounts?: AccountCreateNestedManyWithoutUserInput
@@ -42098,6 +42241,8 @@ export namespace Prisma {
     username?: string | null
     displayUsername?: string | null
     timezone?: string | null
+    lastBriefingOn?: string | null
+    lastDigestOn?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     accounts?: AccountUncheckedCreateNestedManyWithoutUserInput
@@ -42205,6 +42350,8 @@ export namespace Prisma {
     username?: NullableStringFieldUpdateOperationsInput | string | null
     displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     timezone?: NullableStringFieldUpdateOperationsInput | string | null
+    lastBriefingOn?: NullableStringFieldUpdateOperationsInput | string | null
+    lastDigestOn?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     accounts?: AccountUpdateManyWithoutUserNestedInput
@@ -42234,6 +42381,8 @@ export namespace Prisma {
     username?: NullableStringFieldUpdateOperationsInput | string | null
     displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     timezone?: NullableStringFieldUpdateOperationsInput | string | null
+    lastBriefingOn?: NullableStringFieldUpdateOperationsInput | string | null
+    lastDigestOn?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     accounts?: AccountUncheckedUpdateManyWithoutUserNestedInput
@@ -42350,6 +42499,8 @@ export namespace Prisma {
     username?: string | null
     displayUsername?: string | null
     timezone?: string | null
+    lastBriefingOn?: string | null
+    lastDigestOn?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     accounts?: AccountCreateNestedManyWithoutUserInput
@@ -42379,6 +42530,8 @@ export namespace Prisma {
     username?: string | null
     displayUsername?: string | null
     timezone?: string | null
+    lastBriefingOn?: string | null
+    lastDigestOn?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     accounts?: AccountUncheckedCreateNestedManyWithoutUserInput
@@ -42485,6 +42638,8 @@ export namespace Prisma {
     username?: NullableStringFieldUpdateOperationsInput | string | null
     displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     timezone?: NullableStringFieldUpdateOperationsInput | string | null
+    lastBriefingOn?: NullableStringFieldUpdateOperationsInput | string | null
+    lastDigestOn?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     accounts?: AccountUpdateManyWithoutUserNestedInput
@@ -42514,6 +42669,8 @@ export namespace Prisma {
     username?: NullableStringFieldUpdateOperationsInput | string | null
     displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     timezone?: NullableStringFieldUpdateOperationsInput | string | null
+    lastBriefingOn?: NullableStringFieldUpdateOperationsInput | string | null
+    lastDigestOn?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     accounts?: AccountUncheckedUpdateManyWithoutUserNestedInput
@@ -42543,6 +42700,8 @@ export namespace Prisma {
     username?: string | null
     displayUsername?: string | null
     timezone?: string | null
+    lastBriefingOn?: string | null
+    lastDigestOn?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     accounts?: AccountCreateNestedManyWithoutUserInput
@@ -42572,6 +42731,8 @@ export namespace Prisma {
     username?: string | null
     displayUsername?: string | null
     timezone?: string | null
+    lastBriefingOn?: string | null
+    lastDigestOn?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     accounts?: AccountUncheckedCreateNestedManyWithoutUserInput
@@ -42672,6 +42833,8 @@ export namespace Prisma {
     username?: NullableStringFieldUpdateOperationsInput | string | null
     displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     timezone?: NullableStringFieldUpdateOperationsInput | string | null
+    lastBriefingOn?: NullableStringFieldUpdateOperationsInput | string | null
+    lastDigestOn?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     accounts?: AccountUpdateManyWithoutUserNestedInput
@@ -42701,6 +42864,8 @@ export namespace Prisma {
     username?: NullableStringFieldUpdateOperationsInput | string | null
     displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     timezone?: NullableStringFieldUpdateOperationsInput | string | null
+    lastBriefingOn?: NullableStringFieldUpdateOperationsInput | string | null
+    lastDigestOn?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     accounts?: AccountUncheckedUpdateManyWithoutUserNestedInput
@@ -42791,6 +42956,8 @@ export namespace Prisma {
     username?: string | null
     displayUsername?: string | null
     timezone?: string | null
+    lastBriefingOn?: string | null
+    lastDigestOn?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     accounts?: AccountCreateNestedManyWithoutUserInput
@@ -42820,6 +42987,8 @@ export namespace Prisma {
     username?: string | null
     displayUsername?: string | null
     timezone?: string | null
+    lastBriefingOn?: string | null
+    lastDigestOn?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     accounts?: AccountUncheckedCreateNestedManyWithoutUserInput
@@ -42865,6 +43034,8 @@ export namespace Prisma {
     username?: NullableStringFieldUpdateOperationsInput | string | null
     displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     timezone?: NullableStringFieldUpdateOperationsInput | string | null
+    lastBriefingOn?: NullableStringFieldUpdateOperationsInput | string | null
+    lastDigestOn?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     accounts?: AccountUpdateManyWithoutUserNestedInput
@@ -42894,6 +43065,8 @@ export namespace Prisma {
     username?: NullableStringFieldUpdateOperationsInput | string | null
     displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     timezone?: NullableStringFieldUpdateOperationsInput | string | null
+    lastBriefingOn?: NullableStringFieldUpdateOperationsInput | string | null
+    lastDigestOn?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     accounts?: AccountUncheckedUpdateManyWithoutUserNestedInput
@@ -42923,6 +43096,8 @@ export namespace Prisma {
     username?: string | null
     displayUsername?: string | null
     timezone?: string | null
+    lastBriefingOn?: string | null
+    lastDigestOn?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     accounts?: AccountCreateNestedManyWithoutUserInput
@@ -42952,6 +43127,8 @@ export namespace Prisma {
     username?: string | null
     displayUsername?: string | null
     timezone?: string | null
+    lastBriefingOn?: string | null
+    lastDigestOn?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     accounts?: AccountUncheckedCreateNestedManyWithoutUserInput
@@ -42997,6 +43174,8 @@ export namespace Prisma {
     username?: NullableStringFieldUpdateOperationsInput | string | null
     displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     timezone?: NullableStringFieldUpdateOperationsInput | string | null
+    lastBriefingOn?: NullableStringFieldUpdateOperationsInput | string | null
+    lastDigestOn?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     accounts?: AccountUpdateManyWithoutUserNestedInput
@@ -43026,6 +43205,8 @@ export namespace Prisma {
     username?: NullableStringFieldUpdateOperationsInput | string | null
     displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     timezone?: NullableStringFieldUpdateOperationsInput | string | null
+    lastBriefingOn?: NullableStringFieldUpdateOperationsInput | string | null
+    lastDigestOn?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     accounts?: AccountUncheckedUpdateManyWithoutUserNestedInput
@@ -43055,6 +43236,8 @@ export namespace Prisma {
     username?: string | null
     displayUsername?: string | null
     timezone?: string | null
+    lastBriefingOn?: string | null
+    lastDigestOn?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     accounts?: AccountCreateNestedManyWithoutUserInput
@@ -43084,6 +43267,8 @@ export namespace Prisma {
     username?: string | null
     displayUsername?: string | null
     timezone?: string | null
+    lastBriefingOn?: string | null
+    lastDigestOn?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     accounts?: AccountUncheckedCreateNestedManyWithoutUserInput
@@ -43129,6 +43314,8 @@ export namespace Prisma {
     username?: NullableStringFieldUpdateOperationsInput | string | null
     displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     timezone?: NullableStringFieldUpdateOperationsInput | string | null
+    lastBriefingOn?: NullableStringFieldUpdateOperationsInput | string | null
+    lastDigestOn?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     accounts?: AccountUpdateManyWithoutUserNestedInput
@@ -43158,6 +43345,8 @@ export namespace Prisma {
     username?: NullableStringFieldUpdateOperationsInput | string | null
     displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     timezone?: NullableStringFieldUpdateOperationsInput | string | null
+    lastBriefingOn?: NullableStringFieldUpdateOperationsInput | string | null
+    lastDigestOn?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     accounts?: AccountUncheckedUpdateManyWithoutUserNestedInput
@@ -43187,6 +43376,8 @@ export namespace Prisma {
     username?: string | null
     displayUsername?: string | null
     timezone?: string | null
+    lastBriefingOn?: string | null
+    lastDigestOn?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     accounts?: AccountCreateNestedManyWithoutUserInput
@@ -43216,6 +43407,8 @@ export namespace Prisma {
     username?: string | null
     displayUsername?: string | null
     timezone?: string | null
+    lastBriefingOn?: string | null
+    lastDigestOn?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     accounts?: AccountUncheckedCreateNestedManyWithoutUserInput
@@ -43261,6 +43454,8 @@ export namespace Prisma {
     username?: NullableStringFieldUpdateOperationsInput | string | null
     displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     timezone?: NullableStringFieldUpdateOperationsInput | string | null
+    lastBriefingOn?: NullableStringFieldUpdateOperationsInput | string | null
+    lastDigestOn?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     accounts?: AccountUpdateManyWithoutUserNestedInput
@@ -43290,6 +43485,8 @@ export namespace Prisma {
     username?: NullableStringFieldUpdateOperationsInput | string | null
     displayUsername?: NullableStringFieldUpdateOperationsInput | string | null
     timezone?: NullableStringFieldUpdateOperationsInput | string | null
+    lastBriefingOn?: NullableStringFieldUpdateOperationsInput | string | null
+    lastDigestOn?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     accounts?: AccountUncheckedUpdateManyWithoutUserNestedInput

@@ -28,6 +28,37 @@ function makeService(settings: Setting[], habits: unknown[]) {
   return { service, prisma, notifications }
 }
 
+/** One user in India, kept in memory the way the database would. */
+function makeUser(sendDigest = jest.fn().mockResolvedValue(undefined)) {
+  const user: Record<string, string | null> = {
+    id: 'u1',
+    timezone: 'Asia/Kolkata',
+    lastBriefingOn: null,
+    lastDigestOn: null
+  }
+  const prisma = {
+    user: {
+      findMany: jest.fn().mockResolvedValue([user]),
+      update: jest.fn(async ({ data }) => Object.assign(user, data)),
+      updateMany: jest.fn(async ({ data }) => {
+        const [field, today] = Object.entries(data)[0] as [string, string]
+        if (user[field] === today) return { count: 0 }
+        user[field] = today
+        return { count: 1 }
+      })
+    }
+  }
+  const sendToUser = jest.fn().mockResolvedValue(1)
+  const service = new CronService(
+    prisma as never,
+    { sendToUser } as never,
+    { getBriefing: async () => ({ greeting: 'Good morning', summary: '' }) } as never,
+    { sendDigest } as never,
+    {} as never
+  )
+  return { service, sendToUser, sendDigest }
+}
+
 const habit = (id: string, overrides: Record<string, unknown> = {}) => ({
   id,
   name: `Habit ${id}`,
@@ -71,6 +102,28 @@ describe('CronService.handleReminders', () => {
     expect(result.users).toBe(1)
     expect(notifications.sendToUser).toHaveBeenCalledTimes(1)
     expect(notifications.sendToUser.mock.calls[0][0]).toBe('in')
+  })
+
+  it('still sends when the hourly job runs late, but not much later', async () => {
+    const setting = {
+      id: 's1',
+      userId: 'in',
+      habitId: null,
+      reminderTime: '20:00',
+      lastSentOn: null,
+      user: { timezone: 'Asia/Kolkata' }
+    }
+    const sentAt = async (time: string) => {
+      const { service, notifications } = makeService([setting], [habit('a')])
+      await service.handleReminders(new Date(time))
+      return notifications.sendToUser.mock.calls.length
+    }
+    expect(await sentAt('2026-09-16T14:25:00Z')).toBe(0) // 19:55
+    expect(await sentAt('2026-09-16T15:40:00Z')).toBe(1) // 21:10
+    expect(await sentAt('2026-09-16T17:55:00Z')).toBe(1) // 23:25
+    const morning = makeService([{ ...setting, reminderTime: '08:00' }], [habit('a')])
+    await morning.service.handleReminders(new Date('2026-09-16T15:40:00Z'))
+    expect(morning.notifications.sendToUser).not.toHaveBeenCalled()
   })
 
   it('does not send twice on the same local day', async () => {
@@ -133,5 +186,28 @@ describe('CronService.handleReminders', () => {
     const payload = notifications.sendToUser.mock.calls[0][1]
     expect(payload.actions.map((a: { action: string }) => a.action)).toEqual(['done', 'open'])
     expect(payload.data).toMatchObject({ habitId: 'a', date: '2026-09-16' })
+  })
+})
+
+describe('CronService briefing and digest', () => {
+  it('sends the briefing once a day, also when the job runs late or twice', async () => {
+    const { service, sendToUser } = makeUser()
+    await service.handleDailyBriefing(new Date('2026-09-16T01:20:00Z')) // 06:50
+    expect(sendToUser).not.toHaveBeenCalled()
+    const late = new Date('2026-09-16T02:40:00Z') // 08:10
+    await Promise.all([service.handleDailyBriefing(late), service.handleDailyBriefing(late)])
+    expect(sendToUser).toHaveBeenCalledTimes(1)
+    await service.handleDailyBriefing(new Date('2026-09-17T01:40:00Z'))
+    expect(sendToUser).toHaveBeenCalledTimes(2)
+  })
+
+  it('tries a failed digest again on the next run', async () => {
+    const { service, sendDigest } = makeUser(
+      jest.fn().mockRejectedValueOnce(new Error('mail is down')).mockResolvedValue(undefined)
+    )
+    // Sunday 20:10, 21:10 and 22:10
+    for (const hour of ['14:40', '15:40', '16:40'])
+      await service.handleWeeklyDigest(new Date(`2026-09-20T${hour}:00Z`))
+    expect(sendDigest).toHaveBeenCalledTimes(2)
   })
 })

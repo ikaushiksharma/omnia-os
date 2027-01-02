@@ -70,12 +70,14 @@ export class DigestService {
 
     const resend = new Resend(apiKey)
     try {
-      await resend.emails.send({
+      // Resend reports a failure in its answer instead of throwing.
+      const { error } = await resend.emails.send({
         from: process.env.RESEND_FROM_EMAIL || 'Omnia OS <noreply@omnia-os.app>',
         to: user.email,
         subject: `Your Weekly Review — ${format(new Date(), 'MMM d, yyyy')}`,
         html
       })
+      if (error) throw error
       this.logger.log(`Weekly digest sent to ${user.email}`)
     } catch (err) {
       this.logger.error(`Failed to send digest to ${user.email}`, err)

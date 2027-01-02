@@ -67,6 +67,8 @@ Nest's body parser disabled (required by Better Auth, which parses JSON up to 2 
     `gmail.modify`, `gmail.send`, `calendar`, `calendar.events` — the same OAuth grant powers the
     Email and Calendar features.
   - GitHub OAuth.
+- OAuth tokens are stored encrypted with `BETTER_AUTH_SECRET` (`encryptOAuthTokens`). Tokens saved
+  before that stay readable; `apps/api/scripts/encrypt-oauth-tokens.ts` encrypts them, run once.
 - **Username plugin** (3–30 chars). A `databaseHooks.user.create.after` hook auto-derives a username
   from the display name (NFD-normalized, stripped to `[a-z0-9]`, max 12 chars) plus a random suffix,
   retrying up to 5 times on unique-constraint collisions.
@@ -258,8 +260,8 @@ content write, so they can't disagree with the text.
   (`singleEvents: true`, ordered by start) and upserts each into `CalendarEvent` keyed by
   user and `googleEventId`, as everyone invited to a meeting shares its id. All-day events are detected by the absence of `start.dateTime`.
 - `GET /events` — cached events from yesterday to 14 days ahead, without the ones pushed from tasks.
-- OAuth tokens are read from the Better Auth `Account` row; the client's `tokens` event persists
-  refreshed access tokens back to the DB automatically.
+- The Google client comes from `googleClientFor` (`src/auth/google-client.ts`), shared with Gmail. Better
+  Auth hands it a valid access token, refreshing an expired one first.
 
 **Frontend** — `/productivity/calendar`: a month grid of synced Google events and open tasks with a due
 date. Picking a day lists it in a side panel (a sheet on phones), dragging a task changes its due date,
@@ -405,8 +407,7 @@ Uniqueness is enforced by `@@unique([watchlistId, tmdbId, mediaType])`; duplicat
 | `PATCH /:messageId/star` | Star/unstar (Gmail `STARRED` label)                             |
 | `GET /cron/sync`         | Bearer `CRON_SECRET` — sync and triage every Google-linked user |
 
-`GmailService` wraps `googleapis`: OAuth client construction from the stored account, saving
-refreshed access tokens, message list/get/send/modify, header parsing, `From` parsing, and a
+`GmailService` wraps `googleapis`: an OAuth client from `googleClientFor`, message list/get/send/modify, header parsing, `From` parsing, and a
 recursive MIME body decoder that prefers `text/html`, falls back to `text/plain`, then the snippet.
 
 `AiTriageService` sends batched `{messageId, subject, fromEmail, snippet}` to `gemini-3.8-flash` and
@@ -480,6 +481,9 @@ watchlist directly), habits show recent log status. Before a question is asked i
   at 20:00 where the user is. Reminders are sent only for habits the engine says still need doing
   today (scheduled, not done, not skipped, weekly target not met), at most once per local day
   (`lastSentOn`), with a **Mark done** action when a single habit is left.
+- The hourly run can come late, so each message may still go out up to three hours after its time.
+  The briefing and digest save their day too (`User.lastBriefingOn`, `lastDigestOn`), so a second run
+  sends nothing. A reminder set for a time that has already passed starts the next day.
 - Cron endpoints are `@AllowAnonymous()` (cron calls carry no session) and check the bearer secret,
   failing closed when `CRON_SECRET` is unset. `.github/workflows/hourly-jobs.yml` calls
   `/api/.../cron/hourly` every hour (repository secrets `API_URL` and `CRON_SECRET`), because Vercel's

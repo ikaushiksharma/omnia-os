@@ -129,6 +129,8 @@ exports.Prisma.UserScalarFieldEnum = {
   username: 'username',
   displayUsername: 'displayUsername',
   timezone: 'timezone',
+  lastBriefingOn: 'lastBriefingOn',
+  lastDigestOn: 'lastDigestOn',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };

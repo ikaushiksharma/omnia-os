@@ -64,6 +64,15 @@ export function localHourFor(tz: string | null | undefined, now = new Date()): s
   return `${p.hour === '24' ? '00' : p.hour}:00`
 }
 
+/**
+ * Whether a daily message set for `hour` (`HH:00`) should go out now. The hourly job can run late,
+ * so it may still be sent a few hours after; later than that it would only be confusing.
+ */
+export function isDueAt(hour: string, tz: string | null | undefined, now = new Date()): boolean {
+  const hoursLate = Number.parseInt(localHourFor(tz, now), 10) - Number.parseInt(hour, 10)
+  return hoursLate >= 0 && hoursLate <= 3
+}
+
 export function parseDayKeyOrNull(value: unknown): DayKey | null {
   return isDayKey(value) ? value : null
 }
